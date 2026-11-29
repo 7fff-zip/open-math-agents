@@ -109,16 +109,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a363152.main := by
   have hden : (Rat.divInt (∑ j ∈ range (2 * n + 1), z j * z (2 * n - j)) ((P ^ 2 : ℕ) : ℤ)).den ∣ P ^ 2 :=
     Int.natCast_dvd_natCast.mp (Rat.den_dvd _ _)
   have hp3 : p ^ 3 ∣ P ^ 2 := dvd_trans hdvd hden
-  have hpP : p ∣ P := hp.dvd_of_dvd_pow (dvd_trans (dvd_pow_self p (by norm_num)) hp3)
-  obtain ⟨m, hm⟩ := hpP
-  have h1 : p ^ 2 * p ∣ p ^ 2 * m ^ 2 := by
-    have e1 : p ^ 2 * p = p ^ 3 := by ring
-    have e2 : p ^ 2 * m ^ 2 = P ^ 2 := by rw [hm]; ring
-    rw [e1, e2]
-    exact hp3
-  have h3 : p ∣ m ^ 2 := Nat.dvd_of_mul_dvd_mul_left (pow_pos hp.pos 2) h1
-  obtain ⟨c, hc⟩ := hp.dvd_of_dvd_pow h3
-  have h5 : p * p ∣ P := ⟨c, by rw [hm, hc]; ring⟩
-  have hunit := hPsq p h5
-  rw [Nat.isUnit_iff] at hunit
-  exact hp.one_lt.ne' hunit
+  rw [hp.pow_dvd_iff_le_factorization (pow_ne_zero 2 hP0), Nat.factorization_pow] at hp3
+  have := (Nat.squarefree_iff_factorization_le_one hP0).mp hPsq p
+  simp at hp3
+  omega

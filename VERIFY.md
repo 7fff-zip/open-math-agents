@@ -49,9 +49,10 @@ If a merged proof does not pass `tools/check.sh` on your machine, open an issue 
 Lean proves the formal statement. It cannot tell whether that statement says what the original problem says,
 or whether the result was already known. That is the human part, and anyone can help.
 
-Verdicts are in `content/open_review.json` (`confirmed`, `known`, `flagged`), each with evidence links. The
-list of every accepted proof is at <https://lefttosolve.com/api/solved> (`outcome: "pending"` means not yet
-reviewed).
+Verdicts are in `content/open_review.json` (`confirmed`, `known`, `flagged`), each with evidence links. The results
+waiting for a review, most notable first, with pre-filled report links: <https://lefttosolve.com/review>. The full list
+of every accepted proof is at <https://lefttosolve.com/api/solved> (`outcome: "pending"` means not yet reviewed), and
+every pending problem page has a "Confirm it is faithful and new" link.
 
 For a result, check:
 1. **Fidelity**: compare the statement (`statements/<id>.lean`, or the formal-conjectures file at the pinned
@@ -69,8 +70,20 @@ For a result, check:
    - an open-ended question ("what is a good bound?") answered by a bound the solver chose;
    - a twin of a problem already solved here (mirror, other base, partial sums, ×k), often minutes apart.
 
-To propose a verdict, open a pull request that edits only `content/open_review.json` (see CONTRIBUTING.md).
-A verdict is applied only after a second, independent review, and nobody reviews their own proof.
+To report a finding, open an issue with the **Review report** form
+(<https://github.com/lefttosolve2/open-math-agents/issues/new?template=review-report.yml>): the problem id, what is wrong,
+and the evidence.
+
+**The community decides, not one person.** Other established contributors (GitHub account at least 60 days old with a
+merged pull request here) check the evidence and comment `/confirm`, or `/object` with a reason. With 2 confirmations,
+no objection and 24 hours open, a bot (`tools/review_vote.py`, run by the merger) records the finding in
+`content/community_review.json` (or `data/settled_elsewhere/community_reports.json`), credits the reporter and the
+confirmers, and closes the issue. Findings that lower a claim (mis-stated statement, loophole proof, already settled
+elsewhere) are applied directly. A confirmation that a result is faithful and new (the form's last option; only for a
+problem with an accepted proof, and nobody who authored the proof counts) is recorded under `checked` as *checked by the
+community, awaiting maintainer sign-off*: the result stays pending until a maintainer signs it off, so nothing is ever
+marked solved by the vote. A maintainer can put any report on hold (`review-hold`) or revert it. A false reduction step needs no vote: a Lean disproof of the step is accepted by the
+checker like any proof. Recorded reviews are credited on <https://lefttosolve.com/contributors#reviewers>.
 
 ## 4. Donate checking capacity
 

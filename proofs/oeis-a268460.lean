@@ -15,15 +15,6 @@ open scoped Classical
 
 abbrev Word (n : ℕ) := Fin 6 → Fin (n + 1)
 
-private def tuple {α : Type*} (a b c d e f : α) (i : Fin 6) : α :=
-  match i.val with
-  | 0 => a
-  | 1 => b
-  | 2 => c
-  | 3 => d
-  | 4 => e
-  | _ => f
-
 @[simp] private theorem cast0 : (0 : Fin 5).castSucc = (0 : Fin 6) := rfl
 @[simp] private theorem cast1 : (1 : Fin 5).castSucc = (1 : Fin 6) := rfl
 @[simp] private theorem cast2 : (2 : Fin 5).castSucc = (2 : Fin 6) := rfl
@@ -146,448 +137,344 @@ private def translate {n width : ℕ} (x : Fin (n + 1 - width)) (offset : Fin (w
     Fin (n + 1) :=
   ⟨x.val + offset.val, by have hx := x.isLt; have ho := offset.isLt; omega⟩
 
+open scoped BigOperators
+
+-- Each entry is a fixed offset from one independent coordinate.
+private def fromLayout {n r : ℕ} (width : Fin r → ℕ) (layout : Fin 6 → Fin r × ℕ)
+    (bounds : ∀ i, (layout i).2 ≤ width (layout i).1)
+    (coords : ∀ j, Fin (n + 1 - width j)) : Word n :=
+  fun i => translate (coords (layout i).1) ⟨(layout i).2, Nat.lt_succ_of_le (bounds i)⟩
+
+-- Reading the positions of offset zero gives the inverse. The maximal
+-- offset of each coordinate gives the bound on its possible starting values.
+private theorem countLayout {n r : ℕ} {P : Word n → Prop}
+    (width : Fin r → ℕ) (basePos topPos : Fin r → Fin 6) (layout : Fin 6 → Fin r × ℕ)
+    (atBase : ∀ j, layout (basePos j) = (j, 0))
+    (atTop : ∀ j, layout (topPos j) = (j, width j))
+    (bounds : ∀ i, (layout i).2 ≤ width (layout i).1)
+    (sound : ∀ x, P (fromLayout width layout bounds x))
+    (complete : ∀ w, P w → ∀ i,
+      (w i).val = (w (basePos (layout i).1)).val + (layout i).2) :
+    Nat.card {w : Word n // P w} = ∏ j, (n + 1 - width j) := by
+  let read (w : {w : Word n // P w}) (j : Fin r) : Fin (n + 1 - width j) :=
+    ⟨(w.1 (basePos j)).val, by
+      have h := complete w.1 w.2 (topPos j)
+      rw [atTop j] at h
+      have ht := (w.1 (topPos j)).isLt
+      dsimp at h
+      omega⟩
+  let e : {w : Word n // P w} ≃ (∀ j, Fin (n + 1 - width j)) := {
+    toFun := read
+    invFun := fun x => ⟨fromLayout width layout bounds x, sound x⟩
+    left_inv := fun w => by
+      apply Subtype.ext
+      funext i
+      exact Fin.ext (complete w.1 w.2 i).symm
+    right_inv := fun x => by
+      funext j
+      apply Fin.ext
+      simpa [read, fromLayout, atBase, translate] using
+        congrArg (fun k => (x k).val) (congrArg Prod.fst (atBase j)) }
+  simpa [Nat.card_pi] using Nat.card_congr e
+
 private theorem count01 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 1} = n * (n + 1) * (n + 1) * (n + 1) := by
-  let word : Fin n × Fin (n + 1) × Fin (n + 1) × Fin (n + 1) → Word n := fun t => tuple (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0) t.2.1 t.2.2.1 t.2.2.2
-  let e : {w : Word n // reversed w 0 1} ≃ Fin n × Fin (n + 1) × Fin (n + 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩, w.1 3, w.1 4, w.1 5)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0, 0, 0] ![0, 3, 4, 5] ![1, 3, 4, 5]
+        ![(0, 0), (0, 1), (0, 0), (1, 0), (2, 0), (3, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ, mul_assoc]
 
 private theorem count02 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 2} = n * (n + 1) * (n + 1) := by
-  let word : Fin n × Fin (n + 1) × Fin (n + 1) → Word n := fun t => tuple (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0) t.2.1 t.2.2
-  let e : {w : Word n // reversed w 0 2} ≃ Fin n × Fin (n + 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩, w.1 4, w.1 5)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0, 0] ![0, 4, 5] ![1, 4, 5]
+        ![(0, 0), (0, 1), (0, 1), (0, 0), (1, 0), (2, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ, mul_assoc]
 
 private theorem count03 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 3} = n * (n + 1) * (n + 1) := by
-  let word : Fin n × Fin (n + 1) × Fin (n + 1) → Word n := fun t => tuple (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) t.2.1 (translate (width := 1) t.1 1) (translate (width := 1) t.1 0) t.2.2
-  let e : {w : Word n // reversed w 0 3} ≃ Fin n × Fin (n + 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩, w.1 2, w.1 5)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0, 0] ![0, 2, 5] ![1, 2, 5]
+        ![(0, 0), (0, 1), (1, 0), (0, 1), (0, 0), (2, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ, mul_assoc]
 
 private theorem count04 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 4} = n * (n + 1) * (n + 1) := by
-  let word : Fin n × Fin (n + 1) × Fin (n + 1) → Word n := fun t => tuple (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) t.2.1 t.2.2 (translate (width := 1) t.1 1) (translate (width := 1) t.1 0)
-  let e : {w : Word n // reversed w 0 4} ≃ Fin n × Fin (n + 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩, w.1 2, w.1 3)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0, 0] ![0, 2, 3] ![1, 2, 3]
+        ![(0, 0), (0, 1), (1, 0), (2, 0), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ, mul_assoc]
 
 private theorem count12 (n : ℕ) :
     Nat.card {w : Word n // reversed w 1 2} = n * (n + 1) * (n + 1) * (n + 1) := by
-  let word : Fin n × Fin (n + 1) × Fin (n + 1) × Fin (n + 1) → Word n := fun t => tuple t.2.1 (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0) t.2.2.1 t.2.2.2
-  let e : {w : Word n // reversed w 1 2} ≃ Fin n × Fin (n + 1) × Fin (n + 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 1).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩, w.1 0, w.1 4, w.1 5)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0, 0, 0] ![1, 0, 4, 5] ![2, 0, 4, 5]
+        ![(1, 0), (0, 0), (0, 1), (0, 0), (2, 0), (3, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ, mul_assoc]
 
 private theorem count13 (n : ℕ) :
     Nat.card {w : Word n // reversed w 1 3} = n * (n + 1) * (n + 1) := by
-  let word : Fin n × Fin (n + 1) × Fin (n + 1) → Word n := fun t => tuple t.2.1 (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0) t.2.2
-  let e : {w : Word n // reversed w 1 3} ≃ Fin n × Fin (n + 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 1).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩, w.1 0, w.1 5)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0, 0] ![1, 0, 5] ![2, 0, 5]
+        ![(1, 0), (0, 0), (0, 1), (0, 1), (0, 0), (2, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ, mul_assoc]
 
 private theorem count14 (n : ℕ) :
     Nat.card {w : Word n // reversed w 1 4} = n * (n + 1) * (n + 1) := by
-  let word : Fin n × Fin (n + 1) × Fin (n + 1) → Word n := fun t => tuple t.2.1 (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) t.2.2 (translate (width := 1) t.1 1) (translate (width := 1) t.1 0)
-  let e : {w : Word n // reversed w 1 4} ≃ Fin n × Fin (n + 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 1).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩, w.1 0, w.1 3)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0, 0] ![1, 0, 3] ![2, 0, 3]
+        ![(1, 0), (0, 0), (0, 1), (2, 0), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ, mul_assoc]
 
 private theorem count23 (n : ℕ) :
     Nat.card {w : Word n // reversed w 2 3} = n * (n + 1) * (n + 1) * (n + 1) := by
-  let word : Fin n × Fin (n + 1) × Fin (n + 1) × Fin (n + 1) → Word n := fun t => tuple t.2.1 t.2.2.1 (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0) t.2.2.2
-  let e : {w : Word n // reversed w 2 3} ≃ Fin n × Fin (n + 1) × Fin (n + 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 2).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 3).isLt
-      omega⟩, w.1 0, w.1 1, w.1 5)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0, 0, 0] ![2, 0, 1, 5] ![3, 0, 1, 5]
+        ![(1, 0), (2, 0), (0, 0), (0, 1), (0, 0), (3, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ, mul_assoc]
 
 private theorem count24 (n : ℕ) :
     Nat.card {w : Word n // reversed w 2 4} = n * (n + 1) * (n + 1) := by
-  let word : Fin n × Fin (n + 1) × Fin (n + 1) → Word n := fun t => tuple t.2.1 t.2.2 (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0)
-  let e : {w : Word n // reversed w 2 4} ≃ Fin n × Fin (n + 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 2).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 3).isLt
-      omega⟩, w.1 0, w.1 1)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0, 0] ![2, 0, 1] ![3, 0, 1]
+        ![(1, 0), (2, 0), (0, 0), (0, 1), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ, mul_assoc]
 
 private theorem count34 (n : ℕ) :
     Nat.card {w : Word n // reversed w 3 4} = n * (n + 1) * (n + 1) * (n + 1) := by
-  let word : Fin n × Fin (n + 1) × Fin (n + 1) × Fin (n + 1) → Word n := fun t => tuple t.2.1 t.2.2.1 t.2.2.2 (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0)
-  let e : {w : Word n // reversed w 3 4} ≃ Fin n × Fin (n + 1) × Fin (n + 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 3).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 4).isLt
-      omega⟩, w.1 0, w.1 1, w.1 2)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0, 0, 0] ![3, 0, 1, 2] ![4, 0, 1, 2]
+        ![(1, 0), (2, 0), (3, 0), (0, 0), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ, mul_assoc]
 
 private theorem count0104 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 1 ∧ reversed w 0 4} = n * (n + 1) := by
-  let word : Fin n × Fin (n + 1) → Word n := fun t => tuple (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0) t.2 (translate (width := 1) t.1 1) (translate (width := 1) t.1 0)
-  let e : {w : Word n // reversed w 0 1 ∧ reversed w 0 4} ≃ Fin n × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩, w.1 3)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0] ![0, 3] ![1, 3]
+        ![(0, 0), (0, 1), (0, 0), (1, 0), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ]
 
 private theorem count0134 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 1 ∧ reversed w 3 4} = n * n := by
-  let word : Fin n × Fin n → Word n := fun t => tuple (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0) (translate (width := 1) t.2 0) (translate (width := 1) t.2 1) (translate (width := 1) t.2 0)
-  let e : {w : Word n // reversed w 0 1 ∧ reversed w 3 4} ≃ Fin n × Fin n := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩, ⟨(w.1 3).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 4).isLt
-      omega⟩)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 1] ![0, 3] ![1, 4]
+        ![(0, 0), (0, 1), (0, 0), (1, 0), (1, 1), (1, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ]
 
 private theorem count0312 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 3 ∧ reversed w 1 2} = (n - 1) * (n + 1) := by
-  let word : Fin (n - 1) × Fin (n + 1) → Word n := fun t => tuple (translate (width := 2) t.1 0) (translate (width := 2) t.1 1) (translate (width := 2) t.1 2) (translate (width := 2) t.1 1) (translate (width := 2) t.1 0) t.2
-  let e : {w : Word n // reversed w 0 3 ∧ reversed w 1 2} ≃ Fin (n - 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩, w.1 5)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![2, 0] ![0, 5] ![2, 5]
+        ![(0, 0), (0, 1), (0, 2), (0, 1), (0, 0), (1, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ]
 
 private theorem count0412 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 4 ∧ reversed w 1 2} = (n - 1) := by
-  let word : Fin (n - 1) → Word n := fun t => tuple (translate (width := 2) t 0) (translate (width := 2) t 1) (translate (width := 2) t 2) (translate (width := 2) t 1) (translate (width := 2) t 1) (translate (width := 2) t 0)
-  let e : {w : Word n // reversed w 0 4 ∧ reversed w 1 2} ≃ Fin (n - 1) := {
-    toFun := fun w => ⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![2] ![0] ![2]
+        ![(0, 0), (0, 1), (0, 2), (0, 1), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 private theorem count0413 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 4 ∧ reversed w 1 3} = (n - 1) := by
-  let word : Fin (n - 1) → Word n := fun t => tuple (translate (width := 2) t 0) (translate (width := 2) t 1) (translate (width := 2) t 2) (translate (width := 2) t 2) (translate (width := 2) t 1) (translate (width := 2) t 0)
-  let e : {w : Word n // reversed w 0 4 ∧ reversed w 1 3} ≃ Fin (n - 1) := {
-    toFun := fun w => ⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![2] ![0] ![2]
+        ![(0, 0), (0, 1), (0, 2), (0, 2), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 private theorem count0423 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 4 ∧ reversed w 2 3} = (n - 1) := by
-  let word : Fin (n - 1) → Word n := fun t => tuple (translate (width := 2) t 0) (translate (width := 2) t 1) (translate (width := 2) t 1) (translate (width := 2) t 2) (translate (width := 2) t 1) (translate (width := 2) t 0)
-  let e : {w : Word n // reversed w 0 4 ∧ reversed w 2 3} ≃ Fin (n - 1) := {
-    toFun := fun w => ⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 3).isLt
-      omega⟩
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![2] ![0] ![3]
+        ![(0, 0), (0, 1), (0, 1), (0, 2), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 private theorem count0434 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 4 ∧ reversed w 3 4} = n * (n + 1) := by
-  let word : Fin n × Fin (n + 1) → Word n := fun t => tuple (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) t.2 (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0)
-  let e : {w : Word n // reversed w 0 4 ∧ reversed w 3 4} ≃ Fin n × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩, w.1 2)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0] ![0, 2] ![1, 2]
+        ![(0, 0), (0, 1), (1, 0), (0, 0), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ]
 
 private theorem count1423 (n : ℕ) :
     Nat.card {w : Word n // reversed w 1 4 ∧ reversed w 2 3} = (n - 1) * (n + 1) := by
-  let word : Fin (n - 1) × Fin (n + 1) → Word n := fun t => tuple t.2 (translate (width := 2) t.1 0) (translate (width := 2) t.1 1) (translate (width := 2) t.1 2) (translate (width := 2) t.1 1) (translate (width := 2) t.1 0)
-  let e : {w : Word n // reversed w 1 4 ∧ reversed w 2 3} ≃ Fin (n - 1) × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 1).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 3).isLt
-      omega⟩, w.1 0)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![2, 0] ![1, 0] ![3, 0]
+        ![(1, 0), (0, 0), (0, 1), (0, 2), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ]
 
 private theorem count010323 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 1 ∧ reversed w 0 3 ∧ reversed w 2 3} = n * (n + 1) := by
-  let word : Fin n × Fin (n + 1) → Word n := fun t => tuple (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0) t.2
-  let e : {w : Word n // reversed w 0 1 ∧ reversed w 0 3 ∧ reversed w 2 3} ≃ Fin n × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩, w.1 5)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0] ![0, 5] ![1, 5]
+        ![(0, 0), (0, 1), (0, 0), (0, 1), (0, 0), (1, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ]
 
 private theorem count010424 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 1 ∧ reversed w 0 4 ∧ reversed w 2 4} = n := by
-  let word : Fin n → Word n := fun t => tuple (translate (width := 1) t 0) (translate (width := 1) t 1) (translate (width := 1) t 0) (translate (width := 1) t 1) (translate (width := 1) t 1) (translate (width := 1) t 0)
-  let e : {w : Word n // reversed w 0 1 ∧ reversed w 0 4 ∧ reversed w 2 4} ≃ Fin n := {
-    toFun := fun w => ⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1] ![0] ![1]
+        ![(0, 0), (0, 1), (0, 0), (0, 1), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 private theorem count010434 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 1 ∧ reversed w 0 4 ∧ reversed w 3 4} = n := by
-  let word : Fin n → Word n := fun t => tuple (translate (width := 1) t 0) (translate (width := 1) t 1) (translate (width := 1) t 0) (translate (width := 1) t 0) (translate (width := 1) t 1) (translate (width := 1) t 0)
-  let e : {w : Word n // reversed w 0 1 ∧ reversed w 0 4 ∧ reversed w 3 4} ≃ Fin n := {
-    toFun := fun w => ⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1] ![0] ![1]
+        ![(0, 0), (0, 1), (0, 0), (0, 0), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 private theorem count020434 (n : ℕ) :
     Nat.card {w : Word n // reversed w 0 2 ∧ reversed w 0 4 ∧ reversed w 3 4} = n := by
-  let word : Fin n → Word n := fun t => tuple (translate (width := 1) t 0) (translate (width := 1) t 1) (translate (width := 1) t 1) (translate (width := 1) t 0) (translate (width := 1) t 1) (translate (width := 1) t 0)
-  let e : {w : Word n // reversed w 0 2 ∧ reversed w 0 4 ∧ reversed w 3 4} ≃ Fin n := {
-    toFun := fun w => ⟨(w.1 0).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 1).isLt
-      omega⟩
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin] using Nat.card_congr e
+  calc
+    _ = _ := by
+      refine countLayout ![1] ![0] ![1]
+        ![(0, 0), (0, 1), (0, 1), (0, 0), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp
 
 private theorem count121434 (n : ℕ) :
     Nat.card {w : Word n // reversed w 1 2 ∧ reversed w 1 4 ∧ reversed w 3 4} = n * (n + 1) := by
-  let word : Fin n × Fin (n + 1) → Word n := fun t => tuple t.2 (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0) (translate (width := 1) t.1 1) (translate (width := 1) t.1 0)
-  let e : {w : Word n // reversed w 1 2 ∧ reversed w 1 4 ∧ reversed w 3 4} ≃ Fin n × Fin (n + 1) := {
-    toFun := fun w => (⟨(w.1 1).val, by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      have hb := (w.1 2).isLt
-      omega⟩, w.1 0)
-    invFun := fun t => ⟨word t, by simp [word, tuple, translate, reversed]⟩
-    left_inv := fun w => by
-      have h := w.2
-      simp [reversed, Fin.ext_iff] at h
-      apply Subtype.ext
-      funext j
-      fin_cases j <;> simp [word, tuple, translate, Fin.ext_iff] <;> omega
-    right_inv := fun _ => rfl }
-  simpa only [Nat.card_fin, Nat.card_prod, mul_assoc] using Nat.card_congr e
-
-open scoped BigOperators
+  calc
+    _ = _ := by
+      refine countLayout ![1, 0] ![1, 0] ![2, 0]
+        ![(1, 0), (0, 0), (0, 1), (0, 0), (0, 1), (0, 0)] (by decide) (by decide) (by decide) ?_ ?_
+      · intro x
+        simp [fromLayout, translate, reversed]
+      · intro w h i
+        simp [reversed, Fin.ext_iff] at h
+        fin_cases i <;> simp <;> zify at h ⊢ <;> omega
+    _ = _ := by simp [Fin.prod_univ_succ]
 
 private theorem sum_ind {ι : Type*} [Fintype ι] (p : ι → Prop) :
     (∑ x, ind (p x)) = (Nat.card {x // p x} : ℤ) := by

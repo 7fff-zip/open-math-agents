@@ -1,5 +1,7 @@
 import FormalConjectures.ErdosProblems.«1033»
 
+/-! A common translation argument counts both parts of the regular bipartite graph. -/
+
 private def adj {a m : ℕ} (r : ℕ) :
     Fin a ⊕ (Fin m ⊕ Fin m) → Fin a ⊕ (Fin m ⊕ Fin m) → Prop
   | .inl _, .inr _ => True
@@ -10,6 +12,7 @@ private def adj {a m : ℕ} (r : ℕ) :
 
 open SimpleGraph Finset Filter in
 open scoped Classical in
+set_option maxHeartbeats 400000 in
 theorem OMA.solution : type_of% @Erdos1033.erdos_1033.variants.erdos_laskar := by
   refine ⟨6, eventually_atTop.2 ⟨100, fun n hn => ?_⟩⟩
   let s := Real.sqrt 3
@@ -49,20 +52,12 @@ theorem OMA.solution : type_of% @Erdos1033.erdos_1033.variants.erdos_laskar := b
       rw [Nat.card_congr (Equiv.subtypeSum (p := p)), Nat.card_sum]
     rw [← card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
     change Nat.card {v // H.Adj u v} = _; rw [hsp, hsp]
+    have hcard (e : Fin m ≃ Fin m) : Nat.card {v : Fin m // (e v).1 < r} = r :=
+      (Nat.card_congr (Equiv.subtypeEquiv e fun _ => Iff.rfl)).trans hci
     rcases u with u | u | u
-    · change Nat.card {_v : Fin a // False} +
-        (Nat.card {_v : Fin m // True} + Nat.card {_v : Fin m // True}) = 2 * m
-      simp [two_mul]
-    · change Nat.card {_v : Fin a // True} +
-        (Nat.card {_v : Fin m // False} + Nat.card {v : Fin m // (v - u).1 < r}) = a + r
-      have h1 : Nat.card {v : Fin m // (v - u).1 < r} = r :=
-        (Nat.card_congr (Equiv.subtypeEquiv (Equiv.subRight u) fun _ => Iff.rfl)).trans hci
-      rw [h1]; simp
-    · change Nat.card {_v : Fin a // True} +
-        (Nat.card {v : Fin m // (u - v).1 < r} + Nat.card {_v : Fin m // False}) = a + r
-      have h1 : Nat.card {v : Fin m // (u - v).1 < r} = r :=
-        (Nat.card_congr (Equiv.subtypeEquiv (Equiv.subLeft u) fun _ => Iff.rfl)).trans hci
-      rw [h1]; simp
+    · simp [H, adj, two_mul]
+    · simpa [H, adj] using congrArg (a + ·) (hcard (Equiv.subRight u))
+    · simpa [H, adj] using congrArg (a + ·) (hcard (Equiv.subLeft u))
   let e : Fin a ⊕ (Fin m ⊕ Fin m) ≃ Fin n :=
     (Fintype.equivFin _).trans (finCongr (by simp [ha, two_mul]))
   obtain ⟨G, hG⟩ : ∃ G : SimpleGraph (Fin n), H.comap e.symm = G := ⟨_, rfl⟩

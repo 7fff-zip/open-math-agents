@@ -1,34 +1,13 @@
 import OMAStatements.S_mse_1414857
-import Mathlib
 
-namespace OMA.Mse1414857
-
-open OMA.S_mse_1414857
-
-/-- If the fractional part of `x` is `1/3` or `2/3`, then `3 * x` is an integer. -/
-lemma fract_three_mul (x : ℝ) (h : Int.fract x = 1 / 3 ∨ Int.fract x = 2 / 3) :
-    Int.fract (3 * x) = 0 := by
-  have hx : x = (⌊x⌋ : ℝ) + Int.fract x := (Int.floor_add_fract x).symm
-  rcases h with h | h
-  · have e : 3 * x = ((3 * ⌊x⌋ + 1 : ℤ) : ℝ) := by
-      push_cast; rw [h] at hx; linarith
-    rw [e]; exact Int.fract_intCast _
-  · have e : 3 * x = ((3 * ⌊x⌋ + 2 : ℤ) : ℝ) := by
-      push_cast; rw [h] at hx; linarith
-    rw [e]; exact Int.fract_intCast _
-
-end OMA.Mse1414857
-
+-- With s the fractional part of 1 * t - 2 * t, the first distance forces s = 1/3 or s = 2/3.
+-- Then 1 * t - 4 * t = 3 * (1 * t - 2 * t) is an integer, so the third distance is 0, not 1/3.
 theorem OMA.solution : type_of% @OMA.S_mse_1414857.main := by
-  rintro ⟨t, h12, -, h14⟩
-  unfold OMA.S_mse_1414857.circDist at h12 h14
-  have e1 : (1 * t - 2 * t : ℝ) = -t := by ring
-  have e2 : (1 * t - 4 * t : ℝ) = 3 * (-t) := by ring
-  rw [e1] at h12
-  rw [e2] at h14
-  have hf : Int.fract (-t) = 1 / 3 ∨ Int.fract (-t) = 2 / 3 := by
-    rcases min_choice (Int.fract (-t)) (1 - Int.fract (-t)) with h | h
-    · left; rw [h] at h12; exact h12
-    · right; rw [h] at h12; linarith
-  rw [OMA.Mse1414857.fract_three_mul (-t) hf] at h14
-  norm_num at h14
+  rintro ⟨t, h, -, h'⟩
+  simp only [OMA.S_mse_1414857.circDist] at h h'
+  have := Int.floor_add_fract (1 * t - 2 * t)
+  have k : ∀ z : ℤ, 1 * t - 4 * t = z → False := fun z hz => by
+    rw [hz, Int.fract_intCast] at h'; norm_num at h'
+  rcases min_choice (Int.fract (1 * t - 2 * t)) (1 - Int.fract (1 * t - 2 * t)) with e | e <;> rw [e] at h
+  · exact k (3 * ⌊1 * t - 2 * t⌋ + 1) (by push_cast; linarith)
+  · exact k (3 * ⌊1 * t - 2 * t⌋ + 2) (by push_cast; linarith)

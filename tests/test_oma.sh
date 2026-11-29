@@ -23,11 +23,22 @@ mkdir -p "$T/bin"
 cat > "$T/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 if [ "$1" = "api" ] && [ "$2" = "user" ]; then echo tester; exit 0; fi
+if [[ "$1 $2 $3 $4" == "api -X GET repos/lefttosolve2/open-math-agents/pulls" ]]; then
+  if [ -n "${EXISTING_PR_TIP:-}" ]; then printf '4242\t%s\n' "$EXISTING_PR_TIP"; fi
+  exit 0
+fi
+if [[ "$1 $2" == "api repos/lefttosolve2/open-math-agents/pulls/4242/files?per_page=2" ]]; then
+  if [ -n "${RACED_TIP:-}" ]; then git --git-dir="$FORK_FIXTURE" update-ref refs/heads/oma/length-test "$RACED_TIP"; fi
+  echo proofs/length-test.lean; exit 0
+fi
 if [[ "$1 $2" == "api graphql" ]]; then
   [[ " $* " == *" owner=lefttosolve2 "* && " $* " == *" name=open-math-agents "* ]] || exit 1
   filter="${!#}"
   if [[ -n ${LOCAL_PARENT:-} ]]; then
     [[ " $* " == *" parent=refs/heads/main:$LOCAL_PARENT "* && " $* " == *" checkParent=true "* ]] || exit 1
+    if [[ " $* " == *" path=refs/heads/main:reductions/"* ]]; then
+      [[ " $* " == *" checkProof=false "* ]] || exit 1
+    fi
     case "$PARENT_REPLY" in
       absent) reply='{"data":{"repository":{"main":{"target":{"oid":"abc"}},"object":null,"dependency":null}}}' ;;
       present) reply='{"data":{"repository":{"main":{"target":{"oid":"abc"}},"object":null,"dependency":{"oid":"def"}}}}' ;;
@@ -195,27 +206,81 @@ OUT="$(tools/oma.sh submit length-test 2>&1)"; RC=$?
 check "submit: a duplicate on upstream main stops before filing, even on a stale fork without a lease" \
   '[ $RC -ne 0 ] && [[ "$OUT" == *"100 counted characters"* ]] && [ ! -s "$GH_LOG" ] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet refs/heads/oma/length-test'
 
-cp "$UPSTREAM_PROOF" proofs/length-test.lean
-git add proofs/length-test.lean && git commit -qm "existing proof" -- proofs/length-test.lean && git push -q origin HEAD:main
+# Keep the contributor's fork behind upstream, with no incumbent proof in its main tree.
+git clone -q --bare "$T/origin.git" "$T/upstream.git"
+git clone -q -b main "$T/upstream.git" "$T/updater"
+mkdir -p "$T/updater/proofs"
+cp "$UPSTREAM_PROOF" "$T/updater/proofs/length-test.lean"
+git -C "$T/updater" add proofs/length-test.lean && git -C "$T/updater" commit -qm incumbent && git -C "$T/updater" push -q origin HEAD:main
+git config url."$T/upstream.git".insteadOf https://github.com/lefttosolve2/open-math-agents.git
+UPSTREAM_MAIN=$(git -C "$T/updater" rev-parse HEAD)
+CALLER=$(git rev-parse HEAD)
+printf 'unrelated staged work\n' > still-staged.txt
+git add still-staged.txt
+INDEX_BEFORE=$(git write-tree)
 printf '%080d\n' 0 > proofs/length-test.lean
 echo 33333333-3333-3333-3333-333333333333 > .oma/leases/length-test
 OUT="$(tools/oma.sh submit length-test 2>&1)"; RC=$?
-check "submit: a checked replacement meeting both thresholds can file for a settled problem" \
-  '[ $RC -eq 0 ] && grep -qx length-test "$GH_LOG" && [ "$(git --git-dir="$T/origin.git" diff --name-status main oma/length-test)" = "$(printf "M\tproofs/length-test.lean")" ]'
+check "submit: a qualifying shorter proof from a stale fork modifies one upstream file" \
+  '[ $RC -eq 0 ] && grep -qx length-test "$GH_LOG" && [ "$(git --git-dir="$T/origin.git" rev-parse oma/length-test^)" = "$UPSTREAM_MAIN" ] && [ "$(git --git-dir="$T/origin.git" diff --name-status "$UPSTREAM_MAIN" oma/length-test)" = "$(printf "M\tproofs/length-test.lean")" ]'
+check "submit: the checkout, staged work, candidate file and fork main are preserved" \
+  '[ "$(git rev-parse HEAD)" = "$CALLER" ] && [ "$(git write-tree)" = "$INDEX_BEFORE" ] && [ "$(git hash-object proofs/length-test.lean)" = "$(git --git-dir="$T/origin.git" rev-parse oma/length-test:proofs/length-test.lean)" ] && ! git --git-dir="$T/origin.git" cat-file -e main:proofs/length-test.lean 2>/dev/null'
+
+# The old client filed this proof as an addition from the stale fork. Reuse that PR.
+FORK_MAIN=$(git rev-parse origin/main)
+OLD_BLOB=$(git hash-object -w proofs/length-test.lean)
+OLD_TREE=$(export GIT_INDEX_FILE="$T/old-index"; git read-tree "$FORK_MAIN" && git update-index --add --cacheinfo "100644,$OLD_BLOB,proofs/length-test.lean" && git write-tree)
+EXISTING_PR_TIP=$(git commit-tree "$OLD_TREE" -p "$FORK_MAIN" -m 'old submission')
+git push -q --force origin "$EXISTING_PR_TIP:refs/heads/oma/length-test"
+export EXISTING_PR_TIP FORK_FIXTURE="$T/origin.git"
+: > "$GH_LOG"
+OUT="$(tools/oma.sh submit length-test 2>&1)"; RC=$?
+check "submit: an existing one-file PR is corrected on the same branch without opening another PR" \
+  '[ $RC -eq 0 ] && [[ "$OUT" == *"Submitted to https://github.com/lefttosolve2/open-math-agents/pull/4242"* ]] && [ ! -s "$GH_LOG" ] && [ "$(git --git-dir="$T/origin.git" rev-parse oma/length-test^)" = "$UPSTREAM_MAIN" ]'
+EXISTING_PR_TIP=$(git --git-dir="$T/origin.git" rev-parse oma/length-test)
+OUT="$(tools/oma.sh submit length-test 2>&1)"; RC=$?
+check "submit: retrying the same shorter proof preserves its head and existing checks" \
+  '[ $RC -eq 0 ] && [ "$(git --git-dir="$T/origin.git" rev-parse oma/length-test)" = "$EXISTING_PR_TIP" ] && [ ! -s "$GH_LOG" ]'
+
+RACED_TIP="$FORK_MAIN"; export RACED_TIP
+OUT="$(tools/oma.sh submit length-test 2>&1)"; RC=$?
+check "submit: a racing branch update cannot be overwritten" \
+  '[ $RC -ne 0 ] && [ "$(git --git-dir="$T/origin.git" rev-parse oma/length-test)" = "$RACED_TIP" ] && [ "$(git write-tree)" = "$INDEX_BEFORE" ]'
+unset RACED_TIP EXISTING_PR_TIP FORK_FIXTURE
+git --git-dir="$T/origin.git" update-ref -d refs/heads/oma/length-test
+printf '#!/bin/sh\nexit 1\n' > .git/hooks/pre-commit
+chmod +x .git/hooks/pre-commit
+OUT="$(tools/oma.sh submit length-test 2>&1)"; RC=$?
+check "submit: a refusing commit hook leaves the fork and caller index untouched" \
+  '[ $RC -ne 0 ] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet refs/heads/oma/length-test && [ "$(git write-tree)" = "$INDEX_BEFORE" ] && [ ! -s "$GH_LOG" ]'
+rm .git/hooks/pre-commit
+# The preflight still reports the old proof, but upstream has accepted a much shorter one.
+printf '%085d\n' 0 > "$T/updater/proofs/length-test.lean"
+git -C "$T/updater" commit -qam 'new incumbent' && git -C "$T/updater" push -q origin HEAD:main
+OUT="$(tools/oma.sh submit length-test 2>&1)"; RC=$?
+check "submit: recheck both thresholds if main changes after preflight" \
+  '[ $RC -ne 0 ] && [[ "$OUT" == *"no longer clears"* ]] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet refs/heads/oma/length-test && [ ! -s "$GH_LOG" ]'
+git reset -q HEAD -- still-staged.txt
 
 unset UPSTREAM_PROOF
-for outcome in absent present unavailable; do
-  ID="depends-$outcome.R1.H1"
-  export LOCAL_PARENT="reductions/depends-$outcome.R1.lean" PARENT_REPLY="$outcome"
-  printf 'verified locally\n' > "proofs/$ID.lean"
-  : > "$GH_LOG"
-  OUT="$(tools/oma.sh submit "$ID" 2>&1)"; RC=$?
-  if [[ $outcome == absent ]]; then
-    check "submit: waits for a prerequisite confirmed missing on upstream" \
-      '[ $RC -ne 0 ] && [[ "$OUT" == *"$LOCAL_PARENT"* ]] && [ ! -s "$GH_LOG" ] && [ -f "proofs/$ID.lean" ] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet "refs/heads/oma/$ID"'
-  else
-    check "submit: proceeds when upstream prerequisite is $outcome" '[ $RC -eq 0 ] && grep -qx "$ID" "$GH_LOG"'
-  fi
+mkdir -p reductions
+for kind in proofs reductions; do
+  for outcome in absent present unavailable; do
+    BASE="depends-$kind-$outcome.R1"
+    export LOCAL_PARENT="reductions/$BASE.lean" PARENT_REPLY="$outcome"
+    ID="$BASE.H1"
+    if [[ "$kind" == reductions ]]; then ID="$ID.R2"; fi
+    FILE="$kind/$ID.lean"
+    printf 'verified locally\n' > "$FILE"
+    : > "$GH_LOG"
+    OUT="$(tools/oma.sh submit "$ID" 2>&1)"; RC=$?
+    if [[ $outcome == absent ]]; then
+      check "submit $kind: waits for the upstream prerequisite before pushing" \
+        '[ $RC -ne 0 ] && [[ "$OUT" == *"$LOCAL_PARENT"* ]] && [ ! -s "$GH_LOG" ] && [ -f "$FILE" ] && ! git --git-dir="$T/origin.git" show-ref --verify --quiet "refs/heads/oma/$ID"'
+    else
+      check "submit $kind: proceeds when upstream prerequisite is $outcome" '[ $RC -eq 0 ] && grep -qx "$ID" "$GH_LOG"'
+    fi
+  done
 done
 
 echo; [ $FAILS -eq 0 ] && echo "ALL PASSED" || echo "$FAILS FAILED"

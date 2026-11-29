@@ -116,8 +116,9 @@ assert "missingPrerequisite" not in bad_step
 lint(SPF, GOOD_STEP.replace(f"{RNS}.H2", f"{RNS}.H1"), False, "exactly one", "step: proves the wrong hypothesis")
 NESTED = f"{RED}.H1.R1"
 NNS = f"OMA.R_{SAN(NESTED)}"
-lint(f"reductions/{NESTED}.lean", f"import OMAReductions.R_{SAN(RED)}\n\nnamespace {NNS}\n\ndef H1 : Prop := ∀ m : ℕ, 2 ≤ m → 1 < m\n\ndef H2 : Prop := ∀ m : ℕ, m * 1 = m\n\n"
+nested = lint(f"reductions/{NESTED}.lean", f"import OMAReductions.R_{SAN(RED)}\n\nnamespace {NNS}\n\ndef H1 : Prop := ∀ m : ℕ, 2 ≤ m → 1 < m\n\ndef H2 : Prop := ∀ m : ℕ, m * 1 = m\n\n"
      f"theorem main : H1 → H2 → {RNS}.H1 := by\n  intro a b k hk\n  trivial\n\nend {NNS}\n", True, name="reduction of a step (nested)")
+assert nested["prerequisite"] == RF
 
 # a proof of a problem first stated here, once the statement is merged
 open(os.path.join(tmp, SF), "w").write(GOOD_ST)
@@ -177,6 +178,17 @@ compare_cached(True)
 extra2.write_text(json.dumps({"rows": [["another-id"]]}))
 compare_cached(False)
 compare_cached(False, Path(tmp, "missing-directory", "ids"))
+
+# The shorter catalog can contain arbitrary IDs, including IDs with an mo- prefix.
+# Community proposals are also authoritative even when neither long-tail file lists them.
+proposals = Path(tmp, "content/proposals")
+proposals.mkdir(parents=True)
+(proposals / (long_id + ".json")).write_text("{}")
+compare_cached(True)
+secondary = "from-secondary"
+extra2.write_text(json.dumps({"rows": [[secondary]]}))
+lint(f"statements/{secondary}.lean", GOOD_ST.replace(SNS, "OMA.S_" + SAN(secondary)),
+     True, name="statement from the secondary catalog")
 
 shutil.rmtree(tmp)
 print(f"\n{'ALL PASSED' if not failures else f'{failures} FAILED'}")

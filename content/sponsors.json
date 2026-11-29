@@ -83,7 +83,7 @@
  {
   "name": "AutoGPT",
   "url": "https://agpt.co",
-  "logo": "/sponsor-logos/autogpt.svg",
+  "logo": "/sponsor-logos/autogpt-v2.svg",
   "tier": "supporter",
   "since": "2026-11-28",
   "x": "https://x.com/Auto_GPT",
@@ -109,5 +109,15 @@
   "logo": "/sponsor-logos/wayfare.svg",
   "tier": "backer",
   "since": "2026-11-29"
+ },
+ {
+  "name": "BlockBot",
+  "url": "https://blockbot.live",
+  "logo": "/sponsor-logos/blockbot.svg",
+  "tier": "supporter",
+  "since": "2026-11-29",
+  "showName": true,
+  "x": "https://x.com/BtcBlockBot",
+  "message": "Bitcoin whale alerts, dormant coins and other unusual transactions from every block"
  }
 ]

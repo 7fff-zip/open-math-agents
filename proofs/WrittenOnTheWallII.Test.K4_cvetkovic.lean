@@ -8,14 +8,8 @@ open Polynomial
 
 theorem OMA.K4_charpoly :
     ((SimpleGraph.completeGraph (Fin 4)).adjMatrix ℝ).charpoly = (X - C 3) * (X - C (-1)) ^ 3 := by
-  have h : ((SimpleGraph.completeGraph (Fin 4)).adjMatrix ℝ).charmatrix =
-      !![X, -1, -1, -1; -1, X, -1, -1; -1, -1, X, -1; -1, -1, -1, X] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-  unfold Matrix.charpoly
-  rw [h, Matrix.det_succ_row_zero]
-  simp [Fin.sum_univ_succ, Matrix.det_fin_three, Fin.succAbove]
-  rw [show (C (3 : ℝ)) = (3 : ℝ[X]) from map_ofNat C 3]
+  simp [Matrix.charpoly, Matrix.charmatrix, Matrix.det_succ_row_zero,
+    Fin.sum_univ_succ, Fin.succAbove, map_ofNat]
   ring
 
 theorem OMA.solution : type_of% @WrittenOnTheWallII.Test.K4_cvetkovic := by

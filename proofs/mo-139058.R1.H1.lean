@@ -52,57 +52,29 @@ theorem f_eq {p q a b : ℕ} (ha : a.Prime) (hb : b.Prime) (hab : a < b)
   by_contra h
   exact h2 y hy.2.2 (by omega) hy.1 hy.2.1
 
-theorem f_one {p q : ℕ} (h : (q : ℤ) - p = 1) : f (p, q) = (2, 3) := by
-  apply f_eq (by norm_num) (by norm_num) (by norm_num)
-  · rw [mem_A, h]; exact one_dvd _
-  · rw [mem_A, h]; exact one_dvd _
-  · intro y hy hyp
-    interval_cases y <;> norm_num at hyp
-  · intro y h1 h2
-    omega
+theorem f_eq' {p q a b d r : ℕ} (h : (q : ℤ) - p = d) (hr : p % d = r) (ha : a.Prime)
+    (hb : b.Prime) (hab : a < b) (hc : (d : ℤ) ∣ 1 - a * r ∧ (d : ℤ) ∣ 1 - b * r ∧
+      ∀ y < b, y ≠ a → y.Prime → ¬ (d : ℤ) ∣ 1 - y * r) : f (p, q) = (a, b) := by
+  have e : ∀ s : ℤ, s ∈ A p q ↔ (d : ℤ) ∣ 1 - s * r := fun s => by
+    rw [mem_A, h]
+    exact dvd_iff_dvd_of_dvd_sub ⟨-s * (p / d : ℕ), by rw [← hr, Int.natCast_mod]; push_cast; rw [Int.emod_def]; ring⟩
+  refine f_eq ha hb hab ((e _).2 hc.1) ((e _).2 hc.2.1) (fun y hy hp => ?_) (fun y h1 h2 hp => ?_) <;>
+    rw [e] <;> exact hc.2.2 y (by omega) (by omega) hp
 
-theorem f_two {p q : ℕ} (h : (q : ℤ) - p = 2) (hp : p % 2 = 1) : f (p, q) = (3, 5) := by
-  apply f_eq (by norm_num) (by norm_num) (by norm_num)
-  · rw [mem_A, h]; push_cast; omega
-  · rw [mem_A, h]; push_cast; omega
-  · intro y hy hyp hm
-    rw [mem_A, h] at hm
-    interval_cases y <;> first | (push_cast at hm; omega) | norm_num at hyp
-  · intro y h1 h2 hyp hm
-    interval_cases y; norm_num at hyp
+theorem f_one {p q : ℕ} (h : (q : ℤ) - p = 1) : f (p, q) = (2, 3) :=
+  f_eq' h (Nat.mod_one p) Nat.prime_two Nat.prime_three (by norm_num) (by decide)
 
-theorem f_four_one {p q : ℕ} (h : (q : ℤ) - p = 4) (hp : p % 4 = 1) : f (p, q) = (5, 13) := by
-  apply f_eq (by norm_num) (by norm_num) (by norm_num)
-  · rw [mem_A, h]; push_cast; omega
-  · rw [mem_A, h]; push_cast; omega
-  · intro y hy hyp hm
-    rw [mem_A, h] at hm
-    interval_cases y <;> first | (push_cast at hm; omega) | norm_num at hyp
-  · intro y h1 h2 hyp hm
-    rw [mem_A, h] at hm
-    interval_cases y <;> first | (push_cast at hm; omega) | norm_num at hyp
+theorem f_two {p q : ℕ} (h : (q : ℤ) - p = 2) (hp : p % 2 = 1) : f (p, q) = (3, 5) :=
+  f_eq' h hp Nat.prime_three Nat.prime_five (by norm_num) (by decide)
 
-theorem f_four_three {p q : ℕ} (h : (q : ℤ) - p = 4) (hp : p % 4 = 3) : f (p, q) = (3, 7) := by
-  apply f_eq (by norm_num) (by norm_num) (by norm_num)
-  · rw [mem_A, h]; push_cast; omega
-  · rw [mem_A, h]; push_cast; omega
-  · intro y hy hyp hm
-    rw [mem_A, h] at hm
-    interval_cases y <;> (push_cast at hm; omega)
-  · intro y h1 h2 hyp hm
-    rw [mem_A, h] at hm
-    interval_cases y <;> (push_cast at hm; omega)
+theorem f_four_one {p q : ℕ} (h : (q : ℤ) - p = 4) (hp : p % 4 = 1) : f (p, q) = (5, 13) :=
+  f_eq' h hp Nat.prime_five (by norm_num) (by norm_num) (by decide)
 
-theorem f_eight {p q : ℕ} (h : (q : ℤ) - p = 8) (hp : p % 8 = 5) : f (p, q) = (5, 13) := by
-  apply f_eq (by norm_num) (by norm_num) (by norm_num)
-  · rw [mem_A, h]; push_cast; omega
-  · rw [mem_A, h]; push_cast; omega
-  · intro y hy hyp hm
-    rw [mem_A, h] at hm
-    interval_cases y <;> (push_cast at hm; omega)
-  · intro y h1 h2 hyp hm
-    rw [mem_A, h] at hm
-    interval_cases y <;> (push_cast at hm; omega)
+theorem f_four_three {p q : ℕ} (h : (q : ℤ) - p = 4) (hp : p % 4 = 3) : f (p, q) = (3, 7) :=
+  f_eq' h hp Nat.prime_three (by norm_num) (by norm_num) (by decide)
+
+theorem f_eight {p q : ℕ} (h : (q : ℤ) - p = 8) (hp : p % 8 = 5) : f (p, q) = (5, 13) :=
+  f_eq' h hp Nat.prime_five (by norm_num) (by norm_num) (by decide)
 
 /-- For `p < q` at distance `1`, `2` or `4`, the first image is a fixed point. -/
 theorem key (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (h : q = p + 1 ∨ q = p + 2 ∨ q = p + 4) :
@@ -129,10 +101,6 @@ theorem OMA.solution : OMA.R_mo_139058_R1.H1 := by
   intro p q hp hq h
   refine ⟨1, 2, by norm_num, ?_⟩
   change OMA.S_mo_139058.f (p, q) = OMA.S_mo_139058.f (OMA.S_mo_139058.f (p, q))
-  rcases h with h | h | h | h | h | h
-  · exact key p q hp hq (Or.inl h)
-  · exact key p q hp hq (Or.inr (Or.inl h))
-  · exact key p q hp hq (Or.inr (Or.inr h))
-  · rw [f_comm p q]; exact key q p hq hp (Or.inl h)
-  · rw [f_comm p q]; exact key q p hq hp (Or.inr (Or.inl h))
-  · rw [f_comm p q]; exact key q p hq hp (Or.inr (Or.inr h))
+  rcases lt_or_gt_of_ne (show p ≠ q by omega) with h' | h'
+  · exact key p q hp hq (by omega)
+  · rw [f_comm p q]; exact key q p hq hp (by omega)

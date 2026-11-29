@@ -34,14 +34,10 @@ import FormalConjectures.ErdosProblems.«338»
 -- derived here from the multiplicative ones by transfer through Multiplicative (section after
 -- module Kneser, new), compatibility lemmas for the pinned Lean 4.33.1 Mathlib at the top.
 
-theorem ite_eq_left {α : Sort*} {c : Prop} [Decidable c] {a b : α} (h : c) : ite c a b = a := if_pos h
-theorem ite_eq_right {α : Sort*} {c : Prop} [Decidable c] {a b : α} (h : ¬c) : ite c a b = b := if_neg h
 theorem dite_eq_left {α : Sort*} {c : Prop} [Decidable c] {a : c → α} {b : ¬c → α} (h : c) :
     dite c a b = a h := dif_pos h
 theorem List.Sublist.prod_le_prod {l₁ l₂ : List ℕ} (h : l₁.Sublist l₂) (h₁ : ∀ a ∈ l₂, 1 ≤ a) :
     l₁.prod ≤ l₂.prod := h.prod_le_prod' h₁
-theorem Finset.prod_le_prod₀ {ι : Type*} {s : Finset ι} {f g : ι → ℝ} (h0 : ∀ i ∈ s, 0 ≤ f i)
-    (h1 : ∀ i ∈ s, f i ≤ g i) : ∏ i ∈ s, f i ≤ ∏ i ∈ s, g i := Finset.prod_le_prod h0 h1
 -- module MiscYD.AddCombi.Kneser.MulStab
 section
 section
@@ -59,7 +55,6 @@ lemma mem_mulStab (hs : s.Nonempty) : a ∈ s.mulStab ↔ a • s = s := by
   rw [mulStab, mem_filter, mem_div, and_iff_right_of_imp]
   obtain ⟨b, hb⟩ := hs
   exact fun h ↦ ⟨_, by rw [← h]; exact smul_mem_smul_finset hb, _, hb, mul_div_cancel_right _ _⟩
-lemma mulStab_subset_div : s.mulStab ⊆ s / s := filter_subset _ _
 lemma mulStab_subset_div_right (ha : a ∈ s) : s.mulStab ⊆ s / {a} := by
   refine fun b hb ↦ mem_div.2 ⟨_, ?_, _, mem_singleton_self _, mul_div_cancel_right _ _⟩
   rw [mem_mulStab ⟨a, ha⟩] at hb
@@ -114,10 +109,6 @@ lemma mulStab_mul (s : Finset α) : s.mulStab * s = s := by
 lemma mul_subset_right_iff (ht : t.Nonempty) : s * t ⊆ t ↔ s ⊆ t.mulStab := by
   simp_rw [← smul_eq_mul, ← biUnion_smul_finset, biUnion_subset,
     ← mem_mulStab_iff_smul_finset_subset ht, subset_iff]
-lemma mul_subset_right : s ⊆ t.mulStab → s * t ⊆ t := by
-  obtain rfl | ht := t.eq_empty_or_nonempty
-  · simp
-  · exact (mul_subset_right_iff ht).2
 lemma smul_mulStab (ha : a ∈ s.mulStab) : a • s.mulStab = s.mulStab := by
   obtain rfl | hs := s.eq_empty_or_nonempty
   · simp
@@ -140,10 +131,6 @@ lemma inter_mulStab_subset_mulStab_union : s.mulStab ∩ t.mulStab ⊆ (s ∪ t)
     (mem_mulStab ht).mp (mem_of_mem_inter_right hx)]
 end Group
 variable [CommGroup α] [DecidableEq α] {s t : Finset α} {a : α}
-lemma mulStab_subset_div_left (ha : a ∈ s) : s.mulStab ⊆ {a} / s := by
-  refine fun b hb ↦ mem_div.2 ⟨_, mem_singleton_self _, _, ?_, div_div_cancel _ _⟩
-  rw [mem_mulStab ⟨a, ha⟩] at hb
-  rwa [← hb, ← inv_smul_mem_iff, smul_eq_mul, inv_mul_eq_div] at ha
 lemma subset_mulStab_mul_right (hs : s.Nonempty) : t.mulStab ⊆ (s * t).mulStab := by
   rw [mul_comm]; exact subset_mulStab_mul_left hs
 @[simp]
@@ -156,7 +143,6 @@ lemma smul_finset_mulStab_subset (ha : a ∈ s) : a • s.mulStab ⊆ s :=
   (smul_finset_subset_smul ha).trans s.mul_mulStab.subset
 lemma mul_subset_left_iff (hs : s.Nonempty) : s * t ⊆ s ↔ t ⊆ s.mulStab := by
   rw [mul_comm, mul_subset_right_iff hs]
-lemma mul_subset_left : t ⊆ s.mulStab → s * t ⊆ s := by rw [mul_comm]; exact mul_subset_right
 @[simp]
 lemma mulStab_idem (s : Finset α) : s.mulStab.mulStab = s.mulStab := by
   obtain rfl | hs := s.eq_empty_or_nonempty
@@ -201,12 +187,6 @@ lemma disjoint_smul_finset_mulStab_mul_mulStab :
 lemma card_mulStab_dvd_card_mul_mulStab (s t : Finset α) : #t.mulStab ∣ #(s * t.mulStab) :=
   card_dvd_card_smul_right <|
     t.pairwiseDisjoint_smul_finset_mulStab.subset <| Set.image_subset_range _ _
-lemma card_mulStab_dvd_card (s : Finset α) : #s.mulStab ∣ #s := by
-  simpa only [mul_mulStab] using s.card_mulStab_dvd_card_mul_mulStab s
-lemma card_mulStab_le_card : #s.mulStab ≤ #s := by
-  obtain rfl | hs := s.eq_empty_or_nonempty
-  · rfl
-  · exact Nat.le_of_dvd hs.card_pos s.card_mulStab_dvd_card
 private def fintypeStabilizerOfMulStab (hs : s.Nonempty) : Fintype (stabilizer α s) where
   elems := s.mulStab.attach.map
     ⟨Subtype.map id fun _ ↦ (mem_mulStab hs).1, Subtype.map_injective _ injective_id⟩
@@ -289,58 +269,6 @@ lemma card_mulStab_mul_card_image_coe (s t : Finset α) :
     congr
   simp only [h1, h3, Fintype.card_coe] at temp
   rw [temp]
-lemma subgroup_mul_card_eq_mul_of_mul_stab_subset (s : Subgroup α) [DecidablePred (· ∈ s)]
-    (t : Finset α) (hst : (s : Set α) ⊆ t.mulStab) : Nat.card s * #((Finset.image ((↑) : α → α ⧸ s) t)) = #t := by
-  suffices h : (t : Set α) * s = t by
-    simpa [h, eq_comm] using s.card_mul_eq_card_subgroup_mul_card_quotient  t
-  apply Set.Subset.antisymm (Set.Subset.trans (Set.mul_subset_mul_left hst) _)
-  · intro x
-    rw [Set.mem_mul]
-    aesop
-  · rw [← coe_mul, mul_mulStab]
-lemma mulStab_quotient_commute_subgroup (s : Subgroup α) [DecidablePred (· ∈ s)] (t : Finset α)
-    (hst : (s : Set α) ⊆ t.mulStab) : ((Finset.image ((↑) : α → α ⧸ s) t.mulStab)) = ((Finset.image ((↑) : α → α ⧸ s) t)).mulStab := by
-  obtain rfl | ht := t.eq_empty_or_nonempty
-  · simp
-  have hti : (image (QuotientGroup.mk (s := s)) t).Nonempty := by aesop
-  ext x;
-  simp only [mem_image, mem_mulStab hti]
-  constructor
-  · rintro ⟨a, hax⟩
-    rw [← hax.2]
-    ext z
-    simp only [mem_smul_finset, mem_image, smul_eq_mul, exists_exists_and_eq_and]
-    constructor
-    · rintro ⟨b, hbt, hbaz⟩
-      use (b * a)
-      rw [← mul_mulStab t]
-      refine ⟨mul_mem_mul hbt hax.1, ?_⟩
-      rw [← hbaz, QuotientGroup.mk_mul, mul_comm]
-    · rintro ⟨b, hbt, hbz⟩
-      rw [← hbz, ← mul_mulStab t, mul_comm]
-      use a⁻¹ * b
-      refine ⟨mul_mem_mul ?_ hbt, by simp⟩
-      rw [← mem_coe, coe_mulStab ht]
-      aesop
-  · intro hx
-    have : s ≤ stabilizer α t := by aesop
-    obtain ⟨y, hyx⟩ := Quotient.exists_rep x
-    refine ⟨y, (mem_mulStab_iff_subset_smul_finset ht).mpr ?_, by simpa⟩
-    intros z hzt
-    replace hx : image QuotientGroup.mk (y • t) = image (QuotientGroup.mk (s := s)) t := by
-      rw [← hx, ← hyx]
-      exact image_smul_comm QuotientGroup.mk y t (congrFun rfl)
-    have hyz : QuotientGroup.mk z ∈ image (QuotientGroup.mk (s := s)) (y • t) := by aesop
-    simp only [mem_image] at hyz
-    obtain ⟨a, ha, hayz⟩ := hyz
-    obtain ⟨b, hbt, haby⟩ := mem_smul_finset.mp ha
-    subst a
-    rw [QuotientGroup.eq, smul_eq_mul] at hayz
-    replace : ∃ c ∈ mulStab t, (y • b)⁻¹ * z = c := by aesop
-    obtain ⟨c, hct, hcbyz⟩ := this
-    rw [inv_mul_eq_iff_eq_mul] at hcbyz
-    rw [hcbyz, smul_mul_assoc, mul_comm, ← smul_eq_mul]
-    exact smul_mem_smul_finset ((mem_mulStab' ht).mp hct hbt)
 end Finset
 end
 end
@@ -799,12 +727,6 @@ theorem mul_kneser :
   have aux4₂ : #H ≤ #T + (#s₂ + #t₁) := by
     grw [← card_smul_finset b H, card_le_card_sdiff_add_card, card_union_le]
   linarith [aux2₁, aux2₂, aux3₁, aux3₂, aux4₁, aux4₂]
-lemma mul_strict_kneser (h : #(s * (s * t).mulStab) + #(t * (s * t).mulStab) <
-      #(s * t) + #(s * t).mulStab) :
-    #(s * (s * t).mulStab) + #(t * (s * t).mulStab) ≤ #(s * t) :=
-  Nat.le_of_lt_add_of_dvd h
-      ((card_mulStab_dvd_card_mul_mulStab _ _).add <| card_mulStab_dvd_card_mul_mulStab _ _) <|
-    card_mulStab_dvd_card _
 end Finset
 end
 end
@@ -1282,159 +1204,6 @@ theorem cover {γ : ℝ} (hγ : 0 < γ) : ∃ K : ℕ, (2 / γ : ℝ) < K ∧ �
     nlinarith
 end Erdos338Proof
 open Finset
-namespace Erdos338Proof
-theorem usl {γ : ℝ} (hγ : 0 < γ) : ∃ K : ℕ, ∀ M : Set ℕ, (∃ N, ∀ b ≥ N, γ * b ≤ cnt M b) →
-    ∃ d b₀ N', 1 ≤ d ∧ d ≤ K ∧ ∀ x ≥ N', ∃ Ms : Multiset ℕ, Multiset.card Ms = K ∧
-      (∀ a ∈ Ms, a ∈ M) ∧ Ms.sum = K * b₀ + d * x := by
-  classical
-  obtain ⟨K, hK, hcov⟩ := cover (half_pos hγ)
-  have hγK : 4 < K * γ := by
-    have e : (2 / (γ / 2) : ℝ) = 4 / γ := by field_simp; norm_num
-    rw [e, div_lt_iff₀ hγ] at hK
-    exact hK
-  refine ⟨K, fun M ⟨N, hN⟩ ↦ ?_⟩
-  have hlarge : ∀ y, ∃ x ∈ M, y ≤ x := by
-    intro y
-    by_contra hcon
-    push Not at hcon
-    set b := N + ⌈((y : ℝ) + 1) / γ⌉₊ with hb
-    have h1 := hN b (by omega)
-    have h2 : cnt M b ≤ y := cnt_le_of_subset fun x hx _ ↦ hcon x hx
-    have h3 : ((y : ℝ) + 1) / γ ≤ b :=
-      (Nat.le_ceil _).trans (by exact_mod_cast (by omega : ⌈((y : ℝ) + 1) / γ⌉₊ ≤ b))
-    have h4 : (y : ℝ) + 1 ≤ γ * b := by rwa [div_le_iff₀ hγ, mul_comm] at h3
-    have h5 : (cnt M b : ℝ) ≤ y := by exact_mod_cast h2
-    linarith
-  obtain ⟨b₀, hb₀, -⟩ := hlarge 0
-  set D : Set ℕ := {u | b₀ + u ∈ M} with hD
-  set I := Submodule.span ℤ ((Nat.cast : ℕ → ℤ) '' D) with hI
-  have hex : ∃ n : ℕ, 0 < n ∧ (n : ℤ) ∈ I := by
-    obtain ⟨x, hx, hxb⟩ := hlarge (b₀ + 1)
-    refine ⟨x - b₀, by omega, Submodule.subset_span ⟨x - b₀, ?_, rfl⟩⟩
-    show b₀ + (x - b₀) ∈ M
-    rwa [show b₀ + (x - b₀) = x by omega]
-  set d := Nat.find hex with hddef
-  have hd : 0 < d ∧ (d : ℤ) ∈ I := Nat.find_spec hex
-  have hdvd : ∀ u ∈ D, d ∣ u := by
-    intro u hu
-    have hu' : (u : ℤ) ∈ I := Submodule.subset_span ⟨u, hu, rfl⟩
-    have hmod : ((u % d : ℕ) : ℤ) ∈ I := by
-      have e : ((u % d : ℕ) : ℤ) = (u : ℤ) - ((u / d : ℕ) : ℤ) * (d : ℤ) := by
-        have := Nat.mod_add_div u d
-        push_cast
-        linarith [this]
-      rw [e]
-      exact I.sub_mem hu' (I.smul_mem _ hd.2)
-    by_contra hnd
-    have hpos : 0 < u % d := Nat.pos_of_ne_zero fun h ↦ hnd (Nat.dvd_of_mod_eq_zero h)
-    exact Nat.find_min hex (Nat.mod_lt u hd.1) ⟨hpos, hmod⟩
-  have hdecomp : ∀ x ∈ M, b₀ ≤ x → ∃ q, x = b₀ + d * q ∧ q ∈ {y | b₀ + d * y ∈ M} := by
-    intro x hx hxb
-    have hu : x - b₀ ∈ D := by
-      show b₀ + (x - b₀) ∈ M
-      rwa [show b₀ + (x - b₀) = x by omega]
-    obtain ⟨q, hq⟩ := hdvd _ hu
-    refine ⟨q, by omega, ?_⟩
-    show b₀ + d * q ∈ M
-    rwa [← hq, show b₀ + (x - b₀) = x by omega]
-  set E : Set ℕ := {y | b₀ + d * y ∈ M} with hE
-  have hE0 : 0 ∈ E := by simpa [hE] using hb₀
-  obtain ⟨T, hTD, hdT⟩ := Submodule.mem_span_finite_of_mem_span hd.2
-  set F : Finset ℕ := T.image fun z ↦ z.toNat / d with hF
-  have hFE : (F : Set ℕ) ⊆ E := by
-    intro y hy
-    obtain ⟨z, hz, rfl⟩ := mem_image.1 hy
-    obtain ⟨u, hu, rfl⟩ := hTD hz
-    show b₀ + d * ((u : ℤ).toNat / d) ∈ M
-    rw [Int.toNat_natCast, Nat.mul_div_cancel' (hdvd u hu)]
-    exact hu
-  have h1 : (1 : ℤ) ∈ Submodule.span ℤ ((Nat.cast : ℕ → ℤ) '' F) := by
-    set f : ℤ →ₗ[ℤ] ℤ := LinearMap.mulLeft ℤ (d : ℤ) with hf
-    have hT : (T : Set ℤ) ⊆ f '' ((Nat.cast : ℕ → ℤ) '' F) := by
-      intro z hz
-      obtain ⟨u, hu, rfl⟩ := hTD hz
-      refine ⟨((u / d : ℕ) : ℤ), ⟨u / d, mem_image.2 ⟨u, hz, by simp⟩, rfl⟩, ?_⟩
-      simp only [hf, LinearMap.mulLeft_apply]
-      exact_mod_cast Nat.mul_div_cancel' (hdvd u hu)
-    have hmem : (d : ℤ) ∈ Submodule.map f (Submodule.span ℤ ((Nat.cast : ℕ → ℤ) '' F)) := by
-      rw [Submodule.map_span]
-      exact Submodule.span_mono hT hdT
-    obtain ⟨y, hy, hfy⟩ := Submodule.mem_map.1 hmem
-    have hy1 : y = 1 := by
-      simp only [hf, LinearMap.mulLeft_apply] at hfy
-      have hd0 : (d : ℤ) ≠ 0 := by exact_mod_cast hd.1.ne'
-      exact mul_left_cancel₀ hd0 (hfy.trans (mul_one _).symm)
-    rwa [hy1] at hy
-  have hcntM : ∀ b, cnt M b ≤ b₀ + cnt E b := by
-    intro b
-    unfold cnt
-    have hsub : (range b).filter (· ∈ M) ⊆
-        range b₀ ∪ ((range b).filter (· ∈ E)).image fun y ↦ b₀ + d * y := by
-      intro x hx
-      rw [mem_filter, mem_range] at hx
-      rw [mem_union, mem_range, mem_image]
-      by_cases hxb : x < b₀
-      · exact Or.inl hxb
-      · obtain ⟨q, rfl, hq⟩ := hdecomp x hx.2 (by omega)
-        have : q ≤ d * q := Nat.le_mul_of_pos_left q hd.1
-        exact Or.inr ⟨q, mem_filter.2 ⟨mem_range.2 (by omega), hq⟩, rfl⟩
-    calc _ ≤ _ := card_le_card hsub
-      _ ≤ _ := card_union_le _ _
-      _ ≤ _ := by rw [card_range]; exact Nat.add_le_add_left card_image_le _
-  have hcntM2 : ∀ b, cnt M b ≤ b₀ + (b / d + 1) := by
-    intro b
-    unfold cnt
-    have hsub : (range b).filter (· ∈ M) ⊆
-        range b₀ ∪ (range (b / d + 1)).image fun y ↦ b₀ + d * y := by
-      intro x hx
-      rw [mem_filter, mem_range] at hx
-      rw [mem_union, mem_range, mem_image]
-      by_cases hxb : x < b₀
-      · exact Or.inl hxb
-      · obtain ⟨q, rfl, -⟩ := hdecomp x hx.2 (by omega)
-        refine Or.inr ⟨q, mem_range.2 (Nat.lt_succ_of_le ?_), rfl⟩
-        rw [Nat.le_div_iff_mul_le hd.1, mul_comm]
-        omega
-    calc _ ≤ _ := card_le_card hsub
-      _ ≤ _ := card_union_le _ _
-      _ ≤ _ := Nat.add_le_add (card_range _).le (card_image_le.trans (card_range _).le)
-  have hdK : d ≤ K := by
-    by_contra hdK
-    push Not at hdK
-    set b := N + ⌈(2 * (b₀ : ℝ) + 2) / γ⌉₊ with hb
-    have h1 := hN b (by omega)
-    have h2 := hcntM2 b
-    set q := b / d with hq
-    have h3 : q * d ≤ b := Nat.div_mul_le_self b d
-    have h4 : q * K ≤ b := (Nat.mul_le_mul_left q hdK.le).trans h3
-    have h5 : ((2 * (b₀ : ℝ) + 2) / γ) ≤ b :=
-      (Nat.le_ceil _).trans (by exact_mod_cast (by omega : ⌈(2 * (b₀ : ℝ) + 2) / γ⌉₊ ≤ b))
-    have h6 : 2 * (b₀ : ℝ) + 2 ≤ γ * b := by rw [div_le_iff₀ hγ] at h5; linarith
-    have h2' : (cnt M b : ℝ) ≤ b₀ + (q + 1) := by exact_mod_cast h2
-    have h4' : (q : ℝ) * K ≤ b := by exact_mod_cast h4
-    have hq0 : (0 : ℝ) ≤ q := Nat.cast_nonneg q
-    have h7 : 4 * (q : ℝ) ≤ γ * b := by
-      have := mul_le_mul_of_nonneg_left h4' hγ.le
-      nlinarith
-    linarith
-  have hdens : ∃ N₁, ∀ b ≥ N₁, γ / 2 * b ≤ cnt E b := by
-    refine ⟨N + ⌈2 * (b₀ : ℝ) / γ⌉₊, fun b hb ↦ ?_⟩
-    have h1 := hN b (by omega)
-    have h2 : (cnt M b : ℝ) ≤ b₀ + cnt E b := by exact_mod_cast hcntM b
-    have h3 : 2 * (b₀ : ℝ) / γ ≤ b :=
-      (Nat.le_ceil _).trans (by exact_mod_cast (by omega : ⌈2 * (b₀ : ℝ) / γ⌉₊ ≤ b))
-    have h4 : 2 * (b₀ : ℝ) ≤ γ * b := by rw [div_le_iff₀ hγ] at h3; linarith
-    linarith
-  obtain ⟨N', hN'⟩ := hcov E hE0 ⟨F, hFE, h1⟩ hdens
-  refine ⟨d, b₀, N', hd.1, hdK, fun x hx ↦ ?_⟩
-  obtain ⟨Me, hMe1, hMe2, hMe3⟩ := hN' x hx
-  refine ⟨Me.map fun y ↦ b₀ + d * y, by simp [hMe1], ?_, ?_⟩
-  · intro a ha
-    obtain ⟨y, hy, rfl⟩ := Multiset.mem_map.1 ha
-    exact hMe2 y hy
-  · rw [Multiset.sum_map_add, Multiset.map_const', Multiset.sum_replicate, Multiset.sum_map_mul_left,
-      Multiset.map_id', hMe3, hMe1, smul_eq_mul]
-end Erdos338Proof
 end
 
 -- module InfiniteLevels
@@ -1444,105 +1213,6 @@ open Filter
 open scoped BigOperators Classical
 noncomputable def windowCount (B : Set ℕ) (N : ℕ) : ℕ :=
   ((Finset.Icc 0 N).filter (· ∈ B)).card
-noncomputable def infiniteRanks (C : ℕ → Set ℕ) (h : ℕ) : Finset ℕ :=
-  (Finset.range h).filter (fun t => (C t).Infinite)
-noncomputable def weightedCount (C : ℕ → Set ℕ) (L : ℕ → ℕ) (I : Finset ℕ) (N : ℕ) : ℕ :=
-  ∑ t ∈ I, L t * windowCount (C t) N
-theorem windowCount_mono (B : Set ℕ) : Monotone (windowCount B) := by
-  intro i j hij
-  apply Finset.card_le_card
-  intro x hx
-  obtain ⟨hxI, hB⟩ := Finset.mem_filter.mp hx
-  exact Finset.mem_filter.mpr
-    ⟨Finset.mem_Icc.mpr ⟨Nat.zero_le _, (Finset.mem_Icc.mp hxI).2.trans hij⟩, hB⟩
-theorem weightedCount_mono (C : ℕ → Set ℕ) (L : ℕ → ℕ) (I : Finset ℕ) :
-    Monotone (weightedCount C L I) := by
-  intro i j hij
-  exact Finset.sum_le_sum (fun t _ => Nat.mul_le_mul_left _ (windowCount_mono (C t) hij))
-private theorem windowCount_le_ncard {B : Set ℕ} (hf : B.Finite) (N : ℕ) :
-    windowCount B N ≤ B.ncard := by
-  unfold windowCount
-  rw [← Set.ncard_coe_finset]
-  exact Set.ncard_le_ncard (fun x hx => (Finset.mem_filter.mp hx).2) hf
-theorem eventually_infinite_rank_of_mass (C : ℕ → Set ℕ) (L : ℕ → ℕ) (h : ℕ)
-    (mass : ∀ᶠ N : ℕ in atTop, ∃ t < h, 6 * N ≤ L t * windowCount (C t) (2 * N)) :
-    ∀ᶠ N : ℕ in atTop, ∃ t ∈ infiniteRanks C h, 6 * N ≤ L t * windowCount (C t) (2 * N) := by
-  let B := ∑ t ∈ Finset.range h, L t * (C t).ncard
-  filter_upwards [mass, eventually_ge_atTop (B + 1)] with N hm hN
-  obtain ⟨t, ht, hmass⟩ := hm
-  refine ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ht, ?_⟩, hmass⟩
-  intro hfinite
-  have hcard := Nat.mul_le_mul_left (L t) (windowCount_le_ncard hfinite (2 * N))
-  have hbound : L t * (C t).ncard ≤ B :=
-    Finset.single_le_sum (f := fun j => L j * (C j).ncard)
-      (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr ht)
-  omega
-theorem eventually_even_weightedCount (C : ℕ → Set ℕ) (L : ℕ → ℕ) (h : ℕ)
-    (mass : ∀ᶠ N : ℕ in atTop, ∃ t < h, 6 * N ≤ L t * windowCount (C t) (2 * N)) :
-    ∀ᶠ N : ℕ in atTop, 6 * N ≤ weightedCount C L (infiniteRanks C h) (2 * N) := by
-  filter_upwards [eventually_infinite_rank_of_mass C L h mass] with N hn
-  obtain ⟨t, ht, hm⟩ := hn
-  exact hm.trans (Finset.single_le_sum (f := fun j => L j * windowCount (C j) (2 * N))
-    (fun _ _ => Nat.zero_le _) ht)
-theorem eventually_weightedCount_add_three (C : ℕ → Set ℕ) (L : ℕ → ℕ) (h : ℕ)
-    (mass : ∀ᶠ N : ℕ in atTop, ∃ t < h, 6 * N ≤ L t * windowCount (C t) (2 * N)) :
-    ∀ᶠ N : ℕ in atTop, 3 * N ≤ weightedCount C L (infiniteRanks C h) N + 3 := by
-  obtain ⟨K, hK⟩ := eventually_atTop.mp (eventually_even_weightedCount C L h mass)
-  filter_upwards [eventually_ge_atTop (2 * K)] with N hN
-  have heven := hK (N / 2) (by omega)
-  have hm := weightedCount_mono C L (infiniteRanks C h)
-    (show 2 * (N / 2) ≤ N by omega)
-  omega
-private theorem weightedCount_le (C : ℕ → Set ℕ) (L : ℕ → ℕ) (I : Finset ℕ) (N : ℕ) :
-    weightedCount C L I N ≤ (∑ t ∈ I, L t) * (N + 1) := by
-  rw [Finset.sum_mul]
-  apply Finset.sum_le_sum
-  intro t _
-  apply Nat.mul_le_mul_left
-  simpa [windowCount] using Finset.card_filter_le (Finset.Icc 0 N) (fun x => x ∈ C t)
-theorem three_le_infinite_liminf (C : ℕ → Set ℕ) (L : ℕ → ℕ) (h : ℕ)
-    (mass : ∀ᶠ N : ℕ in atTop, ∃ t < h, 6 * N ≤ L t * windowCount (C t) (2 * N)) :
-    (3 : ℝ) ≤ liminf (fun N : ℕ => (weightedCount C L (infiniteRanks C h) N : ℝ) / N) atTop := by
-  let I := infiniteRanks C h
-  let W := ∑ t ∈ I, L t
-  have hupper : ∀ N : ℕ, (weightedCount C L I N : ℝ) / N ≤ 2 * (W : ℝ) := by
-    intro N
-    by_cases hz : N = 0
-    · simp [hz]
-    · have hp : 0 < (N : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hz
-      apply (div_le_iff₀ hp).2
-      have hcard := weightedCount_le C L I N
-      have hu : W * (N + 1) ≤ (2 * W) * N := by
-        calc
-          _ ≤ W * (2 * N) := Nat.mul_le_mul_left _ (by omega)
-          _ = _ := by ac_rfl
-      exact_mod_cast hcard.trans hu
-  have hlower : IsBoundedUnder (· ≥ ·) atTop (fun N : ℕ => (weightedCount C L I N : ℝ) / N) := by
-    refine ⟨0, ?_⟩
-    change ∀ᶠ N : ℕ in atTop, 0 ≤ (weightedCount C L I N : ℝ) / N
-    exact Eventually.of_forall fun _ => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-  apply (le_liminf_iff (isCoboundedUnder_ge_of_le (x := 2 * (W : ℝ)) _ hupper) hlower).mpr
-  intro y hy
-  obtain ⟨K, hK⟩ := exists_nat_gt (3 / (3 - y))
-  filter_upwards [eventually_weightedCount_add_three C L h mass, eventually_ge_atTop K,
-    eventually_ge_atTop 1] with N hm hN hpos
-  have hp : 0 < (N : ℝ) := by exact_mod_cast hpos
-  apply (lt_div_iff₀ hp).2
-  have hK' := hK.trans_le (show (K : ℝ) ≤ N by exact_mod_cast hN)
-  have hg := (div_lt_iff₀ (sub_pos.mpr hy)).mp hK'
-  have hc : 3 * (N : ℝ) ≤ (weightedCount C L I N : ℝ) + 3 := by exact_mod_cast hm
-  nlinarith
-theorem infiniteRanks_nonempty (C : ℕ → Set ℕ) (L : ℕ → ℕ) (h : ℕ)
-    (mass : ∀ᶠ N : ℕ in atTop, ∃ t < h, 6 * N ≤ L t * windowCount (C t) (2 * N)) :
-    (infiniteRanks C h).Nonempty := by
-  obtain ⟨_, t, ht, _⟩ := (eventually_infinite_rank_of_mass C L h mass).exists
-  exact ⟨t, ht⟩
-theorem two_le_infinite_multiplicity (C : ℕ → Set ℕ) (L : ℕ → ℕ) (h : ℕ)
-    (mass : ∀ᶠ N : ℕ in atTop, ∃ t < h, 6 * N ≤ L t * windowCount (C t) (2 * N))
-    (hL : ∀ t < h, 2 ≤ L t) : 2 ≤ ∑ t ∈ infiniteRanks C h, L t := by
-  obtain ⟨t, ht⟩ := infiniteRanks_nonempty C L h mass
-  exact (hL t (Finset.mem_range.mp (Finset.mem_filter.mp ht).1)).trans
-    (Finset.single_le_sum (f := L) (fun _ _ => Nat.zero_le _) ht)
 end OMA.E338.Bridge
 end
 
@@ -2693,59 +2363,9 @@ noncomputable def progressionAlpha (h m b t : ℕ) : ℝ :=
   1 / ((progressionStage h m b t).denominator : ℝ)
 def progressionL (h m b t : ℕ) : ℕ := (progressionStage h m b t).length
 def progressionQ (h m b t : ℕ) : ℕ := (progressionStage h m b t).multiplicity (h - t) b
-def progressionK (h m b : ℕ) : ℕ := (progressionStage h m b h).cost
-theorem progressionCost_eq_sum (h m b t : ℕ) :
-    (progressionStage h m b t).cost = ∑ j ∈ Finset.range t, 2 * (h - j) * progressionL h m b j := by
-  induction t with
-  | zero => simp [progressionStage]
-  | succ t ih => rw [Finset.sum_range_succ, ← ih]; rfl
-theorem progressionK_eq_sum (h m b : ℕ) :
-    progressionK h m b = ∑ t ∈ Finset.range h, 2 * (h - t) * progressionL h m b t :=
-  progressionCost_eq_sum h m b h
-theorem progressionK_pos (h m b : ℕ) (hh : 0 < h) (hm : 0 < m) :
-    0 < progressionK h m b := by
-  rw [progressionK_eq_sum]
-  have bound := Finset.single_le_sum (f := fun j => 2 * (h - j) * progressionL h m b j)
-    (fun j _ => Nat.zero_le _) (Finset.mem_range.mpr hh)
-  have hL : 0 < progressionL h m b 0 := by
-    change 0 < 8 * (2 * m) ^ 2
-    positivity
-  exact lt_of_lt_of_le (by simpa only [Nat.sub_zero] using
-    (Nat.mul_pos (Nat.mul_pos (by decide : 0 < 2) hh) hL)) bound
-theorem progressionQ_eq (h m b t : ℕ) :
-    progressionQ h m b t = b + (∑ j ∈ Finset.range t, 2 * (h - j) * progressionL h m b j)
-      + 2 * (h - t) * (progressionL h m b t - 1) + 1 := by
-  rw [← progressionCost_eq_sum]
-  rfl
-theorem progressionDenominator_pos (h m b t : ℕ) (hm : 0 < m) (ht : t ≤ h) :
-    0 < (progressionStage h m b t).denominator := by
-  induction t with
-  | zero => change 0 < 2 * m; positivity
-  | succ t ih =>
-    have hd := ih (by omega)
-    have hr : 0 < h - t := by omega
-    have hq : 0 < (progressionStage h m b t).multiplicity (h - t) b := Nat.zero_lt_succ _
-    change 0 < (progressionStage h m b t).denominator ^ 2 *
-      (64 * (h - t) * (progressionStage h m b t).multiplicity (h - t) b)
-    positivity
 theorem progressionAlpha_zero (h m b : ℕ) :
     progressionAlpha h m b 0 = 1 / (2 * (m : ℝ)) := by
   simp [progressionAlpha, progressionStage]
-theorem progression_equation_two (h m b t : ℕ) (hm : 0 < m) (ht : t < h) :
-    0 < progressionAlpha h m b t ∧
-    progressionL h m b t = ⌈8 / progressionAlpha h m b t ^ 2⌉₊ ∧
-    progressionQ h m b t =
-      b + (∑ j ∈ Finset.range t, 2 * (h - j) * progressionL h m b j)
-        + 2 * (h - t) * (progressionL h m b t - 1) + 1 ∧
-    progressionAlpha h m b (t + 1) =
-      progressionAlpha h m b t ^ 2 / (64 * ((h - t : ℕ) : ℝ) * progressionQ h m b t) := by
-  have hd := progressionDenominator_pos h m b t hm ht.le
-  refine ⟨by unfold progressionAlpha; positivity, ?_, progressionQ_eq h m b t, ?_⟩
-  · have he : 8 / progressionAlpha h m b t ^ 2 = ((progressionL h m b t : ℕ) : ℝ) := by
-      simp [progressionAlpha, progressionL, ProgressionStage.length]
-    rw [he, Nat.ceil_natCast]
-  · simp [progressionAlpha, progressionStage, progressionQ, div_eq_mul_inv,
-      mul_inv_rev, mul_comm, mul_left_comm, mul_assoc]
 end OMA.E338.Bridge
 namespace OMA.E338.Bridge
 open Filter
@@ -2829,129 +2449,17 @@ theorem progression_many_popular_sums
 end OMA.E338.Bridge
 open Filter
 namespace OMA.E338.Bridge
-theorem progression_of_eventual_periodicity
-    {S : Set ℕ} (hinf : S.Infinite) {g : ℕ} {T : Set (ZMod g)}
-    (hperiod : ∀ᶠ n : ℕ in atTop, n ∈ S ↔ (n : ZMod g) ∈ T) :
-    ∃ a : ZMod g, ∃ N₀ : ℕ, 0 < N₀ ∧
-      ∀ n ≥ N₀, (n : ZMod g) = a → n ∈ S := by
-  obtain ⟨N, hN⟩ := eventually_atTop.1 hperiod
-  obtain ⟨u, hu, hNu⟩ := hinf.exists_gt N
-  have hmem : (u : ZMod g) ∈ T := (hN u hNu.le).mp hu
-  refine ⟨(u : ZMod g), N + 1, Nat.succ_pos _, ?_⟩
-  intro n hn hcong
-  exact (hN n (by omega)).mpr (hcong ▸ hmem)
-theorem progression_of_finite_differences
-    {S : Set ℕ} (hinf : S.Infinite) {g : ℕ} {T : Set (ZMod g)}
-    (hextra : (S \ {n : ℕ | (n : ZMod g) ∈ T}).Finite)
-    (hmissing : ({n : ℕ | (n : ZMod g) ∈ T} \ S).Finite) :
-    ∃ a : ZMod g, ∃ N₀ : ℕ, 0 < N₀ ∧
-      ∀ n ≥ N₀, (n : ZMod g) = a → n ∈ S := by
-  apply progression_of_eventual_periodicity (T := T) hinf
-  rw [← Nat.cofinite_eq_atTop]
-  filter_upwards [hextra.eventually_cofinite_notMem, hmissing.eventually_cofinite_notMem]
-    with n he hm
-  change ¬ (n ∈ S ∧ (n : ZMod g) ∉ T) at he
-  change ¬ ((n : ZMod g) ∈ T ∧ n ∉ S) at hm
-  tauto
-end OMA.E338.Bridge
-namespace OMA.E338.Bridge
 def richSums (A : Set ℕ) (w q : ℕ) : Set ℕ :=
   {d | d = 0 ∨ ∃ G : Fin q → Finset ℕ,
     (∀ i, (∀ x ∈ G i, x ∈ A) ∧ (G i).card ≤ w ∧ (G i).sum id = d) ∧
       Pairwise (fun i j => Disjoint (G i) (G j))}
-private theorem chooseOutside {A : Set ℕ} {w q d : ℕ} (hd : d ∈ richSums A w q)
-    (W : Finset ℕ) (hq : W.card < q) :
-    ∃ G : Finset ℕ, (∀ x ∈ G, x ∈ A) ∧ G.card ≤ w ∧ G.sum id = d ∧ Disjoint G W := by
-  classical
-  rcases hd with rfl | ⟨G, hG, hpair⟩
-  · exact ⟨∅, by simp, by simp, by simp, by simp⟩
-  have hex : ∃ i, Disjoint (G i) W := by
-    by_contra! hn
-    have hh (i : Fin q) : ∃ x, x ∈ G i ∧ x ∈ W := Finset.not_disjoint_iff.mp (hn i)
-    choose x hx hw using hh
-    let f (i : Fin q) : ↥W := ⟨x i, hw i⟩
-    have hinj : Function.Injective f := by
-      intro i j he
-      by_contra hne
-      have e : x i = x j := congrArg Subtype.val he
-      exact (Finset.disjoint_left.mp (hpair hne)) (hx i) (e ▸ hx j)
-    have := Fintype.card_le_of_injective f hinj
-    simp only [Fintype.card_fin, Fintype.card_coe] at this
-    omega
-  obtain ⟨i, hi⟩ := hex
-  exact ⟨G i, (hG i).1, (hG i).2.1, (hG i).2.2, hi⟩
 def addCopies (B C : Set ℕ) : ℕ → Set ℕ
   | 0 => B
   | k + 1 => {n | ∃ x ∈ addCopies B C k, ∃ d ∈ C, x + d = n}
-private theorem rep_addCopies {A B : Set ℕ} {F : Finset ℕ} {p w q L : ℕ}
-    (base : ∀ x ∈ B, Rep (A \ (F : Set ℕ)) p x)
-    (room : F.card + p + w * (L - 1) < q) (k : ℕ) (hk : k ≤ L) :
-    ∀ n ∈ addCopies B (richSums A w q) k, Rep (A \ (F : Set ℕ)) (p + w * k) n := by
-  classical
-  induction k with
-  | zero => simpa [addCopies] using base
-  | succ k ih =>
-    rintro n ⟨x, hx, d, hd, rfl⟩
-    obtain ⟨T, hT, ht, hsum⟩ := ih (by omega) x hx
-    have hle : w * k ≤ w * (L - 1) := Nat.mul_le_mul_left w (by omega)
-    have hroom : (F ∪ T).card < q := by
-      have := Finset.card_union_le F T
-      omega
-    obtain ⟨G, hG, hg, hdsum, hdis⟩ := chooseOutside hd (F ∪ T) hroom
-    have hGT : Disjoint G T := Finset.disjoint_left.mpr fun _ hx ht' =>
-      Finset.disjoint_left.mp hdis hx (Finset.mem_union_right _ ht')
-    refine ⟨T ∪ G, ?_, ?_, ?_⟩
-    · intro a ha
-      rcases Finset.mem_union.mp ha with hat | hag
-      · exact hT a hat
-      · exact ⟨hG a hag, fun haf => Finset.disjoint_left.mp hdis hag (Finset.mem_union_left _ haf)⟩
-    · rw [Nat.mul_succ]
-      have := Finset.card_union_le T G
-      omega
-    · rw [Finset.sum_union hGT.symm, hsum, hdsum]
 def progressionSums (A : Set ℕ) (h m b : ℕ) : ℕ → Set ℕ
   | 0 => {0}
   | t + 1 => addCopies (progressionSums A h m b t)
       (richSums A (2 * (h - t)) (progressionQ h m b t)) (progressionL h m b t)
-theorem rep_progressionSums {A : Set ℕ} {h m b : ℕ} (F : Finset ℕ) (hf : F.card ≤ b)
-    (t : ℕ) : ∀ n ∈ progressionSums A h m b t,
-      Rep (A \ (F : Set ℕ)) (progressionStage h m b t).cost n := by
-  induction t with
-  | zero =>
-    intro n hn
-    have he : n = 0 := hn
-    exact ⟨∅, by simp, by simp, by simp [he]⟩
-  | succ t ih =>
-    apply rep_addCopies ih _ _ (le_refl _)
-    change F.card + _ + _ < b + (progressionStage h m b t).cost +
-      2 * (h - t) * (progressionL h m b t - 1) + 1
-    omega
-theorem uniformProgressionInput_of_sumset_progression
-    (tail : ∀ h m b : ℕ, 0 < h → 0 < m →
-      ∀ A : Set ℕ, DensityBound (restrictedSums A h) m →
-        ∃ g : ℕ, 0 < g ∧ ∃ a : ZMod g, ∃ N₀ : ℕ,
-          ∀ n : ℕ, N₀ ≤ n → (n : ZMod g) = a → n ∈ progressionSums A h m b h) :
-    UniformProgressionInput := by
-  intro h m b hh hm
-  refine ⟨progressionK h m b, ?_⟩
-  intro A hA
-  obtain ⟨g, hg, a, N₀, hn⟩ := tail h m b hh hm A hA
-  exact ⟨g, hg, a, N₀, fun F _ hF n hN ha =>
-    rep_progressionSums F hF h n (hn n hN ha)⟩
-private theorem subset_addCopies {B B' C : Set ℕ} (sub : B ⊆ B') (k : ℕ) :
-    addCopies B C k ⊆ addCopies B' C k := by
-  induction k with
-  | zero => exact sub
-  | succ k ih =>
-    rintro n ⟨x, hx, d, hd, rfl⟩
-    exact ⟨x, ih hx, d, hd, rfl⟩
-private theorem subset_addCopies_of_zero {B C : Set ℕ} (hz : 0 ∈ C) (k : ℕ) :
-    B ⊆ addCopies B C k := by
-  induction k with
-  | zero => exact Set.Subset.rfl
-  | succ k ih =>
-    intro x hx
-    exact ⟨x, ih hx, 0, hz, Nat.add_zero x⟩
 open scoped Classical in
 noncomputable def infiniteLevelSums (A : Set ℕ) (h m b : ℕ) : ℕ → Set ℕ
   | 0 => {0}
@@ -2959,102 +2467,6 @@ noncomputable def infiniteLevelSums (A : Set ℕ) (h m b : ℕ) : ℕ → Set �
     let C := richSums A (2 * (h - t)) (progressionQ h m b t)
     let B := infiniteLevelSums A h m b t
     if C.Infinite then addCopies B C (progressionL h m b t) else B
-theorem infiniteLevelSums_subset (A : Set ℕ) (h m b t : ℕ) :
-    infiniteLevelSums A h m b t ⊆ progressionSums A h m b t := by
-  classical
-  induction t with
-  | zero => exact Set.Subset.rfl
-  | succ t ih =>
-    simp only [infiniteLevelSums, progressionSums]
-    split
-    · exact subset_addCopies ih _
-    · exact ih.trans (subset_addCopies_of_zero (Or.inl rfl) _)
-open scoped Classical in
-theorem infinite_rank_of_counts {C : ℕ → Set ℕ} {L : ℕ → ℕ} {h : ℕ}
-    (mass : ∀ᶠ N : ℕ in Filter.atTop,
-      ∃ t < h, N ≤ L t * ((Finset.Icc 0 (2*N)).filter (· ∈ C t)).card) :
-    ∃ t < h, (C t).Infinite := by
-  classical
-  by_contra! hfin
-  let B := ∑ t ∈ Finset.range h, L t * (C t).ncard
-  obtain ⟨N₀, hN⟩ := Filter.eventually_atTop.mp mass
-  let N := max N₀ (B + 1)
-  obtain ⟨t, ht, hcount⟩ := hN N (le_max_left _ _)
-  let P := (Finset.Icc 0 (2*N)).filter (· ∈ C t)
-  have hsub : (P : Set ℕ) ⊆ C t := fun x hx => (Finset.mem_filter.mp hx).2
-  have hc : P.card ≤ (C t).ncard := by
-    rw [← Set.ncard_coe_finset]
-    exact Set.ncard_le_ncard hsub (hfin t ht)
-  have hbound : L t * (C t).ncard ≤ B :=
-    Finset.single_le_sum (f := fun j => L j * (C j).ncard)
-      (fun j _ => Nat.zero_le _) (Finset.mem_range.mpr ht)
-  have hle : N ≤ B := hcount.trans ((Nat.mul_le_mul_left _ hc).trans hbound)
-  have := le_max_right N₀ (B + 1)
-  omega
-private theorem infiniteLevelSums_mono (A : Set ℕ) (h m b t : ℕ) :
-    infiniteLevelSums A h m b t ⊆ infiniteLevelSums A h m b (t+1) := by
-  classical
-  simp only [infiniteLevelSums]
-  split
-  · exact subset_addCopies_of_zero (Or.inl rfl) _
-  · exact Set.Subset.rfl
-private theorem zero_mem_infiniteLevelSums (A : Set ℕ) (h m b t : ℕ) :
-    0 ∈ infiniteLevelSums A h m b t := by
-  induction t with
-  | zero => rfl
-  | succ t ih => exact infiniteLevelSums_mono A h m b t ih
-theorem infiniteLevelSums_infinite {A : Set ℕ} {h m b u : ℕ}
-    (hm : 0 < m) (hu : u < h)
-    (hi : (richSums A (2 * (h-u)) (progressionQ h m b u)).Infinite) :
-    (infiniteLevelSums A h m b h).Infinite := by
-  classical
-  have hpos : 0 < progressionL h m b u := by
-    have := progressionDenominator_pos h m b u hm hu.le
-    unfold progressionL ProgressionStage.length
-    positivity
-  have hone : (infiniteLevelSums A h m b (u+1)).Infinite := by
-    simp only [infiniteLevelSums, hi, ↓reduceIte]
-    apply hi.mono
-    intro d hd
-    cases he : progressionL h m b u with
-    | zero => omega
-    | succ k =>
-      exact ⟨0, subset_addCopies_of_zero (Or.inl rfl) k
-        (zero_mem_infiniteLevelSums A h m b u), d, hd, Nat.zero_add d⟩
-  have hgrow : Monotone (infiniteLevelSums A h m b) :=
-    monotone_nat_of_le_succ (infiniteLevelSums_mono A h m b)
-  exact hone.mono (hgrow hu)
-theorem progressionK_works_of_periodicity (h m b : ℕ) (hm : 0 < m)
-    (period : ∀ A : Set ℕ,
-      progressionAlpha h m b 0 < positiveLowerDensity (restrictedSums A h) →
-      (infiniteLevelSums A h m b h).Infinite ∧
-        ∃ g : ℕ, 0 < g ∧ ∃ T : Set (ZMod g),
-          ∀ᶠ n : ℕ in Filter.atTop, n ∈ infiniteLevelSums A h m b h ↔ (n : ZMod g) ∈ T) :
-    ∀ A : Set ℕ, DensityBound (restrictedSums A h) m →
-      ∃ g : ℕ, 0 < g ∧ ∃ a : ZMod g, ∃ N₀ : ℕ, 0 < N₀ ∧
-        ∀ F : Finset ℕ, F.card ≤ b → ∀ n : ℕ, N₀ ≤ n → (n : ZMod g) = a →
-          Rep (A \ (F : Set ℕ)) (progressionK h m b) n := by
-  intro A hd
-  have hα := half_inv_lt_positiveLowerDensity hm hd
-  rw [← progressionAlpha_zero h m b] at hα
-  obtain ⟨hinf, g, hg, T, hperiod⟩ := period A hα
-  obtain ⟨a, N₀, hN₀, hn⟩ := progression_of_eventual_periodicity hinf hperiod
-  refine ⟨g, hg, a, N₀, hN₀, ?_⟩
-  intro F hF n hN hcong
-  exact rep_progressionSums F hF h n (infiniteLevelSums_subset A h m b h (hn n hN hcong))
-theorem uniformProgressionInput_of_periodicity
-    (period : ∀ h m b : ℕ, 0 < h → 0 < m → ∀ A : Set ℕ,
-      progressionAlpha h m b 0 < positiveLowerDensity (restrictedSums A h) →
-      (infiniteLevelSums A h m b h).Infinite ∧
-        ∃ g : ℕ, 0 < g ∧ ∃ T : Set (ZMod g),
-          ∀ᶠ n : ℕ in Filter.atTop, n ∈ infiniteLevelSums A h m b h ↔ (n : ZMod g) ∈ T) :
-    UniformProgressionInput := by
-  intro h m b hh hm
-  refine ⟨progressionK h m b, ?_⟩
-  intro A hA
-  obtain ⟨g, hg, a, N₀, _, hn⟩ :=
-    progressionK_works_of_periodicity h m b hm (period h m b hh hm) A hA
-  exact ⟨g, hg, a, N₀, fun F _ hF => hn F hF⟩
 end OMA.E338.Bridge
 end
 
@@ -3245,21 +2657,6 @@ theorem pack_pairs (P : Finset (ℕ × ℕ)) (U : ℕ × ℕ → Finset ℕ) (r 
         (show (∀ i, Disjoint (U (f i)) (U z)) ∧ (∀ i, Disjoint (U z) (U (f i))) ∧
           Pairwise (fun i j => Disjoint (U (f i)) (U (f j))) from
           ⟨fun i => (hzdis i).symm, hzdis, hdis⟩)
-theorem mem_richSums_iff_nonempty {A : Set ℕ} {s q n : ℕ} (hn : 0 < n) :
-    n ∈ richSums A s q ↔ ∃ G : Fin q → Finset ℕ,
-      (∀ i, (G i).Nonempty ∧ (∀ a ∈ G i, a ∈ A) ∧ (G i).card ≤ s ∧ (G i).sum id = n) ∧
-      Pairwise (fun i j => Disjoint (G i) (G j)) := by
-  constructor
-  · rintro (he | ⟨G, hw, hp⟩)
-    · omega
-    · refine ⟨G, fun i => ⟨?_, hw i⟩, hp⟩
-      apply Finset.nonempty_iff_ne_empty.mpr
-      intro he
-      have hsum := (hw i).2.2
-      rw [he, Finset.sum_empty] at hsum
-      omega
-  · rintro ⟨G, hG, hp⟩
-    exact Or.inr ⟨G, fun i => (hG i).2, hp⟩
 def Estimates (A : Set ℕ) (r N : ℕ) (w : ℕ → Finset ℕ) : Prop :=
   let X := window A r 1 N
   let M := X.card
@@ -3313,15 +2710,6 @@ theorem lemma_three (A : Set ℕ) (r N : ℕ) (w : ℕ → Finset ℕ)
 theorem lemma_three_chosen (A : Set ℕ) (r N : ℕ) :
     Estimates A r N (chosenWitness A r) :=
   lemma_three A r N (chosenWitness A r) (fun _ hx => chosenWitness_spec hx)
-theorem popular_disjoint_representations (A : Set ℕ) (r N Q n : ℕ) (w : ℕ → Finset ℕ)
-    (hw : ∀ x ∈ window A r 1 N,
-      (∀ a ∈ w x, a ∈ A) ∧ (w x).card ≤ r ∧ (w x).sum id = x)
-    (hpop : 4 * r * (Q - 1) * (window A (r - 1) 0 N).card < pairCount (window A r 1 N) w n) :
-    ∃ G : Fin Q → Finset ℕ,
-      (∀ i, (G i).Nonempty ∧ (∀ a ∈ G i, a ∈ A) ∧ (G i).card ≤ 2 * r ∧ (G i).sum id = n) ∧
-      Pairwise (fun i j => Disjoint (G i) (G j)) := by
-  obtain ⟨hn, hrich⟩ := (lemma_three A r N w hw).2.2 Q n hpop
-  exact (mem_richSums_iff_nonempty hn).mp hrich
 end OMA.E338.Bridge.LemmaThree
 end
 
@@ -3379,115 +2767,6 @@ theorem pair_count_bound (A : Set ℕ) (r Q N : ℕ) :
   have hfinal : M^2 ≤ N*D + 8*r*(Q-1)*e*N + r*M*e :=
     mass.trans (Nat.add_le_add_right hpSum _)
   simpa only [D, S, Nat.range_succ_eq_Icc_zero] using hfinal
-private theorem count_zero_window_le (A : Set ℕ) (r N : ℕ) :
-    (window A r 0 N).card ≤ (window A r 1 N).card + 1 := by
-  classical
-  have hs : window A r 0 N ⊆ insert 0 (window A r 1 N) := by
-    intro n hn
-    obtain ⟨hI, hx⟩ := Finset.mem_filter.mp hn
-    by_cases hz : n = 0
-    · simp [hz]
-    · exact Finset.mem_insert_of_mem (Finset.mem_filter.mpr
-        ⟨Finset.mem_Icc.mpr ⟨by omega, (Finset.mem_Icc.mp hI).2⟩, hx⟩)
-  exact (Finset.card_le_card hs).trans (Finset.card_insert_le _ _)
-private theorem zero_rank_card (A : Set ℕ) (N : ℕ) :
-    (window A 0 1 N).card = 0 := by
-  classical
-  apply Finset.card_eq_zero.mpr
-  apply Finset.eq_empty_iff_forall_notMem.mpr
-  intro n hn
-  obtain ⟨hI, hw⟩ := Finset.mem_filter.mp hn
-  obtain ⟨w, _, hs, he⟩ := hw
-  have : w = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hs)
-  simp [this] at he
-  have := (Finset.mem_Icc.mp hI).1
-  omega
-private theorem exists_rank_transition (P : ℕ → Prop) (h : ℕ) (first : P 0) (last : ¬ P h) :
-    ∃ t < h, P t ∧ ¬ P (t+1) := by
-  classical
-  induction h with
-  | zero => exact (last first).elim
-  | succ h ih =>
-    by_cases hP : P h
-    · exact ⟨h, Nat.lt_succ_self h, hP, last⟩
-    · obtain ⟨t, ht, hgood, hnext⟩ := ih hP
-      exact ⟨t, ht.trans (Nat.lt_succ_self h), hgood, hnext⟩
-theorem eventually_rank_transition (A : Set ℕ) (h m b : ℕ) (hm : 0 < m)
-    (hd : progressionAlpha h m b 0 < positiveLowerDensity (restrictedSums A h)) :
-    ∀ᶠ N : ℕ in atTop, ∃ t < h,
-      progressionAlpha h m b t * N ≤ ((window A (h-t) 1 N).card : ℝ) ∧
-      ((window A (h-t-1) 0 N).card : ℝ) ≤ 2 * progressionAlpha h m b (t+1) * N := by
-  classical
-  let den (t : ℕ) := (progressionStage h m b t).denominator
-  let K := ∑ t ∈ Finset.range (h+1), den t
-  have hevent : ∀ᶠ N : ℕ in atTop,
-      progressionAlpha h m b 0 < ((window A h 1 N).card : ℝ) / N := by
-    exact eventually_lt_of_lt_liminf hd (isBoundedUnder_of ⟨0, fun n => by positivity⟩)
-  filter_upwards [hevent, eventually_ge_atTop K, eventually_gt_atTop 0] with N hfirst hN hpos
-  have hlarge (t : ℕ) (ht : t ≤ h) : 1 ≤ progressionAlpha h m b t * (N : ℝ) := by
-    have hden : den t ≤ N :=
-      (Finset.single_le_sum (f := den) (fun i _ => Nat.zero_le _) (Finset.mem_range.mpr (by omega : t < h+1))).trans hN
-    have hdpos : 0 < (den t : ℝ) := by exact_mod_cast progressionDenominator_pos h m b t hm ht
-    have hden' : (den t : ℝ) ≤ N := by exact_mod_cast hden
-    change 1 ≤ 1 / (den t : ℝ) * N
-    rwa [one_div, inv_mul_eq_div, le_div_iff₀ hdpos, one_mul]
-  let P (t : ℕ) := progressionAlpha h m b t * N ≤ ((window A (h-t) 1 N).card : ℝ)
-  have first : P 0 := by
-    have hNpos : 0 < (N : ℝ) := by exact_mod_cast hpos
-    simpa [P] using ((lt_div_iff₀ hNpos).mp hfirst).le
-  have last : ¬ P h := by
-    intro ph
-    have hzero : (window A (h-h) 1 N).card = 0 := by simp [zero_rank_card]
-    change progressionAlpha h m b h * (N : ℝ) ≤ _ at ph
-    rw [hzero, Nat.cast_zero] at ph
-    linarith [hlarge h le_rfl]
-  obtain ⟨t, ht, htgood, htbad⟩ := exists_rank_transition P h first last
-  refine ⟨t, ht, htgood, ?_⟩
-  have hprev : h-(t+1) = h-t-1 := by omega
-  change ¬ progressionAlpha h m b (t+1) * N ≤ ((window A (h-(t+1)) 1 N).card : ℝ) at htbad
-  rw [hprev, not_le] at htbad
-  have hc : ((window A (h-t-1) 0 N).card : ℝ) ≤ ((window A (h-t-1) 1 N).card : ℝ) + 1 := by
-    exact_mod_cast count_zero_window_le A (h-t-1) N
-  linarith [hlarge (t+1) (by omega)]
-theorem weighted_rank_at (A : Set ℕ) (h m b t N : ℕ) (hm : 0 < m) (ht : t < h) (hN : 0 < N)
-    (hM : progressionAlpha h m b t * N ≤ ((window A (h-t) 1 N).card : ℝ))
-    (he : ((window A (h-t-1) 0 N).card : ℝ) ≤ 2 * progressionAlpha h m b (t+1) * N) :
-    6 * N ≤ progressionL h m b t *
-      ((Finset.Icc 0 (2*N)).filter (· ∈ richSums A (2*(h-t)) (progressionQ h m b t))).card := by
-  classical
-  let r := h-t
-  let Q := progressionQ h m b t
-  let L := progressionL h m b t
-  let α := progressionAlpha h m b t
-  let M := (window A r 1 N).card
-  let e := (window A (r-1) 0 N).card
-  let D := ((Finset.Icc 0 (2*N)).filter (· ∈ richSums A (2*r) Q)).card
-  have hQ : 0 < Q := Nat.zero_lt_succ _
-  have hr : 0 < r := Nat.sub_pos_of_lt ht
-  have hcap : M ≤ N := by
-    simpa [M, window] using Finset.card_filter_le (Finset.Icc 1 N) (· ∈ restrictedSums A r)
-  have hb : M^2 ≤ N*D + 8*r*(Q-1)*e*N + r*M*e := pair_count_bound A r Q N
-  have hb' : (M : ℝ)^2 ≤ (N : ℝ)*D + 8*(r : ℝ)*((Q-1 : ℕ) : ℝ)*e*N + (r : ℝ)*M*e := by
-    exact_mod_cast hb
-  rw [Nat.cast_sub (by omega : 1 ≤ Q), Nat.cast_one] at hb'
-  obtain ⟨hα, hL, _, hnext⟩ := progression_equation_two h m b t hm ht
-  rw [hnext] at he
-  have hceil : 8 / α^2 ≤ (L : ℝ) := by
-    change 8 / progressionAlpha h m b t ^ 2 ≤ (progressionL h m b t : ℝ)
-    rw [hL]; exact Nat.le_ceil _
-  have hcount : (M : ℝ)^2 - (r : ℝ)*M*e ≤ (N : ℝ)*D + 8*(r : ℝ)*((Q : ℝ)-1)*e*N := by
-    linarith only [hb']
-  have result := (progression_many_popular_sums N r Q α L M e D
-    (by exact_mod_cast hN) (by exact_mod_cast hr) (by exact_mod_cast hQ) hα (by positivity)
-    hM (by exact_mod_cast hcap) he hcount hceil).2
-  exact_mod_cast result
-theorem eventually_weighted_rank (A : Set ℕ) (h m b : ℕ) (_hh : 0 < h) (hm : 0 < m)
-    (hd : progressionAlpha h m b 0 < positiveLowerDensity (restrictedSums A h)) :
-    ∀ᶠ N : ℕ in atTop, ∃ t < h, 6*N ≤ progressionL h m b t *
-      ((Finset.Icc 0 (2*N)).filter (· ∈ richSums A (2*(h-t)) (progressionQ h m b t))).card := by
-  filter_upwards [eventually_rank_transition A h m b hm hd, eventually_gt_atTop 0] with N hgood hN
-  obtain ⟨t, ht, hM, he⟩ := hgood
-  exact ⟨t, ht, weighted_rank_at A h m b t N hm ht hN hM he⟩
 end OMA.E338.Bridge
 end
 
@@ -3721,43 +3000,10 @@ section
 namespace OMA.E338.Bridge
 open Filter
 open scoped Pointwise Classical
-def AsymptoticKneser : Prop :=
-  ∀ X : List (Set ℕ), 2 ≤ X.length → (∀ C ∈ X, C.Infinite) →
-    positiveLowerDensity X.sum <
-      liminf (fun N : ℕ =>
-        (((X.map (fun C => windowCount C N)).sum : ℕ) : ℝ) / N) atTop →
-    ∃ g : ℕ, 0 < g ∧ ∃ T : Set (ZMod g),
-      ∀ᶠ n : ℕ in atTop, n ∈ X.sum ↔ (n : ZMod g) ∈ T
 noncomputable def infiniteSummands (C : ℕ → Set ℕ) (L : ℕ → ℕ) : ℕ → List (Set ℕ)
   | 0 => []
   | t+1 => if (C t).Infinite then infiniteSummands C L t ++ List.replicate (L t) (C t)
            else infiniteSummands C L t
-theorem infiniteSummands_infinite (C : ℕ → Set ℕ) (L : ℕ → ℕ) (t : ℕ) :
-    ∀ S ∈ infiniteSummands C L t, S.Infinite := by
-  induction t with
-  | zero => simp [infiniteSummands]
-  | succ t ih =>
-    by_cases ht : (C t).Infinite
-    · intro S hS
-      rw [infiniteSummands, ite_eq_left ht, List.mem_append] at hS
-      rcases hS with h | h
-      · exact ih S h
-      · obtain ⟨_, he⟩ := List.mem_replicate.mp h
-        simpa only [he] using ht
-    · simpa only [infiniteSummands, ht, ↓reduceIte] using ih
-theorem infiniteSummands_total (C : ℕ → Set ℕ) (L : ℕ → ℕ) (t : ℕ) (f : Set ℕ → ℕ) :
-    ((infiniteSummands C L t).map f).sum =
-      ∑ j ∈ (Finset.range t).filter (fun j => (C j).Infinite), L j * f (C j) := by
-  induction t with
-  | zero => simp [infiniteSummands]
-  | succ t ih =>
-    rw [Finset.sum_filter, Finset.sum_range_succ, ← Finset.sum_filter]
-    by_cases ht : (C t).Infinite <;>
-      simp [infiniteSummands, ht, ih, List.sum_replicate]
-theorem infiniteSummands_length (C : ℕ → Set ℕ) (L : ℕ → ℕ) (t : ℕ) :
-    (infiniteSummands C L t).length =
-      ∑ j ∈ (Finset.range t).filter (fun j => (C j).Infinite), L j := by
-  simpa using infiniteSummands_total C L t (fun _ => 1)
 theorem addCopies_eq_pointwise (B C : Set ℕ) (k : ℕ) :
     addCopies B C k = B + k • C := by
   induction k with
@@ -3765,28 +3011,6 @@ theorem addCopies_eq_pointwise (B C : Set ℕ) (k : ℕ) :
   | succ k ih =>
     rw [succ_nsmul, ← add_assoc, ← ih]
     rfl
-theorem infiniteSummands_sum (A : Set ℕ) (h m b t : ℕ) :
-    (infiniteSummands (fun j => richSums A (2 * (h - j)) (progressionQ h m b j))
-      (progressionL h m b) t).sum = infiniteLevelSums A h m b t := by
-  induction t with
-  | zero => rfl
-  | succ t ih =>
-    by_cases hi : (richSums A (2 * (h - t)) (progressionQ h m b t)).Infinite
-    · simp [infiniteSummands, infiniteLevelSums, hi, ih, List.sum_replicate,
-        addCopies_eq_pointwise]
-    · simp [infiniteSummands, infiniteLevelSums, hi, ih]
-theorem positiveLowerDensity_le_one (B : Set ℕ) : positiveLowerDensity B ≤ 1 := by
-  unfold positiveLowerDensity
-  apply liminf_le_of_frequently_le
-  · apply Eventually.frequently
-    filter_upwards [eventually_gt_atTop 0] with N hN
-    apply (div_le_iff₀ (by exact_mod_cast hN : 0 < (N : ℝ))).mpr
-    rw [one_mul]
-    exact_mod_cast (show ((Finset.Icc 1 N).filter (· ∈ B)).card ≤ N by
-      simpa using (Finset.card_filter_le (Finset.Icc 1 N) (fun x => x ∈ B)))
-  · refine ⟨(0 : ℝ), ?_⟩
-    change ∀ᶠ N : ℕ in atTop, 0 ≤ (((Finset.Icc 1 N).filter (· ∈ B)).card : ℝ) / N
-    exact Eventually.of_forall fun N => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
 end OMA.E338.Bridge
 end
 

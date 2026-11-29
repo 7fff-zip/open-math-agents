@@ -35,10 +35,9 @@ theorem noRowInversion
 
 theorem noColInversion
     (h : Shape s M) {i p : Fin n} (hip : i < p) (j : Fin k) :
-    M p j = true → M i j = false → False := by
-  intro hpj hij
-  obtain ⟨q, hqj, hpq, hiq⟩ := h.1 i p hip j hpj hij
-  exact noRowInversion h i q j hqj hiq hij
+    M p j = true → M i j = false → False := fun hpj hij =>
+  let ⟨q, hqj, _, hiq⟩ := h.1 i p hip j hpj hij
+  noRowInversion h i q j hqj hiq hij
 
 def support (c : Fin n → Bool) : Finset (Fin n) :=
   Finset.univ.filter (fun i => c i = true)
@@ -106,9 +105,8 @@ theorem matrix_heights (h : Shape s M) :
   exact congrFun (column_height (fun p => M p j) (fun p q hpq => noColInversion h hpq j)) i
 
 theorem heights_matrix (f : Fin k → Fin (n + 1)) :
-    heights (matrixOfHeights f) = f := by
-  funext j
-  exact height_column (f j)
+    heights (matrixOfHeights f) = f :=
+  funext fun j => height_column (f j)
 
 theorem heights_mono (h : Shape s M) :
     Monotone (heights M) := by
@@ -128,9 +126,8 @@ theorem heights_strict (h : Shape true M) :
   apply lt_of_le_of_ne (heights_mono h hjl.le)
   intro he
   apply (h.2 j l hjl).2 rfl
-  have recovers (q : Fin k) : column (heights M q) = fun i => M i q :=
-    column_height _ (fun _ _ hpq => noColInversion h hpq q)
-  rw [← recovers j, ← recovers l, he]
+  rw [← matrix_heights h]
+  exact congrArg column he
 
 theorem matrix_shape (f : Fin k → Fin (n + 1))
     (hm : Monotone f) (hs : s = true → StrictMono f) : Shape s (matrixOfHeights f) := by
@@ -144,10 +141,9 @@ theorem matrix_shape (f : Fin k → Fin (n + 1))
       simp only [matrixOfHeights, column, decide_eq_true_eq, decide_eq_false_iff_not] at hij hil
       exact (hil (lt_of_lt_of_le hij (hm hjl.le))).elim
     · intro hb he
-      have hp := congrArg height he
-      change height (column (f j)) = height (column (f l)) at hp
-      rw [height_column, height_column] at hp
-      exact (ne_of_lt (hs hb hjl)) hp
+      apply (hs hb hjl).ne
+      rw [← heights_matrix f]
+      exact congrArg height he
 
 def strictHeights (n k : ℕ) :
     {M : BinaryMatrix n k // Shape true M} ≃ {f : Fin k → Fin (n + 1) // StrictMono f} where
@@ -173,50 +169,26 @@ lemma heightGap (f : Fin k → Fin (n+1)) (hf : StrictMono f)
   have bound : (f i).val ≤ (f j).val := hf.monotone hij
   omega
 
-lemma heightFloor (f : Fin k → Fin (n+1)) (hf : StrictMono f)
-    (i : Fin k) : i.val ≤ (f i).val := by
-  let z : Fin k := ⟨0, Nat.zero_lt_of_lt i.isLt⟩
-  have h := heightGap f hf z i (by exact Nat.zero_le _)
-  change (f z).val + (i.val - 0) ≤ (f i).val at h
-  omega
-
 def heightShift (hk : k ≤ n) :
     {h : Fin k → Fin (n+1) // StrictMono h} ≃
       {h : Fin k → Fin ((n-k+1)+1) // Monotone h} where
-  toFun h := ⟨fun i => ⟨(h.val i).val - i.val, by
-    have hi := i.isLt
-    let last : Fin k := ⟨k-1, by omega⟩
-    have hgap := heightGap h.val h.property i last (by
-      change i.val ≤ k-1
-      omega)
-    change (h.val i).val + (k-1-i.val) ≤ (h.val last).val at hgap
-    have hbound := (h.val last).isLt
-    omega⟩, by
-    intro i j hij
-    change (h.val i).val - i.val ≤ (h.val j).val - j.val
-    have hgap := heightGap h.val h.property i j hij
-    have hle : i.val ≤ j.val := hij
+  toFun h := ⟨fun i => ⟨h.1 i - i, by
+    have := heightGap h.1 h.2 i ⟨k-1, Nat.sub_one_lt_of_lt i.2⟩ (Nat.le_sub_one_of_lt i.2)
+    have := (h.1 ⟨k-1, Nat.sub_one_lt_of_lt i.2⟩).2
+    simp only at *
+    omega⟩, fun i j hij => Fin.mk_le_mk.2 <| by
+    have := heightGap h.1 h.2 i j hij
+    have : i.val ≤ j := hij
     omega⟩
-  invFun h := ⟨fun i => ⟨(h.val i).val + i.val, by
-    have hbound := (h.val i).isLt
-    omega⟩, by
-    intro i j hij
-    change (h.val i).val + i.val < (h.val j).val + j.val
-    have hle : (h.val i).val ≤ (h.val j).val := h.property hij.le
-    have hij' : i.val < j.val := hij
+  invFun h := ⟨fun i => ⟨h.1 i + i, by omega⟩, fun i j hij => Fin.mk_lt_mk.2 <| by
+    have : h.1 i ≤ h.1 j := h.2 hij.le
+    have : i.val < j := hij
     omega⟩
-  left_inv h := by
-    apply Subtype.ext
-    funext i
-    apply Fin.ext
-    change (h.val i).val - i.val + i.val = (h.val i).val
-    exact Nat.sub_add_cancel (heightFloor h.val h.property i)
-  right_inv h := by
-    apply Subtype.ext
-    funext i
-    apply Fin.ext
-    change (h.val i).val + i.val - i.val = (h.val i).val
+  left_inv h := Subtype.ext <| funext fun i => Fin.ext <| Nat.sub_add_cancel <| by
+    have := heightGap h.1 h.2 ⟨0, i.pos⟩ i (Nat.zero_le _)
+    simp at this
     omega
+  right_inv h := Subtype.ext <| funext fun i => Fin.ext <| Nat.add_sub_cancel ..
 
 theorem lexBridge (a b : Fin d → Bool) :
     toLex a ≤ toLex b ↔ LexLE a b := by
@@ -243,52 +215,11 @@ theorem lexBridge (a b : Fin d → Bool) :
     have he : b i = a i := hp i hij
     simp_all
 
-theorem strictLexBridge (a b : Fin d → Bool) :
-    toLex a < toLex b ↔ LexLE a b ∧ a ≠ b := by
-  rw [← lexBridge, ← toLex_inj.ne]
-  exact ⟨fun h => ⟨h.le, h.ne⟩, fun h => lt_of_le_of_ne h.1 h.2⟩
-
 theorem flipLex (a b : Fin d → Bool) :
     LexLE (fun i => !(a i)) (fun i => !(b i)) ↔ LexLE b a := by
   simp only [LexLE, Bool.not_eq_true_eq_eq_false, Bool.not_eq_false_eq_eq_true]
   constructor <;> intro h j ha hb <;>
     obtain ⟨i, hi, hbits⟩ := h j hb ha <;> exact ⟨i, hi, hbits.symm⟩
-
-def StrictSet (n k : ℕ) : Set (BinaryMatrix n k) :=
-  {M | (∀ i i' : Fin n, i < i' → toLex (M i') ≤ toLex (M i)) ∧
-    (∀ j j' : Fin k, j < j' → toLex (fun i => M i j) < toLex (fun i => M i j'))}
-
-def WeakSet (n k : ℕ) : Set (BinaryMatrix n k) :=
-  {M | (∀ i i' : Fin n, i < i' → toLex (M i) ≤ toLex (M i')) ∧
-    (∀ j j' : Fin k, j < j' → toLex (fun i => M i j') ≤ toLex (fun i => M i j))}
-
-def strictShape (n k : ℕ) :
-    StrictSet n k ≃ {M : BinaryMatrix n k // Shape true M} :=
-  Equiv.subtypeEquivRight fun M => by
-    change ((∀ i i' : Fin n, i < i' → toLex (M i') ≤ toLex (M i)) ∧ _) ↔ _
-    simp only [Shape, lexBridge, strictLexBridge, true_implies]
-
-def flipMatrix (M : BinaryMatrix n k) : BinaryMatrix n k :=
-  fun i j => !(M i j)
-
-theorem flipRow (M : BinaryMatrix n k) (i : Fin n) :
-    flipMatrix M i = fun j => !(M i j) := rfl
-
-theorem flipShape (M : BinaryMatrix n k) :
-    Shape false (flipMatrix M) ↔ M ∈ WeakSet n k := by
-  simp only [Shape, flipRow, Bool.false_eq_true, false_implies, and_true,
-    WeakSet, Set.mem_ofPred_eq, lexBridge, flipLex]
-
-theorem flip_twice (M : BinaryMatrix n k) : flipMatrix (flipMatrix M) = M := by
-  funext i j
-  simp [flipMatrix]
-
-def weakShape (n k : ℕ) :
-    WeakSet n k ≃ {M : BinaryMatrix n k // Shape false M} where
-  toFun M := ⟨flipMatrix M.val, (flipShape M.val).mpr M.property⟩
-  invFun M := ⟨flipMatrix M.val, (flipShape _).mp (by rw [flip_twice]; exact M.property)⟩
-  left_inv M := Subtype.ext (flip_twice M.val)
-  right_inv M := Subtype.ext (flip_twice M.val)
 
 end OMA.A180987Proof
 
@@ -296,7 +227,12 @@ open OMA.A180987Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a180987.main := by
   intro n k _ hk
-  change (StrictSet n k).ncard = (WeakSet (n - k + 1) k).ncard
   apply Set.ncard_congr'
-  exact (strictShape n k).trans <| (strictHeights n k).trans <| (heightShift hk).trans <|
-    (weakHeights (n - k + 1) k).symm.trans (weakShape (n - k + 1) k).symm
+  exact (Equiv.subtypeEquivRight fun M => by
+    simp only [Set.mem_ofPred_eq, Shape, lexBridge, fun a b : Fin n → Bool =>
+      show toLex a < toLex b ↔ toLex a ≤ toLex b ∧ toLex a ≠ toLex b from lt_iff_le_and_ne, ne_eq, toLex_inj, true_implies]).trans <| (strictHeights n k).trans <| (heightShift hk).trans <|
+    (weakHeights (n - k + 1) k).symm.trans (Equiv.subtypeEquiv
+      (Function.Involutive.toPerm (fun (M : BinaryMatrix _ k) i j => !M i j) fun M => by simp)
+      fun M => by
+        simp only [Shape, Function.Involutive.toPerm, Equiv.coe_fn_mk, Bool.false_eq_true,
+          false_implies, and_true, Set.mem_ofPred_eq, lexBridge, flipLex]).symm

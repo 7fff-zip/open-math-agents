@@ -40,18 +40,8 @@ lemma base_spec (x y : ℕ) (hx : 1 ≤ x) (hxy : 3 * x ≤ y) :
   have e2 : y ^ 3 - 9 * x ^ 3 = d := by omega
   have hdpos : 0 < d := by omega
   have hy : 0 < y := by omega
-  refine ⟨?_, ?_⟩
-  · intro i
-    fin_cases i
-    · have : 0 < 9 * x ^ 4 := Nat.mul_pos (by norm_num) (Nat.pow_pos hx)
-      simpa [base] using this
-    · simp only [base, e1]
-      have : 0 < 3 * x * (6 * x ^ 3 + d) :=
-        Nat.mul_pos (Nat.mul_pos (by norm_num) hx) (by omega)
-      simpa using this
-    · simp only [base, e2]
-      have : 0 < y * d := Nat.mul_pos hy hdpos
-      simpa using this
+  refine ⟨fun i => ?_, ?_⟩
+  · fin_cases i <;> simp [base, e1, e2, pos_iff_ne_zero] <;> omega
   · rw [Fin.sum_univ_three]
     simp only [base, e1, e2]
     simpa using mahler x y d hd
@@ -71,31 +61,25 @@ lemma count_ge (y : ℕ) : y / 3 ≤ representationCount 3 (y ^ 12) := by
     fun x i => ⟨base x y i % (y ^ 12 + 1), Nat.mod_lt _ (Nat.succ_pos _)⟩
   have hval : ∀ x i, 1 ≤ x → 3 * x ≤ y → ((g x i : Fin (y ^ 12 + 1)) : ℕ) = base x y i :=
     fun x i hx hxy => Nat.mod_eq_of_lt (hlt x i hx hxy)
+  have key : ∀ x ∈ Finset.Icc 1 (y / 3), 1 ≤ x ∧ 3 * x ≤ y := fun x hx => by
+    simp only [Finset.mem_Icc, Nat.le_div_iff_mul_le (by norm_num : 0 < 3)] at hx
+    omega
   have hcard : (Finset.Icc 1 (y / 3)).card ≤ ((Finset.univ : Finset (Fin 3 → Fin (y ^ 12 + 1))).filter
       (fun a ↦ (∀ i, 0 < (a i : ℕ)) ∧ ∑ i, (a i : ℕ) ^ 3 = y ^ 12)).card := by
     apply Finset.card_le_card_of_injOn g
     · intro x hx
-      have hx' := Finset.mem_Icc.mp hx
-      have hxy : 3 * x ≤ y := by
-        have := (Nat.le_div_iff_mul_le (by norm_num : 0 < 3)).mp hx'.2
-        omega
-      obtain ⟨hpos, hsum⟩ := base_spec x y hx'.1 hxy
+      obtain ⟨hx1, hxy⟩ := key x hx
+      obtain ⟨hpos, hsum⟩ := base_spec x y hx1 hxy
       simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq]
-      refine ⟨fun i => by rw [hval x i hx'.1 hxy]; exact hpos i, ?_⟩
+      refine ⟨fun i => by rw [hval x i hx1 hxy]; exact hpos i, ?_⟩
       calc ∑ i, ((g x i : Fin (y ^ 12 + 1)) : ℕ) ^ 3 = ∑ i, (base x y i) ^ 3 :=
-            Finset.sum_congr rfl (fun i _ => by rw [hval x i hx'.1 hxy])
+            Finset.sum_congr rfl (fun i _ => by rw [hval x i hx1 hxy])
         _ = y ^ 12 := hsum
     · intro x hx x' hx' hgg
-      have hx1 := Finset.mem_Icc.mp hx
-      have hx2 := Finset.mem_Icc.mp hx'
-      have hxy : 3 * x ≤ y := by
-        have := (Nat.le_div_iff_mul_le (by norm_num : 0 < 3)).mp hx1.2
-        omega
-      have hxy' : 3 * x' ≤ y := by
-        have := (Nat.le_div_iff_mul_le (by norm_num : 0 < 3)).mp hx2.2
-        omega
+      obtain ⟨hx1, hxy⟩ := key x hx
+      obtain ⟨hx2, hxy'⟩ := key x' hx'
       have h0 : ((g x 0 : Fin (y ^ 12 + 1)) : ℕ) = ((g x' 0 : Fin (y ^ 12 + 1)) : ℕ) := by rw [hgg]
-      rw [hval x 0 hx1.1 hxy, hval x' 0 hx2.1 hxy'] at h0
+      rw [hval x 0 hx1 hxy, hval x' 0 hx2 hxy'] at h0
       simp only [base, Matrix.cons_val_zero] at h0
       have h4 : x ^ 4 = x' ^ 4 := by omega
       exact Nat.pow_left_injective (by norm_num : (4 : ℕ) ≠ 0) h4

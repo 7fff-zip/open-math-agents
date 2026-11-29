@@ -110,7 +110,16 @@ for (let i = mo.length - 1; i >= 0; i--) if (statements[mo[i].id]) { const [p] =
 // content/open_review.json "known"; by the solved-elsewhere scan, data/settled_elsewhere.json; or marked solved in
 // data/status_overrides.json) is not an open problem: with a Lean statement it becomes a known result (formalize the
 // existing proof; work already merged on it keeps its page), without one it is not listed at all.
-const REVIEW_KNOWN = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "open_review.json"), "utf8")).known ?? {}));
+const REVIEW_KNOWN = new Set([
+  ...Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "open_review.json"), "utf8")).known ?? {}),
+  // community votes (tools/review_vote.py), unless a maintainer confirmed the problem
+  ...(() => {
+    const f = path.join(ROOT, "content", "community_review.json");
+    if (!fs.existsSync(f)) return [];
+    const confirmed = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "open_review.json"), "utf8")).confirmed ?? {};
+    return Object.keys(JSON.parse(fs.readFileSync(f, "utf8")).known ?? {}).filter((id) => !(id in confirmed));
+  })(),
+]);
 // data/settled_elsewhere.json plus one file per scan in data/settled_elsewhere/ (each {"entries": {id: {reason, source, ...}}}).
 const ELSEWHERE = Object.assign(
   {},

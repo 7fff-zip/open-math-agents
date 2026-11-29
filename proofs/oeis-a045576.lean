@@ -43,18 +43,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a045576.main := by
     intro q hq hqk
     constructor
     · rintro rfl
-      have h2 : 2 ∣ 3 ^ (p * m) + 2 ^ (p * m) := dvd_trans hqk hk
-      have h22 : 2 ∣ 2 ^ (p * m) := dvd_pow_self 2 hk0
-      have h23 : 2 ∣ 3 ^ (p * m) + 2 ^ (p * m) - 2 ^ (p * m) := Nat.dvd_sub h2 h22
-      rw [Nat.add_sub_cancel] at h23
-      have h3 := Nat.Prime.dvd_of_dvd_pow Nat.prime_two h23
+      have := Nat.Prime.dvd_of_dvd_pow Nat.prime_two ((Nat.dvd_add_left (dvd_pow_self 2 hk0)).mp (hqk.trans hk))
       omega
     · rintro rfl
-      have h3 : 3 ∣ 3 ^ (p * m) + 2 ^ (p * m) := dvd_trans hqk hk
-      have h33 : 3 ∣ 3 ^ (p * m) := dvd_pow_self 3 hk0
-      have h32 : 3 ∣ 3 ^ (p * m) + 2 ^ (p * m) - 3 ^ (p * m) := Nat.dvd_sub h3 h33
-      rw [Nat.add_sub_cancel_left] at h32
-      have h2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h32
+      have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three ((Nat.dvd_add_right (dvd_pow_self 3 hk0)).mp (hqk.trans hk))
       omega
   have hpodd : Odd p := hpp.odd_of_ne_two (hq_odd p hpp (dvd_mul_right p m)).1
   show m ∣ 3 ^ m + 2 ^ m
@@ -70,15 +62,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a045576.main := by
   obtain ⟨hq2, hq3⟩ := hq_odd q hq hqk
   have hqodd : Odd q := hq.odd_of_ne_two hq2
   have h2ne : (2 : ZMod q) ≠ 0 := by
-    intro h
-    have hc : ((2 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-    rw [ZMod.natCast_eq_zero_iff] at hc
-    exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp hc)
+    rw [← Nat.cast_ofNat, Ne, ZMod.natCast_eq_zero_iff, Nat.prime_dvd_prime_iff_eq hq Nat.prime_two]
+    exact hq2
   have h3ne : (3 : ZMod q) ≠ 0 := by
-    intro h
-    have hc : ((3 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-    rw [ZMod.natCast_eq_zero_iff] at hc
-    exact hq3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp hc)
+    rw [← Nat.cast_ofNat, Ne, ZMod.natCast_eq_zero_iff, Nat.prime_dvd_prime_iff_eq hq Nat.prime_three]
+    exact hq3
   have h0 : (3 : ZMod q) ^ (p * m) + 2 ^ (p * m) = 0 := by
     have h := (ZMod.natCast_eq_zero_iff (3 ^ (p * m) + 2 ^ (p * m)) q).mpr (dvd_trans hqk hk)
     push_cast at h

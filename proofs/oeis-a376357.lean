@@ -56,94 +56,54 @@ theorem D_step : ∀ b r : ℕ, D (r + 1) b = D r b + 1 ∨ D (r + 1) b = 0
       rw [hadd, he, Nat.mod_self]
       exact D_zero_r b
 
-theorem D_stable (r b : ℕ) (h : r < (b + 2) ^ 2) : ∀ k : ℕ, D r (b + k) = D r b
-  | 0 => rfl
-  | k + 1 => by
-    have h2 : (b + 2) ^ 2 ≤ (b + k + 2) ^ 2 := Nat.pow_le_pow_left (by omega) 2
-    rw [show b + (k + 1) = b + k + 1 by omega, D_succ,
-      Nat.mod_eq_of_lt (show r < (b + k + 2) ^ 2 by omega)]
-    exact D_stable r b h k
+theorem D_stable (r b : ℕ) (hr : r < (b + 2) ^ 2) {c : ℕ} (hbc : b ≤ c) :
+    D r c = D r b := by
+  induction c, hbc using Nat.le_induction with
+  | base => rfl
+  | succ c hbc ih =>
+    have h : (b + 2) ^ 2 ≤ (c + 2) ^ 2 := Nat.pow_le_pow_left (by omega) 2
+    rw [D_succ, Nat.mod_eq_of_lt (hr.trans_le h), ih]
 
 theorem rep_mod : ∀ b r : ℕ, rep r (b + 1) % 10 = D r b % 10
-  | 0, r => by
-    have e : rep r (0 + 1) = r / (0 + 1) ^ 2 * 10 ^ 0 + rep (r % (0 + 1) ^ 2) 0 := rfl
-    have e0 : rep (r % (0 + 1) ^ 2) 0 = 0 := rfl
-    rw [e, e0, D_zero]
-    simp
+  | 0, r => by simp [rep, D]
   | b + 1, r => by
-    have e : rep r (b + 1 + 1) =
-        r / (b + 2) ^ 2 * 10 ^ (b + 1) + rep (r % (b + 2) ^ 2) (b + 1) := rfl
-    have e10 : r / (b + 2) ^ 2 * 10 ^ (b + 1) = 10 * (r / (b + 2) ^ 2 * 10 ^ b) := by ring
-    rw [e, e10, D_succ, ← rep_mod b (r % (b + 2) ^ 2)]
-    omega
-
-theorem last_digit (n : ℕ) (hn : 1 ≤ n) : A007961 n % 10 = D n n := by
-  have hs : 0 < Nat.sqrt n := Nat.sqrt_pos.mpr (by omega)
-  have h0 : n < (Nat.sqrt n + 1) ^ 2 := Nat.sqrt_lt'.mp (by omega)
-  have hlt : n < (Nat.sqrt n - 1 + 2) ^ 2 := by
-    rw [show Nat.sqrt n - 1 + 2 = Nat.sqrt n + 1 by omega]
-    exact h0
-  have hk : Nat.sqrt n - 1 + (n - (Nat.sqrt n - 1)) = n := by
-    have := Nat.sqrt_le_self n
-    omega
-  have hst : D n n = D n (Nat.sqrt n - 1) := by
-    have h := D_stable n (Nat.sqrt n - 1) hlt (n - (Nat.sqrt n - 1))
-    rw [hk] at h
-    exact h
-  have hrep : A007961 n = rep n (Nat.sqrt n - 1 + 1) := by
-    unfold A007961
-    rw [show Nat.sqrt n - 1 + 1 = Nat.sqrt n by omega]
-  have hsmall : D n (Nat.sqrt n - 1) < 10 := by
-    rcases Nat.lt_or_ge 1 (Nat.sqrt n) with h1 | h1
-    · obtain ⟨c, hc⟩ : ∃ c, Nat.sqrt n - 1 = c + 1 := ⟨Nat.sqrt n - 2, by omega⟩
-      rw [hc]
-      have := D_lt c n
-      omega
-    · have h1' : Nat.sqrt n = 1 := by omega
-      have h3 := Nat.le_three_of_sqrt_eq_one h1'
-      rw [h1', Nat.sub_self, D_zero]
-      omega
-  rw [hrep, rep_mod, hst, Nat.mod_eq_of_lt hsmall]
+    rw [rep, pow_succ (10 : ℕ) b, ← mul_assoc, Nat.mul_add_mod', D_succ, rep_mod]
 
 theorem Dnn_lt (n : ℕ) (hn : 1 ≤ n) : D n n < 4 := by
-  obtain ⟨c, rfl⟩ : ∃ c, n = c + 1 := ⟨n - 1, by omega⟩
-  exact D_lt c (c + 1)
+  obtain ⟨c, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show n ≠ 0 by omega)
+  exact D_lt c _
 
-theorem E_step (n m : ℕ) (hm : m = n + 1) : D m m = D n n + 1 ∨ D m m = 0 := by
-  subst hm
-  have h2 : n < (n + 2) ^ 2 := by nlinarith [Nat.zero_le n]
-  have hs : D n (n + 1) = D n n := D_stable n n h2 1
-  rw [← hs]
+theorem last_digit (n : ℕ) (hn : 1 ≤ n) : A007961 n % 10 = D n n := by
+  have hs := Nat.sqrt_pos.mpr (show 0 < n by omega)
+  obtain ⟨b, hb⟩ := Nat.exists_eq_succ_of_ne_zero hs.ne'
+  have hlt : n < (b + 2) ^ 2 := Nat.sqrt_lt'.mp (by omega)
+  have hn' := Nat.sqrt_le_self n
+  have stable := D_stable n b hlt (show b ≤ n by omega)
+  rw [A007961, hb, rep_mod, ← stable, Nat.mod_eq_of_lt (lt_trans (Dnn_lt n hn) (by decide))]
+
+theorem E_step (n : ℕ) : D (n + 1) (n + 1) = D n n + 1 ∨ D (n + 1) (n + 1) = 0 := by
+  have stable := D_stable n n (by nlinarith) (Nat.le_succ n)
+  rw [← stable]
   exact D_step (n + 1) n
 
 theorem window (n : ℕ) : ∃ j, n < j ∧ j ≤ n + 4 ∧ D j j = 0 := by
-  have b4 := Dnn_lt (n + 4) (by omega)
-  have s1 := E_step n (n + 1) rfl
-  have s2 := E_step (n + 1) (n + 2) rfl
-  have s3 := E_step (n + 2) (n + 3) rfl
-  have s4 := E_step (n + 3) (n + 4) rfl
-  by_cases h1 : D (n + 1) (n + 1) = 0
-  · exact ⟨n + 1, by omega, by omega, h1⟩
-  by_cases h2 : D (n + 2) (n + 2) = 0
-  · exact ⟨n + 2, by omega, by omega, h2⟩
-  by_cases h3 : D (n + 3) (n + 3) = 0
-  · exact ⟨n + 3, by omega, by omega, h3⟩
-  refine ⟨n + 4, by omega, by omega, ?_⟩
+  by_contra! h
+  have rising (k : ℕ) (hk : k ≤ 4) : D (n + k) (n + k) = D n n + k := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rcases E_step (n + k) with hs | hz
+      · rw [show n + (k + 1) = n + k + 1 by omega, hs, ih (by omega), Nat.add_assoc]
+      · exact (h _ (by omega) (by omega) hz).elim
+  have := rising 4 (by decide)
+  have := Dnn_lt (n + 4) (by omega)
   omega
 
 /-- The predicate of the statement. -/
 abbrev P (m : ℕ) : Prop := 1 ≤ m ∧ A007961 m % 10 = 0
 
 theorem P_iff (m : ℕ) : P m ↔ 1 ≤ m ∧ D m m = 0 := by
-  constructor
-  · rintro ⟨h1, h2⟩
-    refine ⟨h1, ?_⟩
-    rw [← last_digit m h1]
-    exact h2
-  · rintro ⟨h1, h2⟩
-    refine ⟨h1, ?_⟩
-    rw [last_digit m h1]
-    exact h2
+  exact and_congr_right fun h => by rw [last_digit m h]
 
 theorem pval (m : ℕ) (h1 : 1 ≤ m) (h : D m m = 0) : P m := (P_iff m).2 ⟨h1, h⟩
 
@@ -192,33 +152,22 @@ theorem consec (m m' : ℕ) (hm : P m) (hm' : P m') (hlt : m < m')
   rw [a_succ_succ, a_succ]
   omega
 
-theorem p4 : P 4 := pval 4 (by norm_num) (by decide)
-theorem p8 : P 8 := pval 8 (by norm_num) (by decide)
-theorem p9 : P 9 := pval 9 (by norm_num) (by decide)
-theorem p13 : P 13 := pval 13 (by norm_num) (by decide)
-theorem p16 : P 16 := pval 16 (by norm_num) (by decide)
-theorem p34 : P 34 := pval 34 (by norm_num) (by decide)
-theorem p36 : P 36 := pval 36 (by norm_num) (by decide)
-
-theorem gap8 : ∀ j, 8 < j → j < 9 → ¬ P j := fun j h1 h2 _ => by omega
-
-theorem gap34 : ∀ j, 34 < j → j < 36 → ¬ P j := by
-  intro j h1 h2
-  obtain rfl : j = 35 := by omega
-  exact npval 35 (by decide)
-
-theorem gap13 : ∀ j, 13 < j → j < 16 → ¬ P j := by
-  intro j h1 h2
-  interval_cases j
-  · exact npval 14 (by decide)
-  · exact npval 15 (by decide)
-
-theorem gap4 : ∀ j, 4 < j → j < 8 → ¬ P j := by
-  intro j h1 h2
-  interval_cases j
-  · exact npval 5 (by decide)
-  · exact npval 6 (by decide)
-  · exact npval 7 (by decide)
+private theorem gap_witness (d : ℕ) (h₁ : 1 ≤ d) (h₄ : d ≤ 4) :
+    ∃ n, 1 ≤ n ∧ a (n + 1) - a n = d := by
+  let start : Fin 4 → ℕ := ![8, 34, 13, 4]
+  have checked : ∀ i : Fin 4,
+      let m := start i
+      let m' := m + i.val + 1
+      1 ≤ m ∧ D m m = 0 ∧ D m' m' = 0 ∧
+        ∀ j : Fin m', m < j.val → D j.val j.val ≠ 0 := by decide +kernel
+  let i : Fin 4 := ⟨d - 1, by omega⟩
+  obtain ⟨hm, h0, h0', hbetween⟩ := checked i
+  obtain ⟨n, hn, hg⟩ := consec (start i) (start i + i.val + 1)
+    (pval _ hm h0) (pval _ (by omega) h0') (by omega)
+    (fun j hj hj' => npval j (hbetween ⟨j, hj'⟩ hj))
+  refine ⟨n, hn, ?_⟩
+  dsimp [i] at hg
+  omega
 
 theorem main_proof : {d : ℕ | ∃ n : ℕ, 1 ≤ n ∧ a (n + 1) - a n = d} = {1, 2, 3, 4} := by
   apply Set.ext
@@ -232,11 +181,7 @@ theorem main_proof : {d : ℕ | ∃ n : ℕ, 1 ≤ n ∧ a (n + 1) - a n = d} = 
     omega
   · intro hd
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hd
-    rcases hd with rfl | rfl | rfl | rfl
-    · exact consec 8 9 p8 p9 (by norm_num) gap8
-    · exact consec 34 36 p34 p36 (by norm_num) gap34
-    · exact consec 13 16 p13 p16 (by norm_num) gap13
-    · exact consec 4 8 p4 p8 (by norm_num) gap4
+    exact gap_witness d (by omega) (by omega)
 
 end S07A376357
 

@@ -21,15 +21,40 @@ if [ -e base/tools/merger.v2 ] && [ -z "${MERGER_V2:-}" ]; then exit 0; fi
 if [ -e base/tools/merger.v3 ] && [ -z "${MERGER_V3:-}" ]; then exit 0; fi   # the v3 merger has taken over
 PR=$(head -c 12 artifact/pr.txt | tr -cd '0-9')
 [ -n "$PR" ] || exit 0
+# A trusted rejection cannot reach the writer. Earlier publication lets
+# unrelated reviews proceed while this worker still verifies and reports it.
+release_rejected_turn() {
+  local slot=${PWD##*/work_} mode limit expiry extra
+  local control="${GITHUB_WORKSPACE:-}/base/.github/merger-early-rejections"
+  [[ ${OMA_ORDER_MODE:-} == use && -n ${OMA_ORDER_TICKET:-} && -n ${GITHUB_WORKSPACE:-} &&
+     $slot =~ ^[1-9][0-9]*$ && -r $control ]] || return 1
+  read -r mode limit expiry extra < "$control" || return 1
+  [[ $mode == use && -z $extra && $limit =~ ^[1-9][0-9]?$ && $expiry =~ ^[1-9][0-9]{9}$ ]] &&
+    (( slot <= limit && ${EPOCHSECONDS:-$(date -u +%s)} < expiry )) || return 1
+  jq -se 'length == 1 and .[0].verdict == "rejected"' artifact/verdict.json >/dev/null 2>&1 || return 1
+  printf 'none\n' > "$OMA_ORDER_TICKET.path.tmp" && mv -- "$OMA_ORDER_TICKET.path.tmp" "$OMA_ORDER_TICKET.path"
+}
+if release_rejected_turn; then tick nonwriter; fi
 tick pr; gh api "repos/$REPO/pulls/$PR" > pr.json
 [ "$(jq -r .state pr.json)" = open ] || exit 0   # merged or closed meanwhile: nothing to report
 # Only pull requests into main are ever merged or credited: a pull request into another branch runs whatever copy of
 # check-proof that branch holds, which proves nothing.
 [ "$(jq -r .base.ref pr.json)" = main ] || { echo "not into main: ignored"; exit 0; }
+# A moved head has no decision. Its ordinary run can retire, but a later
+# force-push back to this head must remain eligible for trusted review.
+current_head=$(jq -er '.head.sha | select(type == "string" and test("^[0-9a-f]{40}$"))' pr.json)
+if [[ $current_head != "$HEAD_SHA" ]]; then
+  touch stale.flag
+  echo "skip: stale (head moved)"
+  exit 0
+fi
 # The changed files and the checked file come from git (GitHub's merge ref of the pull request), which does not use
 # the API budget; the API is the fallback when the merge ref is missing or not at the checked commit.
 GITREF=0
-if git -C base fetch -q --depth 2 origin "refs/pull/$PR/merge" 2>/dev/null \
+if [[ -n ${GITHUB_WORKSPACE:-} && -r "$GITHUB_WORKSPACE/base/.github/merger-rejected-diff" ]] &&
+    PR="$PR" bash base/tools/rejected_diff.sh > files.json; then
+  tick filteredrefs
+elif git -C base fetch -q --depth 2 origin "refs/pull/$PR/merge" 2>/dev/null \
    && [ "$(git -C base rev-parse FETCH_HEAD^2 2>/dev/null)" = "$HEAD_SHA" ]; then
   git -C base diff --name-status FETCH_HEAD^1 FETCH_HEAD > names.txt
   python3 -I -c '
@@ -43,23 +68,20 @@ else
   gh api "repos/$REPO/pulls/$PR/files" > files.json
 fi
 tick refs; python3 -I - <<'PY' > decision.txt
-import json, os, re
-pr = json.load(open("pr.json")); files = json.load(open("files.json")); v = json.load(open("artifact/verdict.json"))
+import json, re
+files = json.load(open("files.json")); v = json.load(open("artifact/verdict.json"))
 cat = {p["id"]: p for p in json.load(open("base/data/catalog.json"))["problems"]}
 verdict, reason = v.get("verdict", "fault"), v.get("reason", "")
 st = files[0]["status"] if len(files) == 1 else ""
 m = re.fullmatch(r"(proofs|reductions|statements)/([A-Za-z0-9_.'\-]+)\.lean", files[0]["filename"]) if st == "added" or (st == "modified" and files[0]["filename"].startswith("proofs/")) else None
 path = files[0]["filename"] if m else ""
 pid = m.group(2) if m else None
-if pr["head"]["sha"] != os.environ["HEAD_SHA"]:
-    verdict, reason = "stale", "the pull request changed after this check; a newer check will report"
-elif not m or v.get("problem") not in (None, pid):
+if not m or v.get("problem") not in (None, pid):
     verdict, reason = "rejected", "a pull request must add exactly one file proofs/<id>.lean, reductions/<id>.R<n>.lean or statements/<id>.lean"
 print(verdict); print(path); print(v.get("kind", "")); print(v.get("polarity", "proof")); print(reason.replace("\n", " ")[:900]); print("replace" if st == "modified" else "new")
 PY
 mapfile -t D < decision.txt
 VERDICT="${D[0]}"; FPATH="${D[1]}"; KIND="${D[2]}"; POL="${D[3]}"; REASON="${D[4]}"; MODE="${D[5]:-new}"
-[ "$VERDICT" = "stale" ] && { echo "skip: stale (head moved)"; exit 0; }
 PID="$(basename "$FPATH" .lean)"
 if [[ -n ${OMA_ORDER_TICKET:-} && ${OMA_ORDER_MODE:-off} != off ]]; then
   # Publish only the path from the existing trusted one-file and head checks.

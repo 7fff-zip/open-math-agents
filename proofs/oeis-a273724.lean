@@ -58,109 +58,34 @@ theorem card_eq (n : ℕ) : a n = #(R n) := by
     rw [e2, ← h1] at hj
     omega
 
-theorem count (n : ℕ) (X : Finset ℕ) (hX : X ⊆ range n)
-    (h : ∀ i < n, (3 * i % n ≠ i ∧ ¬ (9 * i % n = i ∧ 3 * i % n < i)) ↔ i ∉ X) :
-    #(R n) = n - #X := by
-  have e : R n = range n \ X := by
+theorem count (n : ℕ) (l : List ℕ) (hl : l.Nodup) (hX : ∀ x ∈ l, x < n)
+    (h : ∀ i < n, ∀ x < 3, ∀ y < 9, n * x + 3 * i % n = 3 * i → n * y + 9 * i % n = 9 * i →
+      3 * i % n < n → 9 * i % n < n → ((3 * i % n ≠ i ∧ ¬ (9 * i % n = i ∧ 3 * i % n < i)) ↔ i ∉ l)) :
+    #(R n) = n - l.length := by
+  have e : R n = range n \ l.toFinset := by
     ext i
-    rw [R, mem_filter, mem_sdiff, mem_range]
-    constructor
-    · rintro ⟨hi, hP⟩
-      exact ⟨hi, (h i hi).mp hP⟩
-    · rintro ⟨hi, hX⟩
-      exact ⟨hi, (h i hi).mpr hX⟩
-  rw [e, card_sdiff_of_subset hX, card_range]
-
-theorem div_facts (n i : ℕ) (hi : i < n) :
-    n * (3 * i / n) + 3 * i % n = 3 * i ∧ n * (9 * i / n) + 9 * i % n = 9 * i ∧
-      3 * i % n < n ∧ 9 * i % n < n ∧ 3 * i / n < 3 ∧ 9 * i / n < 9 :=
-  ⟨Nat.div_add_mod _ _, Nat.div_add_mod _ _, Nat.mod_lt _ (by omega), Nat.mod_lt _ (by omega),
-    Nat.div_lt_of_lt_mul (by omega), Nat.div_lt_of_lt_mul (by omega)⟩
+    rw [R, mem_filter, mem_sdiff, mem_range, List.mem_toFinset]
+    exact and_congr_right fun hi => h i hi _ (Nat.div_lt_of_lt_mul (by omega)) _
+      (Nat.div_lt_of_lt_mul (by omega)) (Nat.div_add_mod ..) (Nat.div_add_mod ..)
+      (Nat.mod_lt _ (by omega)) (Nat.mod_lt _ (by omega))
+  rw [e, card_sdiff_of_subset (fun x hx => mem_range.2 (hX x (List.mem_toFinset.1 hx))),
+    card_range, List.toFinset_card_of_nodup hl]
 
 theorem cOdd (m : ℕ) : #(R (2 * m + 1)) = 2 * m := by
-  rw [count (2 * m + 1) ({0} : Finset ℕ)]
-  · rw [card_singleton]
-    omega
-  · intro x hx
-    simp only [mem_singleton] at hx
-    rw [mem_range]
-    omega
-  · intro i hi
-    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := div_facts _ i hi
-    generalize 3 * i / (2 * m + 1) = x at *
-    generalize 9 * i / (2 * m + 1) = y at *
-    generalize 3 * i % (2 * m + 1) = u at *
-    generalize 9 * i % (2 * m + 1) = v at *
-    simp only [mem_singleton]
-    interval_cases x <;> interval_cases y <;> omega
+  rw [count _ [0]] <;> simp <;> first | omega | intro i _ x _ y _ <;> interval_cases x <;> interval_cases y <;> omega
 
 theorem c2 (m : ℕ) : #(R (8 * m + 2)) = 8 * m := by
-  rw [count (8 * m + 2) ({0, 4 * m + 1} : Finset ℕ)]
-  · rw [card_insert_of_notMem (by simp only [mem_singleton]; omega), card_singleton]
-    omega
-  · intro x hx
-    simp only [mem_insert, mem_singleton] at hx
-    rw [mem_range]
-    omega
-  · intro i hi
-    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := div_facts _ i hi
-    generalize 3 * i / (8 * m + 2) = x at *
-    generalize 9 * i / (8 * m + 2) = y at *
-    generalize 3 * i % (8 * m + 2) = u at *
-    generalize 9 * i % (8 * m + 2) = v at *
-    simp only [mem_insert, mem_singleton]
-    interval_cases x <;> interval_cases y <;> omega
+  rw [count _ [0, 4 * m + 1]] <;> simp <;> first | omega | intro i _ x _ y _ <;> interval_cases x <;> interval_cases y <;> omega
 
 theorem c6 (m : ℕ) : #(R (8 * m + 6)) = 8 * m + 4 := by
-  rw [count (8 * m + 6) ({0, 4 * m + 3} : Finset ℕ)]
-  · rw [card_insert_of_notMem (by simp only [mem_singleton]; omega), card_singleton]
-    omega
-  · intro x hx
-    simp only [mem_insert, mem_singleton] at hx
-    rw [mem_range]
-    omega
-  · intro i hi
-    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := div_facts _ i hi
-    generalize 3 * i / (8 * m + 6) = x at *
-    generalize 9 * i / (8 * m + 6) = y at *
-    generalize 3 * i % (8 * m + 6) = u at *
-    generalize 9 * i % (8 * m + 6) = v at *
-    simp only [mem_insert, mem_singleton]
-    interval_cases x <;> interval_cases y <;> omega
+  rw [count _ [0, 4 * m + 3]] <;> simp <;> first | omega | intro i _ x _ y _ <;> interval_cases x <;> interval_cases y <;> omega
 
 theorem c4 (m : ℕ) : #(R (8 * m + 4)) = 8 * m + 1 := by
-  rw [count (8 * m + 4) ({0, 4 * m + 2, 6 * m + 3} : Finset ℕ)]
-  · rw [card_insert_of_notMem (by simp only [mem_insert, mem_singleton]; omega), card_insert_of_notMem (by simp only [mem_singleton]; omega), card_singleton]
-    omega
-  · intro x hx
-    simp only [mem_insert, mem_singleton] at hx
-    rw [mem_range]
-    omega
-  · intro i hi
-    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := div_facts _ i hi
-    generalize 3 * i / (8 * m + 4) = x at *
-    generalize 9 * i / (8 * m + 4) = y at *
-    generalize 3 * i % (8 * m + 4) = u at *
-    generalize 9 * i % (8 * m + 4) = v at *
-    simp only [mem_insert, mem_singleton]
-    interval_cases x <;> interval_cases y <;> omega
+  rw [count _ [0, 4 * m + 2, 6 * m + 3]] <;> simp <;> first | omega | intro i _ x _ y _ <;> interval_cases x <;> interval_cases y <;> omega
 
 theorem c0 (m : ℕ) : #(R (8 * m + 8)) = 8 * m + 3 := by
-  rw [count (8 * m + 8) ({0, 4 * m + 4, 3 * m + 3, 6 * m + 6, 7 * m + 7} : Finset ℕ)]
-  · rw [card_insert_of_notMem (by simp only [mem_insert, mem_singleton]; omega), card_insert_of_notMem (by simp only [mem_insert, mem_singleton]; omega), card_insert_of_notMem (by simp only [mem_insert, mem_singleton]; omega), card_insert_of_notMem (by simp only [mem_singleton]; omega), card_singleton]
-    omega
-  · intro x hx
-    simp only [mem_insert, mem_singleton] at hx
-    rw [mem_range]
-    omega
-  · intro i hi
-    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := div_facts _ i hi
-    generalize 3 * i / (8 * m + 8) = x at *
-    generalize 9 * i / (8 * m + 8) = y at *
-    generalize 3 * i % (8 * m + 8) = u at *
-    generalize 9 * i % (8 * m + 8) = v at *
-    simp only [mem_insert, mem_singleton]
-    interval_cases x <;> interval_cases y <;> omega
+  rw [count _ [0, 4 * m + 4, 3 * m + 3, 6 * m + 6, 7 * m + 7]] <;> simp <;>
+    first | omega | intro i _ x _ y _ <;> interval_cases x <;> interval_cases y <;> omega
 
 theorem closed (n : ℕ) (hn : 0 < n) : (a n : ℤ) = n - (if n % 2 = 1 then 1
     else if n % 8 = 2 ∨ n % 8 = 6 then 2 else if n % 8 = 4 then 3 else 5) := by

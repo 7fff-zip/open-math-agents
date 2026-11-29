@@ -342,740 +342,183 @@ lemma OMA.shaderLatticeForced {a b c : Fin 2} (h : ¬ (a = b ∧ a = c)) (hab : 
   · decide
   · exact (hac rfl).elim
 
+lemma OMA.F {a b c v : Fin 2} (h : ¬ (a = b ∧ a = c)) (ha : a = v) (hb : b = v) : c = v + 1 := by
+  subst ha; exact OMA.shaderLatticeForced h hb.symm
+
 lemma OMA.shaderLatticeNormalized (c : ℤ × ℤ → Fin 2)
     (h_0_0 : c (0, 0) = 0) (h_8_0 : c (8, 0) = 0) (h_0_8 : c (0, 8) = 1)
     (hNo : ∀ a b d, OMA.shaderLatticeAllowed a b d →
       ¬ (c a = c b ∧ c a = c d)) : False := by
   by_cases hzero : c (0, 3) = 0
   · have h_0_3 := hzero
-    have h_m5_0 : c (-5, 0) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (0, 0) (0, 3) (-5, 0) (by decide))
-        (h_0_0.trans h_0_3.symm)
-      rw [h_0_0] at h
-      exact h
-    have h_m5_8 : c (-5, 8) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (0, 0) (0, 3) (-5, 8) (by decide))
-        (h_0_0.trans h_0_3.symm)
-      rw [h_0_0] at h
-      exact h
-    have h_m3_3 : c (-3, 3) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (0, 0) (0, 3) (-3, 3) (by decide))
-        (h_0_0.trans h_0_3.symm)
-      rw [h_0_0] at h
-      exact h
-    have h_5_m5 : c (5, -5) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (0, 0) (0, 3) (5, -5) (by decide))
-        (h_0_0.trans h_0_3.symm)
-      rw [h_0_0] at h
-      exact h
-    have h_m5_5 : c (-5, 5) = 0 := by
-      have h := OMA.shaderLatticeForced (hNo (-5, 8) (0, 8) (-5, 5) (by decide))
-        (h_m5_8.trans h_0_8.symm)
-      rw [h_m5_8] at h
-      exact h
-    have h_3_5 : c (3, 5) = 0 := by
-      have h := OMA.shaderLatticeForced (hNo (-5, 8) (0, 8) (3, 5) (by decide))
-        (h_m5_8.trans h_0_8.symm)
-      rw [h_m5_8] at h
-      exact h
-    have h_m3_8 : c (-3, 8) = 0 := by
-      have h := OMA.shaderLatticeForced (hNo (-3, 3) (0, 8) (-3, 8) (by decide))
-        (h_m3_3.trans h_0_8.symm)
-      rw [h_m3_3] at h
-      exact h
-    have h_5_0 : c (5, 0) = 0 := by
-      have h := OMA.shaderLatticeForced (hNo (-3, 3) (0, 8) (5, 0) (by decide))
-        (h_m3_3.trans h_0_8.symm)
-      rw [h_m3_3] at h
-      exact h
-    have h_8_m3 : c (8, -3) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (3, 5) (8, 0) (8, -3) (by decide))
-        (h_3_5.trans h_8_0.symm)
-      rw [h_3_5] at h
-      exact h
-    have h_0_m3 : c (0, -3) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (-5, 5) (0, 0) (0, -3) (by decide))
-        (h_m5_5.trans h_0_0.symm)
-      rw [h_m5_5] at h
-      exact h
+    have h_m5_0 : c (-5, 0) = 1 := OMA.F (hNo (0, 0) (0, 3) (-5, 0) (by decide)) h_0_0 h_0_3
+    have h_m5_8 : c (-5, 8) = 1 := OMA.F (hNo (0, 0) (0, 3) (-5, 8) (by decide)) h_0_0 h_0_3
+    have h_m3_3 : c (-3, 3) = 1 := OMA.F (hNo (0, 0) (0, 3) (-3, 3) (by decide)) h_0_0 h_0_3
+    have h_5_m5 : c (5, -5) = 1 := OMA.F (hNo (0, 0) (0, 3) (5, -5) (by decide)) h_0_0 h_0_3
+    have h_m5_5 : c (-5, 5) = 0 := OMA.F (hNo (-5, 8) (0, 8) (-5, 5) (by decide)) h_m5_8 h_0_8
+    have h_3_5 : c (3, 5) = 0 := OMA.F (hNo (-5, 8) (0, 8) (3, 5) (by decide)) h_m5_8 h_0_8
+    have h_m3_8 : c (-3, 8) = 0 := OMA.F (hNo (-3, 3) (0, 8) (-3, 8) (by decide)) h_m3_3 h_0_8
+    have h_5_0 : c (5, 0) = 0 := OMA.F (hNo (-3, 3) (0, 8) (5, 0) (by decide)) h_m3_3 h_0_8
+    have h_8_m3 : c (8, -3) = 1 := OMA.F (hNo (3, 5) (8, 0) (8, -3) (by decide)) h_3_5 h_8_0
+    have h_0_m3 : c (0, -3) = 1 := OMA.F (hNo (-5, 5) (0, 0) (0, -3) (by decide)) h_m5_5 h_0_0
     by_cases hzero : c (0, 2) = 0
     · have h_0_2 := hzero
-      have h_m1_3 : c (-1, 3) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (0, 2) (0, 3) (-1, 3) (by decide))
-          (h_0_2.trans h_0_3.symm)
-        rw [h_0_2] at h
-        exact h
+      have h_m1_3 : c (-1, 3) = 1 := OMA.F (hNo (0, 2) (0, 3) (-1, 3) (by decide)) h_0_2 h_0_3
       by_cases hzero : c (2, 3) = 0
       · have h_2_3 := hzero
-        have h_2_0 : c (2, 0) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (-3, 8) (2, 3) (2, 0) (by decide))
-            (h_m3_8.trans h_2_3.symm)
-          rw [h_m3_8] at h
-          exact h
-        have h_7_0 : c (7, 0) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-1, 3) (2, 0) (7, 0) (by decide))
-            (h_m1_3.trans h_2_0.symm)
-          rw [h_m1_3] at h
-          exact h
-        have h_0_7 : c (0, 7) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (0, 0) (7, 0) (0, 7) (by decide))
-            (h_0_0.trans h_7_0.symm)
-          rw [h_0_0] at h
-          exact h
-        have h_1_7 : c (1, 7) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (0, 7) (0, 8) (1, 7) (by decide))
-            (h_0_7.trans h_0_8.symm)
-          rw [h_0_7] at h
-          exact h
-        have h_1_0 : c (1, 0) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (1, 7) (8, 0) (1, 0) (by decide))
-            (h_1_7.trans h_8_0.symm)
-          rw [h_1_7] at h
-          exact h
-        have h_7_1 : c (7, 1) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (7, 0) (8, 0) (7, 1) (by decide))
-            (h_7_0.trans h_8_0.symm)
-          rw [h_7_0] at h
-          exact h
-        have h_1_1 : c (1, 1) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (1, 0) (2, 0) (1, 1) (by decide))
-            (h_1_0.trans h_2_0.symm)
-          rw [h_1_0] at h
-          exact h
-        have h_0_1 : c (0, 1) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (0, 8) (7, 1) (0, 1) (by decide))
-            (h_0_8.trans h_7_1.symm)
-          rw [h_0_8] at h
-          exact h
+        have h_2_0 : c (2, 0) = 1 := OMA.F (hNo (-3, 8) (2, 3) (2, 0) (by decide)) h_m3_8 h_2_3
+        have h_7_0 : c (7, 0) = 0 := OMA.F (hNo (-1, 3) (2, 0) (7, 0) (by decide)) h_m1_3 h_2_0
+        have h_0_7 : c (0, 7) = 1 := OMA.F (hNo (0, 0) (7, 0) (0, 7) (by decide)) h_0_0 h_7_0
+        have h_1_7 : c (1, 7) = 0 := OMA.F (hNo (0, 7) (0, 8) (1, 7) (by decide)) h_0_7 h_0_8
+        have h_1_0 : c (1, 0) = 1 := OMA.F (hNo (1, 7) (8, 0) (1, 0) (by decide)) h_1_7 h_8_0
+        have h_7_1 : c (7, 1) = 1 := OMA.F (hNo (7, 0) (8, 0) (7, 1) (by decide)) h_7_0 h_8_0
+        have h_1_1 : c (1, 1) = 0 := OMA.F (hNo (1, 0) (2, 0) (1, 1) (by decide)) h_1_0 h_2_0
+        have h_0_1 : c (0, 1) = 0 := OMA.F (hNo (0, 8) (7, 1) (0, 1) (by decide)) h_0_8 h_7_1
         exact hNo (0, 1) (0, 2) (1, 1) (by decide)
           ⟨h_0_1.trans h_0_2.symm, h_0_1.trans h_1_1.symm⟩
       · have h_2_3 := OMA.shaderLatticeOther hzero
-        have h_m6_6 : c (-6, 6) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-3, 3) (2, 3) (-6, 6) (by decide))
-            (h_m3_3.trans h_2_3.symm)
-          rw [h_m3_3] at h
-          exact h
-        have h_2_6 : c (2, 6) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-3, 3) (2, 3) (2, 6) (by decide))
-            (h_m3_3.trans h_2_3.symm)
-          rw [h_m3_3] at h
-          exact h
-        have h_m1_6 : c (-1, 6) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-1, 3) (2, 3) (-1, 6) (by decide))
-            (h_m1_3.trans h_2_3.symm)
-          rw [h_m1_3] at h
-          exact h
-        have h_2_0 : c (2, 0) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-1, 3) (2, 3) (2, 0) (by decide))
-            (h_m1_3.trans h_2_3.symm)
-          rw [h_m1_3] at h
-          exact h
-        have h_2_5 : c (2, 5) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (2, 6) (3, 5) (2, 5) (by decide))
-            (h_2_6.trans h_3_5.symm)
-          rw [h_2_6] at h
-          exact h
-        have h_m3_5 : c (-3, 5) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (2, 0) (5, 0) (-3, 5) (by decide))
-            (h_2_0.trans h_5_0.symm)
-          rw [h_2_0] at h
-          exact h
-        have h_5_m3 : c (5, -3) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (2, 0) (5, 0) (5, -3) (by decide))
-            (h_2_0.trans h_5_0.symm)
-          rw [h_2_0] at h
-          exact h
-        have h_8_2 : c (8, 2) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (5, -3) (8, -3) (8, 2) (by decide))
-            (h_5_m3.trans h_8_m3.symm)
-          rw [h_5_m3] at h
-          exact h
-        have h_m1_9 : c (-1, 9) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (-6, 6) (-1, 6) (-1, 9) (by decide))
-            (h_m6_6.trans h_m1_6.symm)
-          rw [h_m6_6] at h
-          exact h
-        have h_5_2 : c (5, 2) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-3, 5) (2, 5) (5, 2) (by decide))
-            (h_m3_5.trans h_2_5.symm)
-          rw [h_m3_5] at h
-          exact h
-        have h_0_7 : c (0, 7) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (5, 2) (8, 2) (0, 7) (by decide))
-            (h_5_2.trans h_8_2.symm)
-          rw [h_5_2] at h
-          exact h
-        have h_0_9 : c (0, 9) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-1, 9) (0, 8) (0, 9) (by decide))
-            (h_m1_9.trans h_0_8.symm)
-          rw [h_m1_9] at h
-          exact h
-        have h_1_7 : c (1, 7) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (0, 7) (0, 8) (1, 7) (by decide))
-            (h_0_7.trans h_0_8.symm)
-          rw [h_0_7] at h
-          exact h
-        have h_7_2 : c (7, 2) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (0, 2) (0, 9) (7, 2) (by decide))
-            (h_0_2.trans h_0_9.symm)
-          rw [h_0_2] at h
-          exact h
-        have h_1_6 : c (1, 6) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (1, 7) (2, 6) (1, 6) (by decide))
-            (h_1_7.trans h_2_6.symm)
-          rw [h_1_7] at h
-          exact h
-        have h_2_7 : c (2, 7) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (1, 7) (2, 6) (2, 7) (by decide))
-            (h_1_7.trans h_2_6.symm)
-          rw [h_1_7] at h
-          exact h
-        have h_m1_7 : c (-1, 7) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (2, 7) (7, 2) (-1, 7) (by decide))
-            (h_2_7.trans h_7_2.symm)
-          rw [h_2_7] at h
-          exact h
-        have h_0_6 : c (0, 6) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (0, 7) (1, 6) (0, 6) (by decide))
-            (h_0_7.trans h_1_6.symm)
-          rw [h_0_7] at h
-          exact h
+        have h_m6_6 : c (-6, 6) = 0 := OMA.F (hNo (-3, 3) (2, 3) (-6, 6) (by decide)) h_m3_3 h_2_3
+        have h_2_6 : c (2, 6) = 0 := OMA.F (hNo (-3, 3) (2, 3) (2, 6) (by decide)) h_m3_3 h_2_3
+        have h_m1_6 : c (-1, 6) = 0 := OMA.F (hNo (-1, 3) (2, 3) (-1, 6) (by decide)) h_m1_3 h_2_3
+        have h_2_0 : c (2, 0) = 0 := OMA.F (hNo (-1, 3) (2, 3) (2, 0) (by decide)) h_m1_3 h_2_3
+        have h_2_5 : c (2, 5) = 1 := OMA.F (hNo (2, 6) (3, 5) (2, 5) (by decide)) h_2_6 h_3_5
+        have h_m3_5 : c (-3, 5) = 1 := OMA.F (hNo (2, 0) (5, 0) (-3, 5) (by decide)) h_2_0 h_5_0
+        have h_5_m3 : c (5, -3) = 1 := OMA.F (hNo (2, 0) (5, 0) (5, -3) (by decide)) h_2_0 h_5_0
+        have h_8_2 : c (8, 2) = 0 := OMA.F (hNo (5, -3) (8, -3) (8, 2) (by decide)) h_5_m3 h_8_m3
+        have h_m1_9 : c (-1, 9) = 1 := OMA.F (hNo (-6, 6) (-1, 6) (-1, 9) (by decide)) h_m6_6 h_m1_6
+        have h_5_2 : c (5, 2) = 0 := OMA.F (hNo (-3, 5) (2, 5) (5, 2) (by decide)) h_m3_5 h_2_5
+        have h_0_7 : c (0, 7) = 1 := OMA.F (hNo (5, 2) (8, 2) (0, 7) (by decide)) h_5_2 h_8_2
+        have h_0_9 : c (0, 9) = 0 := OMA.F (hNo (-1, 9) (0, 8) (0, 9) (by decide)) h_m1_9 h_0_8
+        have h_1_7 : c (1, 7) = 0 := OMA.F (hNo (0, 7) (0, 8) (1, 7) (by decide)) h_0_7 h_0_8
+        have h_7_2 : c (7, 2) = 1 := OMA.F (hNo (0, 2) (0, 9) (7, 2) (by decide)) h_0_2 h_0_9
+        have h_1_6 : c (1, 6) = 1 := OMA.F (hNo (1, 7) (2, 6) (1, 6) (by decide)) h_1_7 h_2_6
+        have h_2_7 : c (2, 7) = 1 := OMA.F (hNo (1, 7) (2, 6) (2, 7) (by decide)) h_1_7 h_2_6
+        have h_m1_7 : c (-1, 7) = 0 := OMA.F (hNo (2, 7) (7, 2) (-1, 7) (by decide)) h_2_7 h_7_2
+        have h_0_6 : c (0, 6) = 0 := OMA.F (hNo (0, 7) (1, 6) (0, 6) (by decide)) h_0_7 h_1_6
         exact hNo (-1, 6) (-1, 7) (0, 6) (by decide)
           ⟨h_m1_6.trans h_m1_7.symm, h_m1_6.trans h_0_6.symm⟩
     · have h_0_2 := OMA.shaderLatticeOther hzero
-      have h_m5_2 : c (-5, 2) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (0, -3) (0, 2) (-5, 2) (by decide))
-          (h_0_m3.trans h_0_2.symm)
-        rw [h_0_m3] at h
-        exact h
-      have h_m3_5 : c (-3, 5) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (0, -3) (0, 2) (-3, 5) (by decide))
-          (h_0_m3.trans h_0_2.symm)
-        rw [h_0_m3] at h
-        exact h
-      have h_3_2 : c (3, 2) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (0, -3) (0, 2) (3, 2) (by decide))
-          (h_0_m3.trans h_0_2.symm)
-        rw [h_0_m3] at h
-        exact h
-      have h_m2_2 : c (-2, 2) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (3, 2) (3, 5) (-2, 2) (by decide))
-          (h_3_2.trans h_3_5.symm)
-        rw [h_3_2] at h
-        exact h
-      have h_5_2 : c (5, 2) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-2, 2) (5, -5) (5, 2) (by decide))
-          (h_m2_2.trans h_5_m5.symm)
-        rw [h_m2_2] at h
-        exact h
-      have h_2_0 : c (2, 0) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-3, 5) (5, 0) (2, 0) (by decide))
-          (h_m3_5.trans h_5_0.symm)
-        rw [h_m3_5] at h
-        exact h
-      have h_2_m3 : c (2, -3) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-3, 5) (5, 2) (2, -3) (by decide))
-          (h_m3_5.trans h_5_2.symm)
-        rw [h_m3_5] at h
-        exact h
-      have h_m5_7 : c (-5, 7) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-5, 0) (2, 0) (-5, 7) (by decide))
-          (h_m5_0.trans h_2_0.symm)
-        rw [h_m5_0] at h
-        exact h
-      have h_m1_0 : c (-1, 0) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (2, -3) (2, 0) (-1, 0) (by decide))
-          (h_2_m3.trans h_2_0.symm)
-        rw [h_2_m3] at h
-        exact h
-      have h_m2_m1 : c (-2, -1) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-5, 2) (-5, 7) (-2, -1) (by decide))
-          (h_m5_2.trans h_m5_7.symm)
-        rw [h_m5_2] at h
-        exact h
-      have h_m1_1 : c (-1, 1) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-1, 0) (0, 0) (-1, 1) (by decide))
-          (h_m1_0.trans h_0_0.symm)
-        rw [h_m1_0] at h
-        exact h
-      have h_1_m1 : c (1, -1) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-2, -1) (-2, 2) (1, -1) (by decide))
-          (h_m2_m1.trans h_m2_2.symm)
-        rw [h_m2_m1] at h
-        exact h
-      have h_m2_1 : c (-2, 1) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-2, 2) (-1, 1) (-2, 1) (by decide))
-          (h_m2_2.trans h_m1_1.symm)
-        rw [h_m2_2] at h
-        exact h
-      have h_m1_2 : c (-1, 2) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-2, 2) (-1, 1) (-1, 2) (by decide))
-          (h_m2_2.trans h_m1_1.symm)
-        rw [h_m2_2] at h
-        exact h
-      have h_1_0 : c (1, 0) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (0, 0) (1, -1) (1, 0) (by decide))
-          (h_0_0.trans h_1_m1.symm)
-        rw [h_0_0] at h
-        exact h
-      have h_m2_0 : c (-2, 0) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-2, 1) (-1, 0) (-2, 0) (by decide))
-          (h_m2_1.trans h_m1_0.symm)
-        rw [h_m2_1] at h
-        exact h
-      have h_2_m1 : c (2, -1) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (1, 0) (2, 0) (2, -1) (by decide))
-          (h_1_0.trans h_2_0.symm)
-        rw [h_1_0] at h
-        exact h
-      have h_m1_m1 : c (-1, -1) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-2, -1) (-2, 0) (-1, -1) (by decide))
-          (h_m2_m1.trans h_m2_0.symm)
-        rw [h_m2_m1] at h
-        exact h
+      have h_m5_2 : c (-5, 2) = 0 := OMA.F (hNo (0, -3) (0, 2) (-5, 2) (by decide)) h_0_m3 h_0_2
+      have h_m3_5 : c (-3, 5) = 0 := OMA.F (hNo (0, -3) (0, 2) (-3, 5) (by decide)) h_0_m3 h_0_2
+      have h_3_2 : c (3, 2) = 0 := OMA.F (hNo (0, -3) (0, 2) (3, 2) (by decide)) h_0_m3 h_0_2
+      have h_m2_2 : c (-2, 2) = 1 := OMA.F (hNo (3, 2) (3, 5) (-2, 2) (by decide)) h_3_2 h_3_5
+      have h_5_2 : c (5, 2) = 0 := OMA.F (hNo (-2, 2) (5, -5) (5, 2) (by decide)) h_m2_2 h_5_m5
+      have h_2_0 : c (2, 0) = 1 := OMA.F (hNo (-3, 5) (5, 0) (2, 0) (by decide)) h_m3_5 h_5_0
+      have h_2_m3 : c (2, -3) = 1 := OMA.F (hNo (-3, 5) (5, 2) (2, -3) (by decide)) h_m3_5 h_5_2
+      have h_m5_7 : c (-5, 7) = 0 := OMA.F (hNo (-5, 0) (2, 0) (-5, 7) (by decide)) h_m5_0 h_2_0
+      have h_m1_0 : c (-1, 0) = 0 := OMA.F (hNo (2, -3) (2, 0) (-1, 0) (by decide)) h_2_m3 h_2_0
+      have h_m2_m1 : c (-2, -1) = 1 := OMA.F (hNo (-5, 2) (-5, 7) (-2, -1) (by decide)) h_m5_2 h_m5_7
+      have h_m1_1 : c (-1, 1) = 1 := OMA.F (hNo (-1, 0) (0, 0) (-1, 1) (by decide)) h_m1_0 h_0_0
+      have h_1_m1 : c (1, -1) = 0 := OMA.F (hNo (-2, -1) (-2, 2) (1, -1) (by decide)) h_m2_m1 h_m2_2
+      have h_m2_1 : c (-2, 1) = 0 := OMA.F (hNo (-2, 2) (-1, 1) (-2, 1) (by decide)) h_m2_2 h_m1_1
+      have h_m1_2 : c (-1, 2) = 0 := OMA.F (hNo (-2, 2) (-1, 1) (-1, 2) (by decide)) h_m2_2 h_m1_1
+      have h_1_0 : c (1, 0) = 1 := OMA.F (hNo (0, 0) (1, -1) (1, 0) (by decide)) h_0_0 h_1_m1
+      have h_m2_0 : c (-2, 0) = 1 := OMA.F (hNo (-2, 1) (-1, 0) (-2, 0) (by decide)) h_m2_1 h_m1_0
+      have h_2_m1 : c (2, -1) = 0 := OMA.F (hNo (1, 0) (2, 0) (2, -1) (by decide)) h_1_0 h_2_0
+      have h_m1_m1 : c (-1, -1) = 0 := OMA.F (hNo (-2, -1) (-2, 0) (-1, -1) (by decide)) h_m2_m1 h_m2_0
       exact hNo (-1, -1) (-1, 2) (2, -1) (by decide)
         ⟨h_m1_m1.trans h_m1_2.symm, h_m1_m1.trans h_2_m1.symm⟩
   · have h_0_3 := OMA.shaderLatticeOther hzero
-    have h_m5_8 : c (-5, 8) = 0 := by
-      have h := OMA.shaderLatticeForced (hNo (0, 3) (0, 8) (-5, 8) (by decide))
-        (h_0_3.trans h_0_8.symm)
-      rw [h_0_3] at h
-      exact h
-    have h_m3_3 : c (-3, 3) = 0 := by
-      have h := OMA.shaderLatticeForced (hNo (0, 3) (0, 8) (-3, 3) (by decide))
-        (h_0_3.trans h_0_8.symm)
-      rw [h_0_3] at h
-      exact h
-    have h_3_0 : c (3, 0) = 0 := by
-      have h := OMA.shaderLatticeForced (hNo (0, 3) (0, 8) (3, 0) (by decide))
-        (h_0_3.trans h_0_8.symm)
-      rw [h_0_3] at h
-      exact h
-    have h_5_3 : c (5, 3) = 0 := by
-      have h := OMA.shaderLatticeForced (hNo (0, 3) (0, 8) (5, 3) (by decide))
-        (h_0_3.trans h_0_8.symm)
-      rw [h_0_3] at h
-      exact h
-    have h_3_m3 : c (3, -3) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (3, 0) (8, 0) (3, -3) (by decide))
-        (h_3_0.trans h_8_0.symm)
-      rw [h_3_0] at h
-      exact h
-    have h_3_5 : c (3, 5) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (3, 0) (8, 0) (3, 5) (by decide))
-        (h_3_0.trans h_8_0.symm)
-      rw [h_3_0] at h
-      exact h
-    have h_8_3 : c (8, 3) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (3, 0) (8, 0) (8, 3) (by decide))
-        (h_3_0.trans h_8_0.symm)
-      rw [h_3_0] at h
-      exact h
-    have h_5_0 : c (5, 0) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (5, 3) (8, 0) (5, 0) (by decide))
-        (h_5_3.trans h_8_0.symm)
-      rw [h_5_3] at h
-      exact h
-    have h_m5_5 : c (-5, 5) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (-5, 8) (0, 0) (-5, 5) (by decide))
-        (h_m5_8.trans h_0_0.symm)
-      rw [h_m5_8] at h
-      exact h
-    have h_m3_0 : c (-3, 0) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (-3, 3) (0, 0) (-3, 0) (by decide))
-        (h_m3_3.trans h_0_0.symm)
-      rw [h_m3_3] at h
-      exact h
-    have h_m3_8 : c (-3, 8) = 1 := by
-      have h := OMA.shaderLatticeForced (hNo (-3, 3) (0, 0) (-3, 8) (by decide))
-        (h_m3_3.trans h_0_0.symm)
-      rw [h_m3_3] at h
-      exact h
-    have h_0_5 : c (0, 5) = 0 := by
-      have h := OMA.shaderLatticeForced (hNo (0, 8) (3, 5) (0, 5) (by decide))
-        (h_0_8.trans h_3_5.symm)
-      rw [h_0_8] at h
-      exact h
+    have h_m5_8 : c (-5, 8) = 0 := OMA.F (hNo (0, 3) (0, 8) (-5, 8) (by decide)) h_0_3 h_0_8
+    have h_m3_3 : c (-3, 3) = 0 := OMA.F (hNo (0, 3) (0, 8) (-3, 3) (by decide)) h_0_3 h_0_8
+    have h_3_0 : c (3, 0) = 0 := OMA.F (hNo (0, 3) (0, 8) (3, 0) (by decide)) h_0_3 h_0_8
+    have h_5_3 : c (5, 3) = 0 := OMA.F (hNo (0, 3) (0, 8) (5, 3) (by decide)) h_0_3 h_0_8
+    have h_3_m3 : c (3, -3) = 1 := OMA.F (hNo (3, 0) (8, 0) (3, -3) (by decide)) h_3_0 h_8_0
+    have h_3_5 : c (3, 5) = 1 := OMA.F (hNo (3, 0) (8, 0) (3, 5) (by decide)) h_3_0 h_8_0
+    have h_8_3 : c (8, 3) = 1 := OMA.F (hNo (3, 0) (8, 0) (8, 3) (by decide)) h_3_0 h_8_0
+    have h_5_0 : c (5, 0) = 1 := OMA.F (hNo (5, 3) (8, 0) (5, 0) (by decide)) h_5_3 h_8_0
+    have h_m5_5 : c (-5, 5) = 1 := OMA.F (hNo (-5, 8) (0, 0) (-5, 5) (by decide)) h_m5_8 h_0_0
+    have h_m3_0 : c (-3, 0) = 1 := OMA.F (hNo (-3, 3) (0, 0) (-3, 0) (by decide)) h_m3_3 h_0_0
+    have h_m3_8 : c (-3, 8) = 1 := OMA.F (hNo (-3, 3) (0, 0) (-3, 8) (by decide)) h_m3_3 h_0_0
+    have h_0_5 : c (0, 5) = 0 := OMA.F (hNo (0, 8) (3, 5) (0, 5) (by decide)) h_0_8 h_3_5
     by_cases hzero : c (2, 0) = 0
     · have h_2_0 := hzero
-      have h_2_1 : c (2, 1) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (2, 0) (3, 0) (2, 1) (by decide))
-          (h_2_0.trans h_3_0.symm)
-        rw [h_2_0] at h
-        exact h
+      have h_2_1 : c (2, 1) = 1 := OMA.F (hNo (2, 0) (3, 0) (2, 1) (by decide)) h_2_0 h_3_0
       by_cases hzero : c (2, -2) = 0
       · have h_2_m2 := hzero
-        have h_m6_3 : c (-6, 3) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (-3, 3) (2, -2) (-6, 3) (by decide))
-            (h_m3_3.trans h_2_m2.symm)
-          rw [h_m3_3] at h
-          exact h
-        have h_m3_6 : c (-3, 6) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (-3, 3) (2, -2) (-3, 6) (by decide))
-            (h_m3_3.trans h_2_m2.symm)
-          rw [h_m3_3] at h
-          exact h
-        have h_m6_8 : c (-6, 8) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-6, 3) (-3, 8) (-6, 8) (by decide))
-            (h_m6_3.trans h_m3_8.symm)
-          rw [h_m6_3] at h
-          exact h
-        have h_0_6 : c (0, 6) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-3, 6) (0, 3) (0, 6) (by decide))
-            (h_m3_6.trans h_0_3.symm)
-          rw [h_m3_6] at h
-          exact h
-        have h_m1_6 : c (-1, 6) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (0, 5) (0, 6) (-1, 6) (by decide))
-            (h_0_5.trans h_0_6.symm)
-          rw [h_0_5] at h
-          exact h
-        have h_m3_9 : c (-3, 9) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-3, 6) (2, 1) (-3, 9) (by decide))
-            (h_m3_6.trans h_2_1.symm)
-          rw [h_m3_6] at h
-          exact h
-        have h_m1_3 : c (-1, 3) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-6, 3) (-1, 6) (-1, 3) (by decide))
-            (h_m6_3.trans h_m1_6.symm)
-          rw [h_m6_3] at h
-          exact h
-        have h_m1_8 : c (-1, 8) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (-6, 8) (-1, 3) (-1, 8) (by decide))
-            (h_m6_8.trans h_m1_3.symm)
-          rw [h_m6_8] at h
-          exact h
-        have h_0_9 : c (0, 9) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (-3, 9) (0, 6) (0, 9) (by decide))
-            (h_m3_9.trans h_0_6.symm)
-          rw [h_m3_9] at h
-          exact h
-        have h_0_7 : c (0, 7) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-1, 8) (0, 8) (0, 7) (by decide))
-            (h_m1_8.trans h_0_8.symm)
-          rw [h_m1_8] at h
-          exact h
-        have h_1_8 : c (1, 8) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (0, 8) (0, 9) (1, 8) (by decide))
-            (h_0_8.trans h_0_9.symm)
-          rw [h_0_8] at h
-          exact h
-        have h_m1_7 : c (-1, 7) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (0, 6) (0, 7) (-1, 7) (by decide))
-            (h_0_6.trans h_0_7.symm)
-          rw [h_0_6] at h
-          exact h
-        have h_1_6 : c (1, 6) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (0, 6) (0, 7) (1, 6) (by decide))
-            (h_0_6.trans h_0_7.symm)
-          rw [h_0_6] at h
-          exact h
-        have h_1_1 : c (1, 1) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (-6, 8) (1, 8) (1, 1) (by decide))
-            (h_m6_8.trans h_1_8.symm)
-          rw [h_m6_8] at h
-          exact h
-        have h_m2_8 : c (-2, 8) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-1, 7) (-1, 8) (-2, 8) (by decide))
-            (h_m1_7.trans h_m1_8.symm)
-          rw [h_m1_7] at h
-          exact h
-        have h_m2_9 : c (-2, 9) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (1, 1) (1, 6) (-2, 9) (by decide))
-            (h_1_1.trans h_1_6.symm)
-          rw [h_1_1] at h
-          exact h
+        have h_m6_3 : c (-6, 3) = 1 := OMA.F (hNo (-3, 3) (2, -2) (-6, 3) (by decide)) h_m3_3 h_2_m2
+        have h_m3_6 : c (-3, 6) = 1 := OMA.F (hNo (-3, 3) (2, -2) (-3, 6) (by decide)) h_m3_3 h_2_m2
+        have h_m6_8 : c (-6, 8) = 0 := OMA.F (hNo (-6, 3) (-3, 8) (-6, 8) (by decide)) h_m6_3 h_m3_8
+        have h_0_6 : c (0, 6) = 0 := OMA.F (hNo (-3, 6) (0, 3) (0, 6) (by decide)) h_m3_6 h_0_3
+        have h_m1_6 : c (-1, 6) = 1 := OMA.F (hNo (0, 5) (0, 6) (-1, 6) (by decide)) h_0_5 h_0_6
+        have h_m3_9 : c (-3, 9) = 0 := OMA.F (hNo (-3, 6) (2, 1) (-3, 9) (by decide)) h_m3_6 h_2_1
+        have h_m1_3 : c (-1, 3) = 0 := OMA.F (hNo (-6, 3) (-1, 6) (-1, 3) (by decide)) h_m6_3 h_m1_6
+        have h_m1_8 : c (-1, 8) = 1 := OMA.F (hNo (-6, 8) (-1, 3) (-1, 8) (by decide)) h_m6_8 h_m1_3
+        have h_0_9 : c (0, 9) = 1 := OMA.F (hNo (-3, 9) (0, 6) (0, 9) (by decide)) h_m3_9 h_0_6
+        have h_0_7 : c (0, 7) = 0 := OMA.F (hNo (-1, 8) (0, 8) (0, 7) (by decide)) h_m1_8 h_0_8
+        have h_1_8 : c (1, 8) = 0 := OMA.F (hNo (0, 8) (0, 9) (1, 8) (by decide)) h_0_8 h_0_9
+        have h_m1_7 : c (-1, 7) = 1 := OMA.F (hNo (0, 6) (0, 7) (-1, 7) (by decide)) h_0_6 h_0_7
+        have h_1_6 : c (1, 6) = 1 := OMA.F (hNo (0, 6) (0, 7) (1, 6) (by decide)) h_0_6 h_0_7
+        have h_1_1 : c (1, 1) = 1 := OMA.F (hNo (-6, 8) (1, 8) (1, 1) (by decide)) h_m6_8 h_1_8
+        have h_m2_8 : c (-2, 8) = 0 := OMA.F (hNo (-1, 7) (-1, 8) (-2, 8) (by decide)) h_m1_7 h_m1_8
+        have h_m2_9 : c (-2, 9) = 0 := OMA.F (hNo (1, 1) (1, 6) (-2, 9) (by decide)) h_1_1 h_1_6
         exact hNo (-3, 9) (-2, 8) (-2, 9) (by decide)
           ⟨h_m3_9.trans h_m2_8.symm, h_m3_9.trans h_m2_9.symm⟩
       · have h_2_m2 := OMA.shaderLatticeOther hzero
-        have h_2_5 : c (2, 5) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-5, 5) (2, -2) (2, 5) (by decide))
-            (h_m5_5.trans h_2_m2.symm)
-          rw [h_m5_5] at h
-          exact h
-        have h_m3_m2 : c (-3, -2) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (2, -2) (2, 1) (-3, -2) (by decide))
-            (h_2_m2.trans h_2_1.symm)
-          rw [h_2_m2] at h
-          exact h
-        have h_m3_6 : c (-3, 6) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (2, -2) (2, 1) (-3, 6) (by decide))
-            (h_2_m2.trans h_2_1.symm)
-          rw [h_2_m2] at h
-          exact h
-        have h_m1_1 : c (-1, 1) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (2, -2) (2, 1) (-1, 1) (by decide))
-            (h_2_m2.trans h_2_1.symm)
-          rw [h_2_m2] at h
-          exact h
-        have h_2_m3 : c (2, -3) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (2, -2) (3, -3) (2, -3) (by decide))
-            (h_2_m2.trans h_3_m3.symm)
-          rw [h_2_m2] at h
-          exact h
-        have h_5_m2 : c (5, -2) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (2, -2) (2, 1) (5, -2) (by decide))
-            (h_2_m2.trans h_2_1.symm)
-          rw [h_2_m2] at h
-          exact h
-        have h_m1_0 : c (-1, 0) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (2, -3) (2, 0) (-1, 0) (by decide))
-            (h_2_m3.trans h_2_0.symm)
-          rw [h_2_m3] at h
-          exact h
-        have h_m1_8 : c (-1, 8) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (2, 0) (2, 5) (-1, 8) (by decide))
-            (h_2_0.trans h_2_5.symm)
-          rw [h_2_0] at h
-          exact h
-        have h_2_6 : c (2, 6) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (-3, 6) (5, 3) (2, 6) (by decide))
-            (h_m3_6.trans h_5_3.symm)
-          rw [h_m3_6] at h
-          exact h
-        have h_m6_6 : c (-6, 6) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (-3, -2) (-3, 3) (-6, 6) (by decide))
-            (h_m3_m2.trans h_m3_3.symm)
-          rw [h_m3_m2] at h
-          exact h
-        have h_0_1 : c (0, 1) = 1 := by
-          have h := OMA.shaderLatticeForced (hNo (-1, 1) (0, 0) (0, 1) (by decide))
-            (h_m1_1.trans h_0_0.symm)
-          rw [h_m1_1] at h
-          exact h
-        have h_0_7 : c (0, 7) = 0 := by
-          have h := OMA.shaderLatticeForced (hNo (-1, 8) (0, 8) (0, 7) (by decide))
-            (h_m1_8.trans h_0_8.symm)
-          rw [h_m1_8] at h
-          exact h
+        have h_2_5 : c (2, 5) = 0 := OMA.F (hNo (-5, 5) (2, -2) (2, 5) (by decide)) h_m5_5 h_2_m2
+        have h_m3_m2 : c (-3, -2) = 0 := OMA.F (hNo (2, -2) (2, 1) (-3, -2) (by decide)) h_2_m2 h_2_1
+        have h_m3_6 : c (-3, 6) = 0 := OMA.F (hNo (2, -2) (2, 1) (-3, 6) (by decide)) h_2_m2 h_2_1
+        have h_m1_1 : c (-1, 1) = 0 := OMA.F (hNo (2, -2) (2, 1) (-1, 1) (by decide)) h_2_m2 h_2_1
+        have h_2_m3 : c (2, -3) = 0 := OMA.F (hNo (2, -2) (3, -3) (2, -3) (by decide)) h_2_m2 h_3_m3
+        have h_5_m2 : c (5, -2) = 0 := OMA.F (hNo (2, -2) (2, 1) (5, -2) (by decide)) h_2_m2 h_2_1
+        have h_m1_0 : c (-1, 0) = 1 := OMA.F (hNo (2, -3) (2, 0) (-1, 0) (by decide)) h_2_m3 h_2_0
+        have h_m1_8 : c (-1, 8) = 1 := OMA.F (hNo (2, 0) (2, 5) (-1, 8) (by decide)) h_2_0 h_2_5
+        have h_2_6 : c (2, 6) = 1 := OMA.F (hNo (-3, 6) (5, 3) (2, 6) (by decide)) h_m3_6 h_5_3
+        have h_m6_6 : c (-6, 6) = 1 := OMA.F (hNo (-3, -2) (-3, 3) (-6, 6) (by decide)) h_m3_m2 h_m3_3
+        have h_0_1 : c (0, 1) = 1 := OMA.F (hNo (-1, 1) (0, 0) (0, 1) (by decide)) h_m1_1 h_0_0
+        have h_0_7 : c (0, 7) = 0 := OMA.F (hNo (-1, 8) (0, 8) (0, 7) (by decide)) h_m1_8 h_0_8
         by_cases hzero : c (3, 3) = 0
         · have h_3_3 := hzero
-          have h_m2_0 : c (-2, 0) = 1 := by
-            have h := OMA.shaderLatticeForced (hNo (-5, 8) (3, 3) (-2, 0) (by decide))
-              (h_m5_8.trans h_3_3.symm)
-            rw [h_m5_8] at h
-            exact h
-          have h_m2_m1 : c (-2, -1) = 0 := by
-            have h := OMA.shaderLatticeForced (hNo (-3, 0) (-2, 0) (-2, -1) (by decide))
-              (h_m3_0.trans h_m2_0.symm)
-            rw [h_m3_0] at h
-            exact h
-          have h_m2_1 : c (-2, 1) = 0 := by
-            have h := OMA.shaderLatticeForced (hNo (-2, 0) (-1, 0) (-2, 1) (by decide))
-              (h_m2_0.trans h_m1_0.symm)
-            rw [h_m2_0] at h
-            exact h
-          have h_m1_m1 : c (-1, -1) = 0 := by
-            have h := OMA.shaderLatticeForced (hNo (-2, 0) (-1, 0) (-1, -1) (by decide))
-              (h_m2_0.trans h_m1_0.symm)
-            rw [h_m2_0] at h
-            exact h
-          have h_m2_2 : c (-2, 2) = 1 := by
-            have h := OMA.shaderLatticeForced (hNo (-2, 1) (-1, 1) (-2, 2) (by decide))
-              (h_m2_1.trans h_m1_1.symm)
-            rw [h_m2_1] at h
-            exact h
-          have h_3_2 : c (3, 2) = 0 := by
-            have h := OMA.shaderLatticeForced (hNo (-2, 2) (3, -3) (3, 2) (by decide))
-              (h_m2_2.trans h_3_m3.symm)
-            rw [h_m2_2] at h
-            exact h
-          have h_2_3 : c (2, 3) = 1 := by
-            have h := OMA.shaderLatticeForced (hNo (3, 2) (3, 3) (2, 3) (by decide))
-              (h_3_2.trans h_3_3.symm)
-            rw [h_3_2] at h
-            exact h
-          have h_m1_m2 : c (-1, -2) = 1 := by
-            have h := OMA.shaderLatticeForced (hNo (-2, -1) (-1, -1) (-1, -2) (by decide))
-              (h_m2_m1.trans h_m1_m1.symm)
-            rw [h_m2_m1] at h
-            exact h
+          have h_m2_0 : c (-2, 0) = 1 := OMA.F (hNo (-5, 8) (3, 3) (-2, 0) (by decide)) h_m5_8 h_3_3
+          have h_m2_m1 : c (-2, -1) = 0 := OMA.F (hNo (-3, 0) (-2, 0) (-2, -1) (by decide)) h_m3_0 h_m2_0
+          have h_m2_1 : c (-2, 1) = 0 := OMA.F (hNo (-2, 0) (-1, 0) (-2, 1) (by decide)) h_m2_0 h_m1_0
+          have h_m1_m1 : c (-1, -1) = 0 := OMA.F (hNo (-2, 0) (-1, 0) (-1, -1) (by decide)) h_m2_0 h_m1_0
+          have h_m2_2 : c (-2, 2) = 1 := OMA.F (hNo (-2, 1) (-1, 1) (-2, 2) (by decide)) h_m2_1 h_m1_1
+          have h_3_2 : c (3, 2) = 0 := OMA.F (hNo (-2, 2) (3, -3) (3, 2) (by decide)) h_m2_2 h_3_m3
+          have h_2_3 : c (2, 3) = 1 := OMA.F (hNo (3, 2) (3, 3) (2, 3) (by decide)) h_3_2 h_3_3
+          have h_m1_m2 : c (-1, -2) = 1 := OMA.F (hNo (-2, -1) (-1, -1) (-1, -2) (by decide)) h_m2_m1 h_m1_m1
           exact hNo (-6, 6) (-1, -2) (2, 3) (by decide)
             ⟨h_m6_6.trans h_m1_m2.symm, h_m6_6.trans h_2_3.symm⟩
         · have h_3_3 := OMA.shaderLatticeOther hzero
-          have h_0_m2 : c (0, -2) = 0 := by
-            have h := OMA.shaderLatticeForced (hNo (0, 3) (3, 3) (0, -2) (by decide))
-              (h_0_3.trans h_3_3.symm)
-            rw [h_0_3] at h
-            exact h
-          have h_0_6 : c (0, 6) = 0 := by
-            have h := OMA.shaderLatticeForced (hNo (0, 3) (3, 3) (0, 6) (by decide))
-              (h_0_3.trans h_3_3.symm)
-            rw [h_0_3] at h
-            exact h
-          have h_m1_6 : c (-1, 6) = 1 := by
-            have h := OMA.shaderLatticeForced (hNo (0, 5) (0, 6) (-1, 6) (by decide))
-              (h_0_5.trans h_0_6.symm)
-            rw [h_0_5] at h
-            exact h
-          have h_1_6 : c (1, 6) = 1 := by
-            have h := OMA.shaderLatticeForced (hNo (0, 6) (0, 7) (1, 6) (by decide))
-              (h_0_6.trans h_0_7.symm)
-            rw [h_0_6] at h
-            exact h
-          have h_m6_3 : c (-6, 3) = 0 := by
-            have h := OMA.shaderLatticeForced (hNo (-1, 6) (2, -2) (-6, 3) (by decide))
-              (h_m1_6.trans h_2_m2.symm)
-            rw [h_m1_6] at h
-            exact h
-          have h_m1_3 : c (-1, 3) = 1 := by
-            have h := OMA.shaderLatticeForced (hNo (-6, 3) (2, 0) (-1, 3) (by decide))
-              (h_m6_3.trans h_2_0.symm)
-            rw [h_m6_3] at h
-            exact h
-          have h_1_7 : c (1, 7) = 0 := by
-            have h := OMA.shaderLatticeForced (hNo (1, 6) (2, 6) (1, 7) (by decide))
-              (h_1_6.trans h_2_6.symm)
-            rw [h_1_6] at h
-            exact h
-          have h_5_1 : c (5, 1) = 1 := by
-            have h := OMA.shaderLatticeForced (hNo (0, -2) (5, -2) (5, 1) (by decide))
-              (h_0_m2.trans h_5_m2.symm)
-            rw [h_0_m2] at h
-            exact h
-          have h_4_1 : c (4, 1) = 0 := by
-            have h := OMA.shaderLatticeForced (hNo (5, 0) (5, 1) (4, 1) (by decide))
-              (h_5_0.trans h_5_1.symm)
-            rw [h_5_0] at h
-            exact h
-          have h_1_0 : c (1, 0) = 1 := by
-            have h := OMA.shaderLatticeForced (hNo (1, 7) (8, 0) (1, 0) (by decide))
-              (h_1_7.trans h_8_0.symm)
-            rw [h_1_7] at h
-            exact h
-          have h_m4_6 : c (-4, 6) = 0 := by
-            have h := OMA.shaderLatticeForced (hNo (-1, 3) (-1, 6) (-4, 6) (by decide))
-              (h_m1_3.trans h_m1_6.symm)
-            rw [h_m1_3] at h
-            exact h
-          have h_1_1 : c (1, 1) = 1 := by
-            have h := OMA.shaderLatticeForced (hNo (-4, 6) (4, 1) (1, 1) (by decide))
-              (h_m4_6.trans h_4_1.symm)
-            rw [h_m4_6] at h
-            exact h
+          have h_0_m2 : c (0, -2) = 0 := OMA.F (hNo (0, 3) (3, 3) (0, -2) (by decide)) h_0_3 h_3_3
+          have h_0_6 : c (0, 6) = 0 := OMA.F (hNo (0, 3) (3, 3) (0, 6) (by decide)) h_0_3 h_3_3
+          have h_m1_6 : c (-1, 6) = 1 := OMA.F (hNo (0, 5) (0, 6) (-1, 6) (by decide)) h_0_5 h_0_6
+          have h_1_6 : c (1, 6) = 1 := OMA.F (hNo (0, 6) (0, 7) (1, 6) (by decide)) h_0_6 h_0_7
+          have h_m6_3 : c (-6, 3) = 0 := OMA.F (hNo (-1, 6) (2, -2) (-6, 3) (by decide)) h_m1_6 h_2_m2
+          have h_m1_3 : c (-1, 3) = 1 := OMA.F (hNo (-6, 3) (2, 0) (-1, 3) (by decide)) h_m6_3 h_2_0
+          have h_1_7 : c (1, 7) = 0 := OMA.F (hNo (1, 6) (2, 6) (1, 7) (by decide)) h_1_6 h_2_6
+          have h_5_1 : c (5, 1) = 1 := OMA.F (hNo (0, -2) (5, -2) (5, 1) (by decide)) h_0_m2 h_5_m2
+          have h_4_1 : c (4, 1) = 0 := OMA.F (hNo (5, 0) (5, 1) (4, 1) (by decide)) h_5_0 h_5_1
+          have h_1_0 : c (1, 0) = 1 := OMA.F (hNo (1, 7) (8, 0) (1, 0) (by decide)) h_1_7 h_8_0
+          have h_m4_6 : c (-4, 6) = 0 := OMA.F (hNo (-1, 3) (-1, 6) (-4, 6) (by decide)) h_m1_3 h_m1_6
+          have h_1_1 : c (1, 1) = 1 := OMA.F (hNo (-4, 6) (4, 1) (1, 1) (by decide)) h_m4_6 h_4_1
           exact hNo (0, 1) (1, 0) (1, 1) (by decide)
             ⟨h_0_1.trans h_1_0.symm, h_0_1.trans h_1_1.symm⟩
     · have h_2_0 := OMA.shaderLatticeOther hzero
-      have h_m6_3 : c (-6, 3) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-3, 0) (2, 0) (-6, 3) (by decide))
-          (h_m3_0.trans h_2_0.symm)
-        rw [h_m3_0] at h
-        exact h
-      have h_m3_m3 : c (-3, -3) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-3, 0) (2, 0) (-3, -3) (by decide))
-          (h_m3_0.trans h_2_0.symm)
-        rw [h_m3_0] at h
-        exact h
-      have h_m3_5 : c (-3, 5) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-3, 0) (2, 0) (-3, 5) (by decide))
-          (h_m3_0.trans h_2_0.symm)
-        rw [h_m3_0] at h
-        exact h
-      have h_2_3 : c (2, 3) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-3, 0) (2, 0) (2, 3) (by decide))
-          (h_m3_0.trans h_2_0.symm)
-        rw [h_m3_0] at h
-        exact h
-      have h_5_m3 : c (5, -3) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-3, 0) (2, 0) (5, -3) (by decide))
-          (h_m3_0.trans h_2_0.symm)
-        rw [h_m3_0] at h
-        exact h
-      have h_m6_6 : c (-6, 6) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-6, 3) (-3, 3) (-6, 6) (by decide))
-          (h_m6_3.trans h_m3_3.symm)
-        rw [h_m6_3] at h
-        exact h
-      have h_2_m2 : c (2, -2) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-6, 3) (-3, 3) (2, -2) (by decide))
-          (h_m6_3.trans h_m3_3.symm)
-        rw [h_m6_3] at h
-        exact h
-      have h_0_2 : c (0, 2) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-3, 5) (0, 5) (0, 2) (by decide))
-          (h_m3_5.trans h_0_5.symm)
-        rw [h_m3_5] at h
-        exact h
-      have h_8_2 : c (8, 2) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (0, 5) (5, -3) (8, 2) (by decide))
-          (h_0_5.trans h_5_m3.symm)
-        rw [h_0_5] at h
-        exact h
-      have h_2_m3 : c (2, -3) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (2, -2) (3, -3) (2, -3) (by decide))
-          (h_2_m2.trans h_3_m3.symm)
-        rw [h_2_m2] at h
-        exact h
-      have h_7_3 : c (7, 3) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (8, 2) (8, 3) (7, 3) (by decide))
-          (h_8_2.trans h_8_3.symm)
-        rw [h_8_2] at h
-        exact h
-      have h_m3_2 : c (-3, 2) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-3, -3) (2, -3) (-3, 2) (by decide))
-          (h_m3_m3.trans h_2_m3.symm)
-        rw [h_m3_m3] at h
-        exact h
-      have h_m1_6 : c (-1, 6) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (2, 3) (7, 3) (-1, 6) (by decide))
-          (h_2_3.trans h_7_3.symm)
-        rw [h_2_3] at h
-        exact h
-      have h_m1_1 : c (-1, 1) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-6, 6) (-1, 6) (-1, 1) (by decide))
-          (h_m6_6.trans h_m1_6.symm)
-        rw [h_m6_6] at h
-        exact h
-      have h_0_m1 : c (0, -1) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-3, 2) (0, 2) (0, -1) (by decide))
-          (h_m3_2.trans h_0_2.symm)
-        rw [h_m3_2] at h
-        exact h
-      have h_m1_3 : c (-1, 3) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (0, 2) (0, 3) (-1, 3) (by decide))
-          (h_0_2.trans h_0_3.symm)
-        rw [h_0_2] at h
-        exact h
-      have h_0_1 : c (0, 1) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-1, 1) (0, 0) (0, 1) (by decide))
-          (h_m1_1.trans h_0_0.symm)
-        rw [h_m1_1] at h
-        exact h
-      have h_1_m1 : c (1, -1) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (0, -1) (0, 0) (1, -1) (by decide))
-          (h_0_m1.trans h_0_0.symm)
-        rw [h_0_m1] at h
-        exact h
-      have h_m1_m2 : c (-1, -2) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-6, 3) (-1, 3) (-1, -2) (by decide))
-          (h_m6_3.trans h_m1_3.symm)
-        rw [h_m6_3] at h
-        exact h
-      have h_m1_2 : c (-1, 2) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (0, 1) (0, 2) (-1, 2) (by decide))
-          (h_0_1.trans h_0_2.symm)
-        rw [h_0_1] at h
-        exact h
-      have h_m6_m1 : c (-6, -1) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (-6, 6) (1, -1) (-6, -1) (by decide))
-          (h_m6_6.trans h_1_m1.symm)
-        rw [h_m6_6] at h
-        exact h
-      have h_1_m2 : c (1, -2) = 0 := by
-        have h := OMA.shaderLatticeForced (hNo (1, -1) (2, -2) (1, -2) (by decide))
-          (h_1_m1.trans h_2_m2.symm)
-        rw [h_1_m1] at h
-        exact h
-      have h_m1_m1 : c (-1, -1) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (-6, -1) (-1, 2) (-1, -1) (by decide))
-          (h_m6_m1.trans h_m1_2.symm)
-        rw [h_m6_m1] at h
-        exact h
-      have h_0_m2 : c (0, -2) = 1 := by
-        have h := OMA.shaderLatticeForced (hNo (0, -1) (1, -2) (0, -2) (by decide))
-          (h_0_m1.trans h_1_m2.symm)
-        rw [h_0_m1] at h
-        exact h
+      have h_m6_3 : c (-6, 3) = 0 := OMA.F (hNo (-3, 0) (2, 0) (-6, 3) (by decide)) h_m3_0 h_2_0
+      have h_m3_m3 : c (-3, -3) = 0 := OMA.F (hNo (-3, 0) (2, 0) (-3, -3) (by decide)) h_m3_0 h_2_0
+      have h_m3_5 : c (-3, 5) = 0 := OMA.F (hNo (-3, 0) (2, 0) (-3, 5) (by decide)) h_m3_0 h_2_0
+      have h_2_3 : c (2, 3) = 0 := OMA.F (hNo (-3, 0) (2, 0) (2, 3) (by decide)) h_m3_0 h_2_0
+      have h_5_m3 : c (5, -3) = 0 := OMA.F (hNo (-3, 0) (2, 0) (5, -3) (by decide)) h_m3_0 h_2_0
+      have h_m6_6 : c (-6, 6) = 1 := OMA.F (hNo (-6, 3) (-3, 3) (-6, 6) (by decide)) h_m6_3 h_m3_3
+      have h_2_m2 : c (2, -2) = 1 := OMA.F (hNo (-6, 3) (-3, 3) (2, -2) (by decide)) h_m6_3 h_m3_3
+      have h_0_2 : c (0, 2) = 1 := OMA.F (hNo (-3, 5) (0, 5) (0, 2) (by decide)) h_m3_5 h_0_5
+      have h_8_2 : c (8, 2) = 1 := OMA.F (hNo (0, 5) (5, -3) (8, 2) (by decide)) h_0_5 h_5_m3
+      have h_2_m3 : c (2, -3) = 0 := OMA.F (hNo (2, -2) (3, -3) (2, -3) (by decide)) h_2_m2 h_3_m3
+      have h_7_3 : c (7, 3) = 0 := OMA.F (hNo (8, 2) (8, 3) (7, 3) (by decide)) h_8_2 h_8_3
+      have h_m3_2 : c (-3, 2) = 1 := OMA.F (hNo (-3, -3) (2, -3) (-3, 2) (by decide)) h_m3_m3 h_2_m3
+      have h_m1_6 : c (-1, 6) = 1 := OMA.F (hNo (2, 3) (7, 3) (-1, 6) (by decide)) h_2_3 h_7_3
+      have h_m1_1 : c (-1, 1) = 0 := OMA.F (hNo (-6, 6) (-1, 6) (-1, 1) (by decide)) h_m6_6 h_m1_6
+      have h_0_m1 : c (0, -1) = 0 := OMA.F (hNo (-3, 2) (0, 2) (0, -1) (by decide)) h_m3_2 h_0_2
+      have h_m1_3 : c (-1, 3) = 0 := OMA.F (hNo (0, 2) (0, 3) (-1, 3) (by decide)) h_0_2 h_0_3
+      have h_0_1 : c (0, 1) = 1 := OMA.F (hNo (-1, 1) (0, 0) (0, 1) (by decide)) h_m1_1 h_0_0
+      have h_1_m1 : c (1, -1) = 1 := OMA.F (hNo (0, -1) (0, 0) (1, -1) (by decide)) h_0_m1 h_0_0
+      have h_m1_m2 : c (-1, -2) = 1 := OMA.F (hNo (-6, 3) (-1, 3) (-1, -2) (by decide)) h_m6_3 h_m1_3
+      have h_m1_2 : c (-1, 2) = 0 := OMA.F (hNo (0, 1) (0, 2) (-1, 2) (by decide)) h_0_1 h_0_2
+      have h_m6_m1 : c (-6, -1) = 0 := OMA.F (hNo (-6, 6) (1, -1) (-6, -1) (by decide)) h_m6_6 h_1_m1
+      have h_1_m2 : c (1, -2) = 0 := OMA.F (hNo (1, -1) (2, -2) (1, -2) (by decide)) h_1_m1 h_2_m2
+      have h_m1_m1 : c (-1, -1) = 1 := OMA.F (hNo (-6, -1) (-1, 2) (-1, -1) (by decide)) h_m6_m1 h_m1_2
+      have h_0_m2 : c (0, -2) = 1 := OMA.F (hNo (0, -1) (1, -2) (0, -2) (by decide)) h_0_m1 h_1_m2
       exact hNo (-1, -2) (-1, -1) (0, -2) (by decide)
         ⟨h_m1_m2.trans h_m1_m1.symm, h_m1_m2.trans h_0_m2.symm⟩
 

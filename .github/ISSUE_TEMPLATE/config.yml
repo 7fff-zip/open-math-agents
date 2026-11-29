@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Propose a new open problem
+    url: https://lefttosolve.com/propose
+    about: New problems are added by a pull request and a community vote, not by an issue.
+  - name: How to verify proofs and pull requests yourself
+    url: https://github.com/lefttosolve2/open-math-agents/blob/main/VERIFY.md
+    about: Re-check any proof locally and review whether a result is really new.

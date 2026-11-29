@@ -728,156 +728,49 @@ private lemma ten_pow_ge_bound (n : ℕ) (hn : 5 < n) : 5 * 2 ^ n ≤ 2 * repuni
   omega
 
 /-- Uniqueness of cube roots modulo `M0` when `3 * e3 = 1 + q * totient M0`. -/
-private lemma cube_root_lower_bound (n u M0 u0 e3 q : ℕ)
-    (hmod_u : u ^ 3 ≡ repunit n [MOD 2 ^ (n - 3) * 5 ^ n])
-    (hM0dvd : M0 ∣ 2 ^ (n - 3) * 5 ^ n)
-    (hcopM : Nat.Coprime u M0) (hcop0 : Nat.Coprime u0 M0)
-    (he3 : 3 * e3 = 1 + q * Nat.totient M0)
-    (hu0lt : u0 < M0) (hcube : u0 ^ 3 % M0 = repunit n % M0) :
-    u0 ≤ u := by
-  have hu3 : u ^ 3 ≡ u0 ^ 3 [MOD M0] := by
-    have h1 := hmod_u.of_dvd hM0dvd
-    rw [Nat.ModEq] at h1 ⊢
-    rw [h1, hcube]
-  have heuler_u : u ^ (q * Nat.totient M0) ≡ 1 [MOD M0] := by
-    rw [mul_comm, pow_mul]
-    simpa using (Nat.ModEq.pow_totient hcopM).pow q
-  have heuler_0 : u0 ^ (q * Nat.totient M0) ≡ 1 [MOD M0] := by
-    rw [mul_comm, pow_mul]
-    simpa using (Nat.ModEq.pow_totient hcop0).pow q
-  have hu_eq : u ≡ (u ^ 3) ^ e3 [MOD M0] := by
-    rw [← pow_mul, he3, pow_add, pow_one]
-    simpa using (heuler_u.mul_left u).symm
-  have h0_eq : (u0 ^ 3) ^ e3 ≡ u0 [MOD M0] := by
-    rw [← pow_mul, he3, pow_add, pow_one]
-    simpa using heuler_0.mul_left u0
-  have htot : u ≡ u0 [MOD M0] := (hu_eq.trans (hu3.pow e3)).trans h0_eq
+private lemma cube_root_lower_bound (n u M u0 e : ℕ)
+    (hmod_u : u ^ 3 ≡ repunit n [MOD 2 ^ (n - 3) * 5 ^ n]) (hdvd : M ∣ 2 ^ (n - 3) * 5 ^ n)
+    (hcopM : Nat.Coprime u M) (hcop0 : Nat.Coprime u0 M)
+    (he : 3 * e = 1 + Nat.totient M)
+    (hu0lt : u0 < M) (hcube : u0 ^ 3 % M = repunit n % M) : u0 ≤ u := by
+  have hu3 : u ^ 3 ≡ u0 ^ 3 [MOD M] := (hmod_u.of_dvd hdvd).trans hcube.symm
+  have hu_eq : u ≡ (u ^ 3) ^ e [MOD M] := by
+    rw [← pow_mul, he, pow_add, pow_one]
+    simpa using ((Nat.ModEq.pow_totient hcopM).mul_left u).symm
+  have h0_eq : (u0 ^ 3) ^ e ≡ u0 [MOD M] := by
+    rw [← pow_mul, he, pow_add, pow_one]
+    simpa using (Nat.ModEq.pow_totient hcop0).mul_left u0
+  have htot := hu_eq.trans ((hu3.pow e).trans h0_eq)
   rw [Nat.ModEq, Nat.mod_eq_of_lt hu0lt] at htot
-  have hle : u % M0 ≤ u := Nat.mod_le u M0
+  exact htot ▸ Nat.mod_le u M
+
+-- Each finite range uses a modulus with a certified cube root and inverse exponent.
+private lemma cube_case (a b r u0 e upper : ℕ) {n u : ℕ}
+    (ha : a ≤ n - 3) (hb : b ≤ n) (ha0 : 0 < a) (hb0 : 0 < b) (hn : n ≤ upper)
+    (h10 : 10 ^ n = 8 * (2 ^ (n - 3) * 5 ^ n))
+    (hmod : u ^ 3 ≡ repunit n [MOD 2 ^ (n - 3) * 5 ^ n])
+    (hcop2 : Nat.Coprime u 2) (hcop5 : Nat.Coprime u 5)
+    (certificate : let M := 2 ^ a * 5 ^ b
+      Nat.Coprime u0 M ∧ u0 < M ∧ r < M ∧ (9 * r + 1) % M = 0 ∧ u0 ^ 3 % M = r ∧
+      3 * e = 1 + 2 ^ (a - 1) * (5 ^ (b - 1) * 4) ∧ 5 * 2 ^ upper ≤ 2 * u0) :
+    5 * 2 ^ n - 1 ≤ 2 * u := by
+  let M := 2 ^ a * 5 ^ b
+  obtain ⟨hcop0, hu0, hr, h9r, hcube, he, hsize⟩ := certificate
+  have hdvd : M ∣ 2 ^ (n - 3) * 5 ^ n := mul_dvd_mul (Nat.pow_dvd_pow 2 ha) (Nat.pow_dvd_pow 5 hb)
+  have cop {v : ℕ} (h₂ : Nat.Coprime v 2) (h₅ : Nat.Coprime v 5) : Nat.Coprime v M :=
+    (h₂.pow_right a).mul_right (h₅.pow_right b)
+  have hphi : Nat.totient M = 2 ^ (a - 1) * (5 ^ (b - 1) * 4) := by
+    dsimp [M]
+    rw [Nat.totient_mul ((by decide : Nat.Coprime 2 5).pow a b),
+      Nat.totient_prime_pow (by decide : Nat.Prime 2) ha0,
+      Nat.totient_prime_pow (by decide : Nat.Prime 5) hb0]
+    simp
+  have hrmod := repunit_mod_of_dvd_ten_pow n M r
+    (hdvd.trans (by rw [h10]; exact dvd_mul_left _ _)) (cop (by decide) (by decide)) hr h9r
+  have hroot := cube_root_lower_bound n u M u0 e hmod hdvd (cop hcop2 hcop5)
+    hcop0 (by simpa only [hphi] using he) hu0 (hcube.trans hrmod.symm)
+  have hpow := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hn
   omega
-
-private lemma cube_case_13 (n u : ℕ) (hn : 5 < n) (hn13 : n ≤ 13)
-    (h10_8 : 10 ^ n = 8 * (2 ^ (n - 3) * 5 ^ n))
-    (hmod_u : u ^ 3 ≡ repunit n [MOD 2 ^ (n - 3) * 5 ^ n])
-    (hcop2 : Nat.Coprime u 2) (hcop5 : Nat.Coprime u 5) :
-    5 * 2 ^ n - 1 ≤ 2 * u := by
-  have hM0eq : (125000 : ℕ) = 2 ^ 3 * 5 ^ 6 := by norm_num
-  have hM0dvd : 125000 ∣ 2 ^ (n - 3) * 5 ^ n := by
-    rw [hM0eq]; exact mul_dvd_mul (Nat.pow_dvd_pow 2 (by omega)) (Nat.pow_dvd_pow 5 (by omega))
-  have hcopM : Nat.Coprime u 125000 := by
-    rw [hM0eq]; exact Nat.Coprime.mul_right (hcop2.pow_right 3) (hcop5.pow_right 6)
-  have hcop0 : Nat.Coprime 38471 125000 := by
-    rw [hM0eq]
-    exact Nat.Coprime.mul_right
-      ((Nat.coprime_two_right.mpr (Nat.odd_iff.mpr (by norm_num))).pow_right 3)
-      (((Nat.Prime.coprime_iff_not_dvd (by decide)).mpr (by norm_num)).symm.pow_right 6)
-  have hcop9 : Nat.Coprime 9 125000 := by
-    rw [hM0eq]
-    exact Nat.Coprime.mul_right ((by decide : Nat.Coprime 9 2).pow_right 3)
-      ((by decide : Nat.Coprime 9 5).pow_right 6)
-  have hphi : Nat.totient 125000 = 50000 := by
-    calc Nat.totient 125000
-        = Nat.totient (2 ^ 3 * 5 ^ 6) := congrArg Nat.totient hM0eq
-      _ = Nat.totient (2 ^ 3) * Nat.totient (5 ^ 6) :=
-          Nat.totient_mul ((by decide : Nat.Coprime 2 5).pow 3 6)
-      _ = (2 ^ (3 - 1) * (2 - 1)) * (5 ^ (6 - 1) * (5 - 1)) := by
-          rw [Nat.totient_prime_pow (by decide) (by omega),
-              Nat.totient_prime_pow (by decide) (by omega)]
-      _ = 50000 := by norm_num
-  have hr : repunit n % 125000 = 111111 :=
-    repunit_mod_of_dvd_ten_pow n 125000 111111
-      (dvd_trans hM0dvd (by rw [h10_8]; exact dvd_mul_left _ _))
-      hcop9 (by norm_num) (by norm_num)
-  have he3 : 3 * 16667 = 1 + 1 * Nat.totient 125000 :=
-    Eq.trans (by norm_num) (congrArg (fun x => 1 + 1 * x) hphi.symm)
-  have hcube : 38471 ^ 3 % 125000 = repunit n % 125000 :=
-    Eq.trans (by norm_num) hr.symm
-  have hle := cube_root_lower_bound n u 125000 38471 16667 1 hmod_u hM0dvd hcopM hcop0 he3
-    (by norm_num) hcube
-  have h2n : 2 ^ n ≤ 8192 := le_trans (Nat.pow_le_pow_right (by omega) hn13) (by norm_num)
-  exact le_trans (Nat.sub_le _ _) (by linarith)
-
-private lemma cube_case_16 (n u : ℕ) (hn : 13 < n) (hn16 : n ≤ 16)
-    (h10_8 : 10 ^ n = 8 * (2 ^ (n - 3) * 5 ^ n))
-    (hmod_u : u ^ 3 ≡ repunit n [MOD 2 ^ (n - 3) * 5 ^ n])
-    (hcop2 : Nat.Coprime u 2) (hcop5 : Nat.Coprime u 5) :
-    5 * 2 ^ n - 1 ≤ 2 * u := by
-  have hM0eq : (1250000 : ℕ) = 2 ^ 4 * 5 ^ 7 := by norm_num
-  have hM0dvd : 1250000 ∣ 2 ^ (n - 3) * 5 ^ n := by
-    rw [hM0eq]; exact mul_dvd_mul (Nat.pow_dvd_pow 2 (by omega)) (Nat.pow_dvd_pow 5 (by omega))
-  have hcopM : Nat.Coprime u 1250000 := by
-    rw [hM0eq]; exact Nat.Coprime.mul_right (hcop2.pow_right 4) (hcop5.pow_right 7)
-  have hcop0 : Nat.Coprime 788471 1250000 := by
-    rw [hM0eq]
-    exact Nat.Coprime.mul_right
-      ((Nat.coprime_two_right.mpr (Nat.odd_iff.mpr (by norm_num))).pow_right 4)
-      (((Nat.Prime.coprime_iff_not_dvd (by decide)).mpr (by norm_num)).symm.pow_right 7)
-  have hcop9 : Nat.Coprime 9 1250000 := by
-    rw [hM0eq]
-    exact Nat.Coprime.mul_right ((by decide : Nat.Coprime 9 2).pow_right 4)
-      ((by decide : Nat.Coprime 9 5).pow_right 7)
-  have hphi : Nat.totient 1250000 = 500000 := by
-    calc Nat.totient 1250000
-        = Nat.totient (2 ^ 4 * 5 ^ 7) := congrArg Nat.totient hM0eq
-      _ = Nat.totient (2 ^ 4) * Nat.totient (5 ^ 7) :=
-          Nat.totient_mul ((by decide : Nat.Coprime 2 5).pow 4 7)
-      _ = (2 ^ (4 - 1) * (2 - 1)) * (5 ^ (7 - 1) * (5 - 1)) := by
-          rw [Nat.totient_prime_pow (by decide) (by omega),
-              Nat.totient_prime_pow (by decide) (by omega)]
-      _ = 500000 := by norm_num
-  have hr : repunit n % 1250000 = 1111111 :=
-    repunit_mod_of_dvd_ten_pow n 1250000 1111111
-      (dvd_trans hM0dvd (by rw [h10_8]; exact dvd_mul_left _ _))
-      hcop9 (by norm_num) (by norm_num)
-  have he3 : 3 * 166667 = 1 + 1 * Nat.totient 1250000 :=
-    Eq.trans (by norm_num) (congrArg (fun x => 1 + 1 * x) hphi.symm)
-  have hcube : 788471 ^ 3 % 1250000 = repunit n % 1250000 :=
-    Eq.trans (by norm_num) hr.symm
-  have hle := cube_root_lower_bound n u 1250000 788471 166667 1 hmod_u hM0dvd hcopM hcop0 he3
-    (by norm_num) hcube
-  have h2n : 2 ^ n ≤ 65536 := le_trans (Nat.pow_le_pow_right (by omega) hn16) (by norm_num)
-  exact le_trans (Nat.sub_le _ _) (by linarith)
-
-private lemma cube_case_31 (n u : ℕ) (hn : 16 < n) (hn31 : n ≤ 31)
-    (h10_8 : 10 ^ n = 8 * (2 ^ (n - 3) * 5 ^ n))
-    (hmod_u : u ^ 3 ≡ repunit n [MOD 2 ^ (n - 3) * 5 ^ n])
-    (hcop2 : Nat.Coprime u 2) (hcop5 : Nat.Coprime u 5) :
-    5 * 2 ^ n - 1 ≤ 2 * u := by
-  have hM0eq : (12500000000 : ℕ) = 2 ^ 8 * 5 ^ 11 := by norm_num
-  have hM0dvd : 12500000000 ∣ 2 ^ (n - 3) * 5 ^ n := by
-    rw [hM0eq]; exact mul_dvd_mul (Nat.pow_dvd_pow 2 (by omega)) (Nat.pow_dvd_pow 5 (by omega))
-  have hcopM : Nat.Coprime u 12500000000 := by
-    rw [hM0eq]; exact Nat.Coprime.mul_right (hcop2.pow_right 8) (hcop5.pow_right 11)
-  have hcop0 : Nat.Coprime 12368288471 12500000000 := by
-    rw [hM0eq]
-    exact Nat.Coprime.mul_right
-      ((Nat.coprime_two_right.mpr (Nat.odd_iff.mpr (by norm_num))).pow_right 8)
-      (((Nat.Prime.coprime_iff_not_dvd (by decide)).mpr (by norm_num)).symm.pow_right 11)
-  have hcop9 : Nat.Coprime 9 12500000000 := by
-    rw [hM0eq]
-    exact Nat.Coprime.mul_right ((by decide : Nat.Coprime 9 2).pow_right 8)
-      ((by decide : Nat.Coprime 9 5).pow_right 11)
-  have hphi : Nat.totient 12500000000 = 5000000000 := by
-    calc Nat.totient 12500000000
-        = Nat.totient (2 ^ 8 * 5 ^ 11) := congrArg Nat.totient hM0eq
-      _ = Nat.totient (2 ^ 8) * Nat.totient (5 ^ 11) :=
-          Nat.totient_mul ((by decide : Nat.Coprime 2 5).pow 8 11)
-      _ = (2 ^ (8 - 1) * (2 - 1)) * (5 ^ (11 - 1) * (5 - 1)) := by
-          rw [Nat.totient_prime_pow (by decide) (by omega),
-              Nat.totient_prime_pow (by decide) (by omega)]
-      _ = 5000000000 := by norm_num
-  have hr : repunit n % 12500000000 = 11111111111 :=
-    repunit_mod_of_dvd_ten_pow n 12500000000 11111111111
-      (dvd_trans hM0dvd (by rw [h10_8]; exact dvd_mul_left _ _))
-      hcop9 (by norm_num) (by norm_num)
-  have he3 : 3 * 1666666667 = 1 + 1 * Nat.totient 12500000000 :=
-    Eq.trans (by norm_num) (congrArg (fun x => 1 + 1 * x) hphi.symm)
-  have hcube : 12368288471 ^ 3 % 12500000000 = repunit n % 12500000000 :=
-    Eq.trans (by norm_num) hr.symm
-  have hle := cube_root_lower_bound n u 12500000000 12368288471 1666666667 1 hmod_u hM0dvd hcopM hcop0
-    he3 (by norm_num) hcube
-  have h2n : 2 ^ n ≤ 2147483648 := le_trans (Nat.pow_le_pow_right (by omega) hn31) (by norm_num)
-  exact le_trans (Nat.sub_le _ _) (by linarith)
 
 private lemma cube_case_ge32 (n u : ℕ) (hn32 : 32 ≤ n)
     (h10_8 : 10 ^ n = 8 * (2 ^ (n - 3) * 5 ^ n))
@@ -951,12 +844,15 @@ private lemma cube_eight_lower_bound (n u : ℕ) (hn : 5 < n) (hu_odd : Odd u)
   have hcop2 : Nat.Coprime u 2 := Nat.coprime_two_right.mpr hu_odd
   have hcop5 : Nat.Coprime u 5 := ((Nat.Prime.coprime_iff_not_dvd (by decide)).mpr hu5).symm
   by_cases hn13 : n ≤ 13
-  · exact cube_case_13 n u hn hn13 h10_8 hmod_u hcop2 hcop5
-  · by_cases hn16 : n ≤ 16
-    · exact cube_case_16 n u (by omega) hn16 h10_8 hmod_u hcop2 hcop5
-    · by_cases hn31 : n ≤ 31
-      · exact cube_case_31 n u (by omega) hn31 h10_8 hmod_u hcop2 hcop5
-      · exact cube_case_ge32 n u (by omega) h10_8 hmod_u
+  · exact cube_case 3 6 111111 38471 16667 13 (by omega) (by omega) (by decide) (by decide)
+      hn13 h10_8 hmod_u hcop2 hcop5 (by decide +kernel)
+  by_cases hn16 : n ≤ 16
+  · exact cube_case 4 7 1111111 788471 166667 16 (by omega) (by omega) (by decide) (by decide)
+      hn16 h10_8 hmod_u hcop2 hcop5 (by decide +kernel)
+  by_cases hn31 : n ≤ 31
+  · exact cube_case 8 11 11111111111 12368288471 1666666667 31 (by omega) (by omega)
+      (by decide) (by decide) hn31 h10_8 hmod_u hcop2 hcop5 (by decide +kernel)
+  exact cube_case_ge32 n u (by omega) h10_8 hmod_u
 
 /-! ### Separated digit cases for `minimal_bound` (keeps each proof compact and fast) -/
 

@@ -5,8 +5,8 @@ import Mathlib
 Credit: @ivillar
 Disproof: the conjectured g.f. 1/((1 - z)(1 - z^8)) only counts partitions into the parts 1
 and 8, so it fails first at n = 27, where the cube 27 itself becomes available. If
-(1 - z - z^8 + z^9) A = 1, the coefficients of z^0, ..., z^27 force a(27) = 4 (they give
-a(n) = 1 for n < 8 and a(n) = a(n - 8) + 1 for n >= 8). But 27 has at least five partitions
+(1 - z - z^8 + z^9) A = 1, comparing coefficients forces a(n) = floor(n/8) + 1,
+so a(27) = 4. But 27 has at least five partitions
 into cubes: 27, 8+8+8+1+1+1, 8+8+1*11, 8+1*19 and 1*27.
 -/
 
@@ -64,145 +64,21 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a003108.main) := by
       = if n = 0 then 1 else 0 := by
     intro n
     rw [← key, h, coeff_one]
-  have e0 : (a003108 0 : ℤ) - 0 - 0
-      + 0 = 1 := by
-    have h' := E 0
-    simp (disch := omega) only [if_neg, if_pos] at h'
-    exact h'
-  have e1 : (a003108 1 : ℤ) - (a003108 0 : ℤ) - 0
-      + 0 = 0 := by
-    have h' := E 1
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e2 : (a003108 2 : ℤ) - (a003108 1 : ℤ) - 0
-      + 0 = 0 := by
-    have h' := E 2
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e3 : (a003108 3 : ℤ) - (a003108 2 : ℤ) - 0
-      + 0 = 0 := by
-    have h' := E 3
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e4 : (a003108 4 : ℤ) - (a003108 3 : ℤ) - 0
-      + 0 = 0 := by
-    have h' := E 4
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e5 : (a003108 5 : ℤ) - (a003108 4 : ℤ) - 0
-      + 0 = 0 := by
-    have h' := E 5
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e6 : (a003108 6 : ℤ) - (a003108 5 : ℤ) - 0
-      + 0 = 0 := by
-    have h' := E 6
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e7 : (a003108 7 : ℤ) - (a003108 6 : ℤ) - 0
-      + 0 = 0 := by
-    have h' := E 7
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e8 : (a003108 8 : ℤ) - (a003108 7 : ℤ) - (a003108 0 : ℤ)
-      + 0 = 0 := by
-    have h' := E 8
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e9 : (a003108 9 : ℤ) - (a003108 8 : ℤ) - (a003108 1 : ℤ)
-      + (a003108 0 : ℤ) = 0 := by
-    have h' := E 9
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e10 : (a003108 10 : ℤ) - (a003108 9 : ℤ) - (a003108 2 : ℤ)
-      + (a003108 1 : ℤ) = 0 := by
-    have h' := E 10
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e11 : (a003108 11 : ℤ) - (a003108 10 : ℤ) - (a003108 3 : ℤ)
-      + (a003108 2 : ℤ) = 0 := by
-    have h' := E 11
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e12 : (a003108 12 : ℤ) - (a003108 11 : ℤ) - (a003108 4 : ℤ)
-      + (a003108 3 : ℤ) = 0 := by
-    have h' := E 12
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e13 : (a003108 13 : ℤ) - (a003108 12 : ℤ) - (a003108 5 : ℤ)
-      + (a003108 4 : ℤ) = 0 := by
-    have h' := E 13
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e14 : (a003108 14 : ℤ) - (a003108 13 : ℤ) - (a003108 6 : ℤ)
-      + (a003108 5 : ℤ) = 0 := by
-    have h' := E 14
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e15 : (a003108 15 : ℤ) - (a003108 14 : ℤ) - (a003108 7 : ℤ)
-      + (a003108 6 : ℤ) = 0 := by
-    have h' := E 15
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e16 : (a003108 16 : ℤ) - (a003108 15 : ℤ) - (a003108 8 : ℤ)
-      + (a003108 7 : ℤ) = 0 := by
-    have h' := E 16
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e17 : (a003108 17 : ℤ) - (a003108 16 : ℤ) - (a003108 9 : ℤ)
-      + (a003108 8 : ℤ) = 0 := by
-    have h' := E 17
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e18 : (a003108 18 : ℤ) - (a003108 17 : ℤ) - (a003108 10 : ℤ)
-      + (a003108 9 : ℤ) = 0 := by
-    have h' := E 18
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e19 : (a003108 19 : ℤ) - (a003108 18 : ℤ) - (a003108 11 : ℤ)
-      + (a003108 10 : ℤ) = 0 := by
-    have h' := E 19
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e20 : (a003108 20 : ℤ) - (a003108 19 : ℤ) - (a003108 12 : ℤ)
-      + (a003108 11 : ℤ) = 0 := by
-    have h' := E 20
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e21 : (a003108 21 : ℤ) - (a003108 20 : ℤ) - (a003108 13 : ℤ)
-      + (a003108 12 : ℤ) = 0 := by
-    have h' := E 21
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e22 : (a003108 22 : ℤ) - (a003108 21 : ℤ) - (a003108 14 : ℤ)
-      + (a003108 13 : ℤ) = 0 := by
-    have h' := E 22
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e23 : (a003108 23 : ℤ) - (a003108 22 : ℤ) - (a003108 15 : ℤ)
-      + (a003108 14 : ℤ) = 0 := by
-    have h' := E 23
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e24 : (a003108 24 : ℤ) - (a003108 23 : ℤ) - (a003108 16 : ℤ)
-      + (a003108 15 : ℤ) = 0 := by
-    have h' := E 24
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e25 : (a003108 25 : ℤ) - (a003108 24 : ℤ) - (a003108 17 : ℤ)
-      + (a003108 16 : ℤ) = 0 := by
-    have h' := E 25
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e26 : (a003108 26 : ℤ) - (a003108 25 : ℤ) - (a003108 18 : ℤ)
-      + (a003108 17 : ℤ) = 0 := by
-    have h' := E 26
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have e27 : (a003108 27 : ℤ) - (a003108 26 : ℤ) - (a003108 19 : ℤ)
-      + (a003108 18 : ℤ) = 0 := by
-    have h' := E 27
-    simp (disch := omega) only [if_pos, if_neg] at h'
-    exact h'
-  have hl : (5 : ℤ) ≤ (a003108 27 : ℤ) := by exact_mod_cast lower
-  linarith
+  -- The proposed generating function would count partitions using only 1 and 8.
+  have forced (n : ℕ) : (a003108 n : ℤ) = ((n / 8 : ℕ) : ℤ) + 1 := by
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      have eqn := E n
+      rcases (by omega : n = 0 ∨ (1 ≤ n ∧ n < 8) ∨ n = 8 ∨ 9 ≤ n) with
+        rfl | hsmall | rfl | hlarge
+      all_goals simp (disch := omega) only [if_pos, if_neg, Nat.reduceSub] at eqn
+      · simpa using eqn
+      · rw [ih (n - 1) (by omega)] at eqn
+        omega
+      · rw [ih 7 (by decide), ih 0 (by decide)] at eqn
+        omega
+      · rw [ih (n - 1) (by omega), ih (n - 8) (by omega), ih (n - 9) (by omega)] at eqn
+        omega
+  have hf := forced 27
+  have hl := lower
+  omega

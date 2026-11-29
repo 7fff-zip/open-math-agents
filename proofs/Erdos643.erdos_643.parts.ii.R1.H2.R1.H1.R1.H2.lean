@@ -20,56 +20,56 @@ section Defs
 
 variable (H : Finset (X × Y))
 
-def NY (x : X) : Finset Y := univ.filter (fun y => (x, y) ∈ H)
-def NX (y : Y) : Finset X := univ.filter (fun x => (x, y) ∈ H)
-def cdX (x x' : X) : ℕ := (NY H x ∩ NY H x').card
-def cdY (y y' : Y) : ℕ := (NX H y ∩ NX H y').card
+def ni (x : X) : Finset Y := univ.filter (fun y => (x, y) ∈ H)
+def nh (y : Y) : Finset X := univ.filter (fun x => (x, y) ∈ H)
+def mg (x x' : X) : ℕ := (ni H x ∩ ni H x').card
+def mh (y y' : Y) : ℕ := (nh H y ∩ nh H y').card
 
-@[simp] lemma mem_NY {x : X} {y : Y} : y ∈ NY H x ↔ (x, y) ∈ H := by simp [NY]
-@[simp] lemma mem_NX {x : X} {y : Y} : x ∈ NX H y ↔ (x, y) ∈ H := by simp [NX]
+@[simp] lemma jz {x : X} {y : Y} : y ∈ ni H x ↔ (x, y) ∈ H := by simp [ni]
+@[simp] lemma jy {x : X} {y : Y} : x ∈ nh H y ↔ (x, y) ∈ H := by simp [nh]
 
-lemma cdX_comm (x x' : X) : cdX H x x' = cdX H x' x := by simp [cdX, inter_comm]
-lemma cdY_comm (y y' : Y) : cdY H y y' = cdY H y' y := by simp [cdY, inter_comm]
+lemma fw (x x' : X) : mg H x x' = mg H x' x := by simp [mg, inter_comm]
+lemma fy (y y' : Y) : mh H y y' = mh H y' y := by simp [mh, inter_comm]
 
 variable (compat : X → X → Prop)
 
 /-- Every diagonal outside the targets is compatible. -/
-def Inv (PX : Finset (Sym2 X)) (PY : Finset (Sym2 Y)) : Prop :=
-  (∀ a b : X, a ≠ b → 2 ≤ cdX H a b → s(a, b) ∉ PX → compat a b) ∧
-  (∀ c d : Y, c ≠ d → 2 ≤ cdY H c d → s(c, d) ∉ PY →
-    ∀ a ∈ NX H c ∩ NX H d, ∀ b ∈ NX H c ∩ NX H d, a ≠ b → compat a b)
+def mb (PX : Finset (Sym2 X)) (PY : Finset (Sym2 Y)) : Prop :=
+  (∀ a b : X, a ≠ b → 2 ≤ mg H a b → s(a, b) ∉ PX → compat a b) ∧
+  (∀ c d : Y, c ≠ d → 2 ≤ mh H c d → s(c, d) ∉ PY →
+    ∀ a ∈ nh H c ∩ nh H d, ∀ b ∈ nh H c ∩ nh H d, a ≠ b → compat a b)
 
 open scoped Classical in
 /-- Ordered compatible chains `x₁ ↔ x₂ ↔ x₃` of diagonals with a common neighbour. -/
-noncomputable def Tset : Finset (X × X × X) :=
+noncomputable def ld : Finset (X × X × X) :=
   univ.filter (fun p : X × X × X => p.1 ≠ p.2.1 ∧ p.2.1 ≠ p.2.2 ∧ p.1 ≠ p.2.2 ∧
-    2 ≤ cdX H p.1 p.2.1 ∧ 2 ≤ cdX H p.2.1 p.2.2 ∧ compat p.1 p.2.1 ∧ compat p.2.1 p.2.2 ∧
-    (NY H p.1 ∩ NY H p.2.1 ∩ NY H p.2.2).Nonempty)
+    2 ≤ mg H p.1 p.2.1 ∧ 2 ≤ mg H p.2.1 p.2.2 ∧ compat p.1 p.2.1 ∧ compat p.2.1 p.2.2 ∧
+    (ni H p.1 ∩ ni H p.2.1 ∩ ni H p.2.2).Nonempty)
 
 end Defs
 
-lemma NY_mono {H H' : Finset (X × Y)} (h : H' ⊆ H) (x : X) : NY H' x ⊆ NY H x := by
-  intro y; simp only [mem_NY]; exact fun hy => h hy
-lemma NX_mono {H H' : Finset (X × Y)} (h : H' ⊆ H) (y : Y) : NX H' y ⊆ NX H y := by
-  intro x; simp only [mem_NX]; exact fun hx => h hx
-lemma cdX_mono {H H' : Finset (X × Y)} (h : H' ⊆ H) (x x' : X) : cdX H' x x' ≤ cdX H x x' :=
-  card_le_card (inter_subset_inter (NY_mono h x) (NY_mono h x'))
-lemma cdY_mono {H H' : Finset (X × Y)} (h : H' ⊆ H) (y y' : Y) : cdY H' y y' ≤ cdY H y y' :=
-  card_le_card (inter_subset_inter (NX_mono h y) (NX_mono h y'))
+lemma ie {H H' : Finset (X × Y)} (h : H' ⊆ H) (x : X) : ni H' x ⊆ ni H x := by
+  intro y; simp only [jz]; exact fun hy => h hy
+lemma ic {H H' : Finset (X × Y)} (h : H' ⊆ H) (y : Y) : nh H' y ⊆ nh H y := by
+  intro x; simp only [jy]; exact fun hx => h hx
+lemma fx {H H' : Finset (X × Y)} (h : H' ⊆ H) (x x' : X) : mg H' x x' ≤ mg H x x' :=
+  card_le_card (inter_subset_inter (ie h x) (ie h x'))
+lemma fz {H H' : Finset (X × Y)} (h : H' ⊆ H) (y y' : Y) : mh H' y y' ≤ mh H y y' :=
+  card_le_card (inter_subset_inter (ic h y) (ic h y'))
 
 open scoped Classical in
-lemma Tset_mono {compat : X → X → Prop} {H H' : Finset (X × Y)} (h : H' ⊆ H) :
-    Tset H' compat ⊆ Tset H compat := by
+lemma es {compat : X → X → Prop} {H H' : Finset (X × Y)} (h : H' ⊆ H) :
+    ld H' compat ⊆ ld H compat := by
   intro p hp
-  simp only [Tset, mem_filter, mem_univ, true_and] at hp ⊢
+  simp only [ld, mem_filter, mem_univ, true_and] at hp ⊢
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hp
-  refine ⟨h1, h2, h3, h4.trans (cdX_mono h _ _), h5.trans (cdX_mono h _ _), h6, h7, ?_⟩
+  refine ⟨h1, h2, h3, h4.trans (fx h _ _), h5.trans (fx h _ _), h6, h7, ?_⟩
   obtain ⟨w, hw⟩ := h8
-  exact ⟨w, inter_subset_inter (inter_subset_inter (NY_mono h _) (NY_mono h _))
-    (NY_mono h _) hw⟩
+  exact ⟨w, inter_subset_inter (inter_subset_inter (ie h _) (ie h _))
+    (ie h _) hw⟩
 
 /-- Two distinct elements in a set of size at least two: one avoids a given point. -/
-lemma exists_ne_of_two_le {α : Type*} [DecidableEq α] {s : Finset α} (hs : 2 ≤ s.card) (a : α) :
+lemma ag {α : Type*} [DecidableEq α] {s : Finset α} (hs : 2 ≤ s.card) (a : α) :
     ∃ b ∈ s, b ≠ a := by
   by_contra h
   push_neg at h
@@ -78,7 +78,7 @@ lemma exists_ne_of_two_le {α : Type*} [DecidableEq α] {s : Finset α} (hs : 2 
   simp at this
   omega
 
-lemma two_le_card_of_ne {α : Type*} [DecidableEq α] {s : Finset α} {a b : α} (ha : a ∈ s)
+lemma au {α : Type*} [DecidableEq α] {s : Finset α} {a b : α} (ha : a ∈ s)
     (hb : b ∈ s) (hab : a ≠ b) : 2 ≤ s.card := by
   have : ({a, b} : Finset α) ⊆ s := by
     intro z hz; simp at hz; rcases hz with rfl | rfl <;> assumption
@@ -92,43 +92,43 @@ section Step
 
 variable {compat : X → X → Prop} (hcs : ∀ a b, compat a b → compat b a)
   {H : Finset (X × Y)} {PX : Finset (Sym2 X)} {PY : Finset (Sym2 Y)}
-  (hInv : Inv H compat PX PY)
+  (hInv : mb H compat PX PY)
   {x x' : X} {y : Y} (hxx' : x ≠ x') (hP : s(x, x') ∈ PX) (hxy : (x, y) ∈ H)
   (hx'y : (x', y) ∈ H)
 
 open scoped Classical
 
 /-- The sets of Case 3. -/
-noncomputable def sU (PX : Finset (Sym2 X)) (H : Finset (X × Y)) (x : X) (y : Y) : Finset X :=
+noncomputable def nx (PX : Finset (Sym2 X)) (H : Finset (X × Y)) (x : X) (y : Y) : Finset X :=
   univ.filter (fun u => u ≠ x ∧ s(x, u) ∈ PX ∧ (u, y) ∈ H)
-noncomputable def sU' (PX : Finset (Sym2 X)) (H : Finset (X × Y)) (x : X) (y : Y) : Finset X :=
-  univ.filter (fun u => u ≠ x ∧ s(x, u) ∉ PX ∧ 2 ≤ cdX H x u ∧ (u, y) ∈ H)
-noncomputable def sV (PY : Finset (Sym2 Y)) (H : Finset (X × Y)) (x : X) (y : Y) : Finset Y :=
+noncomputable def mt (PX : Finset (Sym2 X)) (H : Finset (X × Y)) (x : X) (y : Y) : Finset X :=
+  univ.filter (fun u => u ≠ x ∧ s(x, u) ∉ PX ∧ 2 ≤ mg H x u ∧ (u, y) ∈ H)
+noncomputable def ny (PY : Finset (Sym2 Y)) (H : Finset (X × Y)) (x : X) (y : Y) : Finset Y :=
   univ.filter (fun v => v ≠ y ∧ s(y, v) ∈ PY ∧ (x, v) ∈ H)
-noncomputable def sV' (PY : Finset (Sym2 Y)) (H : Finset (X × Y)) (x : X) (y : Y) : Finset Y :=
-  univ.filter (fun v => v ≠ y ∧ s(y, v) ∉ PY ∧ 2 ≤ cdY H y v ∧ (x, v) ∈ H)
-noncomputable def sU'' (compat : X → X → Prop) (PX : Finset (Sym2 X)) (H : Finset (X × Y))
+noncomputable def mu (PY : Finset (Sym2 Y)) (H : Finset (X × Y)) (x : X) (y : Y) : Finset Y :=
+  univ.filter (fun v => v ≠ y ∧ s(y, v) ∉ PY ∧ 2 ≤ mh H y v ∧ (x, v) ∈ H)
+noncomputable def lo (compat : X → X → Prop) (PX : Finset (Sym2 X)) (H : Finset (X × Y))
     (x : X) (y : Y) : Finset X :=
-  (sU' PX H x y).filter (fun u => ∃ u₂ ∈ sU' PX H x y, u₂ ≠ u ∧ ¬ compat u u₂)
-noncomputable def sT (compat : X → X → Prop) (PX : Finset (Sym2 X)) (H : Finset (X × Y))
+  (mt PX H x y).filter (fun u => ∃ u₂ ∈ mt PX H x y, u₂ ≠ u ∧ ¬ compat u u₂)
+noncomputable def nw (compat : X → X → Prop) (PX : Finset (Sym2 X)) (H : Finset (X × Y))
     (x : X) (y : Y) : Finset (X × X × X) :=
-  ((sU' PX H x y ×ˢ sU' PX H x y).filter (fun p => p.1 ≠ p.2 ∧ ¬ compat p.1 p.2)).image
+  ((mt PX H x y ×ˢ mt PX H x y).filter (fun p => p.1 ≠ p.2 ∧ ¬ compat p.1 p.2)).image
     (fun p => (p.1, x, p.2))
-noncomputable def sR (compat : X → X → Prop) (PX : Finset (Sym2 X)) (PY : Finset (Sym2 Y))
+noncomputable def nv (compat : X → X → Prop) (PX : Finset (Sym2 X)) (PY : Finset (Sym2 Y))
     (H : Finset (X × Y)) (x : X) (y : Y) : Finset (X × Y) :=
-  (sV PY H x y).image (fun v => (x, v)) ∪
-    (sU PX H x y ∪ sU'' compat PX H x y).image (fun u => (u, y))
-noncomputable def sPX (PX : Finset (Sym2 X)) (H : Finset (X × Y)) (x : X) (y : Y) :
+  (ny PY H x y).image (fun v => (x, v)) ∪
+    (nx PX H x y ∪ lo compat PX H x y).image (fun u => (u, y))
+noncomputable def mr (PX : Finset (Sym2 X)) (H : Finset (X × Y)) (x : X) (y : Y) :
     Finset (Sym2 X) :=
-  PX \ (sU PX H x y).image (fun u => s(x, u))
-noncomputable def sPY (PY : Finset (Sym2 Y)) (H : Finset (X × Y)) (x : X) (y : Y) :
+  PX \ (nx PX H x y).image (fun u => s(x, u))
+noncomputable def ms (PY : Finset (Sym2 Y)) (H : Finset (X × Y)) (x : X) (y : Y) :
     Finset (Sym2 Y) :=
-  PY \ (sV PY H x y).image (fun v => s(y, v))
+  PY \ (ny PY H x y).image (fun v => s(y, v))
 
-lemma mem_sR {a : X} {b : Y} :
-    (a, b) ∈ sR compat PX PY H x y ↔ (a = x ∧ b ∈ sV PY H x y) ∨
-      (b = y ∧ (a ∈ sU PX H x y ∨ a ∈ sU'' compat PX H x y)) := by
-  simp only [sR, mem_union, mem_image, Prod.mk.injEq]
+lemma kf {a : X} {b : Y} :
+    (a, b) ∈ nv compat PX PY H x y ↔ (a = x ∧ b ∈ ny PY H x y) ∨
+      (b = y ∧ (a ∈ nx PX H x y ∨ a ∈ lo compat PX H x y)) := by
+  simp only [nv, mem_union, mem_image, Prod.mk.injEq]
   constructor
   · rintro (⟨v, hv, rfl, rfl⟩ | ⟨u, hu, rfl, rfl⟩)
     · exact Or.inl ⟨rfl, hv⟩
@@ -137,127 +137,127 @@ lemma mem_sR {a : X} {b : Y} :
     · exact Or.inl ⟨b, hb, rfl, rfl⟩
     · exact Or.inr ⟨a, ha, rfl, rfl⟩
 
-lemma mem_sR_diff {a : X} {b : Y} :
-    (a, b) ∈ H \ sR compat PX PY H x y ↔ (a, b) ∈ H ∧ ¬ (a = x ∧ b ∈ sV PY H x y) ∧
-      ¬ (b = y ∧ a ∈ sU PX H x y ∪ sU'' compat PX H x y) := by
-  rw [mem_sdiff, mem_sR, mem_union]
+lemma df {a : X} {b : Y} :
+    (a, b) ∈ H \ nv compat PX PY H x y ↔ (a, b) ∈ H ∧ ¬ (a = x ∧ b ∈ ny PY H x y) ∧
+      ¬ (b = y ∧ a ∈ nx PX H x y ∪ lo compat PX H x y) := by
+  rw [mem_sdiff, kf, mem_union]
   tauto
 
 include hInv in
 /-- Common neighbours of `x` and a vertex `u` adjacent to `y`: `y` itself, or in `V ∪ V'`. -/
-lemma cn_x {u : X} (hux : u ≠ x) (huy : (u, y) ∈ H) (hxy : (x, y) ∈ H) {w : Y}
+lemma lg {u : X} (hux : u ≠ x) (huy : (u, y) ∈ H) (hxy : (x, y) ∈ H) {w : Y}
     (hxw : (x, w) ∈ H) (huw : (u, w) ∈ H) (hwy : w ≠ y) :
-    w ∈ sV PY H x y ∨ w ∈ sV' PY H x y := by
-  have h2 : 2 ≤ cdY H y w :=
-    two_le_card_of_ne (a := x) (b := u) (by simp [hxy, hxw]) (by simp [huy, huw]) hux.symm
+    w ∈ ny PY H x y ∨ w ∈ mu PY H x y := by
+  have h2 : 2 ≤ mh H y w :=
+    au (a := x) (b := u) (by simp [hxy, hxw]) (by simp [huy, huw]) hux.symm
   by_cases hp : s(y, w) ∈ PY
-  · left; simp [sV, hwy, hp, hxw]
-  · right; simp [sV', hwy, hp, h2, hxw]
+  · left; simp [ny, hwy, hp, hxw]
+  · right; simp [mu, hwy, hp, h2, hxw]
 
 include hInv in
-lemma cn_y {v : Y} (hvy : v ≠ y) (hxv : (x, v) ∈ H) (hxy : (x, y) ∈ H) {z : X}
+lemma lh {v : Y} (hvy : v ≠ y) (hxv : (x, v) ∈ H) (hxy : (x, y) ∈ H) {z : X}
     (hzy : (z, y) ∈ H) (hzv : (z, v) ∈ H) (hzx : z ≠ x) :
-    z ∈ sU PX H x y ∨ z ∈ sU' PX H x y := by
-  have h2 : 2 ≤ cdX H x z :=
-    two_le_card_of_ne (a := y) (b := v) (by simp [hxy, hzy]) (by simp [hxv, hzv]) hvy.symm
+    z ∈ nx PX H x y ∨ z ∈ mt PX H x y := by
+  have h2 : 2 ≤ mg H x z :=
+    au (a := y) (b := v) (by simp [hxy, hzy]) (by simp [hxv, hzv]) hvy.symm
   by_cases hp : s(x, z) ∈ PX
-  · left; simp [sU, hzx, hp, hzy]
-  · right; simp [sU', hzx, hp, h2, hzy]
+  · left; simp [nx, hzx, hp, hzy]
+  · right; simp [mt, hzx, hp, h2, hzy]
 
 include hInv in
 /-- The key compatibility fact: common neighbours of `y` and `w ∈ V'` are compatible. -/
-lemma kc {w : Y} (hw : w ∈ sV' PY H x y) {a b : X} (hay : (a, y) ∈ H) (haw : (a, w) ∈ H)
+lemma nt {w : Y} (hw : w ∈ mu PY H x y) {a b : X} (hay : (a, y) ∈ H) (haw : (a, w) ∈ H)
     (hby : (b, y) ∈ H) (hbw : (b, w) ∈ H) (hab : a ≠ b) : compat a b := by
-  simp only [sV', mem_filter, mem_univ, true_and] at hw
+  simp only [mu, mem_filter, mem_univ, true_and] at hw
   exact hInv.2 y w hw.1.symm hw.2.2.1 hw.2.1 a (by simp [hay, haw]) b (by simp [hby, hbw]) hab
 
 include hInv in
 /-- No common neighbour of `x` and `u ∈ U` survives except through compatibility. -/
-lemma step_cd_zero {u : X} (hu : u ∈ sU PX H x y) (hxy : (x, y) ∈ H) (hnc : ¬ compat x u) :
-    cdX (H \ sR compat PX PY H x y) x u = 0 := by
-  rw [cdX, card_eq_zero, eq_empty_iff_forall_notMem]
+lemma cp {u : X} (hu : u ∈ nx PX H x y) (hxy : (x, y) ∈ H) (hnc : ¬ compat x u) :
+    mg (H \ nv compat PX PY H x y) x u = 0 := by
+  rw [mg, card_eq_zero, eq_empty_iff_forall_notMem]
   intro w hw
-  simp only [mem_inter, mem_NY, mem_sR_diff] at hw
+  simp only [mem_inter, jz, df] at hw
   obtain ⟨⟨hxw, hxV, -⟩, ⟨huw, -, huU⟩⟩ := hw
   have hu' := hu
-  simp only [sU, mem_filter, mem_univ, true_and] at hu'
+  simp only [nx, mem_filter, mem_univ, true_and] at hu'
   have hwy : w ≠ y := fun h => huU ⟨h, mem_union_left _ hu⟩
-  rcases cn_x hInv hu'.1 hu'.2.2 hxy hxw huw hwy with hV | hV'
+  rcases lg hInv hu'.1 hu'.2.2 hxy hxw huw hwy with hV | hV'
   · exact hxV (by simp [hV])
-  · exact hnc (kc hInv hV' hxy hxw hu'.2.2 huw hu'.1.symm)
+  · exact hnc (nt hInv hV' hxy hxw hu'.2.2 huw hu'.1.symm)
 
 include hInv hcs in
-lemma step_inv (hxy : (x, y) ∈ H) :
-    Inv (H \ sR compat PX PY H x y) compat (sPX PX H x y) (sPY PY H x y) := by
+lemma gn (hxy : (x, y) ∈ H) :
+    mb (H \ nv compat PX PY H x y) compat (mr PX H x y) (ms PY H x y) := by
   constructor
   · intro a b hab h2 hnot
     by_cases hPa : s(a, b) ∈ PX
     · -- `s(a,b) = s(x,u)` with `u ∈ U`
-      have : s(a, b) ∈ (sU PX H x y).image (fun u => s(x, u)) := by
+      have : s(a, b) ∈ (nx PX H x y).image (fun u => s(x, u)) := by
         by_contra h; exact hnot (mem_sdiff.2 ⟨hPa, h⟩)
       obtain ⟨u, hu, hue⟩ := mem_image.1 this
       have hu' := hu
-      simp only [sU, mem_filter, mem_univ, true_and] at hu'
+      simp only [nx, mem_filter, mem_univ, true_and] at hu'
       have key : compat x u := by
-        have h2' : 2 ≤ cdX (H \ sR compat PX PY H x y) x u := by
+        have h2' : 2 ≤ mg (H \ nv compat PX PY H x y) x u := by
           rcases Sym2.eq_iff.1 hue with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
           · exact h2
-          · rwa [cdX_comm]
-        obtain ⟨w, hw, hwy⟩ := exists_ne_of_two_le h2' y
-        simp only [mem_inter, mem_NY, mem_sR_diff] at hw
+          · rwa [fw]
+        obtain ⟨w, hw, hwy⟩ := ag h2' y
+        simp only [mem_inter, jz, df] at hw
         obtain ⟨⟨hxw, hxV, -⟩, ⟨huw, -, -⟩⟩ := hw
-        rcases cn_x hInv hu'.1 hu'.2.2 hxy hxw huw hwy with hV | hV'
+        rcases lg hInv hu'.1 hu'.2.2 hxy hxw huw hwy with hV | hV'
         · exact absurd (by simp [hV]) hxV
-        · exact kc hInv hV' hxy hxw hu'.2.2 huw hu'.1.symm
+        · exact nt hInv hV' hxy hxw hu'.2.2 huw hu'.1.symm
       rcases Sym2.eq_iff.1 hue with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact key
       · exact hcs _ _ key
-    · exact hInv.1 a b hab (h2.trans (cdX_mono sdiff_subset _ _)) hPa
+    · exact hInv.1 a b hab (h2.trans (fx sdiff_subset _ _)) hPa
   · intro c d hcd h2 hnot a ha b hb hab
     by_cases hPc : s(c, d) ∈ PY
-    · have : s(c, d) ∈ (sV PY H x y).image (fun v => s(y, v)) := by
+    · have : s(c, d) ∈ (ny PY H x y).image (fun v => s(y, v)) := by
         by_contra h; exact hnot (mem_sdiff.2 ⟨hPc, h⟩)
       obtain ⟨v, hv, hve⟩ := mem_image.1 this
       have hv' := hv
-      simp only [sV, mem_filter, mem_univ, true_and] at hv'
+      simp only [ny, mem_filter, mem_univ, true_and] at hv'
       -- both `a` and `b` lie in `U' \ U''`
-      have hin : ∀ z ∈ NX (H \ sR compat PX PY H x y) c ∩ NX (H \ sR compat PX PY H x y) d,
-          z ∈ sU' PX H x y ∧ z ∉ sU'' compat PX H x y := by
+      have hin : ∀ z ∈ nh (H \ nv compat PX PY H x y) c ∩ nh (H \ nv compat PX PY H x y) d,
+          z ∈ mt PX H x y ∧ z ∉ lo compat PX H x y := by
         intro z hz
-        have hz' : (z, y) ∈ H \ sR compat PX PY H x y ∧ (z, v) ∈ H \ sR compat PX PY H x y := by
-          simp only [mem_inter, mem_NX] at hz
+        have hz' : (z, y) ∈ H \ nv compat PX PY H x y ∧ (z, v) ∈ H \ nv compat PX PY H x y := by
+          simp only [mem_inter, jy] at hz
           rcases Sym2.eq_iff.1 hve with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
           · exact hz
           · exact ⟨hz.2, hz.1⟩
-        rw [mem_sR_diff, mem_sR_diff] at hz'
+        rw [df, df] at hz'
         obtain ⟨⟨hzy, -, hzU⟩, ⟨hzv, hzV, -⟩⟩ := hz'
         have hzx : z ≠ x := fun h => hzV ⟨h, hv⟩
-        have hzU' : z ∉ sU PX H x y ∪ sU'' compat PX H x y := fun h => hzU ⟨rfl, h⟩
-        rcases cn_y hInv hv'.1 hv'.2.2 hxy hzy hzv hzx with h | h
+        have hzU' : z ∉ nx PX H x y ∪ lo compat PX H x y := fun h => hzU ⟨rfl, h⟩
+        rcases lh hInv hv'.1 hv'.2.2 hxy hzy hzv hzx with h | h
         · exact absurd (mem_union_left _ h) hzU'
         · exact ⟨h, fun h' => hzU' (mem_union_right _ h')⟩
       obtain ⟨haU', haU''⟩ := hin a ha
       obtain ⟨hbU', -⟩ := hin b hb
       by_contra hnc
       exact haU'' (mem_filter.2 ⟨haU', b, hbU', hab.symm, hnc⟩)
-    · have hsub : NX (H \ sR compat PX PY H x y) c ∩ NX (H \ sR compat PX PY H x y) d ⊆
-          NX H c ∩ NX H d := inter_subset_inter (NX_mono sdiff_subset _) (NX_mono sdiff_subset _)
-      exact hInv.2 c d hcd (h2.trans (cdY_mono sdiff_subset _ _)) hPc a (hsub ha) b (hsub hb) hab
+    · have hsub : nh (H \ nv compat PX PY H x y) c ∩ nh (H \ nv compat PX PY H x y) d ⊆
+          nh H c ∩ nh H d := inter_subset_inter (ic sdiff_subset _) (ic sdiff_subset _)
+      exact hInv.2 c d hcd (h2.trans (fz sdiff_subset _ _)) hPc a (hsub ha) b (hsub hb) hab
 
 include hInv hcs in
-lemma step_T (hxy : (x, y) ∈ H) :
-    (sT compat PX H x y).card + (Tset (H \ sR compat PX PY H x y) compat).card ≤
-      (Tset H compat).card := by
+lemma kk (hxy : (x, y) ∈ H) :
+    (nw compat PX H x y).card + (ld (H \ nv compat PX PY H x y) compat).card ≤
+      (ld H compat).card := by
   rw [← card_union_of_disjoint]
   · apply card_le_card
-    apply union_subset _ (Tset_mono sdiff_subset)
+    apply union_subset _ (es sdiff_subset)
     intro p hp
     obtain ⟨⟨u₁, u₂⟩, hq, rfl⟩ := mem_image.1 hp
     simp only [mem_filter, mem_product] at hq
     obtain ⟨⟨h1, h2⟩, hne, hnc⟩ := hq
-    simp only [sU', mem_filter, mem_univ, true_and] at h1 h2
-    simp only [Tset, mem_filter, mem_univ, true_and]
-    refine ⟨h1.1, h2.1.symm, hne, by rw [cdX_comm]; exact h1.2.2.1, h2.2.2.1,
+    simp only [mt, mem_filter, mem_univ, true_and] at h1 h2
+    simp only [ld, mem_filter, mem_univ, true_and]
+    refine ⟨h1.1, h2.1.symm, hne, by rw [fw]; exact h1.2.2.1, h2.2.2.1,
       hcs _ _ (hInv.1 x u₁ h1.1.symm h1.2.2.1 h1.2.1), hInv.1 x u₂ h2.1.symm h2.2.2.1 h2.2.1,
       ⟨y, by simp [h1.2.2.2, hxy, h2.2.2.2]⟩⟩
   · rw [disjoint_left]
@@ -265,82 +265,82 @@ lemma step_T (hxy : (x, y) ∈ H) :
     obtain ⟨⟨u₁, u₂⟩, hq, rfl⟩ := mem_image.1 hp
     simp only [mem_filter, mem_product] at hq
     obtain ⟨⟨h1, h2⟩, hne, hnc⟩ := hq
-    have hu₁'' : u₁ ∈ sU'' compat PX H x y := mem_filter.2 ⟨h1, u₂, h2, hne.symm, hnc⟩
-    simp only [sU', mem_filter, mem_univ, true_and] at h1 h2
-    simp only [Tset, mem_filter, mem_univ, true_and] at hpT
+    have hu₁'' : u₁ ∈ lo compat PX H x y := mem_filter.2 ⟨h1, u₂, h2, hne.symm, hnc⟩
+    simp only [mt, mem_filter, mem_univ, true_and] at h1 h2
+    simp only [ld, mem_filter, mem_univ, true_and] at hpT
     obtain ⟨w, hw⟩ := hpT.2.2.2.2.2.2.2
-    simp only [mem_inter, mem_NY, mem_sR_diff] at hw
+    simp only [mem_inter, jz, df] at hw
     obtain ⟨⟨⟨hu₁w, -, hu₁U⟩, ⟨hxw, hxV, -⟩⟩, ⟨hu₂w, -, -⟩⟩ := hw
     have hwy : w ≠ y := fun h => hu₁U ⟨h, mem_union_right _ hu₁''⟩
-    rcases cn_x hInv h1.1 h1.2.2.2 hxy hxw hu₁w hwy with hV | hV'
+    rcases lg hInv h1.1 h1.2.2.2 hxy hxw hu₁w hwy with hV | hV'
     · exact hxV (by simp [hV])
-    · exact hnc (kc hInv hV' h1.2.2.2 hu₁w h2.2.2.2 hu₂w hne)
+    · exact hnc (nt hInv hV' h1.2.2.2 hu₁w h2.2.2.2 hu₂w hne)
 
-lemma step_cost :
-    (sR compat PX PY H x y).card + (sPX PX H x y).card + (sPY PY H x y).card ≤
-      PX.card + PY.card + (sT compat PX H x y).card := by
-  have hR : (sR compat PX PY H x y).card ≤ (sV PY H x y).card + (sU PX H x y).card +
-      (sU'' compat PX H x y).card := by
-    calc _ ≤ ((sV PY H x y).image (fun v => (x, v))).card +
-          ((sU PX H x y ∪ sU'' compat PX H x y).image (fun u => (u, y))).card :=
+lemma fc :
+    (nv compat PX PY H x y).card + (mr PX H x y).card + (ms PY H x y).card ≤
+      PX.card + PY.card + (nw compat PX H x y).card := by
+  have hR : (nv compat PX PY H x y).card ≤ (ny PY H x y).card + (nx PX H x y).card +
+      (lo compat PX H x y).card := by
+    calc _ ≤ ((ny PY H x y).image (fun v => (x, v))).card +
+          ((nx PX H x y ∪ lo compat PX H x y).image (fun u => (u, y))).card :=
           card_union_le _ _
-      _ ≤ (sV PY H x y).card + (sU PX H x y ∪ sU'' compat PX H x y).card :=
+      _ ≤ (ny PY H x y).card + (nx PX H x y ∪ lo compat PX H x y).card :=
           add_le_add card_image_le card_image_le
       _ ≤ _ := by
-          have := card_union_le (sU PX H x y) (sU'' compat PX H x y); omega
-  have hU'' : (sU'' compat PX H x y).card ≤ (sT compat PX H x y).card := by
-    calc _ ≤ ((sT compat PX H x y).image (fun p => p.1)).card := by
+          have := card_union_le (nx PX H x y) (lo compat PX H x y); omega
+  have hU'' : (lo compat PX H x y).card ≤ (nw compat PX H x y).card := by
+    calc _ ≤ ((nw compat PX H x y).image (fun p => p.1)).card := by
           apply card_le_card
           intro u hu
           obtain ⟨hu', u₂, hu₂, hne, hnc⟩ := mem_filter.1 hu
           exact mem_image.2 ⟨(u, x, u₂), mem_image.2 ⟨(u, u₂), by
             simp only [mem_filter, mem_product]; exact ⟨⟨hu', hu₂⟩, hne.symm, hnc⟩, rfl⟩, rfl⟩
       _ ≤ _ := card_image_le
-  have hPX : (sPX PX H x y).card + (sU PX H x y).card = PX.card := by
-    have hsub : (sU PX H x y).image (fun u => s(x, u)) ⊆ PX := by
+  have hPX : (mr PX H x y).card + (nx PX H x y).card = PX.card := by
+    have hsub : (nx PX H x y).image (fun u => s(x, u)) ⊆ PX := by
       intro p hp
       obtain ⟨u, hu, rfl⟩ := mem_image.1 hp
       exact (mem_filter.1 hu).2.2.1
-    have hinj : ((sU PX H x y).image (fun u => s(x, u))).card = (sU PX H x y).card :=
+    have hinj : ((nx PX H x y).image (fun u => s(x, u))).card = (nx PX H x y).card :=
       card_image_of_injective _ (fun u u' h => by
         simpa using (Sym2.congr_right.1 h))
-    rw [sPX, card_sdiff_of_subset hsub, hinj]
+    rw [mr, card_sdiff_of_subset hsub, hinj]
     have := card_le_card hsub
     omega
-  have hPY : (sPY PY H x y).card + (sV PY H x y).card = PY.card := by
-    have hsub : (sV PY H x y).image (fun v => s(y, v)) ⊆ PY := by
+  have hPY : (ms PY H x y).card + (ny PY H x y).card = PY.card := by
+    have hsub : (ny PY H x y).image (fun v => s(y, v)) ⊆ PY := by
       intro p hp
       obtain ⟨v, hv, rfl⟩ := mem_image.1 hp
       exact (mem_filter.1 hv).2.2.1
-    have hinj : ((sV PY H x y).image (fun v => s(y, v))).card = (sV PY H x y).card :=
+    have hinj : ((ny PY H x y).image (fun v => s(y, v))).card = (ny PY H x y).card :=
       card_image_of_injective _ (fun v v' h => by
         simpa using (Sym2.congr_right.1 h))
-    rw [sPY, card_sdiff_of_subset hsub, hinj]
+    rw [ms, card_sdiff_of_subset hsub, hinj]
     have := card_le_card hsub
     omega
   omega
 
-lemma step_sR_sub (hxy : (x, y) ∈ H) : sR compat PX PY H x y ⊆ H := by
+lemma dm (hxy : (x, y) ∈ H) : nv compat PX PY H x y ⊆ H := by
   intro e he
-  simp only [sR, mem_union, mem_image] at he
+  simp only [nv, mem_union, mem_image] at he
   rcases he with ⟨v, hv, rfl⟩ | ⟨u, hu, rfl⟩
   · exact (mem_filter.1 hv).2.2.2
   · rcases hu with hu | hu
     · exact (mem_filter.1 hu).2.2.2
     · exact (mem_filter.1 (mem_filter.1 hu).1).2.2.2.2
 
-lemma step_lt (hxx' : x ≠ x') (hP : s(x, x') ∈ PX) (hx'y : (x', y) ∈ H) :
-    (sPX PX H x y).card < PX.card := by
+lemma jj (hxx' : x ≠ x') (hP : s(x, x') ∈ PX) (hx'y : (x', y) ∈ H) :
+    (mr PX H x y).card < PX.card := by
   apply card_lt_card
   refine ⟨sdiff_subset, fun h => ?_⟩
-  have hx' : x' ∈ sU PX H x y := by simp [sU, hxx'.symm, hP, hx'y]
+  have hx' : x' ∈ nx PX H x y := by simp [nx, hxx'.symm, hP, hx'y]
   have := h hP
-  simp only [sPX, mem_sdiff, mem_image] at this
+  simp only [mr, mem_sdiff, mem_image] at this
   exact this.2 ⟨x', hx', rfl⟩
 
-lemma step_removed {a b : X} (ha : s(a, b) ∈ PX) (hb : s(a, b) ∉ sPX PX H x y) :
-    ∃ u ∈ sU PX H x y, s(a, b) = s(x, u) := by
-  simp only [sPX, mem_sdiff, mem_image, not_and, not_not] at hb
+lemma cq {a b : X} (ha : s(a, b) ∈ PX) (hb : s(a, b) ∉ mr PX H x y) :
+    ∃ u ∈ nx PX H x y, s(a, b) = s(x, u) := by
+  simp only [mr, mem_sdiff, mem_image, not_and, not_not] at hb
   obtain ⟨u, hu, he⟩ := hb ha
   exact ⟨u, hu, he.symm⟩
 
@@ -349,11 +349,11 @@ end Step
 /-! ## The lemma -/
 
 open scoped Classical in
-theorem graph_deletion {compat : X → X → Prop} (hcs : ∀ a b, compat a b → compat b a) :
+theorem bg {compat : X → X → Prop} (hcs : ∀ a b, compat a b → compat b a) :
     ∀ (k : ℕ) (H : Finset (X × Y)) (PX : Finset (Sym2 X)) (PY : Finset (Sym2 Y)),
-      PX.card ≤ k → Inv H compat PX PY →
-      ∃ R ⊆ H, R.card ≤ PX.card + PY.card + (Tset H compat).card ∧
-        ∀ a b : X, s(a, b) ∈ PX → a ≠ b → ¬ compat a b → cdX (H \ R) a b = 0 := by
+      PX.card ≤ k → mb H compat PX PY →
+      ∃ R ⊆ H, R.card ≤ PX.card + PY.card + (ld H compat).card ∧
+        ∀ a b : X, s(a, b) ∈ PX → a ≠ b → ¬ compat a b → mg (H \ R) a b = 0 := by
   intro k
   induction k with
   | zero =>
@@ -371,66 +371,66 @@ theorem graph_deletion {compat : X → X → Prop} (hcs : ∀ a b, compat a b �
       intro a b hab hne hnc
       exact absurd (hex a b hab hne) hnc
     obtain ⟨x, x', hP, hxx', hnc⟩ := hex
-    by_cases hcd : cdX H x x' = 0
+    by_cases hcd : mg H x x' = 0
     · -- Case 1: drop the pair
       set PX' := PX.erase s(x, x')
       have hlt : PX'.card < PX.card := card_erase_lt_of_mem hP
-      have hInv' : Inv H compat PX' PY := by
+      have hInv' : mb H compat PX' PY := by
         refine ⟨fun a b hab h2 hnot => ?_, hInv.2⟩
         by_cases he : s(a, b) = s(x, x')
         · exfalso
           rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
           · omega
-          · rw [cdX_comm] at h2; omega
+          · rw [fw] at h2; omega
         · exact hInv.1 a b hab h2 (fun h => hnot (mem_erase.2 ⟨he, h⟩))
       obtain ⟨R, hRH, hRc, hR⟩ := ih H PX' PY (by omega) hInv'
       refine ⟨R, hRH, by omega, ?_⟩
       intro a b hab hne hnc'
       by_cases he : s(a, b) = s(x, x')
-      · have h0 : cdX H a b = 0 := by
+      · have h0 : mg H a b = 0 := by
           rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
           · exact hcd
-          · rw [cdX_comm]; exact hcd
-        exact Nat.eq_zero_of_le_zero (h0 ▸ cdX_mono sdiff_subset a b)
+          · rw [fw]; exact hcd
+        exact Nat.eq_zero_of_le_zero (h0 ▸ fx sdiff_subset a b)
       · exact hR a b (mem_erase.2 ⟨he, hab⟩) hne hnc'
     · -- Case 3 (including Case 2)
       obtain ⟨y, hy⟩ := card_pos.1 (Nat.pos_of_ne_zero hcd)
-      simp only [mem_inter, mem_NY] at hy
+      simp only [mem_inter, jz] at hy
       obtain ⟨hxy, hx'y⟩ := hy
-      set Hs := H \ sR compat PX PY H x y
-      have hlt := step_lt (H := H) (y := y) hxx' hP hx'y
-      obtain ⟨R, hRH, hRc, hR⟩ := ih Hs (sPX PX H x y) (sPY PY H x y) (by omega)
-        (step_inv hcs hInv hxy)
-      refine ⟨sR compat PX PY H x y ∪ R, union_subset (step_sR_sub hxy)
+      set Hs := H \ nv compat PX PY H x y
+      have hlt := jj (H := H) (y := y) hxx' hP hx'y
+      obtain ⟨R, hRH, hRc, hR⟩ := ih Hs (mr PX H x y) (ms PY H x y) (by omega)
+        (gn hcs hInv hxy)
+      refine ⟨nv compat PX PY H x y ∪ R, union_subset (dm hxy)
         (hRH.trans sdiff_subset), ?_, ?_⟩
-      · have h1 : (sR compat PX PY H x y).card + (sPX PX H x y).card + (sPY PY H x y).card ≤
-            PX.card + PY.card + (sT compat PX H x y).card := step_cost
-        have h2 : (sT compat PX H x y).card + (Tset Hs compat).card ≤ (Tset H compat).card :=
-          step_T hcs hInv hxy
-        have h3 := card_union_le (sR compat PX PY H x y) R
+      · have h1 : (nv compat PX PY H x y).card + (mr PX H x y).card + (ms PY H x y).card ≤
+            PX.card + PY.card + (nw compat PX H x y).card := fc
+        have h2 : (nw compat PX H x y).card + (ld Hs compat).card ≤ (ld H compat).card :=
+          kk hcs hInv hxy
+        have h3 := card_union_le (nv compat PX PY H x y) R
         omega
       · intro a b hab hne hnc'
-        have hsub : H \ (sR compat PX PY H x y ∪ R) = Hs \ R := by
+        have hsub : H \ (nv compat PX PY H x y ∪ R) = Hs \ R := by
           rw [sdiff_union_distrib]; ext e; simp [Hs]; tauto
         rw [hsub]
-        by_cases hin : s(a, b) ∈ sPX PX H x y
+        by_cases hin : s(a, b) ∈ mr PX H x y
         · exact hR a b hin hne hnc'
-        · obtain ⟨u, hu, he⟩ := step_removed hab hin
+        · obtain ⟨u, hu, he⟩ := cq hab hin
           have hnc'' : ¬ compat x u := by
             rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
             · exact hnc'
             · exact fun h => hnc' (hcs _ _ h)
-          have h0 := step_cd_zero hInv hu hxy hnc''
-          have h0' : cdX Hs a b = 0 := by
+          have h0 := cp hInv hu hxy hnc''
+          have h0' : mg Hs a b = 0 := by
             rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
             · exact h0
-            · rw [cdX_comm]; exact h0
-          exact Nat.eq_zero_of_le_zero (h0' ▸ cdX_mono sdiff_subset a b)
+            · rw [fw]; exact h0
+          exact Nat.eq_zero_of_le_zero (h0' ▸ fx sdiff_subset a b)
 
 end OMA_DL
 
 /-!
-# The deletion lemma for bipartite 3-graphs: definitions and the Y-link pass (HMY §6.3)
+# The deletion lemma for bipartite 3-graphs: definitions and the Y-link lk (HMY §6.3)
 
 `F ⊆ X × Sym2 (Fin m)`: an edge `(x, s(y, y'))` is the triple `x y y'`.
 -/
@@ -446,63 +446,63 @@ section Defs
 variable (F : Finset (X × Sym2 (Fin m)))
 
 /-- Neighbourhood of a `Y`-pair. -/
-def Nb (e : Sym2 (Fin m)) : Finset X := univ.filter (fun x => (x, e) ∈ F)
+def nj (e : Sym2 (Fin m)) : Finset X := univ.filter (fun x => (x, e) ∈ F)
 /-- Common neighbourhood of two `X`-vertices: a graph on `Y`. -/
-def CNX (x x' : X) : Finset (Sym2 (Fin m)) := univ.filter (fun e => (x, e) ∈ F ∧ (x', e) ∈ F)
+def lu (x x' : X) : Finset (Sym2 (Fin m)) := univ.filter (fun e => (x, e) ∈ F ∧ (x', e) ∈ F)
 /-- The link of `y ∈ Y`: a bipartite graph between `X` and `Y`. -/
-def Lk (y : Fin m) : Finset (X × Fin m) := univ.filter (fun p => (p.1, s(y, p.2)) ∈ F)
+def ng (y : Fin m) : Finset (X × Fin m) := univ.filter (fun p => (p.1, s(y, p.2)) ∈ F)
 
-@[simp] lemma mem_Nb {e : Sym2 (Fin m)} {x : X} : x ∈ Nb F e ↔ (x, e) ∈ F := by simp [Nb]
-@[simp] lemma mem_CNX {x x' : X} {e : Sym2 (Fin m)} :
-    e ∈ CNX F x x' ↔ (x, e) ∈ F ∧ (x', e) ∈ F := by simp [CNX]
-@[simp] lemma mem_Lk {y : Fin m} {p : X × Fin m} : p ∈ Lk F y ↔ (p.1, s(y, p.2)) ∈ F := by
-  simp [Lk]
+@[simp] lemma ka {e : Sym2 (Fin m)} {x : X} : x ∈ nj F e ↔ (x, e) ∈ F := by simp [nj]
+@[simp] lemma ix {x x' : X} {e : Sym2 (Fin m)} :
+    e ∈ lu F x x' ↔ (x, e) ∈ F ∧ (x', e) ∈ F := by simp [lu]
+@[simp] lemma jx {y : Fin m} {p : X × Fin m} : p ∈ ng F y ↔ (p.1, s(y, p.2)) ∈ F := by
+  simp [ng]
 
-lemma CNX_comm (x x' : X) : CNX F x x' = CNX F x' x := by ext e; simp [and_comm]
+lemma fg (x x' : X) : lu F x x' = lu F x' x := by ext e; simp [and_comm]
 
 /-- A star of `Y`-pairs: some vertex lies in every edge. -/
-def IsStarE (S : Finset (Sym2 (Fin m))) : Prop := ∃ c, ∀ e ∈ S, c ∈ e
+def hh (S : Finset (Sym2 (Fin m))) : Prop := ∃ c, ∀ e ∈ S, c ∈ e
 
 /-- The triangle `abc` as a set of three `Y`-pairs. -/
-def tri (a b c : Fin m) : Finset (Sym2 (Fin m)) := {s(a, b), s(b, c), s(a, c)}
+def mv (a b c : Fin m) : Finset (Sym2 (Fin m)) := {s(a, b), s(b, c), s(a, c)}
 
-def IsTri (S : Finset (Sym2 (Fin m))) : Prop := ∃ a b c : Fin m, a < b ∧ b < c ∧ S = tri a b c
+def kq (S : Finset (Sym2 (Fin m))) : Prop := ∃ a b c : Fin m, a < b ∧ b < c ∧ S = mv a b c
 
 end Defs
 
-lemma CNX_mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (x x' : X) :
-    CNX F' x x' ⊆ CNX F x x' := by
-  intro e; simp only [mem_CNX]; exact fun ⟨h1, h2⟩ => ⟨h h1, h h2⟩
-lemma Nb_mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (e : Sym2 (Fin m)) :
-    Nb F' e ⊆ Nb F e := by
-  intro x; simp only [mem_Nb]; exact fun h1 => h h1
-lemma Lk_mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (y : Fin m) :
-    Lk F' y ⊆ Lk F y := by
-  intro p; simp only [mem_Lk]; exact fun h1 => h h1
+lemma fh {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (x x' : X) :
+    lu F' x x' ⊆ lu F x x' := by
+  intro e; simp only [ix]; exact fun ⟨h1, h2⟩ => ⟨h h1, h h2⟩
+lemma ig {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (e : Sym2 (Fin m)) :
+    nj F' e ⊆ nj F e := by
+  intro x; simp only [ka]; exact fun h1 => h h1
+lemma ia {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (y : Fin m) :
+    ng F' y ⊆ ng F y := by
+  intro p; simp only [jx]; exact fun h1 => h h1
 
 /-! ## Triangles -/
 
-lemma mem_tri {a b c : Fin m} {e : Sym2 (Fin m)} :
-    e ∈ tri a b c ↔ e = s(a, b) ∨ e = s(b, c) ∨ e = s(a, c) := by simp [tri]
+lemma jf {a b c : Fin m} {e : Sym2 (Fin m)} :
+    e ∈ mv a b c ↔ e = s(a, b) ∨ e = s(b, c) ∨ e = s(a, c) := by simp [mv]
 
-lemma verts_of_tri {a b c a' b' c' : Fin m} (h1 : a < b) (h2 : b < c) (h1' : a' < b')
-    (h2' : b' < c') (h : tri a b c = tri a' b' c') : a = a' ∧ b = b' ∧ c = c' := by
-  have hab : s(a, b) ∈ tri a' b' c' := h ▸ (by simp [tri])
-  have hbc : s(b, c) ∈ tri a' b' c' := h ▸ (by simp [tri])
-  have hac : s(a, c) ∈ tri a' b' c' := h ▸ (by simp [tri])
-  simp only [mem_tri, Sym2.eq_iff] at hab hbc hac
+lemma ct {a b c a' b' c' : Fin m} (h1 : a < b) (h2 : b < c) (h1' : a' < b')
+    (h2' : b' < c') (h : mv a b c = mv a' b' c') : a = a' ∧ b = b' ∧ c = c' := by
+  have hab : s(a, b) ∈ mv a' b' c' := h ▸ (by simp [mv])
+  have hbc : s(b, c) ∈ mv a' b' c' := h ▸ (by simp [mv])
+  have hac : s(a, c) ∈ mv a' b' c' := h ▸ (by simp [mv])
+  simp only [jf, Sym2.eq_iff] at hab hbc hac
   omega
 
-lemma not_star_tri {a b c : Fin m} (h1 : a < b) (h2 : b < c) : ¬ IsStarE (tri a b c) := by
+lemma cm {a b c : Fin m} (h1 : a < b) (h2 : b < c) : ¬ hh (mv a b c) := by
   rintro ⟨z, hz⟩
-  have hab := hz _ (show s(a, b) ∈ tri a b c by simp [tri])
-  have hbc := hz _ (show s(b, c) ∈ tri a b c by simp [tri])
-  have hac := hz _ (show s(a, c) ∈ tri a b c by simp [tri])
+  have hab := hz _ (show s(a, b) ∈ mv a b c by simp [mv])
+  have hbc := hz _ (show s(b, c) ∈ mv a b c by simp [mv])
+  have hac := hz _ (show s(a, c) ∈ mv a b c by simp [mv])
   simp only [Sym2.mem_iff] at hab hbc hac
   omega
 
 /-- Two distinct pairs through `y` determine the centre of a star. -/
-lemma star_center_eq {S : Finset (Sym2 (Fin m))} {y y₁ y₂ c : Fin m} (h1 : s(y, y₁) ∈ S)
+lemma bi {S : Finset (Sym2 (Fin m))} {y y₁ y₂ c : Fin m} (h1 : s(y, y₁) ∈ S)
     (h2 : s(y, y₂) ∈ S) (hne : y₁ ≠ y₂) (hc : ∀ e ∈ S, c ∈ e) : c = y := by
   have := hc _ h1
   have := hc _ h2
@@ -513,63 +513,63 @@ lemma star_center_eq {S : Finset (Sym2 (Fin m))} {y y₁ y₂ c : Fin m} (h1 : s
 
 open scoped Classical in
 /-- The link assigned to a common neighbourhood: the least vertex of a triangle, or a centre. -/
-noncomputable def gS (S : Finset (Sym2 (Fin m))) (h0 : Fin m) : Fin m :=
-  if h : IsTri S then h.choose else if h' : IsStarE S then h'.choose else h0
+noncomputable def ns (S : Finset (Sym2 (Fin m))) (h0 : Fin m) : Fin m :=
+  if h : kq S then h.choose else if h' : hh S then h'.choose else h0
 
-lemma gS_tri {S : Finset (Sym2 (Fin m))} {a b c : Fin m} (h1 : a < b) (h2 : b < c)
-    (hS : S = tri a b c) (h0 : Fin m) : gS S h0 = a := by
+lemma jt {S : Finset (Sym2 (Fin m))} {a b c : Fin m} (h1 : a < b) (h2 : b < c)
+    (hS : S = mv a b c) (h0 : Fin m) : ns S h0 = a := by
   classical
-  have ht : IsTri S := ⟨a, b, c, h1, h2, hS⟩
-  rw [gS, dif_pos ht]
+  have ht : kq S := ⟨a, b, c, h1, h2, hS⟩
+  rw [ns, dif_pos ht]
   obtain ⟨b', c', h1', h2', hS'⟩ := ht.choose_spec
-  exact (verts_of_tri h1' h2' h1 h2 (hS'.symm.trans hS)).1
+  exact (ct h1' h2' h1 h2 (hS'.symm.trans hS)).1
 
-lemma gS_star {S : Finset (Sym2 (Fin m))} (hs : IsStarE S) (ht : ¬ IsTri S) (h0 : Fin m) :
-    ∀ e ∈ S, gS S h0 ∈ e := by
+lemma ip {S : Finset (Sym2 (Fin m))} (hs : hh S) (ht : ¬ kq S) (h0 : Fin m) :
+    ∀ e ∈ S, ns S h0 ∈ e := by
   classical
-  rw [gS, dif_neg ht, dif_pos hs]
+  rw [ns, dif_neg ht, dif_pos hs]
   exact hs.choose_spec
 
-/-! ## The Y-link pass -/
+/-! ## The Y-link lk -/
 
 section Pass
 
 variable (compat : X → X → Prop)
 
 /-- `Y`-diagonals: two common neighbours in some link. -/
-def YDiag (F : Finset (X × Sym2 (Fin m))) (u v : Fin m) : Prop :=
-  ∃ y, 2 ≤ (Nb F s(u, y) ∩ Nb F s(v, y)).card
+def ku (F : Finset (X × Sym2 (Fin m))) (u v : Fin m) : Prop :=
+  ∃ y, 2 ≤ (nj F s(u, y) ∩ nj F s(v, y)).card
 
-def CompatSet (A : Finset X) : Prop := ∀ a ∈ A, ∀ b ∈ A, a ≠ b → compat a b
+def eq (A : Finset X) : Prop := ∀ a ∈ A, ∀ b ∈ A, a ≠ b → compat a b
 
 /-- Goodness (3) for a `Y`-pair `q` with witness `w`. -/
-def G3 (F : Finset (X × Sym2 (Fin m))) (q : Sym2 (Fin m)) (w : Fin m) : Prop :=
+def nb (F : Finset (X × Sym2 (Fin m))) (q : Sym2 (Fin m)) (w : Fin m) : Prop :=
   ∀ u v y : Fin m, q = s(u, v) → y ≠ u → y ≠ v → y ≠ w →
-    CompatSet compat (Nb F s(u, y) ∩ Nb F s(v, y))
+    eq compat (nj F s(u, y) ∩ nj F s(v, y))
 
 open scoped Classical in
-noncomputable def wY (F : Finset (X × Sym2 (Fin m))) (q : Sym2 (Fin m)) (h0 : Fin m) : Fin m :=
-  if h : ∃ w, G3 compat F q w then h.choose else h0
+noncomputable def nz (F : Finset (X × Sym2 (Fin m))) (q : Sym2 (Fin m)) (h0 : Fin m) : Fin m :=
+  if h : ∃ w, nb compat F q w then h.choose else h0
 
 open scoped Classical in
 /-- `X`-targets of the link `k`. -/
-noncomputable def TX (F : Finset (X × Sym2 (Fin m))) (E0 : Finset (Sym2 X)) (h0 k : Fin m) :
+noncomputable def nl (F : Finset (X × Sym2 (Fin m))) (E0 : Finset (Sym2 X)) (h0 k : Fin m) :
     Finset (Sym2 X) :=
-  ((univ : Finset X).offDiag.filter (fun p => ¬ compat p.1 p.2 ∧ (CNX F p.1 p.2).Nonempty ∧
-    s(p.1, p.2) ∉ E0 ∧ gS (CNX F p.1 p.2) h0 = k)).image (fun p => s(p.1, p.2))
+  ((univ : Finset X).offDiag.filter (fun p => ¬ compat p.1 p.2 ∧ (lu F p.1 p.2).Nonempty ∧
+    s(p.1, p.2) ∉ E0 ∧ ns (lu F p.1 p.2) h0 = k)).image (fun p => s(p.1, p.2))
 
 open scoped Classical in
 /-- `Y`-targets of the link `k`. -/
-noncomputable def TY (F : Finset (X × Sym2 (Fin m))) (h0 k : Fin m) : Finset (Sym2 (Fin m)) :=
-  ((univ : Finset (Fin m)).offDiag.filter (fun p => YDiag F p.1 p.2 ∧
-    wY compat F s(p.1, p.2) h0 = k)).image (fun p => s(p.1, p.2))
+noncomputable def nm (F : Finset (X × Sym2 (Fin m))) (h0 k : Fin m) : Finset (Sym2 (Fin m)) :=
+  ((univ : Finset (Fin m)).offDiag.filter (fun p => ku F p.1 p.2 ∧
+    nz compat F s(p.1, p.2) h0 = k)).image (fun p => s(p.1, p.2))
 
 variable {compat}
 
-lemma mem_TX (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))}
+lemma kd (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))}
     {E0 : Finset (Sym2 X)} {h0 k : Fin m} {a b : X} :
-    s(a, b) ∈ TX compat F E0 h0 k ↔ a ≠ b ∧ ¬ compat a b ∧ (CNX F a b).Nonempty ∧
-      s(a, b) ∉ E0 ∧ gS (CNX F a b) h0 = k := by
+    s(a, b) ∈ nl compat F E0 h0 k ↔ a ≠ b ∧ ¬ compat a b ∧ (lu F a b).Nonempty ∧
+      s(a, b) ∉ E0 ∧ ns (lu F a b) h0 = k := by
   classical
   constructor
   · intro h
@@ -578,15 +578,15 @@ lemma mem_TX (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (
     rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact ⟨hp.1, hp.2.1, hp.2.2.1, hp.2.2.2.1, hp.2.2.2.2⟩
     · refine ⟨hp.1.symm, fun h => hp.2.1 (hcs _ _ h), ?_, ?_, ?_⟩
-      · rw [CNX_comm]; exact hp.2.2.1
+      · rw [fg]; exact hp.2.2.1
       · rw [Sym2.eq_swap]; exact hp.2.2.2.1
-      · rw [CNX_comm]; exact hp.2.2.2.2
+      · rw [fg]; exact hp.2.2.2.2
   · rintro ⟨h1, h2, h3, h4, h5⟩
     exact mem_image.2 ⟨(a, b), by simp [h1, h2, h3, h4, h5], rfl⟩
 
-lemma mem_TY {F : Finset (X × Sym2 (Fin m))} {h0 k : Fin m} {c d : Fin m} :
-    s(c, d) ∈ TY compat F h0 k ↔ c ≠ d ∧ (YDiag F c d ∨ YDiag F d c) ∧
-      wY compat F s(c, d) h0 = k := by
+lemma ke {F : Finset (X × Sym2 (Fin m))} {h0 k : Fin m} {c d : Fin m} :
+    s(c, d) ∈ nm compat F h0 k ↔ c ≠ d ∧ (ku F c d ∨ ku F d c) ∧
+      nz compat F s(c, d) h0 = k := by
   classical
   constructor
   · intro h
@@ -599,18 +599,18 @@ lemma mem_TY {F : Finset (X × Sym2 (Fin m))} {h0 k : Fin m} {c d : Fin m} :
     · exact mem_image.2 ⟨(c, d), by simp [h1, h2, h3], rfl⟩
     · exact mem_image.2 ⟨(d, c), by simp [h1.symm, h2, Sym2.eq_swap, h3], Sym2.eq_swap⟩
 
-lemma two_le_cdX_Lk {F : Finset (X × Sym2 (Fin m))} {y : Fin m} {a b : X}
-    (h : 2 ≤ cdX (Lk F y) a b) : ∃ y₁ y₂, y₁ ≠ y₂ ∧ s(y, y₁) ∈ CNX F a b ∧ s(y, y₂) ∈ CNX F a b := by
-  rw [cdX] at h
+lemma bw {F : Finset (X × Sym2 (Fin m))} {y : Fin m} {a b : X}
+    (h : 2 ≤ mg (ng F y) a b) : ∃ y₁ y₂, y₁ ≠ y₂ ∧ s(y, y₁) ∈ lu F a b ∧ s(y, y₂) ∈ lu F a b := by
+  rw [mg] at h
   obtain ⟨y₁, h1, y₂, h2, hne⟩ :=
-    one_lt_card.1 (show 1 < (NY (Lk F y) a ∩ NY (Lk F y) b).card by omega)
-  simp only [mem_inter, mem_NY, mem_Lk] at h1 h2
+    one_lt_card.1 (show 1 < (ni (ng F y) a ∩ ni (ng F y) b).card by omega)
+  simp only [mem_inter, jz, jx] at h1 h2
   exact ⟨y₁, y₂, hne, by simp [h1.1, h1.2], by simp [h2.1, h2.2]⟩
 
-lemma Lk_sdiff_image {F : Finset (X × Sym2 (Fin m))} {y : Fin m} {R : Finset (X × Fin m)} :
-    Lk (F \ R.image (fun p => (p.1, s(y, p.2)))) y = Lk F y \ R := by
+lemma ba {F : Finset (X × Sym2 (Fin m))} {y : Fin m} {R : Finset (X × Fin m)} :
+    ng (F \ R.image (fun p => (p.1, s(y, p.2)))) y = ng F y \ R := by
   ext ⟨x, y'⟩
-  simp only [mem_Lk, mem_sdiff, mem_image, Prod.mk.injEq, not_exists, not_and]
+  simp only [jx, mem_sdiff, mem_image, Prod.mk.injEq, not_exists, not_and]
   constructor
   · rintro ⟨h1, h2⟩
     exact ⟨h1, fun h => h2 (x, y') h rfl rfl⟩
@@ -619,16 +619,16 @@ lemma Lk_sdiff_image {F : Finset (X × Sym2 (Fin m))} {y : Fin m} {R : Finset (X
     have : q.2 = y' := Sym2.congr_right.1 hy
     exact h2 (by rw [← hx, ← this]; exact hq)
 
-/-- The pass over the first `k` links. -/
-theorem pass (hcs : ∀ a b, compat a b → compat b a) (F0 : Finset (X × Sym2 (Fin m)))
+/-- The lk over the first `k` links. -/
+theorem lk (hcs : ∀ a b, compat a b → compat b a) (F0 : Finset (X × Sym2 (Fin m)))
     (E0 : Finset (Sym2 X)) (h0 : Fin m) (hnd : ∀ p ∈ F0, ¬ p.2.IsDiag)
-    (hg1 : ∀ x x', x ≠ x' → ¬ compat x x' → IsStarE (CNX F0 x x') ∨ IsTri (CNX F0 x x'))
-    (hg3 : ∀ u v, u ≠ v → YDiag F0 u v → ∃ w, G3 compat F0 s(u, v) w)
-    (hE0 : ∀ x x', s(x, x') ∈ E0 → (CNX F0 x x').card ≤ 1) :
+    (hg1 : ∀ x x', x ≠ x' → ¬ compat x x' → hh (lu F0 x x') ∨ kq (lu F0 x x'))
+    (hg3 : ∀ u v, u ≠ v → ku F0 u v → ∃ w, nb compat F0 s(u, v) w)
+    (hE0 : ∀ x x', s(x, x') ∈ E0 → (lu F0 x x').card ≤ 1) :
     ∀ k ≤ m, ∃ Fk ⊆ F0, F0.card ≤ Fk.card + ∑ j ∈ (univ : Finset (Fin m)).filter (·.val < k),
-        ((TX compat F0 E0 h0 j).card + (TY compat F0 h0 j).card + (Tset (Lk F0 j) compat).card) ∧
-      ∀ x x', x ≠ x' → ¬ compat x x' → (CNX F0 x x').Nonempty → s(x, x') ∉ E0 →
-        (gS (CNX F0 x x') h0).val < k → ∀ e ∈ CNX Fk x x', gS (CNX F0 x x') h0 ∉ e := by
+        ((nl compat F0 E0 h0 j).card + (nm compat F0 h0 j).card + (ld (ng F0 j) compat).card) ∧
+      ∀ x x', x ≠ x' → ¬ compat x x' → (lu F0 x x').Nonempty → s(x, x') ∉ E0 →
+        (ns (lu F0 x x') h0).val < k → ∀ e ∈ lu Fk x x', ns (lu F0 x x') h0 ∉ e := by
   classical
   intro k
   induction k with
@@ -639,32 +639,32 @@ theorem pass (hcs : ∀ a b, compat a b → compat b a) (F0 : Finset (X × Sym2 
     intro hk
     obtain ⟨Fk, hFk, hcost, hI2⟩ := ih (by omega)
     set yk : Fin m := ⟨k, by omega⟩ with hyk
-    set L := Lk Fk yk with hL
-    have hLsub : L ⊆ Lk F0 yk := Lk_mono hFk yk
+    set L := ng Fk yk with hL
+    have hLsub : L ⊆ ng F0 yk := ia hFk yk
     -- the hypothesis of the one-link lemma
-    have hInv : Inv L compat (TX compat F0 E0 h0 yk) (TY compat F0 h0 yk) := by
+    have hInv : mb L compat (nl compat F0 E0 h0 yk) (nm compat F0 h0 yk) := by
       constructor
       · intro a b hab h2 hnot
         by_contra hnc
-        obtain ⟨y₁, y₂, hne, h1, h2'⟩ := two_le_cdX_Lk h2
-        have h1' := CNX_mono hFk a b h1
-        have h2'' := CNX_mono hFk a b h2'
-        have hne' : (CNX F0 a b).Nonempty := ⟨_, h1'⟩
+        obtain ⟨y₁, y₂, hne, h1, h2'⟩ := bw h2
+        have h1' := fh hFk a b h1
+        have h2'' := fh hFk a b h2'
+        have hne' : (lu F0 a b).Nonempty := ⟨_, h1'⟩
         have hE : s(a, b) ∉ E0 := by
           intro hE
           have := hE0 a b hE
           have h12 : s(yk, y₁) ≠ s(yk, y₂) := fun h => hne (Sym2.congr_right.1 h)
-          have : 2 ≤ (CNX F0 a b).card := two_le_card_of_ne h1' h2'' h12
+          have : 2 ≤ (lu F0 a b).card := au h1' h2'' h12
           omega
-        have hg : gS (CNX F0 a b) h0 ≠ yk := fun hg =>
-          hnot ((mem_TX hcs).2 ⟨hab, hnc, hne', hE, hg⟩)
-        by_cases htri : IsTri (CNX F0 a b)
+        have hg : ns (lu F0 a b) h0 ≠ yk := fun hg =>
+          hnot ((kd hcs).2 ⟨hab, hnc, hne', hE, hg⟩)
+        by_cases htri : kq (lu F0 a b)
         · obtain ⟨a', b', c', ha', hb', hS⟩ := htri
-          have hga := gS_tri ha' hb' hS h0
+          have hga := jt ha' hb' hS h0
           rw [hga] at hg
           have hlt : a' < yk := by
             have m1 := hS ▸ h1'
-            simp only [mem_tri, Sym2.eq_iff] at m1
+            simp only [jf, Sym2.eq_iff] at m1
             rcases lt_or_gt_of_ne hg with h | h
             · exact h
             · exfalso; omega
@@ -674,30 +674,30 @@ theorem pass (hcs : ∀ a b, compat a b → compat b a) (F0 : Finset (X × Sym2 
           have n2 := hI _ h2'
           have m1 := hS ▸ h1'
           have m2 := hS ▸ h2''
-          simp only [mem_tri, Sym2.eq_iff, Sym2.mem_iff] at m1 m2 n1 n2
+          simp only [jf, Sym2.eq_iff, Sym2.mem_iff] at m1 m2 n1 n2
           omega
         · rcases hg1 a b hab hnc with hs | ht
-          · have := star_center_eq h1' h2'' hne (gS_star hs htri h0)
+          · have := bi h1' h2'' hne (ip hs htri h0)
             exact hg this
           · exact htri ht
       · intro c d hcd h2 hnot a ha b hb hab
-        have hsub : NX L c ∩ NX L d ⊆ Nb F0 s(c, yk) ∩ Nb F0 s(d, yk) := by
+        have hsub : nh L c ∩ nh L d ⊆ nj F0 s(c, yk) ∩ nj F0 s(d, yk) := by
           intro z hz
-          simp only [mem_inter, mem_NX, hL, mem_Lk, mem_Nb] at hz ⊢
+          simp only [mem_inter, jy, hL, jx, ka] at hz ⊢
           exact ⟨Sym2.eq_swap ▸ hFk hz.1, Sym2.eq_swap ▸ hFk hz.2⟩
-        have hdiag : YDiag F0 c d := ⟨yk, h2.trans (card_le_card hsub)⟩
+        have hdiag : ku F0 c d := ⟨yk, h2.trans (card_le_card hsub)⟩
         obtain ⟨w, hw⟩ := hg3 c d hcd hdiag
-        have hex : ∃ w, G3 compat F0 s(c, d) w := ⟨w, hw⟩
-        have hwk : wY compat F0 s(c, d) h0 ≠ yk := fun h =>
-          hnot (mem_TY.2 ⟨hcd, Or.inl hdiag, h⟩)
+        have hex : ∃ w, nb compat F0 s(c, d) w := ⟨w, hw⟩
+        have hwk : nz compat F0 s(c, d) h0 ≠ yk := fun h =>
+          hnot (ke.2 ⟨hcd, Or.inl hdiag, h⟩)
         have haL := ha
-        simp only [mem_inter, mem_NX, hL, mem_Lk] at haL
+        simp only [mem_inter, jy, hL, jx] at haL
         have hkc : yk ≠ c := fun h => hnd _ (hFk haL.1) (by simp [h])
         have hkd : yk ≠ d := fun h => hnd _ (hFk haL.2) (by simp [h])
-        have hspec : G3 compat F0 s(c, d) (wY compat F0 s(c, d) h0) := by
-          rw [wY, dif_pos hex]; exact hex.choose_spec
+        have hspec : nb compat F0 s(c, d) (nz compat F0 s(c, d) h0) := by
+          rw [nz, dif_pos hex]; exact hex.choose_spec
         exact hspec c d yk rfl hkc hkd (Ne.symm hwk) a (hsub ha) b (hsub hb) hab
-    obtain ⟨R, hRL, hRc, hR⟩ := graph_deletion hcs (TX compat F0 E0 h0 yk).card L _ _ le_rfl hInv
+    obtain ⟨R, hRL, hRc, hR⟩ := bg hcs (nl compat F0 E0 h0 yk).card L _ _ le_rfl hInv
     set Fk1 := Fk \ R.image (fun p => (p.1, s(yk, p.2))) with hFk1
     refine ⟨Fk1, sdiff_subset.trans hFk, ?_, ?_⟩
     · have hfil : (univ : Finset (Fin m)).filter (·.val < k + 1) =
@@ -711,34 +711,34 @@ theorem pass (hcs : ∀ a b, compat a b → compat b a) (F0 : Finset (X × Sym2 
           (s₂ := R.image (fun p => (p.1, s(yk, p.2)))))
         have h3 := card_image_le (s := R) (f := fun p => (p.1, s(yk, p.2)))
         rw [hFk1]; omega
-      have h2 : (Tset L compat).card ≤ (Tset (Lk F0 yk) compat).card :=
-        card_le_card (Tset_mono hLsub)
+      have h2 : (ld L compat).card ≤ (ld (ng F0 yk) compat).card :=
+        card_le_card (es hLsub)
       omega
     · intro x x' hxx' hnc hne hE hlt e he
-      have he' : e ∈ CNX Fk x x' := CNX_mono sdiff_subset x x' he
-      by_cases hj : (gS (CNX F0 x x') h0).val < k
+      have he' : e ∈ lu Fk x x' := fh sdiff_subset x x' he
+      by_cases hj : (ns (lu F0 x x') h0).val < k
       · exact hI2 x x' hxx' hnc hne hE hj e he'
-      · have hgk : gS (CNX F0 x x') h0 = yk := by
+      · have hgk : ns (lu F0 x x') h0 = yk := by
           rw [Fin.ext_iff, hyk]; simp only; omega
         rw [hgk]
         intro hke
-        have hT : s(x, x') ∈ TX compat F0 E0 h0 yk := (mem_TX hcs).2 ⟨hxx', hnc, hne, hE, hgk⟩
+        have hT : s(x, x') ∈ nl compat F0 E0 h0 yk := (kd hcs).2 ⟨hxx', hnc, hne, hE, hgk⟩
         have h0' := hR x x' hT hxx' hnc
         obtain ⟨y', rfl⟩ : ∃ y', e = s(yk, y') := by
           obtain ⟨y', hy'⟩ := Sym2.mem_iff_exists.1 hke
           exact ⟨y', hy'⟩
-        have hLk : Lk Fk1 yk = L \ R := Lk_sdiff_image
-        have hmem : y' ∈ NY (L \ R) x ∩ NY (L \ R) x' := by
+        have hLk : ng Fk1 yk = L \ R := ba
+        have hmem : y' ∈ ni (L \ R) x ∩ ni (L \ R) x' := by
           rw [← hLk]
-          simp only [mem_CNX] at he
+          simp only [ix] at he
           simp [he.1, he.2]
-        rw [cdX, card_eq_zero] at h0'
+        rw [mg, card_eq_zero] at h0'
         rw [h0'] at hmem
         exact absurd hmem (notMem_empty _)
 
 end Pass
 
-/-! ## Counting the cost of the pass -/
+/-! ## Counting the cost of the lk -/
 
 section Count
 
@@ -746,28 +746,28 @@ variable {compat : X → X → Prop}
 
 open scoped Classical in
 /-- Ordered compatible pairs whose common neighbourhood is not a star. -/
-noncomputable def alphaO (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) : Finset (X × X) :=
-  (univ : Finset X).offDiag.filter (fun p => compat p.1 p.2 ∧ ¬ IsStarE (CNX F p.1 p.2))
+noncomputable def js (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) : Finset (X × X) :=
+  (univ : Finset X).offDiag.filter (fun p => compat p.1 p.2 ∧ ¬ hh (lu F p.1 p.2))
 
 open scoped Classical in
-noncomputable def cnb (compat : X → X → Prop) (x : X) : Finset X :=
+noncomputable def ml (compat : X → X → Prop) (x : X) : Finset X :=
   univ.filter (fun x' => x' ≠ x ∧ compat x x')
 
 open scoped Classical in
-lemma T_sum {D : ℕ} (hD : ∀ x, (cnb compat x).card ≤ D) (F : Finset (X × Sym2 (Fin m))) :
-    ∑ j : Fin m, (Tset (Lk F j) compat).card ≤
-      Fintype.card X * D * D + m * (D * (alphaO compat F).card) := by
+lemma kt {D : ℕ} (hD : ∀ x, (ml compat x).card ≤ D) (F : Finset (X × Sym2 (Fin m))) :
+    ∑ j : Fin m, (ld (ng F j) compat).card ≤
+      Fintype.card X * D * D + m * (D * (js compat F).card) := by
   set C : Finset (X × X × X) := univ.filter (fun p => p.1 ≠ p.2.1 ∧ p.2.1 ≠ p.2.2 ∧
     compat p.1 p.2.1 ∧ compat p.2.1 p.2.2) with hC
-  have hTC : ∀ j, Tset (Lk F j) compat ⊆ C := by
+  have hTC : ∀ j, ld (ng F j) compat ⊆ C := by
     intro j p hp
-    simp only [Tset, mem_filter, mem_univ, true_and] at hp
+    simp only [ld, mem_filter, mem_univ, true_and] at hp
     simp only [hC, mem_filter, mem_univ, true_and]
     exact ⟨hp.1, hp.2.1, hp.2.2.2.2.2.1, hp.2.2.2.2.2.2.1⟩
-  set N : X × X × X → ℕ := fun p => (univ.filter (fun j : Fin m => p ∈ Tset (Lk F j) compat)).card
-  have hswap : ∑ j : Fin m, (Tset (Lk F j) compat).card = ∑ p ∈ C, N p := by
-    have h1 : ∀ j : Fin m, (Tset (Lk F j) compat).card =
-        ∑ p ∈ C, if p ∈ Tset (Lk F j) compat then 1 else 0 := by
+  set N : X × X × X → ℕ := fun p => (univ.filter (fun j : Fin m => p ∈ ld (ng F j) compat)).card
+  have hswap : ∑ j : Fin m, (ld (ng F j) compat).card = ∑ p ∈ C, N p := by
+    have h1 : ∀ j : Fin m, (ld (ng F j) compat).card =
+        ∑ p ∈ C, if p ∈ ld (ng F j) compat then 1 else 0 := by
       intro j
       rw [← card_filter]
       congr 1
@@ -778,7 +778,7 @@ lemma T_sum {D : ℕ} (hD : ∀ x, (cnb compat x).card ≤ D) (F : Finset (X × 
     apply sum_congr rfl
     intro p _
     simp only [N, card_filter]
-  have hN : ∀ p ∈ C, N p ≤ 1 + if (p.1, p.2.1) ∈ alphaO compat F then m else 0 := by
+  have hN : ∀ p ∈ C, N p ≤ 1 + if (p.1, p.2.1) ∈ js compat F then m else 0 := by
     intro p hp
     split_ifs with ha
     · calc N p ≤ (univ : Finset (Fin m)).card := card_le_card (filter_subset _ _)
@@ -787,90 +787,90 @@ lemma T_sum {D : ℕ} (hD : ∀ x, (cnb compat x).card ≤ D) (F : Finset (X × 
     · by_contra hlt
       push_neg at hlt
       obtain ⟨j₁, hj₁, j₂, hj₂, hne⟩ := one_lt_card.1 (show 1 < N p by omega)
-      simp only [mem_filter, mem_univ, true_and, Tset] at hj₁ hj₂
-      obtain ⟨y₁, y₂, hy, e1, e2⟩ := two_le_cdX_Lk hj₁.2.2.2.1
-      obtain ⟨z₁, z₂, hz, f1, f2⟩ := two_le_cdX_Lk hj₂.2.2.2.1
+      simp only [mem_filter, mem_univ, true_and, ld] at hj₁ hj₂
+      obtain ⟨y₁, y₂, hy, e1, e2⟩ := bw hj₁.2.2.2.1
+      obtain ⟨z₁, z₂, hz, f1, f2⟩ := bw hj₂.2.2.2.1
       apply ha
-      simp only [alphaO, mem_filter, mem_offDiag, mem_univ, true_and]
+      simp only [js, mem_filter, mem_offDiag, mem_univ, true_and]
       refine ⟨hj₁.1, hj₁.2.2.2.2.2.1, ?_⟩
       rintro ⟨c, hc⟩
-      exact hne ((star_center_eq e1 e2 hy hc).symm.trans (star_center_eq f1 f2 hz hc))
+      exact hne ((bi e1 e2 hy hc).symm.trans (bi f1 f2 hz hc))
   have hCc : C.card ≤ Fintype.card X * D * D := by
-    calc C.card ≤ ((univ : Finset X).biUnion (fun x₁ => (cnb compat x₁).biUnion
-          (fun x₂ => (cnb compat x₂).image (fun x₃ => (x₁, x₂, x₃))))).card := by
+    calc C.card ≤ ((univ : Finset X).biUnion (fun x₁ => (ml compat x₁).biUnion
+          (fun x₂ => (ml compat x₂).image (fun x₃ => (x₁, x₂, x₃))))).card := by
           apply card_le_card
           intro p hp
           simp only [hC, mem_filter, mem_univ, true_and] at hp
-          simp only [mem_biUnion, mem_univ, true_and, mem_image, cnb, mem_filter]
+          simp only [mem_biUnion, mem_univ, true_and, mem_image, ml, mem_filter]
           exact ⟨p.1, p.2.1, ⟨hp.1.symm, hp.2.2.1⟩, p.2.2, ⟨hp.2.1.symm, hp.2.2.2⟩, rfl⟩
-      _ ≤ ∑ x₁ : X, ((cnb compat x₁).biUnion
-          (fun x₂ => (cnb compat x₂).image (fun x₃ => (x₁, x₂, x₃)))).card := card_biUnion_le
+      _ ≤ ∑ x₁ : X, ((ml compat x₁).biUnion
+          (fun x₂ => (ml compat x₂).image (fun x₃ => (x₁, x₂, x₃)))).card := card_biUnion_le
       _ ≤ ∑ _x₁ : X, D * D := by
           apply sum_le_sum
           intro x₁ _
-          calc _ ≤ ∑ x₂ ∈ cnb compat x₁, ((cnb compat x₂).image (fun x₃ => (x₁, x₂, x₃))).card :=
+          calc _ ≤ ∑ x₂ ∈ ml compat x₁, ((ml compat x₂).image (fun x₃ => (x₁, x₂, x₃))).card :=
                 card_biUnion_le
-            _ ≤ ∑ _x₂ ∈ cnb compat x₁, D :=
+            _ ≤ ∑ _x₂ ∈ ml compat x₁, D :=
                 sum_le_sum (fun x₂ _ => card_image_le.trans (hD x₂))
             _ ≤ D * D := by rw [sum_const, smul_eq_mul]; exact Nat.mul_le_mul_right _ (hD x₁)
       _ = Fintype.card X * D * D := by rw [sum_const, card_univ, smul_eq_mul, mul_assoc]
-  have hCa : (C.filter (fun p => (p.1, p.2.1) ∈ alphaO compat F)).card ≤
-      D * (alphaO compat F).card := by
-    calc _ ≤ ((alphaO compat F).biUnion (fun q => (cnb compat q.2).image
+  have hCa : (C.filter (fun p => (p.1, p.2.1) ∈ js compat F)).card ≤
+      D * (js compat F).card := by
+    calc _ ≤ ((js compat F).biUnion (fun q => (ml compat q.2).image
           (fun x₃ => (q.1, q.2, x₃)))).card := by
           apply card_le_card
           intro p hp
           simp only [hC, mem_filter, mem_univ, true_and] at hp
-          simp only [mem_biUnion, mem_image, cnb, mem_filter, mem_univ, true_and]
+          simp only [mem_biUnion, mem_image, ml, mem_filter, mem_univ, true_and]
           exact ⟨(p.1, p.2.1), hp.2, p.2.2, ⟨hp.1.2.1.symm, hp.1.2.2.2⟩, rfl⟩
-      _ ≤ ∑ q ∈ alphaO compat F, ((cnb compat q.2).image (fun x₃ => (q.1, q.2, x₃))).card :=
+      _ ≤ ∑ q ∈ js compat F, ((ml compat q.2).image (fun x₃ => (q.1, q.2, x₃))).card :=
           card_biUnion_le
-      _ ≤ ∑ _q ∈ alphaO compat F, D := sum_le_sum (fun q _ => card_image_le.trans (hD q.2))
-      _ = D * (alphaO compat F).card := by rw [sum_const, smul_eq_mul, mul_comm]
+      _ ≤ ∑ _q ∈ js compat F, D := sum_le_sum (fun q _ => card_image_le.trans (hD q.2))
+      _ = D * (js compat F).card := by rw [sum_const, smul_eq_mul, mul_comm]
   rw [hswap]
-  calc ∑ p ∈ C, N p ≤ ∑ p ∈ C, (1 + if (p.1, p.2.1) ∈ alphaO compat F then m else 0) :=
+  calc ∑ p ∈ C, N p ≤ ∑ p ∈ C, (1 + if (p.1, p.2.1) ∈ js compat F then m else 0) :=
         sum_le_sum hN
-    _ = C.card + m * (C.filter (fun p => (p.1, p.2.1) ∈ alphaO compat F)).card := by
+    _ = C.card + m * (C.filter (fun p => (p.1, p.2.1) ∈ js compat F)).card := by
         rw [sum_add_distrib, sum_ite, sum_const_zero, add_zero]; simp [mul_comm]
     _ ≤ _ := add_le_add hCc (Nat.mul_le_mul_left _ hCa)
 
 open scoped Classical in
 /-- Incompatible `X`-pairs with a nonempty common neighbourhood. -/
-noncomputable def CXI (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) : Finset (Sym2 X) :=
+noncomputable def lw (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) : Finset (Sym2 X) :=
   ((univ : Finset X).offDiag.filter (fun p => ¬ compat p.1 p.2 ∧
-    (CNX F p.1 p.2).Nonempty)).image (fun p => s(p.1, p.2))
+    (lu F p.1 p.2).Nonempty)).image (fun p => s(p.1, p.2))
 
 open scoped Classical in
 /-- `Y`-diagonals. -/
-noncomputable def DYs (F : Finset (X × Sym2 (Fin m))) : Finset (Sym2 (Fin m)) :=
-  ((univ : Finset (Fin m)).offDiag.filter (fun p => YDiag F p.1 p.2)).image (fun p => s(p.1, p.2))
+noncomputable def ly (F : Finset (X × Sym2 (Fin m))) : Finset (Sym2 (Fin m)) :=
+  ((univ : Finset (Fin m)).offDiag.filter (fun p => ku F p.1 p.2)).image (fun p => s(p.1, p.2))
 
-lemma sum_TX (hcs : ∀ a b, compat a b → compat b a) (F : Finset (X × Sym2 (Fin m)))
+lemma kl (hcs : ∀ a b, compat a b → compat b a) (F : Finset (X × Sym2 (Fin m)))
     (E0 : Finset (Sym2 X)) (h0 : Fin m) :
-    ∑ j : Fin m, (TX compat F E0 h0 j).card ≤ (CXI compat F \ E0).card := by
+    ∑ j : Fin m, (nl compat F E0 h0 j).card ≤ (lw compat F \ E0).card := by
   classical
   rw [← card_biUnion]
   · apply card_le_card
     intro q hq
     obtain ⟨j, -, hj⟩ := mem_biUnion.1 hq
     obtain ⟨⟨a, b⟩, -, rfl⟩ := mem_image.1 hj
-    obtain ⟨h1, h2, h3, h4, -⟩ := (mem_TX hcs).1 hj
+    obtain ⟨h1, h2, h3, h4, -⟩ := (kd hcs).1 hj
     exact mem_sdiff.2 ⟨mem_image.2 ⟨(a, b), by simp [h1, h2, h3], rfl⟩, h4⟩
   · intro j _ j' _ hne
     rw [Function.onFun, disjoint_left]
     intro q hq hq'
     obtain ⟨⟨a, b⟩, -, rfl⟩ := mem_image.1 hq
-    exact hne (((mem_TX hcs).1 hq).2.2.2.2.symm.trans ((mem_TX hcs).1 hq').2.2.2.2)
+    exact hne (((kd hcs).1 hq).2.2.2.2.symm.trans ((kd hcs).1 hq').2.2.2.2)
 
-lemma sum_TY (F : Finset (X × Sym2 (Fin m))) (h0 : Fin m) :
-    ∑ j : Fin m, (TY compat F h0 j).card ≤ (DYs F).card := by
+lemma km (F : Finset (X × Sym2 (Fin m))) (h0 : Fin m) :
+    ∑ j : Fin m, (nm compat F h0 j).card ≤ (ly F).card := by
   classical
   rw [← card_biUnion]
   · apply card_le_card
     intro q hq
     obtain ⟨j, -, hj⟩ := mem_biUnion.1 hq
     obtain ⟨⟨c, d⟩, -, rfl⟩ := mem_image.1 hj
-    obtain ⟨h1, h2, -⟩ := mem_TY.1 hj
+    obtain ⟨h1, h2, -⟩ := ke.1 hj
     rcases h2 with h2 | h2
     · exact mem_image.2 ⟨(c, d), by simp [h1, h2], rfl⟩
     · exact mem_image.2 ⟨(d, c), by simp [h1.symm, h2], Sym2.eq_swap⟩
@@ -878,7 +878,7 @@ lemma sum_TY (F : Finset (X × Sym2 (Fin m))) (h0 : Fin m) :
     rw [Function.onFun, disjoint_left]
     intro q hq hq'
     obtain ⟨⟨c, d⟩, -, rfl⟩ := mem_image.1 hq
-    exact hne ((mem_TY.1 hq).2.2.symm.trans (mem_TY.1 hq').2.2)
+    exact hne ((ke.1 hq).2.2.symm.trans (ke.1 hq').2.2)
 
 end Count
 
@@ -889,75 +889,75 @@ section Beta
 variable {compat : X → X → Prop}
 
 /-- The kernel of a set of `Y`-pairs: the `X`-vertices adjacent to all of them. -/
-def Ker (F : Finset (X × Sym2 (Fin m))) (τ : Finset (Sym2 (Fin m))) : Finset X :=
+def mc (F : Finset (X × Sym2 (Fin m))) (τ : Finset (Sym2 (Fin m))) : Finset X :=
   univ.filter (fun x => ∀ e ∈ τ, (x, e) ∈ F)
 
-@[simp] lemma mem_Ker {F : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))} {x : X} :
-    x ∈ Ker F τ ↔ ∀ e ∈ τ, (x, e) ∈ F := by simp [Ker]
+@[simp] lemma jb {F : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))} {x : X} :
+    x ∈ mc F τ ↔ ∀ e ∈ τ, (x, e) ∈ F := by simp [mc]
 
-lemma Ker_mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (τ : Finset (Sym2 (Fin m))) :
-    Ker F' τ ⊆ Ker F τ := by
-  intro x; simp only [mem_Ker]; exact fun hx e he => h (hx e he)
+lemma fn {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (τ : Finset (Sym2 (Fin m))) :
+    mc F' τ ⊆ mc F τ := by
+  intro x; simp only [jb]; exact fun hx e he => h (hx e he)
 
-lemma card_tri {a b c : Fin m} (h1 : a < b) (h2 : b < c) : (tri a b c).card = 3 := by
-  rw [tri, card_insert_of_notMem, card_pair]
+lemma fv {a b c : Fin m} (h1 : a < b) (h2 : b < c) : (mv a b c).card = 3 := by
+  rw [mv, card_insert_of_notMem, card_pair]
   · intro h; rw [Sym2.eq_iff] at h; omega
   · simp only [mem_insert, mem_singleton, Sym2.eq_iff]; omega
 
-lemma IsTri.card_eq {S : Finset (Sym2 (Fin m))} (h : IsTri S) : S.card = 3 := by
+lemma kq.card_eq {S : Finset (Sym2 (Fin m))} (h : kq S) : S.card = 3 := by
   obtain ⟨a, b, c, h1, h2, rfl⟩ := h
-  exact card_tri h1 h2
+  exact fv h1 h2
 
-lemma IsTri.not_star {S : Finset (Sym2 (Fin m))} (h : IsTri S) : ¬ IsStarE S := by
+lemma kq.not_star {S : Finset (Sym2 (Fin m))} (h : kq S) : ¬ hh S := by
   obtain ⟨a, b, c, h1, h2, rfl⟩ := h
-  exact not_star_tri h1 h2
+  exact cm h1 h2
 
-lemma star_mono' {S T : Finset (Sym2 (Fin m))} (h : T ⊆ S) (hs : IsStarE S) : IsStarE T := by
+lemma en {S T : Finset (Sym2 (Fin m))} (h : T ⊆ S) (hs : hh S) : hh T := by
   obtain ⟨c, hc⟩ := hs
   exact ⟨c, fun e he => hc e (h he)⟩
 
 /-- Goodness (1). -/
-def Good1 (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) : Prop :=
-  ∀ x x', x ≠ x' → ¬ compat x x' → IsStarE (CNX F x x') ∨ IsTri (CNX F x x')
+def ko (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) : Prop :=
+  ∀ x x', x ≠ x' → ¬ compat x x' → hh (lu F x x') ∨ kq (lu F x x')
 
-lemma Good1.mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (hg : Good1 compat F) :
-    Good1 compat F' := by
+lemma ko.mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (hg : ko compat F) :
+    ko compat F' := by
   intro x x' hxx' hnc
   rcases hg x x' hxx' hnc with hs | ht
-  · exact Or.inl (star_mono' (CNX_mono h x x') hs)
-  · by_cases hs : IsStarE (CNX F' x x')
+  · exact Or.inl (en (fh h x x') hs)
+  · by_cases hs : hh (lu F' x x')
     · exact Or.inl hs
-    · rcases (show IsStarE (CNX F' x x') ∨ IsTri (CNX F' x x') from by
+    · rcases (show hh (lu F' x x') ∨ kq (lu F' x x') from by
         obtain ⟨a, b, c, h1, h2, hS⟩ := ht
-        by_cases heq : CNX F' x x' = CNX F x x'
+        by_cases heq : lu F' x x' = lu F x x'
         · exact Or.inr ⟨a, b, c, h1, h2, heq.trans hS⟩
         · -- a proper subset of a triangle is a star
           left
-          have hsub := CNX_mono h x x'
+          have hsub := fh h x x'
           rw [hS] at hsub heq
-          obtain ⟨e, he, hne⟩ : ∃ e ∈ tri a b c, e ∉ CNX F' x x' := by
+          obtain ⟨e, he, hne⟩ : ∃ e ∈ mv a b c, e ∉ lu F' x x' := by
             by_contra hall
             push_neg at hall
             exact heq (eq_of_subset_of_card_le hsub (card_le_card hall))
-          simp only [mem_tri] at he
+          simp only [jf] at he
           rcases he with rfl | rfl | rfl
           · refine ⟨c, fun f hf => ?_⟩
             have := hsub hf
-            simp only [mem_tri] at this
+            simp only [jf] at this
             rcases this with rfl | rfl | rfl
             · exact absurd hf hne
             · simp
             · simp
           · refine ⟨a, fun f hf => ?_⟩
             have := hsub hf
-            simp only [mem_tri] at this
+            simp only [jf] at this
             rcases this with rfl | rfl | rfl
             · simp
             · exact absurd hf hne
             · simp
           · refine ⟨b, fun f hf => ?_⟩
             have := hsub hf
-            simp only [mem_tri] at this
+            simp only [jf] at this
             rcases this with rfl | rfl | rfl
             · simp
             · simp
@@ -966,60 +966,60 @@ lemma Good1.mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (hg : Good1 
       · exact Or.inr h'
 
 /-- Two incompatible kernel vertices have exactly the triangle as common neighbourhood. -/
-lemma CNX_eq_of_ker {F : Finset (X × Sym2 (Fin m))} (hg : Good1 compat F)
-    {τ : Finset (Sym2 (Fin m))} (hτ : IsTri τ) {x x' : X} (hx : x ∈ Ker F τ) (hx' : x' ∈ Ker F τ)
-    (hxx' : x ≠ x') (hnc : ¬ compat x x') : CNX F x x' = τ := by
-  have hsub : τ ⊆ CNX F x x' := by
+lemma bj {F : Finset (X × Sym2 (Fin m))} (hg : ko compat F)
+    {τ : Finset (Sym2 (Fin m))} (hτ : kq τ) {x x' : X} (hx : x ∈ mc F τ) (hx' : x' ∈ mc F τ)
+    (hxx' : x ≠ x') (hnc : ¬ compat x x') : lu F x x' = τ := by
+  have hsub : τ ⊆ lu F x x' := by
     intro e he
-    rw [mem_CNX]
-    exact ⟨mem_Ker.1 hx e he, mem_Ker.1 hx' e he⟩
+    rw [ix]
+    exact ⟨jb.1 hx e he, jb.1 hx' e he⟩
   rcases hg x x' hxx' hnc with hs | ht
-  · exact absurd (star_mono' hsub hs) hτ.not_star
+  · exact absurd (en hsub hs) hτ.not_star
   · symm
     exact eq_of_subset_of_card_le hsub (by rw [ht.card_eq, hτ.card_eq])
 
 /-- A `β`-pair: incompatible with a triangle as common neighbourhood. -/
-def BetaPair (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) (x x' : X) : Prop :=
-  x ≠ x' ∧ ¬ compat x x' ∧ IsTri (CNX F x x')
+def ff (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) (x x' : X) : Prop :=
+  x ≠ x' ∧ ¬ compat x x' ∧ kq (lu F x x')
 
 /-- `β`-pairs of a subgraph are `β`-pairs of the graph, with the same triangle. -/
-lemma BetaPair.of_sub {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (hg : Good1 compat F)
-    {x x' : X} (hb : BetaPair compat F' x x') : CNX F x x' = CNX F' x x' := by
+lemma ff.of_sub {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (hg : ko compat F)
+    {x x' : X} (hb : ff compat F' x x') : lu F x x' = lu F' x x' := by
   obtain ⟨hxx', hnc, ht⟩ := hb
-  refine (CNX_eq_of_ker hg ht ?_ ?_ hxx' hnc)
-  · rw [mem_Ker]; intro e he; exact h ((mem_CNX F').1 he).1
-  · rw [mem_Ker]; intro e he; exact h ((mem_CNX F').1 he).2
+  refine (bj hg ht ?_ ?_ hxx' hnc)
+  · rw [jb]; intro e he; exact h ((ix F').1 he).1
+  · rw [jb]; intro e he; exact h ((ix F').1 he).2
 
 /-- Goodness (2): `β`-triangles are edge-disjoint. -/
-def Good2 (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) : Prop :=
-  ∀ x₁ x₁' x₂ x₂', BetaPair compat F x₁ x₁' → BetaPair compat F x₂ x₂' →
-    (CNX F x₁ x₁' ∩ CNX F x₂ x₂').Nonempty → CNX F x₁ x₁' = CNX F x₂ x₂'
+def kp (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) : Prop :=
+  ∀ x₁ x₁' x₂ x₂', ff compat F x₁ x₁' → ff compat F x₂ x₂' →
+    (lu F x₁ x₁' ∩ lu F x₂ x₂').Nonempty → lu F x₁ x₁' = lu F x₂ x₂'
 
-lemma BetaPair.mono_of_sub {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F)
-    (hg : Good1 compat F) {x x' : X} (hb : BetaPair compat F' x x') : BetaPair compat F x x' :=
+lemma ff.mono_of_sub {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F)
+    (hg : ko compat F) {x x' : X} (hb : ff compat F' x x') : ff compat F x x' :=
   ⟨hb.1, hb.2.1, (hb.of_sub h hg) ▸ hb.2.2⟩
 
-lemma Good2.mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (hg1 : Good1 compat F)
-    (hg : Good2 compat F) : Good2 compat F' := by
+lemma kp.mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) (hg1 : ko compat F)
+    (hg : kp compat F) : kp compat F' := by
   intro x₁ x₁' x₂ x₂' h1 h2 hne
   rw [← h1.of_sub h hg1, ← h2.of_sub h hg1] at hne ⊢
   exact hg _ _ _ _ (h1.mono_of_sub h hg1) (h2.mono_of_sub h hg1) hne
 
 open scoped Classical in
 /-- The `β`-triangles of a graph. -/
-noncomputable def BT (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) :
+noncomputable def my (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) :
     Finset (Finset (Sym2 (Fin m))) :=
-  univ.filter (fun τ => ∃ p q, BetaPair compat F p q ∧ CNX F p q = τ)
+  univ.filter (fun τ => ∃ p q, ff compat F p q ∧ lu F p q = τ)
 
-lemma mem_BT {F : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))} :
-    τ ∈ BT compat F ↔ ∃ p q, BetaPair compat F p q ∧ CNX F p q = τ := by
+lemma jw {F : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))} :
+    τ ∈ my compat F ↔ ∃ p q, ff compat F p q ∧ lu F p q = τ := by
   classical
-  simp [BT]
+  simp [my]
 
 /-- Every vertex of a `β`-pair lies in the kernel of its triangle. -/
-lemma BetaPair.mem_ker {F : Finset (X × Sym2 (Fin m))} {x x' : X}
-    (hb : BetaPair compat F x x') : x ∈ Ker F (CNX F x x') ∧ x' ∈ Ker F (CNX F x x') := by
-  constructor <;> (rw [mem_Ker]; intro e he; rw [mem_CNX] at he)
+lemma ff.mem_ker {F : Finset (X × Sym2 (Fin m))} {x x' : X}
+    (hb : ff compat F x x') : x ∈ mc F (lu F x x') ∧ x' ∈ mc F (lu F x x') := by
+  constructor <;> (rw [jb]; intro e he; rw [ix] at he)
   · exact he.1
   · exact he.2
 
@@ -1032,48 +1032,48 @@ section Stage1
 variable {compat : X → X → Prop}
 
 open scoped Classical in
-noncomputable def Mix (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) : Finset (X × X × X) :=
+noncomputable def me (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) : Finset (X × X × X) :=
   univ.filter (fun t => t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ t.1 ≠ t.2.2 ∧ ¬ compat t.1 t.2.1 ∧
-    compat t.2.1 t.2.2 ∧ IsTri (CNX F t.1 t.2.1) ∧ t.2.2 ∈ Ker F (CNX F t.1 t.2.1))
+    compat t.2.1 t.2.2 ∧ kq (lu F t.1 t.2.1) ∧ t.2.2 ∈ mc F (lu F t.1 t.2.1))
 
 open scoped Classical in
-noncomputable def stage1 (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) :
+noncomputable def kh (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) :
     Finset (X × Sym2 (Fin m)) :=
-  F \ (Mix compat F).biUnion (fun t => ({t.1, t.2.1, t.2.2} : Finset X) ×ˢ CNX F t.1 t.2.1)
+  F \ (me compat F).biUnion (fun t => ({t.1, t.2.1, t.2.2} : Finset X) ×ˢ lu F t.1 t.2.1)
 
-lemma stage1_sub (F : Finset (X × Sym2 (Fin m))) : stage1 compat F ⊆ F := sdiff_subset
+lemma ei (F : Finset (X × Sym2 (Fin m))) : kh compat F ⊆ F := sdiff_subset
 
-lemma stage1_cost (F : Finset (X × Sym2 (Fin m))) :
-    F.card ≤ (stage1 compat F).card + 9 * (Fintype.card X * (alphaO compat F).card) := by
-  set D := (Mix compat F).biUnion (fun t => ({t.1, t.2.1, t.2.2} : Finset X) ×ˢ CNX F t.1 t.2.1)
-  have h1 : F.card ≤ (stage1 compat F).card + D.card := by
+lemma di (F : Finset (X × Sym2 (Fin m))) :
+    F.card ≤ (kh compat F).card + 9 * (Fintype.card X * (js compat F).card) := by
+  set D := (me compat F).biUnion (fun t => ({t.1, t.2.1, t.2.2} : Finset X) ×ˢ lu F t.1 t.2.1)
+  have h1 : F.card ≤ (kh compat F).card + D.card := by
     have := card_sdiff_add_card_inter F D
     have h2 : (F ∩ D).card ≤ D.card := card_le_card inter_subset_right
-    have h3 : (stage1 compat F).card = (F \ D).card := by unfold stage1; convert rfl
+    have h3 : (kh compat F).card = (F \ D).card := by unfold kh; convert rfl
     omega
-  have h2 : D.card ≤ 9 * (Mix compat F).card := by
-    calc D.card ≤ ∑ t ∈ Mix compat F, (({t.1, t.2.1, t.2.2} : Finset X) ×ˢ CNX F t.1 t.2.1).card :=
+  have h2 : D.card ≤ 9 * (me compat F).card := by
+    calc D.card ≤ ∑ t ∈ me compat F, (({t.1, t.2.1, t.2.2} : Finset X) ×ˢ lu F t.1 t.2.1).card :=
           card_biUnion_le
-      _ ≤ ∑ _t ∈ Mix compat F, 9 := by
+      _ ≤ ∑ _t ∈ me compat F, 9 := by
           apply sum_le_sum
           intro t ht
-          simp only [Mix, mem_filter, mem_univ, true_and] at ht
+          simp only [me, mem_filter, mem_univ, true_and] at ht
           rw [card_product, ht.2.2.2.2.2.1.card_eq]
           have : ({t.1, t.2.1, t.2.2} : Finset X).card ≤ 3 := card_le_three
           omega
-      _ = 9 * (Mix compat F).card := by rw [sum_const, smul_eq_mul, mul_comm]
-  have h3 : (Mix compat F).card ≤ Fintype.card X * (alphaO compat F).card := by
-    calc (Mix compat F).card ≤ ((univ : Finset X) ×ˢ alphaO compat F).card := by
+      _ = 9 * (me compat F).card := by rw [sum_const, smul_eq_mul, mul_comm]
+  have h3 : (me compat F).card ≤ Fintype.card X * (js compat F).card := by
+    calc (me compat F).card ≤ ((univ : Finset X) ×ˢ js compat F).card := by
           apply card_le_card_of_injOn (fun t => (t.1, (t.2.1, t.2.2)))
           · intro t ht
-            simp only [Mix, coe_filter, mem_univ, true_and, Set.mem_setOf_eq] at ht
+            simp only [me, coe_filter, mem_univ, true_and, Set.mem_setOf_eq] at ht
             simp only [coe_product, coe_univ, Set.mem_prod, Set.mem_univ, true_and, mem_coe,
-              alphaO, mem_filter, mem_offDiag]
+              js, mem_filter, mem_offDiag]
             refine ⟨⟨mem_univ _, mem_univ _, ht.2.1⟩, ht.2.2.2.2.1, fun hs => ?_⟩
             apply ht.2.2.2.2.2.1.not_star
-            refine star_mono' (fun e he => ?_) hs
-            rw [mem_CNX]
-            exact ⟨((mem_CNX F).1 he).2, mem_Ker.1 ht.2.2.2.2.2.2 e he⟩
+            refine en (fun e he => ?_) hs
+            rw [ix]
+            exact ⟨((ix F).1 he).2, jb.1 ht.2.2.2.2.2.2 e he⟩
           · intro t _ t' _ h
             simp only [Prod.mk.injEq] at h
             exact Prod.ext h.1 (Prod.ext h.2.1 h.2.2)
@@ -1081,32 +1081,32 @@ lemma stage1_cost (F : Finset (X × Sym2 (Fin m))) :
   omega
 
 /-- After stage 1, every `β`-triangle has a pairwise incompatible kernel. -/
-lemma stage1_ker (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))}
-    (hg : Good1 compat F) {p q : X} (hb : BetaPair compat (stage1 compat F) p q)
-    {a b : X} (ha : a ∈ Ker (stage1 compat F) (CNX (stage1 compat F) p q))
-    (hb' : b ∈ Ker (stage1 compat F) (CNX (stage1 compat F) p q)) (hab : a ≠ b) :
+lemma eh (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))}
+    (hg : ko compat F) {p q : X} (hb : ff compat (kh compat F) p q)
+    {a b : X} (ha : a ∈ mc (kh compat F) (lu (kh compat F) p q))
+    (hb' : b ∈ mc (kh compat F) (lu (kh compat F) p q)) (hab : a ≠ b) :
     ¬ compat a b := by
   classical
-  set F1 := stage1 compat F
-  set τ := CNX F1 p q with hτ
-  have hτt : IsTri τ := hb.2.2
-  have hτF : CNX F p q = τ := hb.of_sub (stage1_sub F) hg
+  set F1 := kh compat F
+  set τ := lu F1 p q with hτ
+  have hτt : kq τ := hb.2.2
+  have hτF : lu F p q = τ := hb.of_sub (ei F) hg
   obtain ⟨hp, hq⟩ := hb.mem_ker
-  have hKF : ∀ z, z ∈ Ker F1 τ → z ∈ Ker F τ := fun z hz => Ker_mono (stage1_sub F) τ hz
+  have hKF : ∀ z, z ∈ mc F1 τ → z ∈ mc F τ := fun z hz => fn (ei F) τ hz
   -- a configuration with triangle `τ` removes its three vertices from the kernel
-  have kill : ∀ t ∈ Mix compat F, CNX F t.1 t.2.1 = τ →
-      ∀ z ∈ ({t.1, t.2.1, t.2.2} : Finset X), z ∉ Ker F1 τ := by
+  have kill : ∀ t ∈ me compat F, lu F t.1 t.2.1 = τ →
+      ∀ z ∈ ({t.1, t.2.1, t.2.2} : Finset X), z ∉ mc F1 τ := by
     intro t ht hct z hz hzK
     obtain ⟨e, he⟩ : τ.Nonempty := by rw [← card_pos, hτt.card_eq]; norm_num
-    have h1 := mem_Ker.1 hzK e he
-    simp only [F1, stage1, mem_sdiff, mem_biUnion, mem_product, not_exists, not_and] at h1
+    have h1 := jb.1 hzK e he
+    simp only [F1, kh, mem_sdiff, mem_biUnion, mem_product, not_exists, not_and] at h1
     exact h1.2 t ht hz (by rw [hct]; exact he)
-  have mk : ∀ x x' x'', x ∈ Ker F1 τ → x' ∈ Ker F1 τ → x'' ∈ Ker F1 τ → x ≠ x' → x' ≠ x'' →
+  have mk : ∀ x x' x'', x ∈ mc F1 τ → x' ∈ mc F1 τ → x'' ∈ mc F1 τ → x ≠ x' → x' ≠ x'' →
       x ≠ x'' → ¬ compat x x' → compat x' x'' → False := by
     intro x x' x'' hx hx' hx'' h1 h2 h3 hnc hc
-    have hct : CNX F x x' = τ := CNX_eq_of_ker hg hτt (hKF x hx) (hKF x' hx') h1 hnc
-    have ht : (x, x', x'') ∈ Mix compat F := by
-      simp only [Mix, mem_filter, mem_univ, true_and]
+    have hct : lu F x x' = τ := bj hg hτt (hKF x hx) (hKF x' hx') h1 hnc
+    have ht : (x, x', x'') ∈ me compat F := by
+      simp only [me, mem_filter, mem_univ, true_and]
       exact ⟨h1, h2, h3, hnc, hc, hct ▸ hτt, hct ▸ hKF x'' hx''⟩
     exact kill _ ht hct x (by simp) hx
   intro hc
@@ -1131,38 +1131,38 @@ section Stage2
 variable {compat : X → X → Prop}
 
 open scoped Classical in
-noncomputable def keep3 (K : Finset X) : Finset X :=
+noncomputable def kw (K : Finset X) : Finset X :=
   if h : 3 ≤ K.card then (exists_subset_card_eq h).choose else K
 
-lemma keep3_sub (K : Finset X) : keep3 K ⊆ K := by
+lemma ey (K : Finset X) : kw K ⊆ K := by
   classical
-  unfold keep3; split_ifs with h
+  unfold kw; split_ifs with h
   · exact (exists_subset_card_eq h).choose_spec.1
   · exact subset_refl _
 
-lemma keep3_card_le (K : Finset X) : (keep3 K).card ≤ 3 := by
+lemma bu (K : Finset X) : (kw K).card ≤ 3 := by
   classical
-  unfold keep3; split_ifs with h
+  unfold kw; split_ifs with h
   · exact (exists_subset_card_eq h).choose_spec.2.le
   · omega
 
-lemma keep3_card (K : Finset X) (h : 3 ≤ K.card) : (keep3 K).card = 3 := by
+lemma dy (K : Finset X) (h : 3 ≤ K.card) : (kw K).card = 3 := by
   classical
-  unfold keep3; rw [dif_pos h]; exact (exists_subset_card_eq h).choose_spec.2
+  unfold kw; rw [dif_pos h]; exact (exists_subset_card_eq h).choose_spec.2
 
-lemma sdiff_keep3_empty (K : Finset X) (h : K.card < 3) : K \ keep3 K = ∅ := by
+lemma ar (K : Finset X) (h : K.card < 3) : K \ kw K = ∅ := by
   classical
-  unfold keep3; rw [dif_neg (by omega)]; simp
+  unfold kw; rw [dif_neg (by omega)]; simp
 
 open scoped Classical in
-noncomputable def stage2 (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) :
+noncomputable def ki (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) :
     Finset (X × Sym2 (Fin m)) :=
-  F \ (BT compat F).biUnion (fun τ => (Ker F τ \ keep3 (Ker F τ)) ×ˢ τ)
+  F \ (my compat F).biUnion (fun τ => (mc F τ \ kw (mc F τ)) ×ˢ τ)
 
-lemma stage2_sub (F : Finset (X × Sym2 (Fin m))) : stage2 compat F ⊆ F := sdiff_subset
+lemma ek (F : Finset (X × Sym2 (Fin m))) : ki compat F ⊆ F := sdiff_subset
 
-lemma mem_CXI (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))} {a b : X} :
-    s(a, b) ∈ CXI compat F ↔ a ≠ b ∧ ¬ compat a b ∧ (CNX F a b).Nonempty := by
+lemma iz (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))} {a b : X} :
+    s(a, b) ∈ lw compat F ↔ a ≠ b ∧ ¬ compat a b ∧ (lu F a b).Nonempty := by
   classical
   constructor
   · intro h
@@ -1170,52 +1170,52 @@ lemma mem_CXI (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 
     simp only [mem_filter, mem_offDiag, mem_univ, true_and] at hp
     rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact hp
-    · exact ⟨hp.1.symm, fun h => hp.2.1 (hcs _ _ h), by rw [CNX_comm]; exact hp.2.2⟩
+    · exact ⟨hp.1.symm, fun h => hp.2.1 (hcs _ _ h), by rw [fg]; exact hp.2.2⟩
   · rintro ⟨h1, h2, h3⟩
     exact mem_image.2 ⟨(a, b), by simp [h1, h2, h3], rfl⟩
 
-lemma CXI_mono (hcs : ∀ a b, compat a b → compat b a) {F F' : Finset (X × Sym2 (Fin m))}
-    (h : F' ⊆ F) : CXI compat F' ⊆ CXI compat F := by
+lemma fi (hcs : ∀ a b, compat a b → compat b a) {F F' : Finset (X × Sym2 (Fin m))}
+    (h : F' ⊆ F) : lw compat F' ⊆ lw compat F := by
   intro q hq
   obtain ⟨⟨a, b⟩, -, rfl⟩ := mem_image.1 hq
-  obtain ⟨h1, h2, ⟨e, he⟩⟩ := (mem_CXI hcs).1 hq
-  exact (mem_CXI hcs).2 ⟨h1, h2, ⟨e, CNX_mono h a b he⟩⟩
+  obtain ⟨h1, h2, ⟨e, he⟩⟩ := (iz hcs).1 hq
+  exact (iz hcs).2 ⟨h1, h2, ⟨e, fh h a b he⟩⟩
 
-lemma stage2_cost (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))}
-    (hg : Good1 compat F) :
-    (stage1 compat F).card + (CXI compat (stage2 compat (stage1 compat F))).card ≤
-      (stage2 compat (stage1 compat F)).card + (CXI compat (stage1 compat F)).card := by
+lemma dj (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))}
+    (hg : ko compat F) :
+    (kh compat F).card + (lw compat (ki compat (kh compat F))).card ≤
+      (ki compat (kh compat F)).card + (lw compat (kh compat F)).card := by
   classical
-  set F1 := stage1 compat F
-  set F2 := stage2 compat F1
-  have hg1 : Good1 compat F1 := hg.mono (stage1_sub F)
-  set D := (BT compat F1).biUnion (fun τ => (Ker F1 τ \ keep3 (Ker F1 τ)) ×ˢ τ)
-  have hF2 : F2.card = (F1 \ D).card := by unfold F2 stage2; convert rfl
+  set F1 := kh compat F
+  set F2 := ki compat F1
+  have hg1 : ko compat F1 := hg.mono (ei F)
+  set D := (my compat F1).biUnion (fun τ => (mc F1 τ \ kw (mc F1 τ)) ×ˢ τ)
+  have hF2 : F2.card = (F1 \ D).card := by unfold F2 ki; convert rfl
   have h1 : F1.card ≤ F2.card + D.card := by
     have := card_sdiff_add_card_inter F1 D
     have h2 : (F1 ∩ D).card ≤ D.card := card_le_card inter_subset_right
     omega
-  set P := (BT compat F1).biUnion (fun τ =>
-    ((Ker F1 τ \ keep3 (Ker F1 τ)) ×ˢ keep3 (Ker F1 τ)).image (fun p => s(p.1, p.2)))
+  set P := (my compat F1).biUnion (fun τ =>
+    ((mc F1 τ \ kw (mc F1 τ)) ×ˢ kw (mc F1 τ)).image (fun p => s(p.1, p.2)))
   -- facts about a β-triangle of `F1`
-  have hfacts : ∀ τ ∈ BT compat F1, IsTri τ ∧ ∀ z ∈ Ker F1 τ, ∀ w ∈ Ker F1 τ, z ≠ w →
-      ¬ compat z w ∧ CNX F1 z w = τ := by
+  have hfacts : ∀ τ ∈ my compat F1, kq τ ∧ ∀ z ∈ mc F1 τ, ∀ w ∈ mc F1 τ, z ≠ w →
+      ¬ compat z w ∧ lu F1 z w = τ := by
     intro τ hτ
-    obtain ⟨p, q, hpq, rfl⟩ := mem_BT.1 hτ
+    obtain ⟨p, q, hpq, rfl⟩ := jw.1 hτ
     refine ⟨hpq.2.2, fun z hz w hw hzw => ?_⟩
-    have hnc := stage1_ker hcs hg hpq hz hw hzw
-    exact ⟨hnc, CNX_eq_of_ker hg1 hpq.2.2 hz hw hzw hnc⟩
+    have hnc := eh hcs hg hpq hz hw hzw
+    exact ⟨hnc, bj hg1 hpq.2.2 hz hw hzw hnc⟩
   have hD : D.card ≤ P.card := by
-    calc D.card ≤ ∑ τ ∈ BT compat F1, ((Ker F1 τ \ keep3 (Ker F1 τ)) ×ˢ τ).card := card_biUnion_le
-      _ ≤ ∑ τ ∈ BT compat F1, (((Ker F1 τ \ keep3 (Ker F1 τ)) ×ˢ keep3 (Ker F1 τ)).image
+    calc D.card ≤ ∑ τ ∈ my compat F1, ((mc F1 τ \ kw (mc F1 τ)) ×ˢ τ).card := card_biUnion_le
+      _ ≤ ∑ τ ∈ my compat F1, (((mc F1 τ \ kw (mc F1 τ)) ×ˢ kw (mc F1 τ)).image
             (fun p => s(p.1, p.2))).card := by
           apply sum_le_sum
           intro τ hτ
           rw [card_image_of_injOn]
           · rw [card_product, card_product]
-            by_cases h3 : 3 ≤ (Ker F1 τ).card
-            · rw [keep3_card _ h3, (hfacts τ hτ).1.card_eq]
-            · rw [sdiff_keep3_empty _ (by omega)]; simp
+            by_cases h3 : 3 ≤ (mc F1 τ).card
+            · rw [dy _ h3, (hfacts τ hτ).1.card_eq]
+            · rw [ar _ (by omega)]; simp
           · intro p hp p' hp' h
             simp only [coe_product, Set.mem_prod, mem_coe, mem_sdiff] at hp hp'
             rcases Sym2.eq_iff.1 h with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -1231,64 +1231,64 @@ lemma stage2_cost (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × S
           simp only [mem_product, mem_sdiff] at hzw hzw'
           have hzw_ne : z ≠ w := fun h => hzw.1.2 (h ▸ hzw.2)
           have hzw_ne' : z' ≠ w' := fun h => hzw'.1.2 (h ▸ hzw'.2)
-          have e1 := ((hfacts τ hτ).2 z hzw.1.1 w (keep3_sub _ hzw.2) hzw_ne).2
-          have e2 := ((hfacts τ' hτ').2 z' hzw'.1.1 w' (keep3_sub _ hzw'.2) hzw_ne').2
+          have e1 := ((hfacts τ hτ).2 z hzw.1.1 w (ey _ hzw.2) hzw_ne).2
+          have e2 := ((hfacts τ' hτ').2 z' hzw'.1.1 w' (ey _ hzw'.2) hzw_ne').2
           apply hne
           rw [← e1, ← e2]
           rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
           · rfl
-          · exact CNX_comm _ _ _
-  have hPsub : P ⊆ CXI compat F1 \ CXI compat F2 := by
+          · exact fg _ _ _
+  have hPsub : P ⊆ lw compat F1 \ lw compat F2 := by
     intro q hq
     obtain ⟨τ, hτ, hq⟩ := mem_biUnion.1 hq
     obtain ⟨⟨z, w⟩, hzw, rfl⟩ := mem_image.1 hq
     simp only [mem_product, mem_sdiff] at hzw
     have hzw_ne : z ≠ w := fun h => hzw.1.2 (h ▸ hzw.2)
-    obtain ⟨hnc, hct⟩ := (hfacts τ hτ).2 z hzw.1.1 w (keep3_sub _ hzw.2) hzw_ne
+    obtain ⟨hnc, hct⟩ := (hfacts τ hτ).2 z hzw.1.1 w (ey _ hzw.2) hzw_ne
     have hτne : τ.Nonempty := by rw [← card_pos, (hfacts τ hτ).1.card_eq]; norm_num
-    refine mem_sdiff.2 ⟨(mem_CXI hcs).2 ⟨hzw_ne, hnc, hct ▸ hτne⟩, fun h => ?_⟩
-    obtain ⟨-, -, ⟨e, he⟩⟩ := (mem_CXI hcs).1 h
-    have he1 : e ∈ τ := hct ▸ CNX_mono (stage2_sub F1) z w he
-    have hzF2 : (z, e) ∈ F2 := ((mem_CNX F2).1 he).1
+    refine mem_sdiff.2 ⟨(iz hcs).2 ⟨hzw_ne, hnc, hct ▸ hτne⟩, fun h => ?_⟩
+    obtain ⟨-, -, ⟨e, he⟩⟩ := (iz hcs).1 h
+    have he1 : e ∈ τ := hct ▸ fh (ek F1) z w he
+    have hzF2 : (z, e) ∈ F2 := ((ix F2).1 he).1
     have : (z, e) ∈ D := mem_biUnion.2 ⟨τ, hτ, mem_product.2 ⟨mem_sdiff.2 hzw.1, he1⟩⟩
     have hz' : (z, e) ∈ F1 \ D := by
-      unfold F2 stage2 at hzF2; convert hzF2 using 2
+      unfold F2 ki at hzF2; convert hzF2 using 2
     exact (mem_sdiff.1 hz').2 this
   have hP := card_le_card hPsub
-  have hmono : CXI compat F2 ⊆ CXI compat F1 := CXI_mono hcs (stage2_sub F1)
+  have hmono : lw compat F2 ⊆ lw compat F1 := fi hcs (ek F1)
   rw [card_sdiff_of_subset hmono] at hP
   have := card_le_card hmono
   omega
 
 /-- After stages 1 and 2: kernels of `β`-triangles are pairwise incompatible of size at most 3. -/
-lemma stage2_ker (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))}
-    (hg : Good1 compat F) {p q : X}
-    (hb : BetaPair compat (stage2 compat (stage1 compat F)) p q) :
-    (∀ a ∈ Ker (stage2 compat (stage1 compat F)) (CNX (stage2 compat (stage1 compat F)) p q),
-      ∀ b ∈ Ker (stage2 compat (stage1 compat F)) (CNX (stage2 compat (stage1 compat F)) p q),
+lemma ej (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))}
+    (hg : ko compat F) {p q : X}
+    (hb : ff compat (ki compat (kh compat F)) p q) :
+    (∀ a ∈ mc (ki compat (kh compat F)) (lu (ki compat (kh compat F)) p q),
+      ∀ b ∈ mc (ki compat (kh compat F)) (lu (ki compat (kh compat F)) p q),
         a ≠ b → ¬ compat a b) ∧
-    (Ker (stage2 compat (stage1 compat F)) (CNX (stage2 compat (stage1 compat F)) p q)).card ≤ 3 := by
+    (mc (ki compat (kh compat F)) (lu (ki compat (kh compat F)) p q)).card ≤ 3 := by
   classical
-  set F1 := stage1 compat F
-  set F2 := stage2 compat F1
-  have hg1 : Good1 compat F1 := hg.mono (stage1_sub F)
-  have hb1 : BetaPair compat F1 p q := hb.mono_of_sub (stage2_sub F1) hg1
-  have hτ : CNX F1 p q = CNX F2 p q := hb.of_sub (stage2_sub F1) hg1
-  have hKsub : Ker F2 (CNX F2 p q) ⊆ Ker F1 (CNX F1 p q) := by
-    rw [hτ]; exact Ker_mono (stage2_sub F1) _
-  refine ⟨fun a ha b hb' hab => stage1_ker hcs hg hb1 (hKsub ha) (hKsub hb') hab, ?_⟩
-  have hBT : CNX F1 p q ∈ BT compat F1 := mem_BT.2 ⟨p, q, hb1, rfl⟩
-  have hsub : Ker F2 (CNX F2 p q) ⊆ keep3 (Ker F1 (CNX F1 p q)) := by
+  set F1 := kh compat F
+  set F2 := ki compat F1
+  have hg1 : ko compat F1 := hg.mono (ei F)
+  have hb1 : ff compat F1 p q := hb.mono_of_sub (ek F1) hg1
+  have hτ : lu F1 p q = lu F2 p q := hb.of_sub (ek F1) hg1
+  have hKsub : mc F2 (lu F2 p q) ⊆ mc F1 (lu F1 p q) := by
+    rw [hτ]; exact fn (ek F1) _
+  refine ⟨fun a ha b hb' hab => eh hcs hg hb1 (hKsub ha) (hKsub hb') hab, ?_⟩
+  have hBT : lu F1 p q ∈ my compat F1 := jw.2 ⟨p, q, hb1, rfl⟩
+  have hsub : mc F2 (lu F2 p q) ⊆ kw (mc F1 (lu F1 p q)) := by
     intro z hz
     by_contra hzk
-    obtain ⟨e, he⟩ : (CNX F1 p q).Nonempty := by rw [← card_pos, hb1.2.2.card_eq]; norm_num
-    have h1 : (z, e) ∈ F2 := mem_Ker.1 hz e (hτ ▸ he)
-    have h2 : (z, e) ∈ (BT compat F1).biUnion (fun τ => (Ker F1 τ \ keep3 (Ker F1 τ)) ×ˢ τ) :=
+    obtain ⟨e, he⟩ : (lu F1 p q).Nonempty := by rw [← card_pos, hb1.2.2.card_eq]; norm_num
+    have h1 : (z, e) ∈ F2 := jb.1 hz e (hτ ▸ he)
+    have h2 : (z, e) ∈ (my compat F1).biUnion (fun τ => (mc F1 τ \ kw (mc F1 τ)) ×ˢ τ) :=
       mem_biUnion.2 ⟨_, hBT, mem_product.2 ⟨mem_sdiff.2 ⟨hKsub hz, hzk⟩, he⟩⟩
-    have h3 : (z, e) ∈ F1 \ (BT compat F1).biUnion (fun τ => (Ker F1 τ \ keep3 (Ker F1 τ)) ×ˢ τ) := by
-      unfold F2 stage2 at h1; convert h1 using 2
+    have h3 : (z, e) ∈ F1 \ (my compat F1).biUnion (fun τ => (mc F1 τ \ kw (mc F1 τ)) ×ˢ τ) := by
+      unfold F2 ki at h1; convert h1 using 2
     exact (mem_sdiff.1 h3).2 h2
-  exact (card_le_card hsub).trans (keep3_card_le _)
+  exact (card_le_card hsub).trans (bu _)
 
 end Stage2
 
@@ -1299,63 +1299,63 @@ section Stage3
 variable {compat : X → X → Prop}
 
 /-- A compatible chain between two kernel vertices. -/
-def Chainy (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) (τ : Finset (Sym2 (Fin m))) :
+def jo (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) (τ : Finset (Sym2 (Fin m))) :
     Prop :=
-  ∃ x ∈ Ker F τ, ∃ x'' ∈ Ker F τ, ∃ x', x ≠ x'' ∧ x ≠ x' ∧ x' ≠ x'' ∧ compat x x' ∧ compat x' x''
+  ∃ x ∈ mc F τ, ∃ x'' ∈ mc F τ, ∃ x', x ≠ x'' ∧ x ≠ x' ∧ x' ≠ x'' ∧ compat x x' ∧ compat x' x''
 
 open scoped Classical in
-noncomputable def stage3 (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) :
+noncomputable def kj (compat : X → X → Prop) (F : Finset (X × Sym2 (Fin m))) :
     Finset (X × Sym2 (Fin m)) :=
-  F \ ((BT compat F).filter (Chainy compat F)).biUnion (fun τ => Ker F τ ×ˢ τ)
+  F \ ((my compat F).filter (jo compat F)).biUnion (fun τ => mc F τ ×ˢ τ)
 
-lemma stage3_sub (F : Finset (X × Sym2 (Fin m))) : stage3 compat F ⊆ F := sdiff_subset
+lemma em (F : Finset (X × Sym2 (Fin m))) : kj compat F ⊆ F := sdiff_subset
 
 open scoped Classical in
-lemma chains_card {D : ℕ} (hD : ∀ x, (cnb compat x).card ≤ D) :
+lemma cz {D : ℕ} (hD : ∀ x, (ml compat x).card ≤ D) :
     ((univ : Finset (X × X × X)).filter (fun p => p.1 ≠ p.2.1 ∧ p.2.1 ≠ p.2.2 ∧
       compat p.1 p.2.1 ∧ compat p.2.1 p.2.2)).card ≤ Fintype.card X * D * D := by
-  calc _ ≤ ((univ : Finset X).biUnion (fun x₁ => (cnb compat x₁).biUnion
-        (fun x₂ => (cnb compat x₂).image (fun x₃ => (x₁, x₂, x₃))))).card := by
+  calc _ ≤ ((univ : Finset X).biUnion (fun x₁ => (ml compat x₁).biUnion
+        (fun x₂ => (ml compat x₂).image (fun x₃ => (x₁, x₂, x₃))))).card := by
         apply card_le_card
         intro p hp
         simp only [mem_filter, mem_univ, true_and] at hp
-        simp only [mem_biUnion, mem_univ, true_and, mem_image, cnb, mem_filter]
+        simp only [mem_biUnion, mem_univ, true_and, mem_image, ml, mem_filter]
         exact ⟨p.1, p.2.1, ⟨hp.1.symm, hp.2.2.1⟩, p.2.2, ⟨hp.2.1.symm, hp.2.2.2⟩, rfl⟩
-    _ ≤ ∑ x₁ : X, ((cnb compat x₁).biUnion
-        (fun x₂ => (cnb compat x₂).image (fun x₃ => (x₁, x₂, x₃)))).card := card_biUnion_le
+    _ ≤ ∑ x₁ : X, ((ml compat x₁).biUnion
+        (fun x₂ => (ml compat x₂).image (fun x₃ => (x₁, x₂, x₃)))).card := card_biUnion_le
     _ ≤ ∑ _x₁ : X, D * D := by
         apply sum_le_sum
         intro x₁ _
-        calc _ ≤ ∑ x₂ ∈ cnb compat x₁, ((cnb compat x₂).image (fun x₃ => (x₁, x₂, x₃))).card :=
+        calc _ ≤ ∑ x₂ ∈ ml compat x₁, ((ml compat x₂).image (fun x₃ => (x₁, x₂, x₃))).card :=
               card_biUnion_le
-          _ ≤ ∑ _x₂ ∈ cnb compat x₁, D :=
+          _ ≤ ∑ _x₂ ∈ ml compat x₁, D :=
               sum_le_sum (fun x₂ _ => card_image_le.trans (hD x₂))
           _ ≤ D * D := by rw [sum_const, smul_eq_mul]; exact Nat.mul_le_mul_right _ (hD x₁)
     _ = Fintype.card X * D * D := by rw [sum_const, card_univ, smul_eq_mul, mul_assoc]
 
-lemma stage3_cost (hcs : ∀ a b, compat a b → compat b a) {D : ℕ}
-    (hD : ∀ x, (cnb compat x).card ≤ D) {F : Finset (X × Sym2 (Fin m))} (hg : Good1 compat F) :
-    (stage2 compat (stage1 compat F)).card ≤
-      (stage3 compat (stage2 compat (stage1 compat F))).card + 9 * (Fintype.card X * D * D) := by
+lemma dk (hcs : ∀ a b, compat a b → compat b a) {D : ℕ}
+    (hD : ∀ x, (ml compat x).card ≤ D) {F : Finset (X × Sym2 (Fin m))} (hg : ko compat F) :
+    (ki compat (kh compat F)).card ≤
+      (kj compat (ki compat (kh compat F))).card + 9 * (Fintype.card X * D * D) := by
   classical
-  set F2 := stage2 compat (stage1 compat F)
-  have hg2 : Good1 compat F2 := (hg.mono (stage1_sub F)).mono (stage2_sub _)
-  set Bad := (BT compat F2).filter (Chainy compat F2)
-  set Dl := Bad.biUnion (fun τ => Ker F2 τ ×ˢ τ)
-  have hF3 : (stage3 compat F2).card = (F2 \ Dl).card := by unfold stage3; convert rfl
-  have h1 : F2.card ≤ (stage3 compat F2).card + Dl.card := by
+  set F2 := ki compat (kh compat F)
+  have hg2 : ko compat F2 := (hg.mono (ei F)).mono (ek _)
+  set Bad := (my compat F2).filter (jo compat F2)
+  set Dl := Bad.biUnion (fun τ => mc F2 τ ×ˢ τ)
+  have hF3 : (kj compat F2).card = (F2 \ Dl).card := by unfold kj; convert rfl
+  have h1 : F2.card ≤ (kj compat F2).card + Dl.card := by
     have := card_sdiff_add_card_inter F2 Dl
     have h2 : (F2 ∩ Dl).card ≤ Dl.card := card_le_card inter_subset_right
     omega
-  have hker : ∀ τ ∈ BT compat F2, IsTri τ ∧ (Ker F2 τ).card ≤ 3 ∧
-      ∀ z ∈ Ker F2 τ, ∀ w ∈ Ker F2 τ, z ≠ w → CNX F2 z w = τ := by
+  have hker : ∀ τ ∈ my compat F2, kq τ ∧ (mc F2 τ).card ≤ 3 ∧
+      ∀ z ∈ mc F2 τ, ∀ w ∈ mc F2 τ, z ≠ w → lu F2 z w = τ := by
     intro τ hτ
-    obtain ⟨p, q, hpq, rfl⟩ := mem_BT.1 hτ
-    obtain ⟨hinc, hc3⟩ := stage2_ker hcs hg hpq
+    obtain ⟨p, q, hpq, rfl⟩ := jw.1 hτ
+    obtain ⟨hinc, hc3⟩ := ej hcs hg hpq
     exact ⟨hpq.2.2, hc3, fun z hz w hw hzw =>
-      CNX_eq_of_ker hg2 hpq.2.2 hz hw hzw (hinc z hz w hw hzw)⟩
+      bj hg2 hpq.2.2 hz hw hzw (hinc z hz w hw hzw)⟩
   have h2 : Dl.card ≤ 9 * Bad.card := by
-    calc Dl.card ≤ ∑ τ ∈ Bad, (Ker F2 τ ×ˢ τ).card := card_biUnion_le
+    calc Dl.card ≤ ∑ τ ∈ Bad, (mc F2 τ ×ˢ τ).card := card_biUnion_le
       _ ≤ ∑ _τ ∈ Bad, 9 := by
           apply sum_le_sum
           intro τ hτ
@@ -1364,7 +1364,7 @@ lemma stage3_cost (hcs : ∀ a b, compat a b → compat b a) {D : ℕ}
           omega
       _ = 9 * Bad.card := by rw [sum_const, smul_eq_mul, mul_comm]
   have h3 : Bad.card ≤ Fintype.card X * D * D := by
-    have hch : ∀ τ ∈ Bad, ∃ t : X × X × X, t.1 ∈ Ker F2 τ ∧ t.2.2 ∈ Ker F2 τ ∧ t.1 ≠ t.2.2 ∧
+    have hch : ∀ τ ∈ Bad, ∃ t : X × X × X, t.1 ∈ mc F2 τ ∧ t.2.2 ∈ mc F2 τ ∧ t.1 ≠ t.2.2 ∧
         t.1 ≠ t.2.1 ∧ t.2.1 ≠ t.2.2 ∧ compat t.1 t.2.1 ∧ compat t.2.1 t.2.2 := by
       intro τ hτ
       obtain ⟨x, hx, x'', hx'', x', h1, h2, h3, h4, h5⟩ := (mem_filter.1 hτ).2
@@ -1374,7 +1374,7 @@ lemma stage3_cost (hcs : ∀ a b, compat a b → compat b a) {D : ℕ}
     obtain ⟨t0, -⟩ := hch τ0 hτ0
     haveI : Nonempty (X × X × X) := ⟨t0⟩
     choose! f hf using hch
-    refine le_trans ?_ (chains_card hD)
+    refine le_trans ?_ (cz hD)
     apply card_le_card_of_injOn f
     · intro τ hτ
       obtain ⟨-, -, -, h1, h2, h3, h4⟩ := hf τ hτ
@@ -1390,31 +1390,31 @@ lemma stage3_cost (hcs : ∀ a b, compat a b → compat b a) {D : ℕ}
 
 /-- After the three stages: kernels of `β`-triangles have size 2 or 3, are pairwise
 incompatible, and admit no compatible bridge. -/
-lemma stage3_ker (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))}
-    (hg : Good1 compat F) {p q : X}
-    (hb : BetaPair compat (stage3 compat (stage2 compat (stage1 compat F))) p q) :
-    let F3 := stage3 compat (stage2 compat (stage1 compat F))
-    (∀ a ∈ Ker F3 (CNX F3 p q), ∀ b ∈ Ker F3 (CNX F3 p q), a ≠ b → ¬ compat a b) ∧
-    (Ker F3 (CNX F3 p q)).card ≤ 3 ∧ ¬ Chainy compat F3 (CNX F3 p q) := by
+lemma el (hcs : ∀ a b, compat a b → compat b a) {F : Finset (X × Sym2 (Fin m))}
+    (hg : ko compat F) {p q : X}
+    (hb : ff compat (kj compat (ki compat (kh compat F))) p q) :
+    let F3 := kj compat (ki compat (kh compat F))
+    (∀ a ∈ mc F3 (lu F3 p q), ∀ b ∈ mc F3 (lu F3 p q), a ≠ b → ¬ compat a b) ∧
+    (mc F3 (lu F3 p q)).card ≤ 3 ∧ ¬ jo compat F3 (lu F3 p q) := by
   classical
   intro F3
-  set F2 := stage2 compat (stage1 compat F)
-  have hg2 : Good1 compat F2 := (hg.mono (stage1_sub F)).mono (stage2_sub _)
-  have hb2 : BetaPair compat F2 p q := hb.mono_of_sub (stage3_sub F2) hg2
-  have hτ : CNX F2 p q = CNX F3 p q := hb.of_sub (stage3_sub F2) hg2
-  have hKsub : Ker F3 (CNX F3 p q) ⊆ Ker F2 (CNX F2 p q) := by
-    rw [hτ]; exact Ker_mono (stage3_sub F2) _
-  obtain ⟨hinc, hc3⟩ := stage2_ker hcs hg hb2
+  set F2 := ki compat (kh compat F)
+  have hg2 : ko compat F2 := (hg.mono (ei F)).mono (ek _)
+  have hb2 : ff compat F2 p q := hb.mono_of_sub (em F2) hg2
+  have hτ : lu F2 p q = lu F3 p q := hb.of_sub (em F2) hg2
+  have hKsub : mc F3 (lu F3 p q) ⊆ mc F2 (lu F2 p q) := by
+    rw [hτ]; exact fn (em F2) _
+  obtain ⟨hinc, hc3⟩ := ej hcs hg hb2
   refine ⟨fun a ha b hb' hab => hinc a (hKsub ha) b (hKsub hb') hab,
     (card_le_card hKsub).trans hc3, ?_⟩
   rintro ⟨x, hx, x'', hx'', x', h1, h2, h3, h4, h5⟩
-  have hbad : CNX F2 p q ∈ (BT compat F2).filter (Chainy compat F2) :=
-    mem_filter.2 ⟨mem_BT.2 ⟨p, q, hb2, rfl⟩, x, hKsub hx, x'', hKsub hx'', x', h1, h2, h3, h4, h5⟩
-  obtain ⟨e, he⟩ : (CNX F2 p q).Nonempty := by rw [← card_pos, hb2.2.2.card_eq]; norm_num
-  have hp3 : (p, e) ∈ F3 := ((mem_CNX F3).1 (hτ ▸ he)).1
-  have hp3' : (p, e) ∈ F2 \ ((BT compat F2).filter (Chainy compat F2)).biUnion
-      (fun τ => Ker F2 τ ×ˢ τ) := by
-    unfold F3 stage3 at hp3; convert hp3 using 2
+  have hbad : lu F2 p q ∈ (my compat F2).filter (jo compat F2) :=
+    mem_filter.2 ⟨jw.2 ⟨p, q, hb2, rfl⟩, x, hKsub hx, x'', hKsub hx'', x', h1, h2, h3, h4, h5⟩
+  obtain ⟨e, he⟩ : (lu F2 p q).Nonempty := by rw [← card_pos, hb2.2.2.card_eq]; norm_num
+  have hp3 : (p, e) ∈ F3 := ((ix F3).1 (hτ ▸ he)).1
+  have hp3' : (p, e) ∈ F2 \ ((my compat F2).filter (jo compat F2)).biUnion
+      (fun τ => mc F2 τ ×ˢ τ) := by
+    unfold F3 kj at hp3; convert hp3 using 2
   apply (mem_sdiff.1 hp3').2
   exact mem_biUnion.2 ⟨_, hbad, mem_product.2 ⟨hb2.mem_ker.1, he⟩⟩
 
@@ -1426,96 +1426,96 @@ section DL3
 
 variable {compat : X → X → Prop}
 
-lemma BT_disj {G : Finset (X × Sym2 (Fin m))} (hg2 : Good2 compat G)
-    {τ τ' : Finset (Sym2 (Fin m))} (hτ : τ ∈ BT compat G) (hτ' : τ' ∈ BT compat G)
+lemma gv {G : Finset (X × Sym2 (Fin m))} (hg2 : kp compat G)
+    {τ τ' : Finset (Sym2 (Fin m))} (hτ : τ ∈ my compat G) (hτ' : τ' ∈ my compat G)
     (hne : (τ ∩ τ').Nonempty) : τ = τ' := by
-  obtain ⟨p, q, hpq, rfl⟩ := mem_BT.1 hτ
-  obtain ⟨p', q', hpq', rfl⟩ := mem_BT.1 hτ'
+  obtain ⟨p, q, hpq, rfl⟩ := jw.1 hτ
+  obtain ⟨p', q', hpq', rfl⟩ := jw.1 hτ'
   exact hg2 _ _ _ _ hpq hpq' hne
 
-lemma BT_tri {G : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))}
-    (hτ : τ ∈ BT compat G) : IsTri τ := by
-  obtain ⟨p, q, hpq, rfl⟩ := mem_BT.1 hτ
+lemma jn {G : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))}
+    (hτ : τ ∈ my compat G) : kq τ := by
+  obtain ⟨p, q, hpq, rfl⟩ := jw.1 hτ
   exact hpq.2.2
 
 open scoped Classical in
 /-- Ordered vertices of a triangle. -/
-noncomputable def triV (h0 : Fin m) (τ : Finset (Sym2 (Fin m))) : Fin m × Fin m × Fin m :=
-  if h : IsTri τ then (h.choose, h.choose_spec.choose, h.choose_spec.choose_spec.choose)
+noncomputable def lp (h0 : Fin m) (τ : Finset (Sym2 (Fin m))) : Fin m × Fin m × Fin m :=
+  if h : kq τ then (h.choose, h.choose_spec.choose, h.choose_spec.choose_spec.choose)
   else (h0, h0, h0)
 
-lemma triV_spec (h0 : Fin m) {τ : Finset (Sym2 (Fin m))} (h : IsTri τ) :
-    (triV h0 τ).1 < (triV h0 τ).2.1 ∧ (triV h0 τ).2.1 < (triV h0 τ).2.2 ∧
-      τ = tri (triV h0 τ).1 (triV h0 τ).2.1 (triV h0 τ).2.2 := by
+lemma fe (h0 : Fin m) {τ : Finset (Sym2 (Fin m))} (h : kq τ) :
+    (lp h0 τ).1 < (lp h0 τ).2.1 ∧ (lp h0 τ).2.1 < (lp h0 τ).2.2 ∧
+      τ = mv (lp h0 τ).1 (lp h0 τ).2.1 (lp h0 τ).2.2 := by
   classical
-  rw [triV, dif_pos h]
+  rw [lp, dif_pos h]
   exact h.choose_spec.choose_spec.choose_spec
 
 /-- A compatible pair inside a set. -/
-def HasCompatPair (compat : X → X → Prop) (A : Finset X) : Prop :=
+def bk (compat : X → X → Prop) (A : Finset X) : Prop :=
   ∃ u ∈ A, ∃ v ∈ A, u ≠ v ∧ compat u v
 
 open scoped Classical in
-noncomputable def keepE (compat : X → X → Prop) (G : Finset (X × Sym2 (Fin m))) (h0 : Fin m)
+noncomputable def kx (compat : X → X → Prop) (G : Finset (X × Sym2 (Fin m))) (h0 : Fin m)
     (τ : Finset (Sym2 (Fin m))) : Sym2 (Fin m) :=
-  if HasCompatPair compat (Nb G s((triV h0 τ).1, (triV h0 τ).2.1)) then
-    s((triV h0 τ).1, (triV h0 τ).2.1) else s((triV h0 τ).1, (triV h0 τ).2.2)
+  if bk compat (nj G s((lp h0 τ).1, (lp h0 τ).2.1)) then
+    s((lp h0 τ).1, (lp h0 τ).2.1) else s((lp h0 τ).1, (lp h0 τ).2.2)
 
 open scoped Classical in
-noncomputable def xpp (G : Finset (X × Sym2 (Fin m))) (x0 : X) (τ : Finset (Sym2 (Fin m))) : X :=
-  if h : (Ker G τ).Nonempty then h.choose else x0
+noncomputable def mx (G : Finset (X × Sym2 (Fin m))) (x0 : X) (τ : Finset (Sym2 (Fin m))) : X :=
+  if h : (mc G τ).Nonempty then h.choose else x0
 
-lemma xpp_mem {G : Finset (X × Sym2 (Fin m))} (x0 : X) {τ : Finset (Sym2 (Fin m))}
-    (h : (Ker G τ).Nonempty) : xpp G x0 τ ∈ Ker G τ := by
+lemma jl {G : Finset (X × Sym2 (Fin m))} (x0 : X) {τ : Finset (Sym2 (Fin m))}
+    (h : (mc G τ).Nonempty) : mx G x0 τ ∈ mc G τ := by
   classical
-  rw [xpp, dif_pos h]; exact h.choose_spec
+  rw [mx, dif_pos h]; exact h.choose_spec
 
 open scoped Classical in
-noncomputable def BT3 (compat : X → X → Prop) (G : Finset (X × Sym2 (Fin m))) :
+noncomputable def lr (compat : X → X → Prop) (G : Finset (X × Sym2 (Fin m))) :
     Finset (Finset (Sym2 (Fin m))) :=
-  (BT compat G).filter (fun τ => (Ker G τ).card = 3)
+  (my compat G).filter (fun τ => (mc G τ).card = 3)
 
 open scoped Classical in
-noncomputable def Del3 (compat : X → X → Prop) (G : Finset (X × Sym2 (Fin m))) (h0 : Fin m)
+noncomputable def kz (compat : X → X → Prop) (G : Finset (X × Sym2 (Fin m))) (h0 : Fin m)
     (x0 : X) : Finset (X × Sym2 (Fin m)) :=
-  (BT3 compat G).biUnion (fun τ => {xpp G x0 τ} ×ˢ (τ.erase (keepE compat G h0 τ)))
+  (lr compat G).biUnion (fun τ => {mx G x0 τ} ×ˢ (τ.erase (kx compat G h0 τ)))
 
 open scoped Classical in
-noncomputable def E0s (compat : X → X → Prop) (G : Finset (X × Sym2 (Fin m))) (x0 : X) :
+noncomputable def lz (compat : X → X → Prop) (G : Finset (X × Sym2 (Fin m))) (x0 : X) :
     Finset (Sym2 X) :=
-  (BT3 compat G).biUnion (fun τ => ((Ker G τ).erase (xpp G x0 τ)).image
-    (fun w => s(w, xpp G x0 τ)))
+  (lr compat G).biUnion (fun τ => ((mc G τ).erase (mx G x0 τ)).image
+    (fun w => s(w, mx G x0 τ)))
 
-lemma keepE_mem (h0 : Fin m) {G : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))}
-    (h : IsTri τ) : keepE compat G h0 τ ∈ τ := by
+lemma ez (h0 : Fin m) {G : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))}
+    (h : kq τ) : kx compat G h0 τ ∈ τ := by
   classical
-  obtain ⟨h1, h2, h3⟩ := triV_spec h0 h
-  unfold keepE
-  rcases hT : triV h0 τ with ⟨a, b, c⟩
+  obtain ⟨h1, h2, h3⟩ := fe h0 h
+  unfold kx
+  rcases hT : lp h0 τ with ⟨a, b, c⟩
   rw [hT] at h1 h2 h3
   simp only at h1 h2 h3 ⊢
   split_ifs
-  · rw [h3]; simp [tri]
-  · rw [h3]; simp [tri]
+  · rw [h3]; simp [mv]
+  · rw [h3]; simp [mv]
 
-lemma keepE_ne_bc (h0 : Fin m) {G : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))}
-    (h : IsTri τ) : keepE compat G h0 τ ≠ s((triV h0 τ).2.1, (triV h0 τ).2.2) := by
+lemma dc (h0 : Fin m) {G : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))}
+    (h : kq τ) : kx compat G h0 τ ≠ s((lp h0 τ).2.1, (lp h0 τ).2.2) := by
   classical
-  obtain ⟨h1, h2, -⟩ := triV_spec h0 h
-  unfold keepE
-  rcases hT : triV h0 τ with ⟨a, b, c⟩
+  obtain ⟨h1, h2, -⟩ := fe h0 h
+  unfold kx
+  rcases hT : lp h0 τ with ⟨a, b, c⟩
   rw [hT] at h1 h2
   simp only at h1 h2 ⊢
   split_ifs
   · intro he; rw [Sym2.eq_iff] at he; omega
   · intro he; rw [Sym2.eq_iff] at he; omega
 
-/-- Membership in `G \ Del3` for an edge of a `β`-triangle. -/
-lemma mem_F0_tri {G : Finset (X × Sym2 (Fin m))} (hg2 : Good2 compat G) (h0 : Fin m) (x0 : X)
-    {τ : Finset (Sym2 (Fin m))} (hτ : τ ∈ BT compat G) {z : X} {e : Sym2 (Fin m)}
+/-- Membership in `G \ kz` for an edge of a `β`-triangle. -/
+lemma eb {G : Finset (X × Sym2 (Fin m))} (hg2 : kp compat G) (h0 : Fin m) (x0 : X)
+    {τ : Finset (Sym2 (Fin m))} (hτ : τ ∈ my compat G) {z : X} {e : Sym2 (Fin m)}
     (he : e ∈ τ) :
-    (z, e) ∈ G \ Del3 compat G h0 x0 ↔ (z, e) ∈ G ∧
-      ¬ (τ ∈ BT3 compat G ∧ z = xpp G x0 τ ∧ e ≠ keepE compat G h0 τ) := by
+    (z, e) ∈ G \ kz compat G h0 x0 ↔ (z, e) ∈ G ∧
+      ¬ (τ ∈ lr compat G ∧ z = mx G x0 τ ∧ e ≠ kx compat G h0 τ) := by
   classical
   rw [mem_sdiff]
   apply and_congr_right
@@ -1527,14 +1527,14 @@ lemma mem_F0_tri {G : Finset (X × Sym2 (Fin m))} (hg2 : Good2 compat G) (h0 : F
   · intro hnot hD
     obtain ⟨τ', hτ', hm⟩ := mem_biUnion.1 hD
     rw [mem_product, mem_singleton, mem_erase] at hm
-    have hτ'BT : τ' ∈ BT compat G := (mem_filter.1 hτ').1
-    have heq : τ' = τ := BT_disj hg2 hτ'BT hτ ⟨e, mem_inter.2 ⟨hm.2.2, he⟩⟩
+    have hτ'my : τ' ∈ my compat G := (mem_filter.1 hτ').1
+    have heq : τ' = τ := gv hg2 hτ'my hτ ⟨e, mem_inter.2 ⟨hm.2.2, he⟩⟩
     subst heq
     exact hnot ⟨hτ', hm.1, hm.2.1⟩
 
-lemma mem_F0_off {G : Finset (X × Sym2 (Fin m))} (h0 : Fin m) (x0 : X) {z : X}
-    {e : Sym2 (Fin m)} (he : ∀ τ ∈ BT compat G, e ∉ τ) :
-    (z, e) ∈ G \ Del3 compat G h0 x0 ↔ (z, e) ∈ G := by
+lemma ea {G : Finset (X × Sym2 (Fin m))} (h0 : Fin m) (x0 : X) {z : X}
+    {e : Sym2 (Fin m)} (he : ∀ τ ∈ my compat G, e ∉ τ) :
+    (z, e) ∈ G \ kz compat G h0 x0 ↔ (z, e) ∈ G := by
   classical
   rw [mem_sdiff]
   refine ⟨fun h => h.1, fun h => ⟨h, fun hD => ?_⟩⟩
@@ -1543,33 +1543,33 @@ lemma mem_F0_off {G : Finset (X × Sym2 (Fin m))} (h0 : Fin m) (x0 : X) {z : X}
   exact he τ' (mem_filter.1 hτ').1 hm.2.2
 
 /-- Kernel property after the three stages. -/
-def KerProp (compat : X → X → Prop) (G : Finset (X × Sym2 (Fin m))) : Prop :=
-  ∀ σ ∈ BT compat G, (∀ a ∈ Ker G σ, ∀ b ∈ Ker G σ, a ≠ b → ¬ compat a b) ∧
-    (Ker G σ).card ≤ 3 ∧ ¬ Chainy compat G σ
+def ho (compat : X → X → Prop) (G : Finset (X × Sym2 (Fin m))) : Prop :=
+  ∀ σ ∈ my compat G, (∀ a ∈ mc G σ, ∀ b ∈ mc G σ, a ≠ b → ¬ compat a b) ∧
+    (mc G σ).card ≤ 3 ∧ ¬ jo compat G σ
 
-lemma dl3_cost {G : Finset (X × Sym2 (Fin m))} (hg1 : Good1 compat G) (hg2 : Good2 compat G)
-    (hKP : KerProp compat G) (h0 : Fin m) (x0 : X) :
-    G.card ≤ (G \ Del3 compat G h0 x0).card + (E0s compat G x0).card := by
+lemma gb {G : Finset (X × Sym2 (Fin m))} (hg1 : ko compat G) (hg2 : kp compat G)
+    (hKP : ho compat G) (h0 : Fin m) (x0 : X) :
+    G.card ≤ (G \ kz compat G h0 x0).card + (lz compat G x0).card := by
   classical
-  have h1 : G.card ≤ (G \ Del3 compat G h0 x0).card + (Del3 compat G h0 x0).card := by
-    have := card_sdiff_add_card_inter G (Del3 compat G h0 x0)
-    have h2 := card_le_card (inter_subset_right (s₁ := G) (s₂ := Del3 compat G h0 x0))
+  have h1 : G.card ≤ (G \ kz compat G h0 x0).card + (kz compat G h0 x0).card := by
+    have := card_sdiff_add_card_inter G (kz compat G h0 x0)
+    have h2 := card_le_card (inter_subset_right (s₁ := G) (s₂ := kz compat G h0 x0))
     omega
-  have h2 : (Del3 compat G h0 x0).card ≤ ∑ _τ ∈ BT3 compat G, 2 := by
-    calc _ ≤ ∑ τ ∈ BT3 compat G, ({xpp G x0 τ} ×ˢ (τ.erase (keepE compat G h0 τ))).card :=
+  have h2 : (kz compat G h0 x0).card ≤ ∑ _τ ∈ lr compat G, 2 := by
+    calc _ ≤ ∑ τ ∈ lr compat G, ({mx G x0 τ} ×ˢ (τ.erase (kx compat G h0 τ))).card :=
           card_biUnion_le
       _ ≤ _ := by
           apply sum_le_sum
           intro τ hτ
-          have ht := BT_tri (mem_filter.1 hτ).1
-          rw [card_product, card_singleton, card_erase_of_mem (keepE_mem h0 ht), ht.card_eq]
-  have h3 : (E0s compat G x0).card = ∑ _τ ∈ BT3 compat G, 2 := by
-    rw [E0s, card_biUnion]
+          have ht := jn (mem_filter.1 hτ).1
+          rw [card_product, card_singleton, card_erase_of_mem (ez h0 ht), ht.card_eq]
+  have h3 : (lz compat G x0).card = ∑ _τ ∈ lr compat G, 2 := by
+    rw [lz, card_biUnion]
     · apply sum_congr rfl
       intro τ hτ
       have hK := (mem_filter.1 hτ).2
-      have hne : (Ker G τ).Nonempty := by rw [← card_pos, hK]; norm_num
-      rw [card_image_of_injOn, card_erase_of_mem (xpp_mem x0 hne), hK]
+      have hne : (mc G τ).Nonempty := by rw [← card_pos, hK]; norm_num
+      rw [card_image_of_injOn, card_erase_of_mem (jl x0 hne), hK]
       intro w _ w' _ h
       simpa using Sym2.congr_right.1 (by simpa [Sym2.eq_swap] using h)
     · intro τ hτ τ' hτ' hne
@@ -1577,330 +1577,330 @@ lemma dl3_cost {G : Finset (X × Sym2 (Fin m))} (hg1 : Good1 compat G) (hg2 : Go
       intro q hq hq'
       obtain ⟨w, hw, rfl⟩ := mem_image.1 hq
       obtain ⟨w', hw', he⟩ := mem_image.1 hq'
-      have hb : ∀ σ ∈ BT3 compat G, ∀ v ∈ (Ker G σ).erase (xpp G x0 σ),
-          CNX G v (xpp G x0 σ) = σ := by
+      have hb : ∀ σ ∈ lr compat G, ∀ v ∈ (mc G σ).erase (mx G x0 σ),
+          lu G v (mx G x0 σ) = σ := by
         intro σ hσ v hv
-        have hσBT := (mem_filter.1 hσ).1
-        have hne : (Ker G σ).Nonempty := by
+        have hσmy := (mem_filter.1 hσ).1
+        have hne : (mc G σ).Nonempty := by
           rw [← card_pos, (mem_filter.1 hσ).2]; norm_num
-        exact CNX_eq_of_ker hg1 (BT_tri hσBT) (mem_of_mem_erase hv) (xpp_mem x0 hne)
-          (ne_of_mem_erase hv) ((hKP σ hσBT).1 _ (mem_of_mem_erase hv) _ (xpp_mem x0 hne)
+        exact bj hg1 (jn hσmy) (mem_of_mem_erase hv) (jl x0 hne)
+          (ne_of_mem_erase hv) ((hKP σ hσmy).1 _ (mem_of_mem_erase hv) _ (jl x0 hne)
             (ne_of_mem_erase hv))
       apply hne
       rw [← hb τ hτ w hw, ← hb τ' hτ' w' hw']
       rcases Sym2.eq_iff.1 he with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · rw [h1, h2]
-      · rw [h1, h2, CNX_comm]
+      · rw [h1, h2, fg]
   omega
 
-/-- Facts about `E0s`: each member comes from a three-kernel triangle and its extra vertex. -/
-lemma mem_E0s {G : Finset (X × Sym2 (Fin m))} (x0 : X) {q : Sym2 X} :
-    q ∈ E0s compat G x0 ↔ ∃ τ ∈ BT3 compat G, ∃ w ∈ (Ker G τ).erase (xpp G x0 τ),
-      q = s(w, xpp G x0 τ) := by
+/-- Facts about `lz`: each member comes from a three-kernel triangle and its extra vertex. -/
+lemma ja {G : Finset (X × Sym2 (Fin m))} (x0 : X) {q : Sym2 X} :
+    q ∈ lz compat G x0 ↔ ∃ τ ∈ lr compat G, ∃ w ∈ (mc G τ).erase (mx G x0 τ),
+      q = s(w, mx G x0 τ) := by
   classical
-  simp only [E0s, mem_biUnion, mem_image]
+  simp only [lz, mem_biUnion, mem_image]
   constructor
   · rintro ⟨τ, hτ, w, hw, rfl⟩; exact ⟨τ, hτ, w, hw, rfl⟩
   · rintro ⟨τ, hτ, w, hw, rfl⟩; exact ⟨τ, hτ, w, hw, rfl⟩
 
-lemma ker_nonempty_of_BT3 {G : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))}
-    (hτ : τ ∈ BT3 compat G) : (Ker G τ).Nonempty := by
+lemma ah {G : Finset (X × Sym2 (Fin m))} {τ : Finset (Sym2 (Fin m))}
+    (hτ : τ ∈ lr compat G) : (mc G τ).Nonempty := by
   rw [← card_pos, (mem_filter.1 hτ).2]; norm_num
 
 /-- The common neighbourhood of an `E0` pair in `F0` lies in the kept edge. -/
-lemma E0_CNX {G : Finset (X × Sym2 (Fin m))} (hg1 : Good1 compat G) (hg2 : Good2 compat G)
-    (hKP : KerProp compat G) (h0 : Fin m) (x0 : X) {τ : Finset (Sym2 (Fin m))}
-    (hτ : τ ∈ BT3 compat G) {w : X} (hw : w ∈ (Ker G τ).erase (xpp G x0 τ)) :
-    CNX G w (xpp G x0 τ) = τ ∧
-    CNX (G \ Del3 compat G h0 x0) w (xpp G x0 τ) ⊆ {keepE compat G h0 τ} ∧
-    keepE compat G h0 τ ∈ CNX (G \ Del3 compat G h0 x0) w (xpp G x0 τ) := by
+lemma jq {G : Finset (X × Sym2 (Fin m))} (hg1 : ko compat G) (hg2 : kp compat G)
+    (hKP : ho compat G) (h0 : Fin m) (x0 : X) {τ : Finset (Sym2 (Fin m))}
+    (hτ : τ ∈ lr compat G) {w : X} (hw : w ∈ (mc G τ).erase (mx G x0 τ)) :
+    lu G w (mx G x0 τ) = τ ∧
+    lu (G \ kz compat G h0 x0) w (mx G x0 τ) ⊆ {kx compat G h0 τ} ∧
+    kx compat G h0 τ ∈ lu (G \ kz compat G h0 x0) w (mx G x0 τ) := by
   classical
-  have hτBT := (mem_filter.1 hτ).1
-  have ht := BT_tri hτBT
-  have hne := ker_nonempty_of_BT3 hτ
-  have hxk := xpp_mem x0 hne
+  have hτmy := (mem_filter.1 hτ).1
+  have ht := jn hτmy
+  have hne := ah hτ
+  have hxk := jl x0 hne
   have hwk := mem_of_mem_erase hw
   have hwx := ne_of_mem_erase hw
-  have hct : CNX G w (xpp G x0 τ) = τ := CNX_eq_of_ker hg1 ht hwk hxk hwx
-    ((hKP τ hτBT).1 _ hwk _ hxk hwx)
+  have hct : lu G w (mx G x0 τ) = τ := bj hg1 ht hwk hxk hwx
+    ((hKP τ hτmy).1 _ hwk _ hxk hwx)
   refine ⟨hct, ?_, ?_⟩
   · intro e he
     rw [mem_singleton]
-    have he' : e ∈ τ := hct ▸ CNX_mono sdiff_subset _ _ he
-    rw [mem_CNX] at he
+    have he' : e ∈ τ := hct ▸ fh sdiff_subset _ _ he
+    rw [ix] at he
     by_contra hk
-    have := (mem_F0_tri hg2 h0 x0 hτBT he').1 he.2
+    have := (eb hg2 h0 x0 hτmy he').1 he.2
     exact this.2 ⟨hτ, rfl, hk⟩
-  · have hk := keepE_mem (compat := compat) (G := G) h0 ht
-    rw [mem_CNX, mem_F0_tri hg2 h0 x0 hτBT hk, mem_F0_tri hg2 h0 x0 hτBT hk]
-    refine ⟨⟨mem_Ker.1 hwk _ hk, fun h => hwx h.2.1⟩, ⟨mem_Ker.1 hxk _ hk, fun h => h.2.2 rfl⟩⟩
+  · have hk := ez (compat := compat) (G := G) h0 ht
+    rw [ix, eb hg2 h0 x0 hτmy hk, eb hg2 h0 x0 hτmy hk]
+    refine ⟨⟨jb.1 hwk _ hk, fun h => hwx h.2.1⟩, ⟨jb.1 hxk _ hk, fun h => h.2.2 rfl⟩⟩
 
-/-- `β`-pairs not in `E0s` keep their triangle. -/
-lemma beta_F0 {G : Finset (X × Sym2 (Fin m))} (hg1 : Good1 compat G) (hg2 : Good2 compat G)
-    (hKP : KerProp compat G) (hcs : ∀ a b, compat a b → compat b a) (h0 : Fin m) (x0 : X)
-    {x x' : X} (hb : BetaPair compat G x x') (hE : s(x, x') ∉ E0s compat G x0) :
-    CNX (G \ Del3 compat G h0 x0) x x' = CNX G x x' := by
+/-- `β`-pairs not in `lz` keep their triangle. -/
+lemma ik {G : Finset (X × Sym2 (Fin m))} (hg1 : ko compat G) (hg2 : kp compat G)
+    (hKP : ho compat G) (hcs : ∀ a b, compat a b → compat b a) (h0 : Fin m) (x0 : X)
+    {x x' : X} (hb : ff compat G x x') (hE : s(x, x') ∉ lz compat G x0) :
+    lu (G \ kz compat G h0 x0) x x' = lu G x x' := by
   classical
-  have hτBT : CNX G x x' ∈ BT compat G := mem_BT.2 ⟨x, x', hb, rfl⟩
+  have hτmy : lu G x x' ∈ my compat G := jw.2 ⟨x, x', hb, rfl⟩
   obtain ⟨hxk, hx'k⟩ := hb.mem_ker
-  apply Subset.antisymm (CNX_mono sdiff_subset x x')
+  apply Subset.antisymm (fh sdiff_subset x x')
   intro e he
-  rw [mem_CNX, mem_F0_tri hg2 h0 x0 hτBT he, mem_F0_tri hg2 h0 x0 hτBT he]
-  rw [mem_CNX] at he
+  rw [ix, eb hg2 h0 x0 hτmy he, eb hg2 h0 x0 hτmy he]
+  rw [ix] at he
   refine ⟨⟨he.1, fun ⟨h3, hx, _⟩ => ?_⟩, ⟨he.2, fun ⟨h3, hx, _⟩ => ?_⟩⟩
-  · apply hE; rw [mem_E0s]
+  · apply hE; rw [ja]
     refine ⟨_, h3, x', mem_erase.2 ⟨fun h => hb.1 (hx.trans h.symm), hx'k⟩, ?_⟩
     rw [Sym2.eq_swap, ← hx]
-  · apply hE; rw [mem_E0s]
+  · apply hE; rw [ja]
     exact ⟨_, h3, x, mem_erase.2 ⟨fun h => hb.1 (h.trans hx.symm), hxk⟩, by rw [← hx]⟩
 
 end DL3
 
-/-! ## DL5: the structure after the pass -/
+/-! ## DL5: the structure after the lk -/
 
 section DL5
 
 variable {compat : X → X → Prop} (hcs : ∀ a b, compat a b → compat b a)
-  {G : Finset (X × Sym2 (Fin m))} (hg1 : Good1 compat G) (hg2 : Good2 compat G)
-  (hKP : KerProp compat G) (h0 : Fin m) (x0 : X) {Fn : Finset (X × Sym2 (Fin m))}
-  (hFn0 : Fn ⊆ G \ Del3 compat G h0 x0)
-  (hFn : ∀ x x', x ≠ x' → ¬ compat x x' → (CNX (G \ Del3 compat G h0 x0) x x').Nonempty →
-    s(x, x') ∉ E0s compat G x0 → ∀ e ∈ CNX Fn x x', gS (CNX (G \ Del3 compat G h0 x0) x x') h0 ∉ e)
+  {G : Finset (X × Sym2 (Fin m))} (hg1 : ko compat G) (hg2 : kp compat G)
+  (hKP : ho compat G) (h0 : Fin m) (x0 : X) {Fn : Finset (X × Sym2 (Fin m))}
+  (hFn0 : Fn ⊆ G \ kz compat G h0 x0)
+  (hFn : ∀ x x', x ≠ x' → ¬ compat x x' → (lu (G \ kz compat G h0 x0) x x').Nonempty →
+    s(x, x') ∉ lz compat G x0 → ∀ e ∈ lu Fn x x', ns (lu (G \ kz compat G h0 x0) x x') h0 ∉ e)
 
 include hcs hg1 hg2 hKP hFn0 hFn in
 /-- Every surviving incompatible pair is a `β`-pair of `G`, surviving on `bc` or the kept edge. -/
-lemma cn_Fn {x x' : X} (hxx' : x ≠ x') (hnc : ¬ compat x x') {e : Sym2 (Fin m)}
-    (he : e ∈ CNX Fn x x') :
-    BetaPair compat G x x' ∧ e ∈ CNX G x x' ∧
-      (s(x, x') ∈ E0s compat G x0 → e = keepE compat G h0 (CNX G x x')) ∧
-      (s(x, x') ∉ E0s compat G x0 →
-        e = s((triV h0 (CNX G x x')).2.1, (triV h0 (CNX G x x')).2.2)) := by
+lemma kv {x x' : X} (hxx' : x ≠ x') (hnc : ¬ compat x x') {e : Sym2 (Fin m)}
+    (he : e ∈ lu Fn x x') :
+    ff compat G x x' ∧ e ∈ lu G x x' ∧
+      (s(x, x') ∈ lz compat G x0 → e = kx compat G h0 (lu G x x')) ∧
+      (s(x, x') ∉ lz compat G x0 →
+        e = s((lp h0 (lu G x x')).2.1, (lp h0 (lu G x x')).2.2)) := by
   classical
-  set F0 := G \ Del3 compat G h0 x0
-  have heF0 : e ∈ CNX F0 x x' := CNX_mono hFn0 x x' he
-  have heG : e ∈ CNX G x x' := CNX_mono sdiff_subset x x' heF0
-  by_cases hE : s(x, x') ∈ E0s compat G x0
-  · obtain ⟨τ, hτ, w, hw, hq⟩ := (mem_E0s x0).1 hE
-    obtain ⟨hct, hsub, -⟩ := E0_CNX hg1 hg2 hKP h0 x0 hτ hw
-    have hor : CNX G x x' = CNX G w (xpp G x0 τ) ∧
-        CNX F0 x x' = CNX F0 w (xpp G x0 τ) := by
+  set F0 := G \ kz compat G h0 x0
+  have heF0 : e ∈ lu F0 x x' := fh hFn0 x x' he
+  have heG : e ∈ lu G x x' := fh sdiff_subset x x' heF0
+  by_cases hE : s(x, x') ∈ lz compat G x0
+  · obtain ⟨τ, hτ, w, hw, hq⟩ := (ja x0).1 hE
+    obtain ⟨hct, hsub, -⟩ := jq hg1 hg2 hKP h0 x0 hτ hw
+    have hor : lu G x x' = lu G w (mx G x0 τ) ∧
+        lu F0 x x' = lu F0 w (mx G x0 τ) := by
       rcases Sym2.eq_iff.1 hq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact ⟨rfl, rfl⟩
-      · exact ⟨CNX_comm _ _ _, CNX_comm _ _ _⟩
-    have hτt := BT_tri (mem_filter.1 hτ).1
-    have hτx : IsTri (CNX G x x') := by rw [hor.1, hct]; exact hτt
+      · exact ⟨fg _ _ _, fg _ _ _⟩
+    have hτt := jn (mem_filter.1 hτ).1
+    have hτx : kq (lu G x x') := by rw [hor.1, hct]; exact hτt
     refine ⟨⟨hxx', hnc, hτx⟩, heG, fun _ => ?_, fun h => absurd hE h⟩
     have := hsub (hor.2 ▸ heF0)
     rw [mem_singleton] at this
     rw [hor.1, hct]; exact this
-  · have hne : (CNX F0 x x').Nonempty := ⟨e, heF0⟩
+  · have hne : (lu F0 x x').Nonempty := ⟨e, heF0⟩
     have hav := hFn x x' hxx' hnc hne hE e he
-    by_cases ht : IsTri (CNX F0 x x')
+    by_cases ht : kq (lu F0 x x')
     · obtain ⟨a, b, c, h1, h2, hS⟩ := ht
-      have hb0 : BetaPair compat F0 x x' := ⟨hxx', hnc, ⟨a, b, c, h1, h2, hS⟩⟩
-      have hGeq : CNX G x x' = CNX F0 x x' := hb0.of_sub sdiff_subset hg1
-      have hga := gS_tri h1 h2 hS h0
+      have hb0 : ff compat F0 x x' := ⟨hxx', hnc, ⟨a, b, c, h1, h2, hS⟩⟩
+      have hGeq : lu G x x' = lu F0 x x' := hb0.of_sub sdiff_subset hg1
+      have hga := jt h1 h2 hS h0
       rw [hga] at hav
-      have hspec := triV_spec h0 (show IsTri (CNX G x x') from hGeq ▸ ⟨a, b, c, h1, h2, hS⟩)
+      have hspec := fe h0 (show kq (lu G x x') from hGeq ▸ ⟨a, b, c, h1, h2, hS⟩)
       obtain ⟨g1, g2, g3⟩ := hspec
-      have hv := verts_of_tri g1 g2 h1 h2 (g3.symm.trans (hGeq.trans hS))
+      have hv := ct g1 g2 h1 h2 (g3.symm.trans (hGeq.trans hS))
       refine ⟨hb0.mono_of_sub sdiff_subset hg1, heG, fun h => absurd h hE, fun _ => ?_⟩
       rw [hv.2.1, hv.2.2]
       have hm := hS ▸ heF0
-      simp only [mem_tri] at hm
+      simp only [jf] at hm
       rcases hm with rfl | rfl | rfl
       · exact absurd (Sym2.mem_mk_left a b) hav
       · rfl
       · exact absurd (Sym2.mem_mk_left a c) hav
     · exfalso
-      have hg0 : Good1 compat F0 := hg1.mono sdiff_subset
+      have hg0 : ko compat F0 := hg1.mono sdiff_subset
       rcases hg0 x x' hxx' hnc with hs | ht'
-      · exact hav (gS_star hs ht h0 e heF0)
+      · exact hav (ip hs ht h0 e heF0)
       · exact ht ht'
 
 include hcs hg1 hg2 hKP hFn0 hFn in
 /-- A non-compatible neighbourhood lies in the kernel of the `β`-triangle through `e`. -/
-lemma yn_structure {e : Sym2 (Fin m)} (hnc : ¬ CompatSet compat (Nb Fn e)) :
-    ∃ x x', x ∈ Nb Fn e ∧ x' ∈ Nb Fn e ∧ x ≠ x' ∧ ¬ compat x x' ∧
-      BetaPair compat G x x' ∧ e ∈ CNX G x x' ∧ Nb Fn e ⊆ Ker G (CNX G x x') := by
+lemma cu {e : Sym2 (Fin m)} (hnc : ¬ eq compat (nj Fn e)) :
+    ∃ x x', x ∈ nj Fn e ∧ x' ∈ nj Fn e ∧ x ≠ x' ∧ ¬ compat x x' ∧
+      ff compat G x x' ∧ e ∈ lu G x x' ∧ nj Fn e ⊆ mc G (lu G x x') := by
   classical
-  simp only [CompatSet, not_forall] at hnc
+  simp only [eq, not_forall] at hnc
   obtain ⟨x, hx, x', hx', hxx', hnc'⟩ := hnc
-  have he : e ∈ CNX Fn x x' := by rw [mem_CNX]; exact ⟨(mem_Nb Fn).1 hx, (mem_Nb Fn).1 hx'⟩
-  obtain ⟨hb, heG, -, -⟩ := cn_Fn hcs hg1 hg2 hKP h0 x0 hFn0 hFn hxx' hnc' he
-  have hτBT : CNX G x x' ∈ BT compat G := mem_BT.2 ⟨x, x', hb, rfl⟩
+  have he : e ∈ lu Fn x x' := by rw [ix]; exact ⟨(ka Fn).1 hx, (ka Fn).1 hx'⟩
+  obtain ⟨hb, heG, -, -⟩ := kv hcs hg1 hg2 hKP h0 x0 hFn0 hFn hxx' hnc' he
+  have hτmy : lu G x x' ∈ my compat G := jw.2 ⟨x, x', hb, rfl⟩
   obtain ⟨hxk, hx'k⟩ := hb.mem_ker
   refine ⟨x, x', hx, hx', hxx', hnc', hb, heG, fun v hv => ?_⟩
   by_cases hvx : v = x
   · rw [hvx]; exact hxk
   by_cases hvx' : v = x'
   · rw [hvx']; exact hx'k
-  have hsame : ∀ w, w ∈ Nb Fn e → v ≠ w → ¬ compat v w → v ∈ Ker G (CNX G x x') := by
+  have hsame : ∀ w, w ∈ nj Fn e → v ≠ w → ¬ compat v w → v ∈ mc G (lu G x x') := by
     intro w hw hvw hncw
-    have he' : e ∈ CNX Fn v w := by rw [mem_CNX]; exact ⟨(mem_Nb Fn).1 hv, (mem_Nb Fn).1 hw⟩
-    obtain ⟨hb', heG', -, -⟩ := cn_Fn hcs hg1 hg2 hKP h0 x0 hFn0 hFn hvw hncw he'
-    have hτ' : CNX G v w ∈ BT compat G := mem_BT.2 ⟨v, w, hb', rfl⟩
-    have heq := BT_disj hg2 hτ' hτBT ⟨e, mem_inter.2 ⟨heG', heG⟩⟩
+    have he' : e ∈ lu Fn v w := by rw [ix]; exact ⟨(ka Fn).1 hv, (ka Fn).1 hw⟩
+    obtain ⟨hb', heG', -, -⟩ := kv hcs hg1 hg2 hKP h0 x0 hFn0 hFn hvw hncw he'
+    have hτ' : lu G v w ∈ my compat G := jw.2 ⟨v, w, hb', rfl⟩
+    have heq := gv hg2 hτ' hτmy ⟨e, mem_inter.2 ⟨heG', heG⟩⟩
     rw [← heq]; exact hb'.mem_ker.1
   by_cases hc1 : compat v x
   · by_cases hc2 : compat v x'
     · exfalso
-      exact (hKP _ hτBT).2.2 ⟨x, hxk, x', hx'k, v, hxx', Ne.symm hvx, hvx', hcs _ _ hc1, hc2⟩
+      exact (hKP _ hτmy).2.2 ⟨x, hxk, x', hx'k, v, hxx', Ne.symm hvx, hvx', hcs _ _ hc1, hc2⟩
     · exact hsame x' hx' hvx' hc2
   · exact hsame x hx hvx hc1
 
 include hcs hg1 hg2 hKP hFn0 hFn in
 /-- A non-compatible neighbourhood is exactly a `β`-pair. -/
-lemma yn_pair {e : Sym2 (Fin m)} (hnc : ¬ CompatSet compat (Nb Fn e)) :
-    ∃ x x', Nb Fn e = {x, x'} ∧ BetaPair compat G x x' ∧ e ∈ CNX G x x' := by
+lemma jm {e : Sym2 (Fin m)} (hnc : ¬ eq compat (nj Fn e)) :
+    ∃ x x', nj Fn e = {x, x'} ∧ ff compat G x x' ∧ e ∈ lu G x x' := by
   classical
   obtain ⟨x, x', hx, hx', hxx', hnc', hb, heG, hsub⟩ :=
-    yn_structure hcs hg1 hg2 hKP h0 x0 hFn0 hFn hnc
+    cu hcs hg1 hg2 hKP h0 x0 hFn0 hFn hnc
   refine ⟨x, x', ?_, hb, heG⟩
-  set τ := CNX G x x' with hτdef
-  have hτBT : τ ∈ BT compat G := mem_BT.2 ⟨x, x', hb, rfl⟩
-  have hK3 := (hKP τ hτBT).2.1
-  have hpair : ({x, x'} : Finset X) ⊆ Nb Fn e := by
+  set τ := lu G x x' with hτdef
+  have hτmy : τ ∈ my compat G := jw.2 ⟨x, x', hb, rfl⟩
+  have hK3 := (hKP τ hτmy).2.1
+  have hpair : ({x, x'} : Finset X) ⊆ nj Fn e := by
     intro z hz; simp only [mem_insert, mem_singleton] at hz
     rcases hz with rfl | rfl <;> assumption
   by_contra hneq
-  have hlt : ({x, x'} : Finset X).card < (Nb Fn e).card :=
+  have hlt : ({x, x'} : Finset X).card < (nj Fn e).card :=
     card_lt_card (ssubset_of_subset_of_ne hpair (Ne.symm hneq))
   rw [card_pair hxx'] at hlt
-  have hN3 : (Nb Fn e).card = 3 := by have := card_le_card hsub; omega
-  have hNK : Nb Fn e = Ker G τ := eq_of_subset_of_card_le hsub (by omega)
-  have hτ3 : τ ∈ BT3 compat G := mem_filter.2 ⟨hτBT, by rw [← hNK, hN3]⟩
-  have hKne := ker_nonempty_of_BT3 hτ3
-  set z := xpp G x0 τ
-  have hz : z ∈ Ker G τ := xpp_mem x0 hKne
+  have hN3 : (nj Fn e).card = 3 := by have := card_le_card hsub; omega
+  have hNK : nj Fn e = mc G τ := eq_of_subset_of_card_le hsub (by omega)
+  have hτ3 : τ ∈ lr compat G := mem_filter.2 ⟨hτmy, by rw [← hNK, hN3]⟩
+  have hKne := ah hτ3
+  set z := mx G x0 τ
+  have hz : z ∈ mc G τ := jl x0 hKne
   -- the two other kernel vertices
-  have h1lt : 1 < ((Ker G τ).erase z).card := by
+  have h1lt : 1 < ((mc G τ).erase z).card := by
     rw [card_erase_of_mem hz, ← hNK, hN3]; norm_num
   obtain ⟨y₁, hy₁, y₂, hy₂, hy⟩ := one_lt_card.1 h1lt
   have hy₁k := mem_of_mem_erase hy₁
   have hy₂k := mem_of_mem_erase hy₂
-  have hinc := (hKP τ hτBT).1 _ hy₁k _ hy₂k hy
-  have hct : CNX G y₁ y₂ = τ := CNX_eq_of_ker hg1 (BT_tri hτBT) hy₁k hy₂k hy hinc
-  have hE : s(y₁, y₂) ∉ E0s compat G x0 := by
+  have hinc := (hKP τ hτmy).1 _ hy₁k _ hy₂k hy
+  have hct : lu G y₁ y₂ = τ := bj hg1 (jn hτmy) hy₁k hy₂k hy hinc
+  have hE : s(y₁, y₂) ∉ lz compat G x0 := by
     intro hE
-    obtain ⟨σ, hσ, w, hw, hq⟩ := (mem_E0s x0).1 hE
-    obtain ⟨hcσ, -, -⟩ := E0_CNX hg1 hg2 hKP h0 x0 hσ hw
+    obtain ⟨σ, hσ, w, hw, hq⟩ := (ja x0).1 hE
+    obtain ⟨hcσ, -, -⟩ := jq hg1 hg2 hKP h0 x0 hσ hw
     have hστ : σ = τ := by
       rw [← hcσ, ← hct]
       rcases Sym2.eq_iff.1 hq with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · rw [h1, h2]
-      · rw [h1, h2, CNX_comm]
+      · rw [h1, h2, fg]
     rcases Sym2.eq_iff.1 hq with ⟨-, h2⟩ | ⟨h1, -⟩
     · exact ne_of_mem_erase hy₂ (by rw [h2, hστ])
     · exact ne_of_mem_erase hy₁ (by rw [h1, hστ])
-  have hey : e ∈ CNX Fn y₁ y₂ := by
-    rw [mem_CNX]
-    exact ⟨(mem_Nb Fn).1 (hNK ▸ hy₁k), (mem_Nb Fn).1 (hNK ▸ hy₂k)⟩
-  obtain ⟨-, -, -, hbc⟩ := cn_Fn hcs hg1 hg2 hKP h0 x0 hFn0 hFn hy hinc hey
+  have hey : e ∈ lu Fn y₁ y₂ := by
+    rw [ix]
+    exact ⟨(ka Fn).1 (hNK ▸ hy₁k), (ka Fn).1 (hNK ▸ hy₂k)⟩
+  obtain ⟨-, -, -, hbc⟩ := kv hcs hg1 hg2 hKP h0 x0 hFn0 hFn hy hinc hey
   have hbc' := hbc hE
   rw [hct] at hbc'
-  have hzF : (z, e) ∈ G \ Del3 compat G h0 x0 := hFn0 ((mem_Nb Fn).1 (hNK ▸ hz))
+  have hzF : (z, e) ∈ G \ kz compat G h0 x0 := hFn0 ((ka Fn).1 (hNK ▸ hz))
   have heτ : e ∈ τ := hτdef ▸ heG
-  have := ((mem_F0_tri hg2 h0 x0 hτBT heτ).1 hzF).2
+  have := ((eb hg2 h0 x0 hτmy heτ).1 hzF).2
   apply this
   refine ⟨hτ3, rfl, ?_⟩
   rw [hbc']
-  exact (keepE_ne_bc h0 (BT_tri hτBT)).symm
+  exact (dc h0 (jn hτmy)).symm
 
 include hcs hg1 hg2 hKP hFn0 hFn in
 /-- Which edges of a `β`-triangle can carry a non-compatible neighbourhood. -/
-lemma tri_status {τ : Finset (Sym2 (Fin m))} (hτ : τ ∈ BT compat G) {e : Sym2 (Fin m)}
-    (he : e ∈ τ) (hnc : ¬ CompatSet compat (Nb Fn e)) :
-    e = s((triV h0 τ).2.1, (triV h0 τ).2.2) ∨
-      (τ ∈ BT3 compat G ∧ e = keepE compat G h0 τ) := by
+lemma ep {τ : Finset (Sym2 (Fin m))} (hτ : τ ∈ my compat G) {e : Sym2 (Fin m)}
+    (he : e ∈ τ) (hnc : ¬ eq compat (nj Fn e)) :
+    e = s((lp h0 τ).2.1, (lp h0 τ).2.2) ∨
+      (τ ∈ lr compat G ∧ e = kx compat G h0 τ) := by
   classical
   obtain ⟨x, x', hx, hx', hxx', hnc', hb, heG, -⟩ :=
-    yn_structure hcs hg1 hg2 hKP h0 x0 hFn0 hFn hnc
-  have hτ' : CNX G x x' ∈ BT compat G := mem_BT.2 ⟨x, x', hb, rfl⟩
-  have heq : CNX G x x' = τ := BT_disj hg2 hτ' hτ ⟨e, mem_inter.2 ⟨heG, he⟩⟩
-  have he' : e ∈ CNX Fn x x' := by rw [mem_CNX]; exact ⟨(mem_Nb Fn).1 hx, (mem_Nb Fn).1 hx'⟩
-  obtain ⟨-, -, hk, hbc⟩ := cn_Fn hcs hg1 hg2 hKP h0 x0 hFn0 hFn hxx' hnc' he'
+    cu hcs hg1 hg2 hKP h0 x0 hFn0 hFn hnc
+  have hτ' : lu G x x' ∈ my compat G := jw.2 ⟨x, x', hb, rfl⟩
+  have heq : lu G x x' = τ := gv hg2 hτ' hτ ⟨e, mem_inter.2 ⟨heG, he⟩⟩
+  have he' : e ∈ lu Fn x x' := by rw [ix]; exact ⟨(ka Fn).1 hx, (ka Fn).1 hx'⟩
+  obtain ⟨-, -, hk, hbc⟩ := kv hcs hg1 hg2 hKP h0 x0 hFn0 hFn hxx' hnc' he'
   rw [heq] at hk hbc
-  by_cases hE : s(x, x') ∈ E0s compat G x0
+  by_cases hE : s(x, x') ∈ lz compat G x0
   · right
     refine ⟨?_, hk hE⟩
-    obtain ⟨σ, hσ, w, hw, hq⟩ := (mem_E0s x0).1 hE
-    obtain ⟨hcσ, -, -⟩ := E0_CNX hg1 hg2 hKP h0 x0 hσ hw
+    obtain ⟨σ, hσ, w, hw, hq⟩ := (ja x0).1 hE
+    obtain ⟨hcσ, -, -⟩ := jq hg1 hg2 hKP h0 x0 hσ hw
     have : σ = τ := by
       rw [← hcσ, ← heq]
       rcases Sym2.eq_iff.1 hq with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · rw [h1, h2]
-      · rw [h1, h2, CNX_comm]
+      · rw [h1, h2, fg]
     rw [← this]; exact hσ
   · exact Or.inl (hbc hE)
 
 /-- The "moreover" alternative for a triangle. -/
-def Moreover (compat : X → X → Prop) (N : Sym2 (Fin m) → Finset X) (a b c : Fin m) : Prop :=
+def fo (compat : X → X → Prop) (N : Sym2 (Fin m) → Finset X) (a b c : Fin m) : Prop :=
   (N s(a, b)).card ≤ 1 ∨ (N s(b, c)).card ≤ 1 ∨ (N s(a, c)).card ≤ 1 ∨
-    (CompatSet compat (N s(a, b)) ∧ CompatSet compat (N s(b, c))) ∨
-    (CompatSet compat (N s(a, b)) ∧ CompatSet compat (N s(a, c))) ∨
-    (CompatSet compat (N s(b, c)) ∧ CompatSet compat (N s(a, c)))
+    (eq compat (N s(a, b)) ∧ eq compat (N s(b, c))) ∨
+    (eq compat (N s(a, b)) ∧ eq compat (N s(a, c))) ∨
+    (eq compat (N s(b, c)) ∧ eq compat (N s(a, c)))
 
-lemma card_le_one_of_compat {A B : Finset X} (hA : CompatSet compat A)
-    (hB : ¬ HasCompatPair compat B) (h : A ⊆ B) : A.card ≤ 1 := by
+lemma aa {A B : Finset X} (hA : eq compat A)
+    (hB : ¬ bk compat B) (h : A ⊆ B) : A.card ≤ 1 := by
   rw [card_le_one]
   intro u hu v hv
   by_contra huv
   exact hB ⟨u, h hu, v, h hv, huv, hA u hu v hv huv⟩
 
 open scoped Classical in
-lemma keepE_eq (h0 : Fin m) (G : Finset (X × Sym2 (Fin m))) (τ : Finset (Sym2 (Fin m))) :
-    keepE compat G h0 τ = if HasCompatPair compat (Nb G s((triV h0 τ).1, (triV h0 τ).2.1)) then
-      s((triV h0 τ).1, (triV h0 τ).2.1) else s((triV h0 τ).1, (triV h0 τ).2.2) := by
+lemma gg (h0 : Fin m) (G : Finset (X × Sym2 (Fin m))) (τ : Finset (Sym2 (Fin m))) :
+    kx compat G h0 τ = if bk compat (nj G s((lp h0 τ).1, (lp h0 τ).2.1)) then
+      s((lp h0 τ).1, (lp h0 τ).2.1) else s((lp h0 τ).1, (lp h0 τ).2.2) := by
   classical
-  unfold keepE; congr 1
+  unfold kx; congr 1
 
 include hcs hg1 hg2 hKP hFn0 hFn in
-lemma moreover_Fn {τ : Finset (Sym2 (Fin m))} (hτ : τ ∈ BT compat G)
-    (hU : ¬ (τ ∈ BT3 compat G ∧
-      HasCompatPair compat (Nb G s((triV h0 τ).1, (triV h0 τ).2.1)) ∧
-      ¬ CompatSet compat (Nb Fn s((triV h0 τ).1, (triV h0 τ).2.1)))) :
-    Moreover compat (Nb Fn) (triV h0 τ).1 (triV h0 τ).2.1 (triV h0 τ).2.2 := by
+lemma dg {τ : Finset (Sym2 (Fin m))} (hτ : τ ∈ my compat G)
+    (hU : ¬ (τ ∈ lr compat G ∧
+      bk compat (nj G s((lp h0 τ).1, (lp h0 τ).2.1)) ∧
+      ¬ eq compat (nj Fn s((lp h0 τ).1, (lp h0 τ).2.1)))) :
+    fo compat (nj Fn) (lp h0 τ).1 (lp h0 τ).2.1 (lp h0 τ).2.2 := by
   classical
-  obtain ⟨h1, h2, h3⟩ := triV_spec h0 (BT_tri hτ)
-  set a := (triV h0 τ).1
-  set b := (triV h0 τ).2.1
-  set c := (triV h0 τ).2.2
-  have hab : s(a, b) ∈ τ := by rw [h3]; simp [tri]
-  have hac : s(a, c) ∈ τ := by rw [h3]; simp [tri]
+  obtain ⟨h1, h2, h3⟩ := fe h0 (jn hτ)
+  set a := (lp h0 τ).1
+  set b := (lp h0 τ).2.1
+  set c := (lp h0 τ).2.2
+  have hab : s(a, b) ∈ τ := by rw [h3]; simp [mv]
+  have hac : s(a, c) ∈ τ := by rw [h3]; simp [mv]
   have n1 : s(a, b) ≠ s(b, c) := by intro h; rw [Sym2.eq_iff] at h; omega
   have n2 : s(a, c) ≠ s(b, c) := by intro h; rw [Sym2.eq_iff] at h; omega
   have n3 : s(a, b) ≠ s(a, c) := by intro h; rw [Sym2.eq_iff] at h; omega
-  have hk := keepE_eq (compat := compat) h0 G τ
-  have st := fun {e} (he : e ∈ τ) (hnc : ¬ CompatSet compat (Nb Fn e)) =>
-    tri_status hcs hg1 hg2 hKP h0 x0 hFn0 hFn hτ he hnc
-  unfold Moreover
-  by_cases h3k : τ ∈ BT3 compat G
-  · by_cases hcp : HasCompatPair compat (Nb G s(a, b))
+  have hk := gg (compat := compat) h0 G τ
+  have st := fun {e} (he : e ∈ τ) (hnc : ¬ eq compat (nj Fn e)) =>
+    ep hcs hg1 hg2 hKP h0 x0 hFn0 hFn hτ he hnc
+  unfold fo
+  by_cases h3k : τ ∈ lr compat G
+  · by_cases hcp : bk compat (nj G s(a, b))
     · rw [if_pos hcp] at hk
-      have cac : CompatSet compat (Nb Fn s(a, c)) := by
+      have cac : eq compat (nj Fn s(a, c)) := by
         by_contra hn
         rcases st hac hn with h | ⟨-, h⟩
         · exact n2 h
         · exact n3 (hk ▸ h).symm
-      have cab : CompatSet compat (Nb Fn s(a, b)) := by
+      have cab : eq compat (nj Fn s(a, b)) := by
         by_contra hn
         exact hU ⟨h3k, hcp, hn⟩
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨cab, cac⟩))))
     · rw [if_neg hcp] at hk
-      have cab : CompatSet compat (Nb Fn s(a, b)) := by
+      have cab : eq compat (nj Fn s(a, b)) := by
         by_contra hn
         rcases st hab hn with h | ⟨-, h⟩
         · exact n1 h
         · exact n3 (hk ▸ h)
       left
-      exact card_le_one_of_compat cab hcp (Nb_mono (hFn0.trans sdiff_subset) _)
-  · have cab : CompatSet compat (Nb Fn s(a, b)) := by
+      exact aa cab hcp (ig (hFn0.trans sdiff_subset) _)
+  · have cab : eq compat (nj Fn s(a, b)) := by
       by_contra hn
       rcases st hab hn with h | ⟨h, -⟩
       · exact n1 h
       · exact h3k h
-    have cac : CompatSet compat (Nb Fn s(a, c)) := by
+    have cac : eq compat (nj Fn s(a, c)) := by
       by_contra hn
       rcases st hac hn with h | ⟨h, -⟩
       · exact n2 h
@@ -1908,50 +1908,50 @@ lemma moreover_Fn {τ : Finset (Sym2 (Fin m))} (hτ : τ ∈ BT compat G)
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨cab, cac⟩))))
 
 omit [Fintype X] [DecidableEq X] in
-lemma triV_edges (h0 : Fin m) {τ : Finset (Sym2 (Fin m))} (h : IsTri τ) :
-    s((triV h0 τ).1, (triV h0 τ).2.1) ∈ τ ∧ s((triV h0 τ).2.1, (triV h0 τ).2.2) ∈ τ ∧
-      s((triV h0 τ).1, (triV h0 τ).2.2) ∈ τ := by
-  obtain ⟨h1, h2, h3⟩ := triV_spec h0 h
-  rcases hT : triV h0 τ with ⟨a, b, c⟩
+lemma eo (h0 : Fin m) {τ : Finset (Sym2 (Fin m))} (h : kq τ) :
+    s((lp h0 τ).1, (lp h0 τ).2.1) ∈ τ ∧ s((lp h0 τ).2.1, (lp h0 τ).2.2) ∈ τ ∧
+      s((lp h0 τ).1, (lp h0 τ).2.2) ∈ τ := by
+  obtain ⟨h1, h2, h3⟩ := fe h0 h
+  rcases hT : lp h0 τ with ⟨a, b, c⟩
   rw [hT] at h1 h2 h3
   simp only at h1 h2 h3 ⊢
-  rw [h3]; simp [tri]
+  rw [h3]; simp [mv]
 
 include hcs hg1 hg2 hKP hFn0 hFn in
-/-- The final edge exchange. -/
-theorem exchange : ∃ Fs ⊆ G, Fn.card ≤ Fs.card ∧
-    (∀ e, CompatSet compat (Nb Fs e) ∨
-      ∃ x x', Nb Fs e = {x, x'} ∧ BetaPair compat G x x' ∧ e ∈ CNX G x x') ∧
-    (∀ τ ∈ BT compat G, Moreover compat (Nb Fs) (triV h0 τ).1 (triV h0 τ).2.1 (triV h0 τ).2.2) ∧
-    (∀ e, (∀ τ ∈ BT compat G, e ∉ τ) → Nb Fs e = Nb Fn e) := by
+/-- The final edge gc. -/
+theorem gc : ∃ Fs ⊆ G, Fn.card ≤ Fs.card ∧
+    (∀ e, eq compat (nj Fs e) ∨
+      ∃ x x', nj Fs e = {x, x'} ∧ ff compat G x x' ∧ e ∈ lu G x x') ∧
+    (∀ τ ∈ my compat G, fo compat (nj Fs) (lp h0 τ).1 (lp h0 τ).2.1 (lp h0 τ).2.2) ∧
+    (∀ e, (∀ τ ∈ my compat G, e ∉ τ) → nj Fs e = nj Fn e) := by
   classical
   haveI : Nonempty X := ⟨x0⟩
-  set abE : Finset (Sym2 (Fin m)) → Sym2 (Fin m) := fun τ => s((triV h0 τ).1, (triV h0 τ).2.1)
+  set abE : Finset (Sym2 (Fin m)) → Sym2 (Fin m) := fun τ => s((lp h0 τ).1, (lp h0 τ).2.1)
     with habE
-  set Unres := (BT3 compat G).filter (fun τ => HasCompatPair compat (Nb G (abE τ)) ∧
-    ¬ CompatSet compat (Nb Fn (abE τ))) with hUnres
-  have hUBT : ∀ τ ∈ Unres, τ ∈ BT compat G := fun τ h => (mem_filter.1 (mem_filter.1 h).1).1
-  have hab_mem : ∀ τ ∈ BT compat G, abE τ ∈ τ := by
+  set Unres := (lr compat G).filter (fun τ => bk compat (nj G (abE τ)) ∧
+    ¬ eq compat (nj Fn (abE τ))) with hUnres
+  have hUBT : ∀ τ ∈ Unres, τ ∈ my compat G := fun τ h => (mem_filter.1 (mem_filter.1 h).1).1
+  have hab_mem : ∀ τ ∈ my compat G, abE τ ∈ τ := by
     intro τ hτ
-    exact (triV_edges h0 (BT_tri hτ)).1
-  have hab_inj : ∀ τ ∈ Unres, ∀ τ' ∈ BT compat G, abE τ ∈ τ' → τ = τ' := fun τ h τ' h' hm =>
-    BT_disj hg2 (hUBT τ h) h' ⟨abE τ, mem_inter.2 ⟨hab_mem τ (hUBT τ h), hm⟩⟩
-  have hpair : ∀ τ ∈ Unres, ∃ uv : X × X, uv.1 ∈ Nb G (abE τ) ∧ uv.2 ∈ Nb G (abE τ) ∧
+    exact (eo h0 (jn hτ)).1
+  have hab_inj : ∀ τ ∈ Unres, ∀ τ' ∈ my compat G, abE τ ∈ τ' → τ = τ' := fun τ h τ' h' hm =>
+    gv hg2 (hUBT τ h) h' ⟨abE τ, mem_inter.2 ⟨hab_mem τ (hUBT τ h), hm⟩⟩
+  have hpair : ∀ τ ∈ Unres, ∃ uv : X × X, uv.1 ∈ nj G (abE τ) ∧ uv.2 ∈ nj G (abE τ) ∧
       uv.1 ≠ uv.2 ∧ compat uv.1 uv.2 := by
     intro τ h
     obtain ⟨u, hu, v, hv, huv, hc⟩ := (mem_filter.1 h).2.1
     exact ⟨(u, v), hu, hv, huv, hc⟩
   choose! UV hUV using hpair
   set U : Finset (Sym2 (Fin m)) → Finset X := fun τ => {(UV τ).1, (UV τ).2} with hUdef
-  set Rem := Unres.biUnion (fun τ => Nb Fn (abE τ) ×ˢ {abE τ}) with hRem
+  set Rem := Unres.biUnion (fun τ => nj Fn (abE τ) ×ˢ {abE τ}) with hRem
   set Add := Unres.biUnion (fun τ => U τ ×ˢ {abE τ}) with hAdd
   set Fs := (Fn \ Rem) ∪ Add with hFs
   have hFnG : Fn ⊆ G := hFn0.trans sdiff_subset
   -- neighbourhoods in `Fs`
-  have hNU : ∀ τ ∈ Unres, Nb Fs (abE τ) = U τ := by
+  have hNU : ∀ τ ∈ Unres, nj Fs (abE τ) = U τ := by
     intro τ hτ
     ext z
-    simp only [mem_Nb, hFs, mem_union, mem_sdiff, hRem, hAdd, mem_biUnion, mem_product,
+    simp only [ka, hFs, mem_union, mem_sdiff, hRem, hAdd, mem_biUnion, mem_product,
       mem_singleton]
     constructor
     · rintro (⟨hz, hnot⟩ | ⟨τ', hτ', hz, he⟩)
@@ -1959,17 +1959,17 @@ theorem exchange : ∃ Fs ⊆ G, Fn.card ≤ Fs.card ∧
       · have := hab_inj τ' hτ' τ (hUBT τ hτ) (he ▸ hab_mem τ (hUBT τ hτ))
         rw [this] at hz; exact hz
     · intro hz; exact Or.inr ⟨τ, hτ, hz, rfl⟩
-  have hNoff : ∀ e, (∀ τ ∈ Unres, e ≠ abE τ) → Nb Fs e = Nb Fn e := by
+  have hNoff : ∀ e, (∀ τ ∈ Unres, e ≠ abE τ) → nj Fs e = nj Fn e := by
     intro e he
     ext z
-    simp only [mem_Nb, hFs, mem_union, mem_sdiff, hRem, hAdd, mem_biUnion, mem_product,
+    simp only [ka, hFs, mem_union, mem_sdiff, hRem, hAdd, mem_biUnion, mem_product,
       mem_singleton]
     constructor
     · rintro (⟨hz, -⟩ | ⟨τ', hτ', -, he'⟩)
       · exact hz
       · exact absurd he' (he τ' hτ')
     · intro hz; exact Or.inl ⟨hz, fun ⟨τ', hτ', _, he'⟩ => he τ' hτ' he'⟩
-  have hUc : ∀ τ ∈ Unres, CompatSet compat (U τ) := by
+  have hUc : ∀ τ ∈ Unres, eq compat (U τ) := by
     intro τ hτ a ha b hb hab
     obtain ⟨-, -, hne, hc⟩ := hUV τ hτ
     simp only [hUdef, mem_insert, mem_singleton] at ha hb
@@ -1989,8 +1989,8 @@ theorem exchange : ∃ Fs ⊆ G, Fn.card ≤ Fs.card ∧
     obtain ⟨h1, h2, -, -⟩ := hUV τ hτ
     simp only [hUdef, mem_insert, mem_singleton] at hz
     rcases hz with rfl | rfl
-    · exact (mem_Nb G).1 h1
-    · exact (mem_Nb G).1 h2
+    · exact (ka G).1 h1
+    · exact (ka G).1 h2
   · -- the size does not drop
     have hdisj : Disjoint (Fn \ Rem) Add := by
       rw [disjoint_left]
@@ -1999,7 +1999,7 @@ theorem exchange : ∃ Fs ⊆ G, Fn.card ≤ Fs.card ∧
       rw [mem_product, mem_singleton] at hpA
       apply (mem_sdiff.1 hp).2
       refine mem_biUnion.2 ⟨τ, hτ, mem_product.2 ⟨?_, mem_singleton.2 hpA.2⟩⟩
-      rw [mem_Nb, ← hpA.2]
+      rw [ka, ← hpA.2]
       exact (mem_sdiff.1 hp).1
     have hcard : Fs.card = (Fn \ Rem).card + Add.card := card_union_of_disjoint hdisj
     have h1 : Fn.card ≤ (Fn \ Rem).card + Rem.card := by
@@ -2007,13 +2007,13 @@ theorem exchange : ∃ Fs ⊆ G, Fn.card ≤ Fs.card ∧
       have h2 := card_le_card (inter_subset_right (s₁ := Fn) (s₂ := Rem))
       omega
     have h2 : Rem.card ≤ ∑ _τ ∈ Unres, 2 := by
-      calc Rem.card ≤ ∑ τ ∈ Unres, (Nb Fn (abE τ) ×ˢ {abE τ}).card := card_biUnion_le
+      calc Rem.card ≤ ∑ τ ∈ Unres, (nj Fn (abE τ) ×ˢ {abE τ}).card := card_biUnion_le
         _ ≤ _ := by
             apply sum_le_sum
             intro τ hτ
             rw [card_product, card_singleton, mul_one]
             obtain ⟨x, x', hxx, hb, -⟩ :=
-              yn_pair hcs hg1 hg2 hKP h0 x0 hFn0 hFn (mem_filter.1 hτ).2.2
+              jm hcs hg1 hg2 hKP h0 x0 hFn0 hFn (mem_filter.1 hτ).2.2
             rw [hxx]; exact card_le_two
     have h3 : Add.card = ∑ _τ ∈ Unres, 2 := by
       rw [hAdd, card_biUnion]
@@ -2034,11 +2034,11 @@ theorem exchange : ∃ Fs ⊆ G, Fn.card ≤ Fs.card ∧
       left; rw [hNU τ hτ]; exact hUc τ hτ
     · push_neg at he
       rw [hNoff e he]
-      by_cases hc : CompatSet compat (Nb Fn e)
+      by_cases hc : eq compat (nj Fn e)
       · exact Or.inl hc
-      · exact Or.inr (yn_pair hcs hg1 hg2 hKP h0 x0 hFn0 hFn hc)
+      · exact Or.inr (jm hcs hg1 hg2 hKP h0 x0 hFn0 hFn hc)
   · intro τ hτ
-    obtain ⟨t1, t2, t3⟩ := triV_spec h0 (BT_tri hτ)
+    obtain ⟨t1, t2, t3⟩ := fe h0 (jn hτ)
     have hedge : ∀ e ∈ τ, (∀ τ' ∈ Unres, e ≠ abE τ') ∨ τ ∈ Unres ∧ e = abE τ := by
       intro e he
       by_cases hex : ∃ τ' ∈ Unres, e = abE τ'
@@ -2048,39 +2048,39 @@ theorem exchange : ∃ Fs ⊆ G, Fn.card ≤ Fs.card ∧
         exact Or.inr ⟨hτ', rfl⟩
       · push_neg at hex; exact Or.inl hex
     by_cases hU : τ ∈ Unres
-    · -- after the exchange: `ab` and `ac` are compatible
-      set a := (triV h0 τ).1
-      set b := (triV h0 τ).2.1
-      set c := (triV h0 τ).2.2
-      have hac : s(a, c) ∈ τ := by rw [t3]; simp [tri]
+    · -- after the gc: `ab` and `ac` are compatible
+      set a := (lp h0 τ).1
+      set b := (lp h0 τ).2.1
+      set c := (lp h0 τ).2.2
+      have hac : s(a, c) ∈ τ := by rw [t3]; simp [mv]
       have n3 : s(a, b) ≠ s(a, c) := by intro h; rw [Sym2.eq_iff] at h; omega
       have n2 : s(a, c) ≠ s(b, c) := by intro h; rw [Sym2.eq_iff] at h; omega
       have hacoff : ∀ τ' ∈ Unres, s(a, c) ≠ abE τ' := by
         rcases hedge _ hac with h | ⟨-, h⟩
         · exact h
         · exact absurd h n3.symm
-      have cab : CompatSet compat (Nb Fs s(a, b)) := by
+      have cab : eq compat (nj Fs s(a, b)) := by
         have := hNU τ hU; simp only [habE] at this; rw [this]; exact hUc τ hU
-      have cac : CompatSet compat (Nb Fs s(a, c)) := by
+      have cac : eq compat (nj Fs s(a, c)) := by
         rw [hNoff _ hacoff]
         by_contra hn
-        rcases tri_status hcs hg1 hg2 hKP h0 x0 hFn0 hFn hτ hac hn with h | ⟨-, h⟩
+        rcases ep hcs hg1 hg2 hKP h0 x0 hFn0 hFn hτ hac hn with h | ⟨-, h⟩
         · exact n2 h
-        · have hk := keepE_eq (compat := compat) h0 G τ
+        · have hk := gg (compat := compat) h0 G τ
           rw [if_pos (mem_filter.1 hU).2.1] at hk
           exact n3 (hk ▸ h).symm
-      unfold Moreover
+      unfold fo
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨cab, cac⟩))))
-    · have hall : ∀ e ∈ τ, Nb Fs e = Nb Fn e := by
+    · have hall : ∀ e ∈ τ, nj Fs e = nj Fn e := by
         intro e he
         rcases hedge e he with h | ⟨h, -⟩
         · exact hNoff e h
         · exact absurd h hU
-      have hmo := moreover_Fn hcs hg1 hg2 hKP h0 x0 hFn0 hFn hτ (by
+      have hmo := dg hcs hg1 hg2 hKP h0 x0 hFn0 hFn hτ (by
         intro ⟨h1, h2, h3⟩
         exact hU (mem_filter.2 ⟨h1, h2, h3⟩))
-      obtain ⟨e1, e2, e3⟩ := triV_edges h0 (BT_tri hτ)
-      unfold Moreover at hmo ⊢
+      obtain ⟨e1, e2, e3⟩ := eo h0 (jn hτ)
+      unfold fo at hmo ⊢
       rw [hall _ e1, hall _ e2, hall _ e3]
       exact hmo
   · intro e he
@@ -2094,25 +2094,25 @@ section Main
 
 variable {compat : X → X → Prop}
 
-lemma G3_mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) {q : Sym2 (Fin m)} {w : Fin m}
-    (hw : G3 compat F q w) : G3 compat F' q w := by
+lemma gy {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) {q : Sym2 (Fin m)} {w : Fin m}
+    (hw : nb compat F q w) : nb compat F' q w := by
   intro u v y hq h1 h2 h3 a ha b hb hab
-  exact hw u v y hq h1 h2 h3 a (inter_subset_inter (Nb_mono h _) (Nb_mono h _) ha) b
-    (inter_subset_inter (Nb_mono h _) (Nb_mono h _) hb) hab
+  exact hw u v y hq h1 h2 h3 a (inter_subset_inter (ig h _) (ig h _) ha) b
+    (inter_subset_inter (ig h _) (ig h _) hb) hab
 
-lemma YDiag_mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) {u v : Fin m}
-    (hd : YDiag F' u v) : YDiag F u v := by
+lemma dt {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) {u v : Fin m}
+    (hd : ku F' u v) : ku F u v := by
   obtain ⟨y, hy⟩ := hd
-  exact ⟨y, hy.trans (card_le_card (inter_subset_inter (Nb_mono h _) (Nb_mono h _)))⟩
+  exact ⟨y, hy.trans (card_le_card (inter_subset_inter (ig h _) (ig h _)))⟩
 
-lemma alphaO_mono {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) :
-    alphaO compat F' ⊆ alphaO compat F := by
+lemma cy {F F' : Finset (X × Sym2 (Fin m))} (h : F' ⊆ F) :
+    js compat F' ⊆ js compat F := by
   classical
   intro p hp
-  simp only [alphaO, mem_filter] at hp ⊢
-  exact ⟨hp.1, hp.2.1, fun hs => hp.2.2 (star_mono' (CNX_mono h _ _) hs)⟩
+  simp only [js, mem_filter] at hp ⊢
+  exact ⟨hp.1, hp.2.1, fun hs => hp.2.2 (en (fh h _ _) hs)⟩
 
-lemma card_sym2_image_le {α : Type*} [Fintype α] [DecidableEq α] (P : α × α → Prop)
+lemma aj {α : Type*} [Fintype α] [DecidableEq α] (P : α × α → Prop)
     [DecidablePred P] :
     (((univ : Finset α).offDiag.filter P).image (fun p => s(p.1, p.2))).card ≤
       (Fintype.card α).choose 2 := by
@@ -2124,140 +2124,140 @@ lemma card_sym2_image_le {α : Type*} [Fintype α] [DecidableEq α] (P : α × �
         rfl
 
 /-- **The deletion lemma** (HMY Lemma 3.1 / `lem:3-graph-deletion`), with explicit constants. -/
-theorem deletion_lemma (hcs : ∀ a b, compat a b → compat b a) {D : ℕ}
-    (hD : ∀ x, (cnb compat x).card ≤ D) (F : Finset (X × Sym2 (Fin m)))
-    (hnd : ∀ p ∈ F, ¬ p.2.IsDiag) (hg1 : Good1 compat F) (hg2 : Good2 compat F)
-    (hg3 : ∀ u v, u ≠ v → YDiag F u v → ∃ w, G3 compat F s(u, v) w) (h0 : Fin m) (x0 : X) :
+theorem be (hcs : ∀ a b, compat a b → compat b a) {D : ℕ}
+    (hD : ∀ x, (ml compat x).card ≤ D) (F : Finset (X × Sym2 (Fin m)))
+    (hnd : ∀ p ∈ F, ¬ p.2.IsDiag) (hg1 : ko compat F) (hg2 : kp compat F)
+    (hg3 : ∀ u v, u ≠ v → ku F u v → ∃ w, nb compat F s(u, v) w) (h0 : Fin m) (x0 : X) :
     ∃ Fs ⊆ F, F.card ≤ Fs.card + (Fintype.card X).choose 2 + m.choose 2 +
-        9 * (Fintype.card X * (alphaO compat F).card) + 10 * (Fintype.card X * D * D) +
-        m * (D * (alphaO compat F).card) ∧
-      (∀ e, CompatSet compat (Nb Fs e) ∨
-        ∃ x x', Nb Fs e = {x, x'} ∧ BetaPair compat F x x' ∧ e ∈ CNX F x x') ∧
-      (∀ x x' a b c, BetaPair compat F x x' → a < b → b < c → CNX F x x' = tri a b c →
-        Moreover compat (Nb Fs) a b c) := by
+        9 * (Fintype.card X * (js compat F).card) + 10 * (Fintype.card X * D * D) +
+        m * (D * (js compat F).card) ∧
+      (∀ e, eq compat (nj Fs e) ∨
+        ∃ x x', nj Fs e = {x, x'} ∧ ff compat F x x' ∧ e ∈ lu F x x') ∧
+      (∀ x x' a b c, ff compat F x x' → a < b → b < c → lu F x x' = mv a b c →
+        fo compat (nj Fs) a b c) := by
   classical
-  set F1 := stage1 compat F
-  set F2 := stage2 compat F1
-  set G := stage3 compat F2 with hGdef
-  have hGF : G ⊆ F := (stage3_sub _).trans ((stage2_sub _).trans (stage1_sub _))
-  have hg1G : Good1 compat G := hg1.mono hGF
-  have hg2G : Good2 compat G := hg2.mono hGF hg1
-  have hKP : KerProp compat G := by
+  set F1 := kh compat F
+  set F2 := ki compat F1
+  set G := kj compat F2 with hGdef
+  have hGF : G ⊆ F := (em _).trans ((ek _).trans (ei _))
+  have hg1G : ko compat G := hg1.mono hGF
+  have hg2G : kp compat G := hg2.mono hGF hg1
+  have hKP : ho compat G := by
     intro σ hσ
-    obtain ⟨p, q, hpq, rfl⟩ := mem_BT.1 hσ
-    exact stage3_ker hcs hg1 hpq
-  set F0 := G \ Del3 compat G h0 x0 with hF0
-  set E0 := E0s compat G x0 with hE0def
+    obtain ⟨p, q, hpq, rfl⟩ := jw.1 hσ
+    exact el hcs hg1 hpq
+  set F0 := G \ kz compat G h0 x0 with hF0
+  set E0 := lz compat G x0 with hE0def
   have hF0G : F0 ⊆ G := sdiff_subset
   have hnd0 : ∀ p ∈ F0, ¬ p.2.IsDiag := fun p hp => hnd p (hGF (hF0G hp))
-  have hg10 : Good1 compat F0 := hg1G.mono hF0G
-  have hg30 : ∀ u v, u ≠ v → YDiag F0 u v → ∃ w, G3 compat F0 s(u, v) w := by
+  have hg10 : ko compat F0 := hg1G.mono hF0G
+  have hg30 : ∀ u v, u ≠ v → ku F0 u v → ∃ w, nb compat F0 s(u, v) w := by
     intro u v huv hd
-    obtain ⟨w, hw⟩ := hg3 u v huv (YDiag_mono (hF0G.trans hGF) hd)
-    exact ⟨w, G3_mono (hF0G.trans hGF) hw⟩
-  have hE0 : ∀ x x', s(x, x') ∈ E0 → (CNX F0 x x').card ≤ 1 := by
+    obtain ⟨w, hw⟩ := hg3 u v huv (dt (hF0G.trans hGF) hd)
+    exact ⟨w, gy (hF0G.trans hGF) hw⟩
+  have hE0 : ∀ x x', s(x, x') ∈ E0 → (lu F0 x x').card ≤ 1 := by
     intro x x' hq
-    obtain ⟨τ, hτ, w, hw, he⟩ := (mem_E0s x0).1 hq
-    obtain ⟨-, hsub, -⟩ := E0_CNX hg1G hg2G hKP h0 x0 hτ hw
-    have : CNX F0 x x' = CNX F0 w (xpp G x0 τ) := by
+    obtain ⟨τ, hτ, w, hw, he⟩ := (ja x0).1 hq
+    obtain ⟨-, hsub, -⟩ := jq hg1G hg2G hKP h0 x0 hτ hw
+    have : lu F0 x x' = lu F0 w (mx G x0 τ) := by
       rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · rfl
-      · exact CNX_comm _ _ _
+      · exact fg _ _ _
     rw [this]
     exact (card_le_card hsub).trans (by simp)
-  have hE0sub : E0 ⊆ CXI compat F0 := by
+  have hE0sub : E0 ⊆ lw compat F0 := by
     intro q hq
-    obtain ⟨τ, hτ, w, hw, rfl⟩ := (mem_E0s x0).1 hq
-    obtain ⟨-, -, hk⟩ := E0_CNX hg1G hg2G hKP h0 x0 hτ hw
-    have hτBT := (mem_filter.1 hτ).1
-    have hne := ker_nonempty_of_BT3 hτ
-    exact (mem_CXI hcs).2 ⟨ne_of_mem_erase hw, (hKP _ hτBT).1 _ (mem_of_mem_erase hw) _
-      (xpp_mem x0 hne) (ne_of_mem_erase hw), ⟨_, hk⟩⟩
-  obtain ⟨Fn, hFnF0, hcost, hFnP⟩ := pass hcs F0 E0 h0 hnd0
+    obtain ⟨τ, hτ, w, hw, rfl⟩ := (ja x0).1 hq
+    obtain ⟨-, -, hk⟩ := jq hg1G hg2G hKP h0 x0 hτ hw
+    have hτmy := (mem_filter.1 hτ).1
+    have hne := ah hτ
+    exact (iz hcs).2 ⟨ne_of_mem_erase hw, (hKP _ hτmy).1 _ (mem_of_mem_erase hw) _
+      (jl x0 hne) (ne_of_mem_erase hw), ⟨_, hk⟩⟩
+  obtain ⟨Fn, hFnF0, hcost, hFnP⟩ := lk hcs F0 E0 h0 hnd0
     (fun x x' h1 h2 => hg10 x x' h1 h2) hg30 hE0 m le_rfl
-  have hFn : ∀ x x', x ≠ x' → ¬ compat x x' → (CNX F0 x x').Nonempty →
-      s(x, x') ∉ E0 → ∀ e ∈ CNX Fn x x', gS (CNX F0 x x') h0 ∉ e :=
-    fun x x' h1 h2 h3 h4 => hFnP x x' h1 h2 h3 h4 (gS _ h0).isLt
-  obtain ⟨Fs, hFsG, hFsc, hS, hM, hoff⟩ := exchange hcs hg1G hg2G hKP h0 x0 hFnF0 hFn
+  have hFn : ∀ x x', x ≠ x' → ¬ compat x x' → (lu F0 x x').Nonempty →
+      s(x, x') ∉ E0 → ∀ e ∈ lu Fn x x', ns (lu F0 x x') h0 ∉ e :=
+    fun x x' h1 h2 h3 h4 => hFnP x x' h1 h2 h3 h4 (ns _ h0).isLt
+  obtain ⟨Fs, hFsG, hFsc, hS, hM, hoff⟩ := gc hcs hg1G hg2G hKP h0 x0 hFnF0 hFn
   refine ⟨Fs, hFsG.trans hGF, ?_, ?_, ?_⟩
   · -- the cost
-    have c1 := stage1_cost (compat := compat) F
-    have c2 := stage2_cost hcs hg1
-    have c3 := stage3_cost hcs hD hg1
-    have c4 := dl3_cost hg1G hg2G hKP h0 x0
+    have c1 := di (compat := compat) F
+    have c2 := dj hcs hg1
+    have c3 := dk hcs hD hg1
+    have c4 := gb hg1G hg2G hKP h0 x0
     have hfil : (univ : Finset (Fin m)).filter (·.val < m) = univ := by
       ext j; simp [j.isLt]
     rw [hfil, sum_add_distrib, sum_add_distrib] at hcost
-    have c6 := sum_TX hcs F0 E0 h0
-    have c7 := sum_TY (compat := compat) F0 h0
-    have c8 := T_sum hD F0
-    have c9 : (CXI compat F0 \ E0).card + E0.card = (CXI compat F0).card := by
+    have c6 := kl hcs F0 E0 h0
+    have c7 := km (compat := compat) F0 h0
+    have c8 := kt hD F0
+    have c9 : (lw compat F0 \ E0).card + E0.card = (lw compat F0).card := by
       rw [card_sdiff_of_subset hE0sub]; have := card_le_card hE0sub; omega
-    have c10 : (CXI compat F0).card ≤ (CXI compat F2).card :=
-      card_le_card ((CXI_mono hcs hF0G).trans (CXI_mono hcs (stage3_sub _)))
-    have c11 : (CXI compat F1).card ≤ (Fintype.card X).choose 2 :=
-      (card_le_card (CXI_mono hcs (stage1_sub F))).trans (card_sym2_image_le _)
-    have c12 : (DYs F0).card ≤ m.choose 2 := by
-      have := card_sym2_image_le (α := Fin m) (fun p => YDiag F0 p.1 p.2)
-      simpa [DYs, Fintype.card_fin] using this
-    have c13 : (alphaO compat F0).card ≤ (alphaO compat F).card :=
-      card_le_card (alphaO_mono (hF0G.trans hGF))
-    have c14 : m * (D * (alphaO compat F0).card) ≤ m * (D * (alphaO compat F).card) :=
+    have c10 : (lw compat F0).card ≤ (lw compat F2).card :=
+      card_le_card ((fi hcs hF0G).trans (fi hcs (em _)))
+    have c11 : (lw compat F1).card ≤ (Fintype.card X).choose 2 :=
+      (card_le_card (fi hcs (ei F))).trans (aj _)
+    have c12 : (ly F0).card ≤ m.choose 2 := by
+      have := aj (α := Fin m) (fun p => ku F0 p.1 p.2)
+      simpa [ly, Fintype.card_fin] using this
+    have c13 : (js compat F0).card ≤ (js compat F).card :=
+      card_le_card (cy (hF0G.trans hGF))
+    have c14 : m * (D * (js compat F0).card) ≤ m * (D * (js compat F).card) :=
       Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ c13)
-    have s1 : F.card + (CXI compat F2).card ≤ G.card + (CXI compat F1).card +
-        9 * (Fintype.card X * (alphaO compat F).card) + 9 * (Fintype.card X * D * D) := by
-      have a1 : F.card ≤ F1.card + 9 * (Fintype.card X * (alphaO compat F).card) := c1
-      have a2 : F1.card + (CXI compat F2).card ≤ F2.card + (CXI compat F1).card := c2
+    have s1 : F.card + (lw compat F2).card ≤ G.card + (lw compat F1).card +
+        9 * (Fintype.card X * (js compat F).card) + 9 * (Fintype.card X * D * D) := by
+      have a1 : F.card ≤ F1.card + 9 * (Fintype.card X * (js compat F).card) := c1
+      have a2 : F1.card + (lw compat F2).card ≤ F2.card + (lw compat F1).card := c2
       have a3 : F2.card ≤ G.card + 9 * (Fintype.card X * D * D) := c3
       omega
-    have hc' : F0.card ≤ Fn.card + (∑ j : Fin m, (TX compat F0 E0 h0 j).card +
-        ∑ j : Fin m, (TY compat F0 h0 j).card + ∑ j : Fin m, (Tset (Lk F0 j) compat).card) := hcost
-    have s2 : F0.card ≤ Fn.card + (CXI compat F0 \ E0).card + (DYs F0).card +
-        (Fintype.card X * D * D + m * (D * (alphaO compat F0).card)) := by
+    have hc' : F0.card ≤ Fn.card + (∑ j : Fin m, (nl compat F0 E0 h0 j).card +
+        ∑ j : Fin m, (nm compat F0 h0 j).card + ∑ j : Fin m, (ld (ng F0 j) compat).card) := hcost
+    have s2 : F0.card ≤ Fn.card + (lw compat F0 \ E0).card + (ly F0).card +
+        (Fintype.card X * D * D + m * (D * (js compat F0).card)) := by
       calc F0.card ≤ _ := hc'
-        _ ≤ Fn.card + ((CXI compat F0 \ E0).card + (DYs F0).card +
-            (Fintype.card X * D * D + m * (D * (alphaO compat F0).card))) := by
+        _ ≤ Fn.card + ((lw compat F0 \ E0).card + (ly F0).card +
+            (Fintype.card X * D * D + m * (D * (js compat F0).card))) := by
           gcongr
         _ = _ := by ring
     have b4 : G.card ≤ F0.card + E0.card := c4
-    have b9 : (CXI compat F0 \ E0).card + E0.card = (CXI compat F0).card := c9
-    have b10 : (CXI compat F0).card ≤ (CXI compat F2).card := c10
-    have b11 : (CXI compat F1).card ≤ (Fintype.card X).choose 2 := c11
-    have b12 : (DYs F0).card ≤ m.choose 2 := c12
-    have b14 : m * (D * (alphaO compat F0).card) ≤ m * (D * (alphaO compat F).card) := c14
+    have b9 : (lw compat F0 \ E0).card + E0.card = (lw compat F0).card := c9
+    have b10 : (lw compat F0).card ≤ (lw compat F2).card := c10
+    have b11 : (lw compat F1).card ≤ (Fintype.card X).choose 2 := c11
+    have b12 : (ly F0).card ≤ m.choose 2 := c12
+    have b14 : m * (D * (js compat F0).card) ≤ m * (D * (js compat F).card) := c14
     have b15 : Fn.card ≤ Fs.card := hFsc
     omega
   · intro e
     rcases hS e with h | ⟨x, x', hxx, hb, he⟩
     · exact Or.inl h
     · refine Or.inr ⟨x, x', hxx, hb.mono_of_sub hGF hg1, ?_⟩
-      exact CNX_mono hGF x x' he
+      exact fh hGF x x' he
   · intro x x' a b c hb h1 h2 hτ
-    by_cases hBT : tri a b c ∈ BT compat G
+    by_cases hBT : mv a b c ∈ my compat G
     · have hM' := hM _ hBT
-      obtain ⟨t1, t2, t3⟩ := triV_spec h0 (BT_tri hBT)
-      have hv := verts_of_tri t1 t2 h1 h2 t3.symm
+      obtain ⟨t1, t2, t3⟩ := fe h0 (jn hBT)
+      have hv := ct t1 t2 h1 h2 t3.symm
       rw [hv.1, hv.2.1, hv.2.2] at hM'
       exact hM'
     · -- the three neighbourhoods are unchanged and compatible
-      have hnot : ∀ e ∈ tri a b c, ∀ τ' ∈ BT compat G, e ∉ τ' := by
+      have hnot : ∀ e ∈ mv a b c, ∀ τ' ∈ my compat G, e ∉ τ' := by
         intro e he τ' hτ' he'
-        obtain ⟨p, q, hpq, rfl⟩ := mem_BT.1 hτ'
-        have hF : CNX F p q = CNX G p q := hpq.of_sub hGF hg1
+        obtain ⟨p, q, hpq, rfl⟩ := jw.1 hτ'
+        have hF : lu F p q = lu G p q := hpq.of_sub hGF hg1
         have := hg2 x x' p q hb (hpq.mono_of_sub hGF hg1)
           ⟨e, mem_inter.2 ⟨hτ ▸ he, hF ▸ he'⟩⟩
         apply hBT
         rw [← hτ, this, hF]
-        exact mem_BT.2 ⟨p, q, hpq, rfl⟩
-      have hcomp : ∀ e ∈ tri a b c, CompatSet compat (Nb Fs e) := by
+        exact jw.2 ⟨p, q, hpq, rfl⟩
+      have hcomp : ∀ e ∈ mv a b c, eq compat (nj Fs e) := by
         intro e he
         rw [hoff e (hnot e he)]
         by_contra hn
         obtain ⟨y, y', -, -, -, -, hb', he', -⟩ :=
-          yn_structure hcs hg1G hg2G hKP h0 x0 hFnF0 hFn hn
-        exact hnot e he _ (mem_BT.2 ⟨y, y', hb', rfl⟩) he'
-      unfold Moreover
-      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hcomp _ (by simp [tri]), hcomp _ (by simp [tri])⟩)))
+          cu hcs hg1G hg2G hKP h0 x0 hFnF0 hFn hn
+        exact hnot e he _ (jw.2 ⟨y, y', hb', rfl⟩) he'
+      unfold fo
+      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hcomp _ (by simp [mv]), hcomp _ (by simp [mv])⟩)))
 
 end Main
 
@@ -2275,34 +2275,34 @@ variable {n : ℕ}
 
 /-! ## Intersecting graphs are stars or triangles -/
 
-lemma tri_perm_ab (a b c : Fin n) : tri a b c = tri b a c := by
-  ext e; simp only [tri, mem_insert, mem_singleton]
+lemma dn (a b c : Fin n) : mv a b c = mv b a c := by
+  ext e; simp only [mv, mem_insert, mem_singleton]
   constructor <;> rintro (h | h | h) <;> simp_all [Sym2.eq_swap]
 
-lemma tri_perm_bc (a b c : Fin n) : tri a b c = tri a c b := by
-  ext e; simp only [tri, mem_insert, mem_singleton]
+lemma dp (a b c : Fin n) : mv a b c = mv a c b := by
+  ext e; simp only [mv, mem_insert, mem_singleton]
   constructor <;> rintro (h | h | h) <;> simp_all [Sym2.eq_swap]
 
-lemma isTri_of_distinct {a b c : Fin n} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
-    IsTri (tri a b c) := by
+lemma ap {a b c : Fin n} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
+    kq (mv a b c) := by
   rcases lt_or_gt_of_ne hab with h1 | h1 <;> rcases lt_or_gt_of_ne hbc with h2 | h2 <;>
     rcases lt_or_gt_of_ne hac with h3 | h3
   · exact ⟨a, b, c, h1, h2, rfl⟩
   · exact absurd (h1.trans h2) (not_lt.2 h3.le)
-  · exact ⟨a, c, b, h3, h2, tri_perm_bc a b c⟩
-  · exact ⟨c, a, b, h3, h1, by rw [tri_perm_bc, tri_perm_ab, tri_perm_bc]⟩
-  · exact ⟨b, a, c, h1, h3, tri_perm_ab a b c⟩
-  · exact ⟨b, c, a, h2, h3, by rw [tri_perm_ab, tri_perm_bc]⟩
+  · exact ⟨a, c, b, h3, h2, dp a b c⟩
+  · exact ⟨c, a, b, h3, h1, by rw [dp, dn, dp]⟩
+  · exact ⟨b, a, c, h1, h3, dn a b c⟩
+  · exact ⟨b, c, a, h2, h3, by rw [dn, dp]⟩
   · exact absurd (h2.trans h1) (not_lt.2 h3.le)
-  · exact ⟨c, b, a, h2, h1, by rw [tri_perm_ab, tri_perm_bc, tri_perm_ab]⟩
+  · exact ⟨c, b, a, h2, h1, by rw [dn, dp, dn]⟩
 
-lemma exists_other {e : Sym2 (Fin n)} {a : Fin n} (h : a ∈ e) : ∃ b, e = s(a, b) := by
+lemma ce {e : Sym2 (Fin n)} {a : Fin n} (h : a ∈ e) : ∃ b, e = s(a, b) := by
   obtain ⟨b, hb⟩ := Sym2.mem_iff_exists.1 h
   exact ⟨b, hb⟩
 
 /-- An intersecting family of edges is a star or a triangle. -/
-lemma star_or_tri (h0 : Fin n) (S : Finset (Sym2 (Fin n))) (hnd : ∀ e ∈ S, ¬ e.IsDiag)
-    (hint : ∀ e ∈ S, ∀ e' ∈ S, ∃ z, z ∈ e ∧ z ∈ e') : IsStarE S ∨ IsTri S := by
+lemma dl (h0 : Fin n) (S : Finset (Sym2 (Fin n))) (hnd : ∀ e ∈ S, ¬ e.IsDiag)
+    (hint : ∀ e ∈ S, ∀ e' ∈ S, ∃ z, z ∈ e ∧ z ∈ e') : hh S ∨ kq S := by
   classical
   rcases S.eq_empty_or_nonempty with hS | ⟨e0, he0⟩
   · left; exact ⟨h0, by simp [hS]⟩
@@ -2323,7 +2323,7 @@ lemma star_or_tri (h0 : Fin n) (S : Finset (Sym2 (Fin n))) (hnd : ∀ e ∈ S, �
     · exact absurd hz1 hae1
     · rfl
   subst hz1b
-  obtain ⟨c, rfl⟩ := exists_other hz1
+  obtain ⟨c, rfl⟩ := ce hz1
   obtain ⟨z2, hz2, hz2'⟩ := hint e2 he2 _ he0
   have hz2a : z2 = a := by
     rw [Sym2.mem_iff] at hz2'
@@ -2331,7 +2331,7 @@ lemma star_or_tri (h0 : Fin n) (S : Finset (Sym2 (Fin n))) (hnd : ∀ e ∈ S, �
     · rfl
     · exact absurd hz2 hbe2
   subst hz2a
-  obtain ⟨d, rfl⟩ := exists_other hz2
+  obtain ⟨d, rfl⟩ := ce hz2
   have hca : c ≠ z2 := fun h => hae1 (by simp [h])
   have hcb : c ≠ z1 := fun h => hnd _ he1 (by simp [h])
   have hdb : d ≠ z1 := fun h => hbe2 (by simp [h])
@@ -2346,7 +2346,7 @@ lemma star_or_tri (h0 : Fin n) (S : Finset (Sym2 (Fin n))) (hnd : ∀ e ∈ S, �
   subst hcd
   set a := z2
   set b := z1
-  have hsub : S ⊆ tri a b c := by
+  have hsub : S ⊆ mv a b c := by
     intro f hf
     obtain ⟨⟨p, q⟩, rfl⟩ := Quot.exists_rep f
     change s(p, q) ∈ S at hf
@@ -2355,34 +2355,34 @@ lemma star_or_tri (h0 : Fin n) (S : Finset (Sym2 (Fin n))) (hnd : ∀ e ∈ S, �
     obtain ⟨y2, hy2, hy2'⟩ := hint _ hf _ he2
     have hpq : p ≠ q := fun h => hnd _ hf (by simp [h])
     simp only [Sym2.mem_iff] at hy0 hy0' hy1 hy1' hy2 hy2'
-    simp only [tri, mem_insert, mem_singleton, Sym2.eq_iff]
+    simp only [mv, mem_insert, mem_singleton, Sym2.eq_iff]
     rcases hy0' with rfl | rfl <;> rcases hy1' with rfl | rfl <;> rcases hy2' with rfl | rfl <;>
       rcases hy0 with h0 | h0 <;> rcases hy1 with h1 | h1 <;> rcases hy2 with h2 | h2 <;>
       subst_vars <;> first | omega | tauto
-  have hsup : tri a b c ⊆ S := by
+  have hsup : mv a b c ⊆ S := by
     intro f hf
-    simp only [tri, mem_insert, mem_singleton] at hf
+    simp only [mv, mem_insert, mem_singleton] at hf
     rcases hf with rfl | rfl | rfl
     · exact he0
     · exact he1
     · exact he2
   right
   rw [Subset.antisymm hsub hsup]
-  exact isTri_of_distinct hab hcb.symm hca.symm
+  exact ap hab hcb.symm hca.symm
 
 /-! ## The projection -/
 
 /-- The local-star hypothesis, in the form of the target statement. -/
-def LocStar (t : ℕ) (G : Finset (Finset (Fin n))) : Prop :=
+def ib (t : ℕ) (G : Finset (Finset (Fin n))) : Prop :=
   ∀ x y : Fin n, x ≠ y → ∃ v : Fin n, ∀ S : Finset (Fin n), S.card = t - 1 → x ∉ S → y ∉ S →
     insert x S ∈ G → insert y S ∈ G → v ∈ S
 
 /-- `A ∪ {u, v} ∈ G` with `u, v ∉ A`. -/
-def PEdge (G : Finset (Finset (Fin n))) (A : Finset (Fin n)) (e : Sym2 (Fin n)) : Prop :=
+def kr (G : Finset (Finset (Fin n))) (A : Finset (Fin n)) (e : Sym2 (Fin n)) : Prop :=
   ∃ u v, e = s(u, v) ∧ u ≠ v ∧ u ∉ A ∧ v ∉ A ∧ insert u (insert v A) ∈ G
 
-lemma PEdge_mk {G : Finset (Finset (Fin n))} {A : Finset (Fin n)} {u v : Fin n} :
-    PEdge G A s(u, v) ↔ u ≠ v ∧ u ∉ A ∧ v ∉ A ∧ insert u (insert v A) ∈ G := by
+lemma fp {G : Finset (Finset (Fin n))} {A : Finset (Fin n)} {u v : Fin n} :
+    kr G A s(u, v) ↔ u ≠ v ∧ u ∉ A ∧ v ∉ A ∧ insert u (insert v A) ∈ G := by
   constructor
   · rintro ⟨u', v', he, h1, h2, h3, h4⟩
     rcases Sym2.eq_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -2392,55 +2392,55 @@ lemma PEdge_mk {G : Finset (Finset (Fin n))} {A : Finset (Fin n)} {u v : Fin n} 
 
 open scoped Classical in
 /-- The bipartite 3-graph of a block: triples `A u v` with `A ∪ {u, v} ∈ G`. -/
-noncomputable def proj (G : Finset (Finset (Fin n))) (B : Finset (Finset (Fin n))) :
+noncomputable def ln (G : Finset (Finset (Fin n))) (B : Finset (Finset (Fin n))) :
     Finset (↥B × Sym2 (Fin n)) :=
-  univ.filter (fun p => PEdge G p.1.1 p.2)
+  univ.filter (fun p => kr G p.1.1 p.2)
 
-lemma mem_proj {G : Finset (Finset (Fin n))} {B : Finset (Finset (Fin n))} {A : ↥B}
-    {e : Sym2 (Fin n)} : (A, e) ∈ proj G B ↔ PEdge G A.1 e := by
+lemma gi {G : Finset (Finset (Fin n))} {B : Finset (Finset (Fin n))} {A : ↥B}
+    {e : Sym2 (Fin n)} : (A, e) ∈ ln G B ↔ kr G A.1 e := by
   classical
-  simp [proj]
+  simp [ln]
 
 /-- Compatibility of block members: they intersect. -/
-def cmp (B : Finset (Finset (Fin n))) (A A' : ↥B) : Prop := (A.1 ∩ A'.1).Nonempty
+def mj (B : Finset (Finset (Fin n))) (A A' : ↥B) : Prop := (A.1 ∩ A'.1).Nonempty
 
-lemma cmp_symm (B : Finset (Finset (Fin n))) : ∀ A A' : ↥B, cmp B A A' → cmp B A' A := by
-  intro A A' h; rw [cmp, inter_comm]; exact h
+lemma ga (B : Finset (Finset (Fin n))) : ∀ A A' : ↥B, mj B A A' → mj B A' A := by
+  intro A A' h; rw [mj, inter_comm]; exact h
 
-lemma ne_of_mem_not_mem {α : Type*} {X Y : Finset α} {a : α} (h1 : a ∈ X) (h2 : a ∉ Y) :
+lemma aq {α : Type*} {X Y : Finset α} {a : α} (h1 : a ∈ X) (h2 : a ∉ Y) :
     X ≠ Y := fun h => h2 (h ▸ h1)
 
 section Good
 
 variable {t : ℕ} {G : Finset (Finset (Fin n))} {B : Finset (Finset (Fin n))}
   (ht : 4 ≤ t) (hB : ∀ A ∈ B, A.card = t - 2)
-  (hR : ¬ G.HasRepeatedDisjointUnion) (hL : LocStar t G)
+  (hR : ¬ G.HasRepeatedDisjointUnion) (hL : ib t G)
 
-lemma proj_nd : ∀ p ∈ proj G B, ¬ p.2.IsDiag := by
+lemma ji : ∀ p ∈ ln G B, ¬ p.2.IsDiag := by
   rintro ⟨A, e⟩ hp
-  rw [mem_proj] at hp
+  rw [gi] at hp
   obtain ⟨u, v, rfl, huv, -⟩ := hp
   simpa using huv
 
 include ht hB hR in
-lemma proj_good1 (h0 : Fin n) : Good1 (cmp B) (proj G B) := by
+lemma ec (h0 : Fin n) : ko (mj B) (ln G B) := by
   classical
   intro x x' hxx' hnc
   have hdisj : x.1 ∩ x'.1 = ∅ := by
     rw [← not_nonempty_iff_eq_empty]; exact hnc
   have hxne : x.1.Nonempty := by rw [← card_pos, hB _ x.2]; omega
   have hx'ne : x'.1.Nonempty := by rw [← card_pos, hB _ x'.2]; omega
-  apply star_or_tri h0
+  apply dl h0
   · intro e he
-    rw [mem_CNX, mem_proj] at he
+    rw [ix, gi] at he
     obtain ⟨u, v, rfl, huv, -⟩ := he.1
     simpa using huv
   · intro e he e' he'
-    rw [mem_CNX, mem_proj, mem_proj] at he he'
+    rw [ix, gi, gi] at he he'
     obtain ⟨u, v, rfl, huv, hu, hv, hP⟩ := he.1
-    obtain ⟨-, hu', hv', hQ'⟩ := PEdge_mk.1 he.2
+    obtain ⟨-, hu', hv', hQ'⟩ := fp.1 he.2
     obtain ⟨w, z, rfl, hwz, hw, hz, hC⟩ := he'.1
-    obtain ⟨-, hw', hz', hQ⟩ := PEdge_mk.1 he'.2
+    obtain ⟨-, hw', hz', hQ⟩ := fp.1 he'.2
     by_contra hno
     push_neg at hno
     simp only [Sym2.mem_iff] at hno
@@ -2466,41 +2466,41 @@ lemma proj_good1 (h0 : Fin n) : Good1 (cmp B) (proj G B) := by
       simp only [mem_insert] at ha hb
       rcases ha with rfl | rfl | ha <;> rcases hb with h | h | hb <;> simp_all
     · ext a; simp only [mem_union, mem_insert]; tauto
-    · exact ne_of_mem_not_mem (mem_insert_self u _) (by simp [nuw, nuz, hu'])
-    · exact ne_of_mem_not_mem (mem_insert_self w _) (by simp [nuw.symm, nvw.symm, hw'])
-    · exact ne_of_mem_not_mem (mem_insert_self u _) (by simp [nuw, nuz, hu])
+    · exact aq (mem_insert_self u _) (by simp [nuw, nuz, hu'])
+    · exact aq (mem_insert_self w _) (by simp [nuw.symm, nvw.symm, hw'])
+    · exact aq (mem_insert_self u _) (by simp [nuw, nuz, hu])
     · obtain ⟨a, ha⟩ := hxne
-      refine ne_of_mem_not_mem (a := a) (by simp [ha]) ?_
+      refine aq (a := a) (by simp [ha]) ?_
       simp only [mem_insert, not_or]
       exact ⟨fun h => hu (h ▸ ha), fun h => hv (h ▸ ha), hdis a ha⟩
     · obtain ⟨a, ha⟩ := hx'ne
-      refine ne_of_mem_not_mem (a := a) (by simp [ha]) ?_
+      refine aq (a := a) (by simp [ha]) ?_
       simp only [mem_insert, not_or]
       exact ⟨fun h => hw' (h ▸ ha), fun h => hz' (h ▸ ha), fun h => hdis a h ha⟩
-    · exact ne_of_mem_not_mem (mem_insert_self w _) (by simp [nuw.symm, nvw.symm, hw'])
+    · exact aq (mem_insert_self w _) (by simp [nuw.symm, nvw.symm, hw'])
 
-lemma tri_edge {T : Finset (Sym2 (Fin n))} (hT : IsTri T) {e : Sym2 (Fin n)} (he : e ∈ T) :
-    ∃ p q r, p ≠ q ∧ q ≠ r ∧ p ≠ r ∧ e = s(p, q) ∧ T = tri p q r := by
+lemma gq {T : Finset (Sym2 (Fin n))} (hT : kq T) {e : Sym2 (Fin n)} (he : e ∈ T) :
+    ∃ p q r, p ≠ q ∧ q ≠ r ∧ p ≠ r ∧ e = s(p, q) ∧ T = mv p q r := by
   obtain ⟨a, b, c, h1, h2, rfl⟩ := hT
-  simp only [mem_tri] at he
+  simp only [jf] at he
   rcases he with rfl | rfl | rfl
   · exact ⟨a, b, c, h1.ne, h2.ne, (h1.trans h2).ne, rfl, rfl⟩
   · refine ⟨b, c, a, h2.ne, (h1.trans h2).ne', h1.ne', rfl, ?_⟩
-    rw [tri_perm_bc, tri_perm_ab, tri_perm_bc, tri_perm_ab]
-  · exact ⟨a, c, b, (h1.trans h2).ne, h2.ne', h1.ne, rfl, tri_perm_bc a b c⟩
+    rw [dp, dn, dp, dn]
+  · exact ⟨a, c, b, (h1.trans h2).ne, h2.ne', h1.ne, rfl, dp a b c⟩
 
 include ht hB in
 /-- The third vertex of a `β`-triangle through `pq` is every centre of `CN(p, q)`. -/
-lemma center_eq_third {x x' : ↥B} (hnc : ¬ cmp B x x') {p q r : Fin n} (hpq : p ≠ q)
-    (hqr : q ≠ r) (hpr : p ≠ r) (hT : CNX (proj G B) x x' = tri p q r) {v : Fin n}
+lemma az {x x' : ↥B} (hnc : ¬ mj B x x') {p q r : Fin n} (hpq : p ≠ q)
+    (hqr : q ≠ r) (hpr : p ≠ r) (hT : lu (ln G B) x x' = mv p q r) {v : Fin n}
     (hv : ∀ S : Finset (Fin n), S.card = t - 1 → p ∉ S → q ∉ S → insert p S ∈ G →
       insert q S ∈ G → v ∈ S) : v = r := by
   classical
-  have hm : ∀ e ∈ tri p q r, (x, e) ∈ proj G B ∧ (x', e) ∈ proj G B := by
-    intro e he; rw [← hT, mem_CNX] at he; exact he
-  have key : ∀ y : ↥B, (y, s(p, r)) ∈ proj G B → (y, s(q, r)) ∈ proj G B → v ∈ insert r y.1 := by
+  have hm : ∀ e ∈ mv p q r, (x, e) ∈ ln G B ∧ (x', e) ∈ ln G B := by
+    intro e he; rw [← hT, ix] at he; exact he
+  have key : ∀ y : ↥B, (y, s(p, r)) ∈ ln G B → (y, s(q, r)) ∈ ln G B → v ∈ insert r y.1 := by
     intro y h1 h2
-    rw [mem_proj, PEdge_mk] at h1 h2
+    rw [gi, fp] at h1 h2
     obtain ⟨-, hp, hr, h1⟩ := h1
     obtain ⟨-, hq, -, h2⟩ := h2
     apply hv
@@ -2509,8 +2509,8 @@ lemma center_eq_third {x x' : ↥B} (hnc : ¬ cmp B x x') {p q r : Fin n} (hpq :
     · simp [hqr, hq]
     · exact h1
     · exact h2
-  have e1 : s(p, r) ∈ tri p q r := by simp [tri]
-  have e2 : s(q, r) ∈ tri p q r := by simp [tri]
+  have e1 : s(p, r) ∈ mv p q r := by simp [mv]
+  have e2 : s(q, r) ∈ mv p q r := by simp [mv]
   have k1 := key x (hm _ e1).1 (hm _ e2).1
   have k2 := key x' (hm _ e1).2 (hm _ e2).2
   rw [mem_insert] at k1 k2
@@ -2521,28 +2521,28 @@ lemma center_eq_third {x x' : ↥B} (hnc : ¬ cmp B x x') {p q r : Fin n} (hpq :
   exact absurd ⟨v, mem_inter.2 ⟨h, h'⟩⟩ hnc
 
 include ht hB hL in
-lemma proj_good2 : Good2 (cmp B) (proj G B) := by
+lemma ed : kp (mj B) (ln G B) := by
   intro x₁ x₁' x₂ x₂' h1 h2 hne
   obtain ⟨e, he⟩ := hne
   rw [mem_inter] at he
-  obtain ⟨p, q, r, hpq, hqr, hpr, rfl, hT1⟩ := tri_edge h1.2.2 he.1
-  obtain ⟨p', q', r', hpq', hqr', hpr', he', hT2⟩ := tri_edge h2.2.2 he.2
+  obtain ⟨p, q, r, hpq, hqr, hpr, rfl, hT1⟩ := gq h1.2.2 he.1
+  obtain ⟨p', q', r', hpq', hqr', hpr', he', hT2⟩ := gq h2.2.2 he.2
   obtain ⟨v, hv⟩ := hL p q hpq
-  have hr := center_eq_third ht hB h1.2.1 hpq hqr hpr hT1 hv
+  have hr := az ht hB h1.2.1 hpq hqr hpr hT1 hv
   rcases Sym2.eq_iff.1 he' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · have hr' := center_eq_third ht hB h2.2.1 hpq hqr' hpr' hT2 hv
+  · have hr' := az ht hB h2.2.1 hpq hqr' hpr' hT2 hv
     rw [hT1, hT2, ← hr, ← hr']
   · have hv' : ∀ S : Finset (Fin n), S.card = t - 1 → q ∉ S → p ∉ S → insert q S ∈ G →
         insert p S ∈ G → v ∈ S := fun S h1 h2 h3 h4 h5 => hv S h1 h3 h2 h5 h4
-    have hr' := center_eq_third ht hB h2.2.1 hpq' hqr' hpr' hT2 hv'
-    rw [hT1, hT2, ← hr, ← hr', tri_perm_ab]
+    have hr' := az ht hB h2.2.1 hpq' hqr' hpr' hT2 hv'
+    rw [hT1, hT2, ← hr, ← hr', dn]
 
 include ht hB hL in
-lemma proj_G3 {u v : Fin n} (huv : u ≠ v) : ∃ w, G3 (cmp B) (proj G B) s(u, v) w := by
+lemma jh {u v : Fin n} (huv : u ≠ v) : ∃ w, nb (mj B) (ln G B) s(u, v) w := by
   obtain ⟨w, hw⟩ := hL u v huv
   refine ⟨w, ?_⟩
   intro u' v' y he hyu hyv hyw A hA A' hA' hAA'
-  rw [mem_inter, mem_Nb, mem_Nb, mem_proj, mem_proj, PEdge_mk, PEdge_mk] at hA hA'
+  rw [mem_inter, ka, ka, gi, gi, fp, fp] at hA hA'
   obtain ⟨⟨-, hu1, hy1, hA1⟩, ⟨-, hv1, -, hA2⟩⟩ := hA
   obtain ⟨⟨-, hu2, hy2, hA3⟩, ⟨-, hv2, -, hA4⟩⟩ := hA'
   have mem : ∀ X : ↥B, u' ∉ X.1 → v' ∉ X.1 → y ∉ X.1 → insert u' (insert y X.1) ∈ G →
@@ -2564,10 +2564,10 @@ lemma proj_G3 {u v : Fin n} (huv : u ≠ v) : ∃ w, G3 (cmp B) (proj G B) s(u, 
 
 end Good
 
-/-! ## The cluster lemma: block basics and forbidden rainbow configurations -/
+/-! ## The im lemma: block basics and forbidden rainbow configurations -/
 
 /-- `c` is a centre of the common link of `v` and `v'`. -/
-def Ctr (t : ℕ) (G : Finset (Finset (Fin n))) (v v' c : Fin n) : Prop :=
+def lx (t : ℕ) (G : Finset (Finset (Fin n))) (v v' c : Fin n) : Prop :=
   ∀ S : Finset (Fin n), S.card = t - 1 → v ∉ S → v' ∉ S → insert v S ∈ G → insert v' S ∈ G → c ∈ S
 
 section Cluster
@@ -2575,11 +2575,11 @@ section Cluster
 variable {t : ℕ} {G : Finset (Finset (Fin n))} {B : Finset (Finset (Fin n))}
   (ht : 4 ≤ t) (hB : ∀ A ∈ B, A.card = t - 2)
   (col : ↥B → Fin (t - 2)) (hcol : ∀ A A' : ↥B, col A = col A' → A = A' ∨ Disjoint A.1 A'.1)
-  {Fs : Finset (↥B × Sym2 (Fin n))} (hFs : ∀ p ∈ Fs, PEdge G p.1.1 p.2)
+  {Fs : Finset (↥B × Sym2 (Fin n))} (hFs : ∀ p ∈ Fs, kr G p.1.1 p.2)
 
 include hcol in
 /-- A compatible family in a block has at most `t - 2` members. -/
-lemma compat_card_le {S : Finset ↥B} (hS : CompatSet (cmp B) S) : S.card ≤ t - 2 := by
+lemma bd {S : Finset ↥B} (hS : eq (mj B) S) : S.card ≤ t - 2 := by
   classical
   calc S.card ≤ (univ : Finset (Fin (t - 2))).card := by
         apply card_le_card_of_injOn col (fun _ _ => mem_coe.2 (mem_univ _))
@@ -2593,15 +2593,15 @@ lemma compat_card_le {S : Finset ↥B} (hS : CompatSet (cmp B) S) : S.card ≤ t
 
 include hcol in
 /-- Members of a block through a common vertex: at most `t - 2`. -/
-lemma vertex_deg_le {S : Finset ↥B} {z : Fin n} (hz : ∀ T ∈ S, z ∈ T.1) : S.card ≤ t - 2 :=
-  compat_card_le col hcol (fun A hA A' hA' _ => ⟨z, mem_inter.2 ⟨hz A hA, hz A' hA'⟩⟩)
+lemma bx {S : Finset ↥B} {z : Fin n} (hz : ∀ T ∈ S, z ∈ T.1) : S.card ≤ t - 2 :=
+  bd col hcol (fun A hA A' hA' _ => ⟨z, mem_inter.2 ⟨hz A hA, hz A' hA'⟩⟩)
 
 include hcol in
 /-- Two distinct `(t-2)`-families cannot share a common vertex in all their members. -/
-lemma two_families {S₁ S₂ : Finset ↥B} (h1 : S₁.card = t - 2) (h2 : S₂.card = t - 2)
+lemma cs {S₁ S₂ : Finset ↥B} (h1 : S₁.card = t - 2) (h2 : S₂.card = t - 2)
     (hne : S₁ ≠ S₂) {c : Fin n} (hc1 : ∀ T ∈ S₁, c ∈ T.1) (hc2 : ∀ T ∈ S₂, c ∈ T.1) : False := by
   classical
-  have hle := vertex_deg_le col hcol (S := S₁ ∪ S₂) (z := c) (by
+  have hle := bx col hcol (S := S₁ ∪ S₂) (z := c) (by
     intro T hT; rcases mem_union.1 hT with h | h
     · exact hc1 T h
     · exact hc2 T h)
@@ -2612,10 +2612,10 @@ lemma two_families {S₁ S₂ : Finset ↥B} (h1 : S₁.card = t - 2) (h2 : S₂
 
 include ht hB hFs in
 /-- The common link of `v`, `v'` contains `T ∪ {w}`. -/
-lemma ctr_mem {v v' w c : Fin n} (hc : Ctr t G v v' c) (hvv' : v ≠ v') {T : ↥B}
+lemma io {v v' w c : Fin n} (hc : lx t G v v' c) (hvv' : v ≠ v') {T : ↥B}
     (h1 : (T, s(v, w)) ∈ Fs) (h2 : (T, s(v', w)) ∈ Fs) : c ∈ insert w T.1 := by
-  obtain ⟨hvw, hv, hw, hG1⟩ := PEdge_mk.1 (hFs _ h1)
-  obtain ⟨hv'w, hv', -, hG2⟩ := PEdge_mk.1 (hFs _ h2)
+  obtain ⟨hvw, hv, hw, hG1⟩ := fp.1 (hFs _ h1)
+  obtain ⟨hv'w, hv', -, hG2⟩ := fp.1 (hFs _ h2)
   apply hc
   · rw [card_insert_of_notMem hw, hB _ T.2]; omega
   · simp [hvw, hv]
@@ -2624,73 +2624,73 @@ lemma ctr_mem {v v' w c : Fin n} (hc : Ctr t G v v' c) (hvv' : v ≠ v') {T : �
   · exact hG2
 
 include ht hB hFs in
-lemma ctr_family {v v' w c : Fin n} (hc : Ctr t G v v' c) (hvv' : v ≠ v') {S : Finset ↥B}
+lemma dv {v v' w c : Fin n} (hc : lx t G v v' c) (hvv' : v ≠ v') {S : Finset ↥B}
     (hS : ∀ T ∈ S, (T, s(v, w)) ∈ Fs ∧ (T, s(v', w)) ∈ Fs) : c = w ∨ ∀ T ∈ S, c ∈ T.1 := by
   by_cases hcw : c = w
   · exact Or.inl hcw
   · right
     intro T hT
-    have := ctr_mem ht hB hFs hc hvv' (hS T hT).1 (hS T hT).2
+    have := io ht hB hFs hc hvv' (hS T hT).1 (hS T hT).2
     rw [mem_insert] at this
     exact this.resolve_left hcw
 
 include ht hB hcol hFs in
 /-- No rainbow `K_{2,3}`. -/
-lemma rainbow3 {v₁ v₂ c : Fin n} (hc : Ctr t G v₁ v₂ c) (hv : v₁ ≠ v₂) {w₁ w₂ w₃ : Fin n}
+lemma gm {v₁ v₂ c : Fin n} (hc : lx t G v₁ v₂ c) (hv : v₁ ≠ v₂) {w₁ w₂ w₃ : Fin n}
     (h12 : w₁ ≠ w₂) (h13 : w₁ ≠ w₃) (h23 : w₂ ≠ w₃) {S₁ S₂ S₃ : Finset ↥B}
     (c1 : S₁.card = t - 2) (c2 : S₂.card = t - 2) (c3 : S₃.card = t - 2)
     (n12 : S₁ ≠ S₂) (n13 : S₁ ≠ S₃) (n23 : S₂ ≠ S₃)
     (e1 : ∀ T ∈ S₁, (T, s(v₁, w₁)) ∈ Fs ∧ (T, s(v₂, w₁)) ∈ Fs)
     (e2 : ∀ T ∈ S₂, (T, s(v₁, w₂)) ∈ Fs ∧ (T, s(v₂, w₂)) ∈ Fs)
     (e3 : ∀ T ∈ S₃, (T, s(v₁, w₃)) ∈ Fs ∧ (T, s(v₂, w₃)) ∈ Fs) : False := by
-  rcases ctr_family ht hB hFs hc hv e1 with h1 | h1 <;>
-  rcases ctr_family ht hB hFs hc hv e2 with h2 | h2 <;>
-  rcases ctr_family ht hB hFs hc hv e3 with h3 | h3
+  rcases dv ht hB hFs hc hv e1 with h1 | h1 <;>
+  rcases dv ht hB hFs hc hv e2 with h2 | h2 <;>
+  rcases dv ht hB hFs hc hv e3 with h3 | h3
   · exact h12 (h1.symm.trans h2)
   · exact h12 (h1.symm.trans h2)
   · exact h13 (h1.symm.trans h3)
-  · exact two_families col hcol c2 c3 n23 h2 h3
+  · exact cs col hcol c2 c3 n23 h2 h3
   · exact h23 (h2.symm.trans h3)
-  · exact two_families col hcol c1 c3 n13 h1 h3
-  · exact two_families col hcol c1 c2 n12 h1 h2
-  · exact two_families col hcol c1 c2 n12 h1 h2
+  · exact cs col hcol c1 c3 n13 h1 h3
+  · exact cs col hcol c1 c2 n12 h1 h2
+  · exact cs col hcol c1 c2 n12 h1 h2
 
 include ht hB hcol hFs in
 /-- No rainbow `C_4` whose right vertices avoid the other family's intersection. -/
-lemma rainbow2 {v₁ v₂ c : Fin n} (hc : Ctr t G v₁ v₂ c) (hv : v₁ ≠ v₂) {w₁ w₂ : Fin n}
+lemma gl {v₁ v₂ c : Fin n} (hc : lx t G v₁ v₂ c) (hv : v₁ ≠ v₂) {w₁ w₂ : Fin n}
     (h12 : w₁ ≠ w₂) {S₁ S₂ : Finset ↥B} (c1 : S₁.card = t - 2) (c2 : S₂.card = t - 2)
     (n12 : S₁ ≠ S₂) (o1 : ¬ ∀ T ∈ S₂, w₁ ∈ T.1) (o2 : ¬ ∀ T ∈ S₁, w₂ ∈ T.1)
     (e1 : ∀ T ∈ S₁, (T, s(v₁, w₁)) ∈ Fs ∧ (T, s(v₂, w₁)) ∈ Fs)
     (e2 : ∀ T ∈ S₂, (T, s(v₁, w₂)) ∈ Fs ∧ (T, s(v₂, w₂)) ∈ Fs) : False := by
-  rcases ctr_family ht hB hFs hc hv e1 with h1 | h1 <;>
-  rcases ctr_family ht hB hFs hc hv e2 with h2 | h2
+  rcases dv ht hB hFs hc hv e1 with h1 | h1 <;>
+  rcases dv ht hB hFs hc hv e2 with h2 | h2
   · exact h12 (h1.symm.trans h2)
   · exact o1 (h1 ▸ h2)
   · exact o2 (h2 ▸ h1)
-  · exact two_families col hcol c1 c2 n12 h1 h2
+  · exact cs col hcol c1 c2 n12 h1 h2
 
 include ht hB hcol hFs in
 /-- **Monochromatic `K_{2,t}`.** All but `|Fam|²` common neighbours see one colour. -/
-lemma mono_K2t (hL : LocStar t G) {v v' : Fin n} (hvv' : v ≠ v') (W0 : Finset (Fin n))
+lemma gj (hL : ib t G) {v v' : Fin n} (hvv' : v ≠ v') (W0 : Finset (Fin n))
     (hvW : v ∉ W0) (hv'W : v' ∉ W0) (Fam : Finset (Finset ↥B))
     (hFam : ∀ S ∈ Fam, S.card = t - 2)
-    (hcolr : ∀ w ∈ W0, Nb Fs s(v, w) ∈ Fam ∧ Nb Fs s(v', w) ∈ Fam)
+    (hcolr : ∀ w ∈ W0, nj Fs s(v, w) ∈ Fam ∧ nj Fs s(v', w) ∈ Fam)
     (hout : ∀ S ∈ Fam, ∀ z, (z = v ∨ z = v' ∨ z ∈ W0) → ¬ ∀ T ∈ S, z ∈ T.1) :
-    ∃ S, W0.card ≤ (W0.filter (fun w => Nb Fs s(v, w) = S ∧ Nb Fs s(v', w) = S)).card +
+    ∃ S, W0.card ≤ (W0.filter (fun w => nj Fs s(v, w) = S ∧ nj Fs s(v', w) = S)).card +
       Fam.card * Fam.card := by
   classical
-  set Woff := W0.filter (fun w => Nb Fs s(v, w) ≠ Nb Fs s(v', w))
-  set Wd := W0.filter (fun w => Nb Fs s(v, w) = Nb Fs s(v', w))
+  set Woff := W0.filter (fun w => nj Fs s(v, w) ≠ nj Fs s(v', w))
+  set Wd := W0.filter (fun w => nj Fs s(v, w) = nj Fs s(v', w))
   have hsplit : W0.card = Woff.card + Wd.card := by
     rw [add_comm]; exact (card_filter_add_card_filter_not _).symm
   -- edges of a colour class
-  have hedge : ∀ w ∈ W0, ∀ T ∈ Nb Fs s(v, w), (T, s(w, v)) ∈ Fs := by
-    intro w _ T hT; rw [Sym2.eq_swap]; exact (mem_Nb Fs).1 hT
-  have hedge' : ∀ w ∈ W0, ∀ T ∈ Nb Fs s(v', w), (T, s(w, v')) ∈ Fs := by
-    intro w _ T hT; rw [Sym2.eq_swap]; exact (mem_Nb Fs).1 hT
+  have hedge : ∀ w ∈ W0, ∀ T ∈ nj Fs s(v, w), (T, s(w, v)) ∈ Fs := by
+    intro w _ T hT; rw [Sym2.eq_swap]; exact (ka Fs).1 hT
+  have hedge' : ∀ w ∈ W0, ∀ T ∈ nj Fs s(v', w), (T, s(w, v')) ∈ Fs := by
+    intro w _ T hT; rw [Sym2.eq_swap]; exact (ka Fs).1 hT
   have hoff : Woff.card ≤ Fam.card * Fam.card := by
     rw [← card_product]
-    apply card_le_card_of_injOn (fun w => (Nb Fs s(v, w), Nb Fs s(v', w)))
+    apply card_le_card_of_injOn (fun w => (nj Fs s(v, w), nj Fs s(v', w)))
     · intro w hw
       have hw' := (mem_filter.1 hw).1
       exact mem_coe.2 (mem_product.2 (hcolr w hw'))
@@ -2700,7 +2700,7 @@ lemma mono_K2t (hL : LocStar t G) {v v' : Fin n} (hvv' : v ≠ v') (W0 : Finset 
       have ha' := mem_filter.1 ha
       have hb' := mem_filter.1 hb
       obtain ⟨c, hc⟩ := hL a b hne
-      exact rainbow2 ht hB col hcol hFs hc hne hvv' (hFam _ (hcolr a ha'.1).1)
+      exact gl ht hB col hcol hFs hc hne hvv' (hFam _ (hcolr a ha'.1).1)
         (hFam _ (hcolr a ha'.1).2) ha'.2
         (hout _ (hcolr a ha'.1).2 v (Or.inl rfl)) (hout _ (hcolr a ha'.1).1 v' (Or.inr (Or.inl rfl)))
         (fun T hT => ⟨hedge a ha'.1 T hT, hedge b hb'.1 T (by rw [← hab.1]; exact hT)⟩)
@@ -2708,37 +2708,37 @@ lemma mono_K2t (hL : LocStar t G) {v v' : Fin n} (hvv' : v ≠ v') (W0 : Finset 
   rcases Wd.eq_empty_or_nonempty with he | ⟨w0, hw0⟩
   · refine ⟨∅, ?_⟩
     rw [hsplit, he, card_empty]; omega
-  · refine ⟨Nb Fs s(v, w0), ?_⟩
+  · refine ⟨nj Fs s(v, w0), ?_⟩
     have hw0' := mem_filter.1 hw0
-    have hsub : Wd ⊆ W0.filter (fun w => Nb Fs s(v, w) = Nb Fs s(v, w0) ∧
-        Nb Fs s(v', w) = Nb Fs s(v, w0)) := by
+    have hsub : Wd ⊆ W0.filter (fun w => nj Fs s(v, w) = nj Fs s(v, w0) ∧
+        nj Fs s(v', w) = nj Fs s(v, w0)) := by
       intro w hw
       have hw' := mem_filter.1 hw
-      by_cases heq : Nb Fs s(v, w) = Nb Fs s(v, w0)
+      by_cases heq : nj Fs s(v, w) = nj Fs s(v, w0)
       · exact mem_filter.2 ⟨hw'.1, heq, hw'.2 ▸ heq⟩
       · exfalso
         have hww0 : w ≠ w0 := fun h => heq (by rw [h])
         obtain ⟨c, hc⟩ := hL v v' hvv'
-        exact rainbow2 ht hB col hcol hFs hc hvv' hww0 (hFam _ (hcolr w hw'.1).1)
+        exact gl ht hB col hcol hFs hc hvv' hww0 (hFam _ (hcolr w hw'.1).1)
           (hFam _ (hcolr w0 hw0'.1).1) heq
           (hout _ (hcolr w0 hw0'.1).1 w (Or.inr (Or.inr hw'.1)))
           (hout _ (hcolr w hw'.1).1 w0 (Or.inr (Or.inr hw0'.1)))
-          (fun T hT => ⟨(mem_Nb Fs).1 hT, (mem_Nb Fs).1 (hw'.2 ▸ hT)⟩)
-          (fun T hT => ⟨(mem_Nb Fs).1 hT, (mem_Nb Fs).1 (hw0'.2 ▸ hT)⟩)
+          (fun T hT => ⟨(ka Fs).1 hT, (ka Fs).1 (hw'.2 ▸ hT)⟩)
+          (fun T hT => ⟨(ka Fs).1 hT, (ka Fs).1 (hw0'.2 ▸ hT)⟩)
     have := card_le_card hsub
     omega
 
 include ht hB hFs in
 /-- The translation back to `G`: every centre of `CN(w, w')` lies in every member of `S`. -/
-lemma ctr_in_family {v v' w w' c : Fin n} (hc : Ctr t G w w' c) (hww' : w ≠ w') (hvv' : v ≠ v')
+lemma bq {v v' w w' c : Fin n} (hc : lx t G w w' c) (hww' : w ≠ w') (hvv' : v ≠ v')
     {S : Finset ↥B}
     (hS : ∀ T ∈ S, (T, s(v, w)) ∈ Fs ∧ (T, s(v', w)) ∈ Fs ∧ (T, s(v, w')) ∈ Fs ∧
       (T, s(v', w')) ∈ Fs) : ∀ T ∈ S, c ∈ T.1 := by
   intro T hT
   obtain ⟨h1, h2, h3, h4⟩ := hS T hT
-  have m1 := ctr_mem ht hB hFs hc hww' (by rw [Sym2.eq_swap]; exact h1)
+  have m1 := io ht hB hFs hc hww' (by rw [Sym2.eq_swap]; exact h1)
     (by rw [Sym2.eq_swap]; exact h3)
-  have m2 := ctr_mem ht hB hFs hc hww' (by rw [Sym2.eq_swap]; exact h2)
+  have m2 := io ht hB hFs hc hww' (by rw [Sym2.eq_swap]; exact h2)
     (by rw [Sym2.eq_swap]; exact h4)
   rw [mem_insert] at m1 m2
   rcases m1 with rfl | m1
@@ -2749,14 +2749,14 @@ lemma ctr_in_family {v v' w w' c : Fin n} (hc : Ctr t G w w' c) (hww' : w ≠ w'
 
 include hcol in
 /-- Compatibility degree in a block is at most `(t-2)²`. -/
-lemma cnb_card_le (A : ↥B) (hA : A.1.card = t - 2) :
-    (cnb (cmp B) A).card ≤ (t - 2) * (t - 2) := by
+lemma da (A : ↥B) (hA : A.1.card = t - 2) :
+    (ml (mj B) A).card ≤ (t - 2) * (t - 2) := by
   classical
-  calc (cnb (cmp B) A).card ≤ (A.1.attach.biUnion (fun z =>
+  calc (ml (mj B) A).card ≤ (A.1.attach.biUnion (fun z =>
         (univ : Finset ↥B).filter (fun A' => z.1 ∈ A'.1))).card := by
         apply card_le_card
         intro A' hA'
-        simp only [cnb, mem_filter, mem_univ, true_and] at hA'
+        simp only [ml, mem_filter, mem_univ, true_and] at hA'
         obtain ⟨z, hz⟩ := hA'.2
         rw [mem_inter] at hz
         exact mem_biUnion.2 ⟨⟨z, hz.1⟩, mem_attach _ _, mem_filter.2 ⟨mem_univ _, hz.2⟩⟩
@@ -2765,32 +2765,32 @@ lemma cnb_card_le (A : ↥B) (hA : A.1.card = t - 2) :
     _ ≤ ∑ _z ∈ A.1.attach, (t - 2) := by
         apply sum_le_sum
         intro z _
-        exact vertex_deg_le col hcol (fun T hT => (mem_filter.1 hT).2)
+        exact bx col hcol (fun T hT => (mem_filter.1 hT).2)
     _ = (t - 2) * (t - 2) := by rw [sum_const, card_attach, hA, smul_eq_mul]
 
 include ht hcol in
 /-- Every `Y`-pair neighbourhood has at most `t - 2` members. -/
-lemma Nb_card_le (hS : ∀ e, CompatSet (cmp B) (Nb Fs e) ∨ (Nb Fs e).card ≤ 2) (e : Sym2 (Fin n)) :
-    (Nb Fs e).card ≤ t - 2 := by
+lemma ds (hS : ∀ e, eq (mj B) (nj Fs e) ∨ (nj Fs e).card ≤ 2) (e : Sym2 (Fin n)) :
+    (nj Fs e).card ≤ t - 2 := by
   rcases hS e with h | h
-  · exact compat_card_le col hcol h
+  · exact bd col hcol h
   · omega
 
-lemma card_nondiag : ((univ : Finset (Sym2 (Fin n))).filter (fun e => ¬ e.IsDiag)).card =
+lemma cd : ((univ : Finset (Sym2 (Fin n))).filter (fun e => ¬ e.IsDiag)).card =
     n.choose 2 := by
   classical
   rw [← Fintype.card_subtype, Sym2.card_subtype_not_diag, Fintype.card_fin]
 
 /-- `|Fs| + #(non-maximum pairs) ≤ (t-2) C(n,2)`. -/
-lemma notmax_card (hnd : ∀ p ∈ Fs, ¬ p.2.IsDiag) (hle : ∀ e, (Nb Fs e).card ≤ t - 2) :
+lemma dh (hnd : ∀ p ∈ Fs, ¬ p.2.IsDiag) (hle : ∀ e, (nj Fs e).card ≤ t - 2) :
     Fs.card + ((univ : Finset (Sym2 (Fin n))).filter (fun e => ¬ e.IsDiag ∧
-      (Nb Fs e).card < t - 2)).card ≤ (t - 2) * n.choose 2 := by
+      (nj Fs e).card < t - 2)).card ≤ (t - 2) * n.choose 2 := by
   classical
-  have hsum : Fs.card = ∑ e : Sym2 (Fin n), (Nb Fs e).card := by
+  have hsum : Fs.card = ∑ e : Sym2 (Fin n), (nj Fs e).card := by
     rw [card_eq_sum_card_fiberwise (f := Prod.snd) (t := univ) (fun _ _ => mem_univ _)]
     apply sum_congr rfl
     intro e _
-    rw [Nb]
+    rw [nj]
     apply card_bij (fun p _ => p.1)
     · intro p hp; simp only [mem_filter] at hp ⊢; rw [← hp.2]; exact ⟨mem_univ _, hp.1⟩
     · intro p hp p' hp' h
@@ -2799,31 +2799,31 @@ lemma notmax_card (hnd : ∀ p ∈ Fs, ¬ p.2.IsDiag) (hle : ∀ e, (Nb Fs e).ca
     · intro x hx
       simp only [mem_filter, mem_univ, true_and] at hx
       exact ⟨(x, e), mem_filter.2 ⟨hx, rfl⟩, rfl⟩
-  have hdiag : ∀ e : Sym2 (Fin n), e.IsDiag → (Nb Fs e).card = 0 := by
+  have hdiag : ∀ e : Sym2 (Fin n), e.IsDiag → (nj Fs e).card = 0 := by
     intro e he
     rw [card_eq_zero, eq_empty_iff_forall_notMem]
     intro x hx
-    exact hnd _ ((mem_Nb Fs).1 hx) he
+    exact hnd _ ((ka Fs).1 hx) he
   rw [hsum, card_filter]
-  have hpt : ∀ e : Sym2 (Fin n), (Nb Fs e).card +
-      (if ¬ e.IsDiag ∧ (Nb Fs e).card < t - 2 then 1 else 0) ≤
+  have hpt : ∀ e : Sym2 (Fin n), (nj Fs e).card +
+      (if ¬ e.IsDiag ∧ (nj Fs e).card < t - 2 then 1 else 0) ≤
       (t - 2) * (if ¬ e.IsDiag then 1 else 0) := by
     intro e
     by_cases hd : e.IsDiag
     · simp [hd, hdiag e hd]
     · have := hle e
       split_ifs with h <;> simp_all <;> omega
-  calc ∑ e : Sym2 (Fin n), (Nb Fs e).card +
-        ∑ e : Sym2 (Fin n), (if ¬ e.IsDiag ∧ (Nb Fs e).card < t - 2 then 1 else 0)
-      = ∑ e : Sym2 (Fin n), ((Nb Fs e).card +
-          (if ¬ e.IsDiag ∧ (Nb Fs e).card < t - 2 then 1 else 0)) := by rw [sum_add_distrib]
+  calc ∑ e : Sym2 (Fin n), (nj Fs e).card +
+        ∑ e : Sym2 (Fin n), (if ¬ e.IsDiag ∧ (nj Fs e).card < t - 2 then 1 else 0)
+      = ∑ e : Sym2 (Fin n), ((nj Fs e).card +
+          (if ¬ e.IsDiag ∧ (nj Fs e).card < t - 2 then 1 else 0)) := by rw [sum_add_distrib]
     _ ≤ ∑ e : Sym2 (Fin n), (t - 2) * (if ¬ e.IsDiag then 1 else 0) := sum_le_sum (fun e _ => hpt e)
     _ = (t - 2) * n.choose 2 := by
-        rw [← mul_sum, ← card_filter, card_nondiag]
+        rw [← mul_sum, ← card_filter, cd]
 
 include hB hcol in
 /-- A block has at most `n` members. -/
-lemma block_card_le : (univ : Finset ↥B).card * (t - 2) ≤ n * (t - 2) := by
+lemma bm : (univ : Finset ↥B).card * (t - 2) ≤ n * (t - 2) := by
   classical
   have h1 : ∑ A : ↥B, A.1.card = (univ : Finset ↥B).card * (t - 2) := by
     rw [sum_congr rfl (fun A _ => hB A.1 A.2), sum_const, smul_eq_mul]
@@ -2836,127 +2836,127 @@ lemma block_card_le : (univ : Finset ↥B).card * (t - 2) ≤ n * (t - 2) := by
     simp
   rw [← h1, h2]
   calc _ ≤ ∑ _z : Fin n, (t - 2) := sum_le_sum (fun z _ =>
-        vertex_deg_le col hcol (fun T hT => (mem_filter.1 hT).2))
+        bx col hcol (fun T hT => (mem_filter.1 hT).2))
     _ = n * (t - 2) := by simp
 
 open scoped Classical in
 /-- Compatible `(t-2)`-families of a block. -/
-noncomputable def FamC (B : Finset (Finset (Fin n))) (t : ℕ) : Finset (Finset ↥B) :=
-  univ.filter (fun S => S.card = t - 2 ∧ CompatSet (cmp B) S)
+noncomputable def la (B : Finset (Finset (Fin n))) (t : ℕ) : Finset (Finset ↥B) :=
+  univ.filter (fun S => S.card = t - 2 ∧ eq (mj B) S)
 
 include ht hB hcol in
-lemma famC_sub_powerset {S : Finset ↥B} (hS : S ∈ FamC B t) {A : ↥B} (hA : A ∈ S) :
-    S ⊆ insert A (cnb (cmp B) A) := by
+lemma ao {S : Finset ↥B} (hS : S ∈ la B t) {A : ↥B} (hA : A ∈ S) :
+    S ⊆ insert A (ml (mj B) A) := by
   classical
   intro A' hA'
   by_cases h : A' = A
   · rw [h]; exact mem_insert_self _ _
-  · simp only [FamC, mem_filter, mem_univ, true_and] at hS
-    exact mem_insert_of_mem (by simp [cnb, h, hS.2 A hA A' hA' (Ne.symm h)])
+  · simp only [la, mem_filter, mem_univ, true_and] at hS
+    exact mem_insert_of_mem (by simp [ml, h, hS.2 A hA A' hA' (Ne.symm h)])
 
 open scoped Classical in
 /-- The colour class of a family: the pairs whose neighbourhood is exactly that family. -/
-noncomputable def cls (Fs : Finset (↥B × Sym2 (Fin n))) (S : Finset ↥B) : Finset (Sym2 (Fin n)) :=
-  univ.filter (fun e => Nb Fs e = S)
+noncomputable def mi (Fs : Finset (↥B × Sym2 (Fin n))) (S : Finset ↥B) : Finset (Sym2 (Fin n)) :=
+  univ.filter (fun e => nj Fs e = S)
 
 open scoped Classical in
-noncomputable def J1 (Fs : Finset (↥B × Sym2 (Fin n))) (t : ℕ) : Finset (Finset ↥B) :=
-  (FamC B t).filter (fun S => IsStarE (cls Fs S))
+noncomputable def nd (Fs : Finset (↥B × Sym2 (Fin n))) (t : ℕ) : Finset (Finset ↥B) :=
+  (la B t).filter (fun S => hh (mi Fs S))
 
 open scoped Classical in
-noncomputable def ctrS (Fs : Finset (↥B × Sym2 (Fin n))) (h0 : Fin n) (S : Finset ↥B) : Fin n :=
-  if h : IsStarE (cls Fs S) then h.choose else h0
+noncomputable def li (Fs : Finset (↥B × Sym2 (Fin n))) (h0 : Fin n) (S : Finset ↥B) : Fin n :=
+  if h : hh (mi Fs S) then h.choose else h0
 
 open scoped Classical in
 /-- Leaves of a star colour class. -/
-noncomputable def leaves (Fs : Finset (↥B × Sym2 (Fin n))) (h0 : Fin n) (S : Finset ↥B) :
+noncomputable def jv (Fs : Finset (↥B × Sym2 (Fin n))) (h0 : Fin n) (S : Finset ↥B) :
     Finset (Fin n) :=
-  univ.filter (fun v => s(ctrS Fs h0 S, v) ∈ cls Fs S)
+  univ.filter (fun v => s(li Fs h0 S, v) ∈ mi Fs S)
 
-lemma mem_cls {S : Finset ↥B} {e : Sym2 (Fin n)} : e ∈ cls Fs S ↔ Nb Fs e = S := by
+lemma jd {S : Finset ↥B} {e : Sym2 (Fin n)} : e ∈ mi Fs S ↔ nj Fs e = S := by
   classical
-  simp [cls]
+  simp [mi]
 
-lemma cls_card_le_leaves (h0 : Fin n) {S : Finset ↥B} (hS : IsStarE (cls Fs S)) :
-    (cls Fs S).card ≤ (leaves Fs h0 S).card := by
+lemma ak (h0 : Fin n) {S : Finset ↥B} (hS : hh (mi Fs S)) :
+    (mi Fs S).card ≤ (jv Fs h0 S).card := by
   classical
-  have hc : ∀ e ∈ cls Fs S, ctrS Fs h0 S ∈ e := by
-    rw [ctrS, dif_pos hS]; exact hS.choose_spec
-  calc (cls Fs S).card ≤ ((leaves Fs h0 S).image (fun v => s(ctrS Fs h0 S, v))).card := by
+  have hc : ∀ e ∈ mi Fs S, li Fs h0 S ∈ e := by
+    rw [li, dif_pos hS]; exact hS.choose_spec
+  calc (mi Fs S).card ≤ ((jv Fs h0 S).image (fun v => s(li Fs h0 S, v))).card := by
         apply card_le_card
         intro e he
-        obtain ⟨v, rfl⟩ := exists_other (hc e he)
-        exact mem_image.2 ⟨v, by simp [leaves, he], rfl⟩
+        obtain ⟨v, rfl⟩ := ce (hc e he)
+        exact mem_image.2 ⟨v, by simp [jv, he], rfl⟩
     _ ≤ _ := card_image_le
 
 include ht hB hcol hFs in
-/-- Two vertices are common leaves of at most two star colours. -/
-lemma common_leaves_le (hL : LocStar t G) (h0 : Fin n) {v₁ v₂ : Fin n} (hv : v₁ ≠ v₂) :
-    ((J1 Fs t).filter (fun S => v₁ ∈ leaves Fs h0 S ∧ v₂ ∈ leaves Fs h0 S)).card ≤ 2 := by
+/-- Two vertices are common jv of at most two star colours. -/
+lemma ax (hL : ib t G) (h0 : Fin n) {v₁ v₂ : Fin n} (hv : v₁ ≠ v₂) :
+    ((nd Fs t).filter (fun S => v₁ ∈ jv Fs h0 S ∧ v₂ ∈ jv Fs h0 S)).card ≤ 2 := by
   classical
   by_contra hlt
   push_neg at hlt
   obtain ⟨S₁, h1, S₂, h2, S₃, h3, n12, n13, n23⟩ := two_lt_card.1 hlt
-  have info : ∀ S ∈ (J1 Fs t).filter (fun S => v₁ ∈ leaves Fs h0 S ∧ v₂ ∈ leaves Fs h0 S),
-      S.card = t - 2 ∧ (∀ T ∈ S, (T, s(v₁, ctrS Fs h0 S)) ∈ Fs ∧ (T, s(v₂, ctrS Fs h0 S)) ∈ Fs) ∧
-      s(ctrS Fs h0 S, v₁) ∈ cls Fs S := by
+  have info : ∀ S ∈ (nd Fs t).filter (fun S => v₁ ∈ jv Fs h0 S ∧ v₂ ∈ jv Fs h0 S),
+      S.card = t - 2 ∧ (∀ T ∈ S, (T, s(v₁, li Fs h0 S)) ∈ Fs ∧ (T, s(v₂, li Fs h0 S)) ∈ Fs) ∧
+      s(li Fs h0 S, v₁) ∈ mi Fs S := by
     intro S hS
-    simp only [J1, FamC, leaves, mem_filter, mem_univ, true_and] at hS
+    simp only [nd, la, jv, mem_filter, mem_univ, true_and] at hS
     refine ⟨hS.1.1.1, fun T hT => ⟨?_, ?_⟩, hS.2.1⟩
-    · rw [Sym2.eq_swap]; exact (mem_Nb Fs).1 ((mem_cls.1 hS.2.1).symm ▸ hT)
-    · rw [Sym2.eq_swap]; exact (mem_Nb Fs).1 ((mem_cls.1 hS.2.2).symm ▸ hT)
+    · rw [Sym2.eq_swap]; exact (ka Fs).1 ((jd.1 hS.2.1).symm ▸ hT)
+    · rw [Sym2.eq_swap]; exact (ka Fs).1 ((jd.1 hS.2.2).symm ▸ hT)
   obtain ⟨c1, e1, m1⟩ := info S₁ h1
   obtain ⟨c2, e2, m2⟩ := info S₂ h2
   obtain ⟨c3, e3, m3⟩ := info S₃ h3
-  have hz : ∀ {S S'}, s(ctrS Fs h0 S, v₁) ∈ cls Fs S → s(ctrS Fs h0 S', v₁) ∈ cls Fs S' → S ≠ S' →
-      ctrS Fs h0 S ≠ ctrS Fs h0 S' := by
+  have hz : ∀ {S S'}, s(li Fs h0 S, v₁) ∈ mi Fs S → s(li Fs h0 S', v₁) ∈ mi Fs S' → S ≠ S' →
+      li Fs h0 S ≠ li Fs h0 S' := by
     intro S S' hS hS' hne heq
     rw [heq] at hS
-    exact hne ((mem_cls.1 hS).symm.trans (mem_cls.1 hS'))
+    exact hne ((jd.1 hS).symm.trans (jd.1 hS'))
   obtain ⟨c, hc⟩ := hL v₁ v₂ hv
-  exact rainbow3 ht hB col hcol hFs hc hv (hz m1 m2 n12) (hz m1 m3 n13) (hz m2 m3 n23)
+  exact gm ht hB col hcol hFs hc hv (hz m1 m2 n12) (hz m1 m3 n13) (hz m2 m3 n23)
     c1 c2 c3 n12 n13 n23 e1 e2 e3
 
 include hcol in
 /-- Number of compatible `(t-2)`-families: at most `|B| · 2^(D+1)`. -/
-lemma famC_card_le (ht : 4 ≤ t) (hB : ∀ A ∈ B, A.card = t - 2) :
-    (FamC B t).card ≤ (univ : Finset ↥B).card * 2 ^ ((t - 2) * (t - 2) + 1) := by
+lemma cf (ht : 4 ≤ t) (hB : ∀ A ∈ B, A.card = t - 2) :
+    (la B t).card ≤ (univ : Finset ↥B).card * 2 ^ ((t - 2) * (t - 2) + 1) := by
   classical
-  calc (FamC B t).card ≤ ((univ : Finset ↥B).biUnion
-        (fun A => (insert A (cnb (cmp B) A)).powerset)).card := by
+  calc (la B t).card ≤ ((univ : Finset ↥B).biUnion
+        (fun A => (insert A (ml (mj B) A)).powerset)).card := by
         apply card_le_card
         intro S hS
         have hne : S.Nonempty := by
           rw [← card_pos, (mem_filter.1 hS).2.1]; omega
         obtain ⟨A, hA⟩ := hne
-        exact mem_biUnion.2 ⟨A, mem_univ _, mem_powerset.2 (famC_sub_powerset ht hB col hcol hS hA)⟩
-    _ ≤ ∑ A : ↥B, (insert A (cnb (cmp B) A)).powerset.card := card_biUnion_le
+        exact mem_biUnion.2 ⟨A, mem_univ _, mem_powerset.2 (ao ht hB col hcol hS hA)⟩
+    _ ≤ ∑ A : ↥B, (insert A (ml (mj B) A)).powerset.card := card_biUnion_le
     _ ≤ ∑ _A : ↥B, 2 ^ ((t - 2) * (t - 2) + 1) := by
         apply sum_le_sum
         intro A _
         rw [card_powerset]
         apply Nat.pow_le_pow_right (by norm_num)
         exact (card_insert_le _ _).trans (by
-          have := cnb_card_le col hcol A (hB A.1 A.2); omega)
+          have := da col hcol A (hB A.1 A.2); omega)
     _ = _ := by rw [sum_const, smul_eq_mul]
 
 include ht hB hcol hFs in
-/-- **Star colours are sparse**: `(∑ |L_S|)² ≤ |J1| (2 n² + |J1| n)`. -/
-lemma leaves_sq (hL : LocStar t G) (h0 : Fin n) :
-    (∑ S ∈ J1 Fs t, (leaves Fs h0 S).card) ^ 2 ≤
-      (J1 Fs t).card * (2 * (n * n) + (J1 Fs t).card * n) := by
+/-- **Star colours are sparse**: `(∑ |L_S|)² ≤ |nd| (2 n² + |nd| n)`. -/
+lemma fa (hL : ib t G) (h0 : Fin n) :
+    (∑ S ∈ nd Fs t, (jv Fs h0 S).card) ^ 2 ≤
+      (nd Fs t).card * (2 * (n * n) + (nd Fs t).card * n) := by
   classical
-  set J := J1 Fs t
-  have hCS := sq_sum_le_card_mul_sum_sq (s := J) (f := fun S => (leaves Fs h0 S).card)
-  have hsq : ∀ S, (leaves Fs h0 S).card ^ 2 = ((leaves Fs h0 S).offDiag).card +
-      (leaves Fs h0 S).card := by
-    intro S; rw [offDiag_card, sq]; have := Nat.le_mul_self (leaves Fs h0 S).card; omega
-  have hoff : ∑ S ∈ J, ((leaves Fs h0 S).offDiag).card ≤ 2 * (n * n) := by
-    have h1 : ∑ S ∈ J, ((leaves Fs h0 S).offDiag).card =
+  set J := nd Fs t
+  have hCS := sq_sum_le_card_mul_sum_sq (s := J) (f := fun S => (jv Fs h0 S).card)
+  have hsq : ∀ S, (jv Fs h0 S).card ^ 2 = ((jv Fs h0 S).offDiag).card +
+      (jv Fs h0 S).card := by
+    intro S; rw [offDiag_card, sq]; have := Nat.le_mul_self (jv Fs h0 S).card; omega
+  have hoff : ∑ S ∈ J, ((jv Fs h0 S).offDiag).card ≤ 2 * (n * n) := by
+    have h1 : ∑ S ∈ J, ((jv Fs h0 S).offDiag).card =
         ∑ p ∈ (univ : Finset (Fin n)).offDiag,
-          (J.filter (fun S => p.1 ∈ leaves Fs h0 S ∧ p.2 ∈ leaves Fs h0 S)).card := by
-      have : ∀ S ∈ J, ((leaves Fs h0 S).offDiag).card = ∑ p ∈ (univ : Finset (Fin n)).offDiag,
-          if p.1 ∈ leaves Fs h0 S ∧ p.2 ∈ leaves Fs h0 S then 1 else 0 := by
+          (J.filter (fun S => p.1 ∈ jv Fs h0 S ∧ p.2 ∈ jv Fs h0 S)).card := by
+      have : ∀ S ∈ J, ((jv Fs h0 S).offDiag).card = ∑ p ∈ (univ : Finset (Fin n)).offDiag,
+          if p.1 ∈ jv Fs h0 S ∧ p.2 ∈ jv Fs h0 S then 1 else 0 := by
         intro S _
         rw [← card_filter]
         congr 1
@@ -2971,77 +2971,77 @@ lemma leaves_sq (hL : LocStar t G) (h0 : Fin n) :
     calc _ ≤ ∑ _p ∈ (univ : Finset (Fin n)).offDiag, 2 := by
           apply sum_le_sum
           intro p hp
-          exact common_leaves_le ht hB col hcol hFs hL h0 (mem_offDiag.1 hp).2.2
+          exact ax ht hB col hcol hFs hL h0 (mem_offDiag.1 hp).2.2
       _ ≤ 2 * (n * n) := by
           rw [sum_const, smul_eq_mul, offDiag_card, card_univ, Fintype.card_fin, mul_comm]
           exact Nat.mul_le_mul_left _ (Nat.sub_le _ _)
-  have hsum : ∑ S ∈ J, (leaves Fs h0 S).card ≤ J.card * n := by
+  have hsum : ∑ S ∈ J, (jv Fs h0 S).card ≤ J.card * n := by
     calc _ ≤ ∑ _S ∈ J, n := sum_le_sum (fun S _ =>
           (card_le_card (subset_univ _)).trans (by simp))
       _ = J.card * n := by rw [sum_const, smul_eq_mul]
-  calc _ ≤ J.card * ∑ S ∈ J, (leaves Fs h0 S).card ^ 2 := hCS
-    _ = J.card * (∑ S ∈ J, ((leaves Fs h0 S).offDiag).card + ∑ S ∈ J, (leaves Fs h0 S).card) := by
+  calc _ ≤ J.card * ∑ S ∈ J, (jv Fs h0 S).card ^ 2 := hCS
+    _ = J.card * (∑ S ∈ J, ((jv Fs h0 S).offDiag).card + ∑ S ∈ J, (jv Fs h0 S).card) := by
         rw [sum_congr rfl (fun S _ => hsq S), sum_add_distrib]
     _ ≤ _ := Nat.mul_le_mul_left _ (add_le_add hoff hsum)
 
 open scoped Classical in
-noncomputable def J2 (Fs : Finset (↥B × Sym2 (Fin n))) (t : ℕ) : Finset (Finset ↥B) :=
-  (FamC B t).filter (fun S => ¬ IsStarE (cls Fs S))
+noncomputable def nf (Fs : Finset (↥B × Sym2 (Fin n))) (t : ℕ) : Finset (Finset ↥B) :=
+  (la B t).filter (fun S => ¬ hh (mi Fs S))
 
 open scoped Classical in
 /-- The bad vertices: common vertices of the non-star colours. -/
-noncomputable def Bst (Fs : Finset (↥B × Sym2 (Fin n))) (t : ℕ) : Finset (Fin n) :=
-  univ.filter (fun z => ∃ S ∈ J2 Fs t, ∀ T ∈ S, z ∈ T.1)
+noncomputable def ls (Fs : Finset (↥B × Sym2 (Fin n))) (t : ℕ) : Finset (Fin n) :=
+  univ.filter (fun z => ∃ S ∈ nf Fs t, ∀ T ∈ S, z ∈ T.1)
 
 include ht hB hcol in
 /-- Non-star colours are few. -/
-lemma J2_card_le {H : Finset (↥B × Sym2 (Fin n))} (hFsH : Fs ⊆ H) :
-    (J2 Fs t).card ≤ (alphaO (cmp B) H).card * 2 ^ ((t - 2) * (t - 2) + 1) := by
+lemma dr {H : Finset (↥B × Sym2 (Fin n))} (hFsH : Fs ⊆ H) :
+    (nf Fs t).card ≤ (js (mj B) H).card * 2 ^ ((t - 2) * (t - 2) + 1) := by
   classical
-  have key : ∀ S ∈ J2 Fs t, ∃ p ∈ alphaO (cmp B) H, S ∈ (insert p.1 (cnb (cmp B) p.1)).powerset := by
+  have key : ∀ S ∈ nf Fs t, ∃ p ∈ js (mj B) H, S ∈ (insert p.1 (ml (mj B) p.1)).powerset := by
     intro S hS
-    simp only [J2, mem_filter] at hS
+    simp only [nf, mem_filter] at hS
     have h2 : 1 < S.card := by rw [(mem_filter.1 hS.1).2.1]; omega
     obtain ⟨A, hA, A', hA', hne⟩ := one_lt_card.1 h2
-    refine ⟨(A, A'), ?_, mem_powerset.2 (famC_sub_powerset ht hB col hcol hS.1 hA)⟩
-    simp only [alphaO, mem_filter, mem_offDiag, mem_univ, true_and]
+    refine ⟨(A, A'), ?_, mem_powerset.2 (ao ht hB col hcol hS.1 hA)⟩
+    simp only [js, mem_filter, mem_offDiag, mem_univ, true_and]
     refine ⟨hne, (mem_filter.1 hS.1).2.2 A hA A' hA' hne, fun hst => hS.2 ?_⟩
-    refine star_mono' (fun e he => ?_) hst
-    rw [mem_cls] at he
-    rw [mem_CNX]
-    exact ⟨hFsH ((mem_Nb Fs).1 (he ▸ hA)), hFsH ((mem_Nb Fs).1 (he ▸ hA'))⟩
-  calc (J2 Fs t).card ≤ ((alphaO (cmp B) H).biUnion
-        (fun p => (insert p.1 (cnb (cmp B) p.1)).powerset)).card := by
+    refine en (fun e he => ?_) hst
+    rw [jd] at he
+    rw [ix]
+    exact ⟨hFsH ((ka Fs).1 (he ▸ hA)), hFsH ((ka Fs).1 (he ▸ hA'))⟩
+  calc (nf Fs t).card ≤ ((js (mj B) H).biUnion
+        (fun p => (insert p.1 (ml (mj B) p.1)).powerset)).card := by
         apply card_le_card
         intro S hS
         obtain ⟨p, hp, hS'⟩ := key S hS
         exact mem_biUnion.2 ⟨p, hp, hS'⟩
-    _ ≤ ∑ p ∈ alphaO (cmp B) H, (insert p.1 (cnb (cmp B) p.1)).powerset.card := card_biUnion_le
-    _ ≤ ∑ _p ∈ alphaO (cmp B) H, 2 ^ ((t - 2) * (t - 2) + 1) := by
+    _ ≤ ∑ p ∈ js (mj B) H, (insert p.1 (ml (mj B) p.1)).powerset.card := card_biUnion_le
+    _ ≤ ∑ _p ∈ js (mj B) H, 2 ^ ((t - 2) * (t - 2) + 1) := by
         apply sum_le_sum
         intro p _
         rw [card_powerset]
         apply Nat.pow_le_pow_right (by norm_num)
         exact (card_insert_le _ _).trans (by
-          have := cnb_card_le col hcol p.1 (hB p.1.1 p.1.2); omega)
+          have := da col hcol p.1 (hB p.1.1 p.1.2); omega)
     _ = _ := by rw [sum_const, smul_eq_mul]
 
 include ht hB in
-lemma Bst_card_le : (Bst Fs t).card ≤ (J2 Fs t).card * (t - 2) := by
+lemma cv : (ls Fs t).card ≤ (nf Fs t).card * (t - 2) := by
   classical
-  calc (Bst Fs t).card ≤ ((J2 Fs t).biUnion (fun S =>
+  calc (ls Fs t).card ≤ ((nf Fs t).biUnion (fun S =>
         if h : S.Nonempty then h.choose.1 else ∅)).card := by
         apply card_le_card
         intro z hz
-        simp only [Bst, mem_filter, mem_univ, true_and] at hz
+        simp only [ls, mem_filter, mem_univ, true_and] at hz
         obtain ⟨S, hS, hz⟩ := hz
         have hne : S.Nonempty := by
           rw [← card_pos]
           have := (mem_filter.1 (mem_filter.1 hS).1).2.1
           omega
         exact mem_biUnion.2 ⟨S, hS, by rw [dif_pos hne]; exact hz _ hne.choose_spec⟩
-    _ ≤ ∑ S ∈ J2 Fs t, (if h : S.Nonempty then h.choose.1 else ∅).card := card_biUnion_le
-    _ ≤ ∑ _S ∈ J2 Fs t, (t - 2) := by
+    _ ≤ ∑ S ∈ nf Fs t, (if h : S.Nonempty then h.choose.1 else ∅).card := card_biUnion_le
+    _ ≤ ∑ _S ∈ nf Fs t, (t - 2) := by
         apply sum_le_sum
         intro S _
         split_ifs with h
@@ -3052,56 +3052,56 @@ lemma Bst_card_le : (Bst Fs t).card ≤ (J2 Fs t).card * (t - 2) := by
 /-! ### The pairs with an incompatible neighbourhood (only for `t = 4`) -/
 
 open scoped Classical in
-noncomputable def Gmax (Fs : Finset (↥B × Sym2 (Fin n))) (t : ℕ) : Finset (Sym2 (Fin n)) :=
-  univ.filter (fun e => (Nb Fs e).card = t - 2)
+noncomputable def lb (Fs : Finset (↥B × Sym2 (Fin n))) (t : ℕ) : Finset (Sym2 (Fin n)) :=
+  univ.filter (fun e => (nj Fs e).card = t - 2)
 
 open scoped Classical in
-noncomputable def G0 (Fs : Finset (↥B × Sym2 (Fin n))) (t : ℕ) : Finset (Sym2 (Fin n)) :=
-  (Gmax Fs t).filter (fun e => ¬ CompatSet (cmp B) (Nb Fs e))
+noncomputable def na (Fs : Finset (↥B × Sym2 (Fin n))) (t : ℕ) : Finset (Sym2 (Fin n)) :=
+  (lb Fs t).filter (fun e => ¬ eq (mj B) (nj Fs e))
 
 open scoped Classical in
 /-- Incompatible pairs that are the only incompatible edge of their `β`-triangle. -/
-noncomputable def G0b (Fs : Finset (↥B × Sym2 (Fin n))) (H : Finset (↥B × Sym2 (Fin n))) (t : ℕ) :
+noncomputable def ma (Fs : Finset (↥B × Sym2 (Fin n))) (H : Finset (↥B × Sym2 (Fin n))) (t : ℕ) :
     Finset (Sym2 (Fin n)) :=
-  (G0 Fs t).filter (fun e => ∀ x x', BetaPair (cmp B) H x x' → e ∈ CNX H x x' →
-    ∀ f ∈ CNX H x x', f ≠ e → CompatSet (cmp B) (Nb Fs f))
+  (na Fs t).filter (fun e => ∀ x x', ff (mj B) H x x' → e ∈ lu H x x' →
+    ∀ f ∈ lu H x x', f ≠ e → eq (mj B) (nj Fs f))
 
 open scoped Classical in
-noncomputable def Low (Fs : Finset (↥B × Sym2 (Fin n))) : Finset (Sym2 (Fin n)) :=
-  univ.filter (fun e => ¬ e.IsDiag ∧ (Nb Fs e).card ≤ 1)
+noncomputable def md (Fs : Finset (↥B × Sym2 (Fin n))) : Finset (Sym2 (Fin n)) :=
+  univ.filter (fun e => ¬ e.IsDiag ∧ (nj Fs e).card ≤ 1)
 
 open scoped Classical in
-noncomputable def TriEdges (H : Finset (↥B × Sym2 (Fin n))) (f : Sym2 (Fin n)) :
+noncomputable def fq (H : Finset (↥B × Sym2 (Fin n))) (f : Sym2 (Fin n)) :
     Finset (Sym2 (Fin n)) :=
-  univ.filter (fun e => ∃ x x', BetaPair (cmp B) H x x' ∧ f ∈ CNX H x x' ∧ e ∈ CNX H x x')
+  univ.filter (fun e => ∃ x x', ff (mj B) H x x' ∧ f ∈ lu H x x' ∧ e ∈ lu H x x')
 
-lemma TriEdges_card {H : Finset (↥B × Sym2 (Fin n))} (hg2 : Good2 (cmp B) H) (f : Sym2 (Fin n)) :
-    (TriEdges H f).card ≤ 3 := by
+lemma bl {H : Finset (↥B × Sym2 (Fin n))} (hg2 : kp (mj B) H) (f : Sym2 (Fin n)) :
+    (fq H f).card ≤ 3 := by
   classical
-  rcases (TriEdges H f).eq_empty_or_nonempty with he | ⟨e0, he0⟩
+  rcases (fq H f).eq_empty_or_nonempty with he | ⟨e0, he0⟩
   · rw [he]; simp
-  simp only [TriEdges, mem_filter, mem_univ, true_and] at he0
+  simp only [fq, mem_filter, mem_univ, true_and] at he0
   obtain ⟨x0, x0', hb0, hf0, -⟩ := he0
-  calc (TriEdges H f).card ≤ (CNX H x0 x0').card := by
+  calc (fq H f).card ≤ (lu H x0 x0').card := by
         apply card_le_card
         intro e he
-        simp only [TriEdges, mem_filter, mem_univ, true_and] at he
+        simp only [fq, mem_filter, mem_univ, true_and] at he
         obtain ⟨x, x', hb, hf, he⟩ := he
         rw [hg2 _ _ _ _ hb hb0 ⟨f, mem_inter.2 ⟨hf, hf0⟩⟩] at he
         exact he
     _ = 3 := hb0.2.2.card_eq
 
 /-- The structural input from the deletion lemma. -/
-def DLStruct (Fs H : Finset (↥B × Sym2 (Fin n))) : Prop :=
-  ∀ e, CompatSet (cmp B) (Nb Fs e) ∨
-    ∃ x x', Nb Fs e = {x, x'} ∧ BetaPair (cmp B) H x x' ∧ e ∈ CNX H x x'
+def fj (Fs H : Finset (↥B × Sym2 (Fin n))) : Prop :=
+  ∀ e, eq (mj B) (nj Fs e) ∨
+    ∃ x x', nj Fs e = {x, x'} ∧ ff (mj B) H x x' ∧ e ∈ lu H x x'
 
-def DLMore (Fs H : Finset (↥B × Sym2 (Fin n))) : Prop :=
-  ∀ x x' a b c, BetaPair (cmp B) H x x' → a < b → b < c → CNX H x x' = tri a b c →
-    Moreover (cmp B) (Nb Fs) a b c
+def jp (Fs H : Finset (↥B × Sym2 (Fin n))) : Prop :=
+  ∀ x x' a b c, ff (mj B) H x x' → a < b → b < c → lu H x x' = mv a b c →
+    fo (mj B) (nj Fs) a b c
 
-lemma G0_beta {H : Finset (↥B × Sym2 (Fin n))} (hS : DLStruct Fs H) {e : Sym2 (Fin n)}
-    (he : e ∈ G0 Fs t) : ∃ x x', BetaPair (cmp B) H x x' ∧ e ∈ CNX H x x' := by
+lemma gx {H : Finset (↥B × Sym2 (Fin n))} (hS : fj Fs H) {e : Sym2 (Fin n)}
+    (he : e ∈ na Fs t) : ∃ x x', ff (mj B) H x x' ∧ e ∈ lu H x x' := by
   classical
   have hnc := (mem_filter.1 he).2
   rcases hS e with h | ⟨x, x', -, hb, hex⟩
@@ -3109,70 +3109,70 @@ lemma G0_beta {H : Finset (↥B × Sym2 (Fin n))} (hS : DLStruct Fs H) {e : Sym2
   · exact ⟨x, x', hb, hex⟩
 
 /-- Few incompatible pairs share their triangle with a low pair. -/
-lemma G0a_card {H : Finset (↥B × Sym2 (Fin n))} (hg2 : Good2 (cmp B) H) (hS : DLStruct Fs H)
-    (hM : DLMore Fs H) : (G0 Fs t \ G0b Fs H t).card ≤ 3 * (Low Fs).card := by
+lemma fk {H : Finset (↥B × Sym2 (Fin n))} (hg2 : kp (mj B) H) (hS : fj Fs H)
+    (hM : jp Fs H) : (na Fs t \ ma Fs H t).card ≤ 3 * (md Fs).card := by
   classical
-  have hsub : G0 Fs t \ G0b Fs H t ⊆ (Low Fs).biUnion (TriEdges H) := by
+  have hsub : na Fs t \ ma Fs H t ⊆ (md Fs).biUnion (fq H) := by
     intro e he
     rw [mem_sdiff] at he
     obtain ⟨he0, he1⟩ := he
-    simp only [G0b, mem_filter, not_and, not_forall, exists_prop] at he1
+    simp only [ma, mem_filter, not_and, not_forall, exists_prop] at he1
     obtain ⟨x, x', hb, hex, f, hf, hfe, hfnc⟩ := he1 he0
     have hence := (mem_filter.1 he0).2
     obtain ⟨a, b, c, h1, h2, hτ⟩ := hb.2.2
     have hmo := hM x x' a b c hb h1 h2 hτ
     rw [hτ] at hex hf
-    simp only [mem_tri] at hex hf
-    have hlow : ∃ g ∈ tri a b c, (Nb Fs g).card ≤ 1 := by
-      unfold Moreover at hmo
+    simp only [jf] at hex hf
+    have hlow : ∃ g ∈ mv a b c, (nj Fs g).card ≤ 1 := by
+      unfold fo at hmo
       rcases hmo with h | h | h | ⟨c1, c2⟩ | ⟨c1, c2⟩ | ⟨c1, c2⟩
-      · exact ⟨_, by simp [tri], h⟩
-      · exact ⟨_, by simp [tri], h⟩
-      · exact ⟨_, by simp [tri], h⟩
+      · exact ⟨_, by simp [mv], h⟩
+      · exact ⟨_, by simp [mv], h⟩
+      · exact ⟨_, by simp [mv], h⟩
       all_goals exfalso
       all_goals rcases hex with rfl | rfl | rfl <;> rcases hf with rfl | rfl | rfl <;>
         first | exact hfe rfl | exact hence c1 | exact hence c2 | exact hfnc c1 | exact hfnc c2
     obtain ⟨g, hg, hgl⟩ := hlow
     have hgnd : ¬ g.IsDiag := by
-      simp only [mem_tri] at hg
+      simp only [jf] at hg
       rcases hg with rfl | rfl | rfl <;> simp <;> omega
-    refine mem_biUnion.2 ⟨g, by simp [Low, hgnd, hgl], ?_⟩
-    simp only [TriEdges, mem_filter, mem_univ, true_and]
+    refine mem_biUnion.2 ⟨g, by simp [md, hgnd, hgl], ?_⟩
+    simp only [fq, mem_filter, mem_univ, true_and]
     refine ⟨x, x', hb, hτ ▸ hg, ?_⟩
-    rw [hτ]; simp only [mem_tri]; exact hex
-  calc _ ≤ ((Low Fs).biUnion (TriEdges H)).card := card_le_card hsub
-    _ ≤ ∑ f ∈ Low Fs, (TriEdges H f).card := card_biUnion_le
-    _ ≤ ∑ _f ∈ Low Fs, 3 := sum_le_sum (fun f _ => TriEdges_card hg2 f)
-    _ = 3 * (Low Fs).card := by rw [sum_const, smul_eq_mul, mul_comm]
+    rw [hτ]; simp only [jf]; exact hex
+  calc _ ≤ ((md Fs).biUnion (fq H)).card := card_le_card hsub
+    _ ≤ ∑ f ∈ md Fs, (fq H f).card := card_biUnion_le
+    _ ≤ ∑ _f ∈ md Fs, 3 := sum_le_sum (fun f _ => bl hg2 f)
+    _ = 3 * (md Fs).card := by rw [sum_const, smul_eq_mul, mul_comm]
 
 /-- The third vertex of the `β`-triangle through an edge. -/
-lemma third_vertex {H : Finset (↥B × Sym2 (Fin n))} {x x' : ↥B} (hb : BetaPair (cmp B) H x x')
-    {v u : Fin n} (he : s(v, u) ∈ CNX H x x') :
-    ∃ w, w ≠ v ∧ w ≠ u ∧ CNX H x x' = tri v u w := by
-  obtain ⟨p, q, r, hpq, hqr, hpr, hpe, hT⟩ := tri_edge hb.2.2 he
+lemma cr {H : Finset (↥B × Sym2 (Fin n))} {x x' : ↥B} (hb : ff (mj B) H x x')
+    {v u : Fin n} (he : s(v, u) ∈ lu H x x') :
+    ∃ w, w ≠ v ∧ w ≠ u ∧ lu H x x' = mv v u w := by
+  obtain ⟨p, q, r, hpq, hqr, hpr, hpe, hT⟩ := gq hb.2.2 he
   rcases Sym2.eq_iff.1 hpe with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact ⟨r, hpr.symm, hqr.symm, hT⟩
-  · exact ⟨r, hqr.symm, hpr.symm, by rw [hT, tri_perm_ab]⟩
+  · exact ⟨r, hqr.symm, hpr.symm, by rw [hT, dn]⟩
 
-lemma tri_mem_edges {v u w : Fin n} : s(v, u) ∈ tri v u w ∧ s(v, w) ∈ tri v u w ∧
-    s(u, w) ∈ tri v u w := by
-  simp [tri]
+lemma bv {v u w : Fin n} : s(v, u) ∈ mv v u w ∧ s(v, w) ∈ mv v u w ∧
+    s(u, w) ∈ mv v u w := by
+  simp [mv]
 
 include ht hFs in
-/-- Every vertex meets at most `n / 2` pairs of `G0b`. -/
-lemma G0b_half {H : Finset (↥B × Sym2 (Fin n))} (hg2 : Good2 (cmp B) H) (hS : DLStruct Fs H)
-    (v : Fin n) : 2 * ((univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ G0b Fs H t)).card ≤ n := by
+/-- Every vertex meets at most `n / 2` pairs of `ma`. -/
+lemma fl {H : Finset (↥B × Sym2 (Fin n))} (hg2 : kp (mj B) H) (hS : fj Fs H)
+    (v : Fin n) : 2 * ((univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ ma Fs H t)).card ≤ n := by
   classical
-  set E := (univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ G0b Fs H t)
-  have hw : ∀ u ∈ E, ∃ w, w ∉ E ∧ w ≠ v ∧ ∃ x x', BetaPair (cmp B) H x x' ∧
-      CNX H x x' = tri v u w := by
+  set E := (univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ ma Fs H t)
+  have hw : ∀ u ∈ E, ∃ w, w ∉ E ∧ w ≠ v ∧ ∃ x x', ff (mj B) H x x' ∧
+      lu H x x' = mv v u w := by
     intro u hu
     have hu' := (mem_filter.1 hu).2
     have hG0 := (mem_filter.1 hu').1
-    obtain ⟨x, x', hb, hex⟩ := G0_beta hS hG0
-    obtain ⟨w, hwv, hwu, hT⟩ := third_vertex hb hex
+    obtain ⟨x, x', hb, hex⟩ := gx hS hG0
+    obtain ⟨w, hwv, hwu, hT⟩ := cr hb hex
     refine ⟨w, fun hwE => ?_, hwv, x, x', hb, hT⟩
-    have hcomp := (mem_filter.1 hu').2 x x' hb hex (s(v, w)) (hT ▸ tri_mem_edges.2.1)
+    have hcomp := (mem_filter.1 hu').2 x x' hb hex (s(v, w)) (hT ▸ bv.2.1)
       (fun h => hwu (Sym2.congr_right.1 h))
     have := (mem_filter.1 (mem_filter.1 (mem_filter.1 hwE).2).1).2
     exact this hcomp
@@ -3184,12 +3184,12 @@ lemma G0b_half {H : Finset (↥B × Sym2 (Fin n))} (hg2 : Good2 (cmp B) H) (hS :
     intro u1 h1 u2 h2 heq
     obtain ⟨-, -, x1, x1', hb1, hT1⟩ := hf u1 h1
     obtain ⟨-, -, x2, x2', hb2, hT2⟩ := hf u2 h2
-    have hsame : CNX H x1 x1' = CNX H x2 x2' := hg2 _ _ _ _ hb1 hb2
-      ⟨s(v, f u1), mem_inter.2 ⟨hT1 ▸ tri_mem_edges.2.1, heq ▸ hT2 ▸ tri_mem_edges.2.1⟩⟩
+    have hsame : lu H x1 x1' = lu H x2 x2' := hg2 _ _ _ _ hb1 hb2
+      ⟨s(v, f u1), mem_inter.2 ⟨hT1 ▸ bv.2.1, heq ▸ hT2 ▸ bv.2.1⟩⟩
     have hu1 := (mem_filter.1 h1).2
     by_contra hne
-    have h2' : s(v, u2) ∈ CNX H x1 x1' := hsame ▸ hT2 ▸ tri_mem_edges.1
-    have := (mem_filter.1 hu1).2 x1 x1' hb1 (hT1 ▸ tri_mem_edges.1) _ h2'
+    have h2' : s(v, u2) ∈ lu H x1 x1' := hsame ▸ hT2 ▸ bv.1
+    have := (mem_filter.1 hu1).2 x1 x1' hb1 (hT1 ▸ bv.1) _ h2'
       (fun h => hne (Sym2.congr_right.1 h).symm)
     exact (mem_filter.1 (mem_filter.1 (mem_filter.1 h2).2).1).2 this
   have hdisj : Disjoint E (E.image f) := by
@@ -3200,12 +3200,12 @@ lemma G0b_half {H : Finset (↥B × Sym2 (Fin n))} (hg2 : Good2 (cmp B) H) (hS :
   have hv1 : v ∉ E ∪ E.image f := by
     rw [mem_union, not_or]
     refine ⟨fun h => ?_, fun h => ?_⟩
-    · have hc : (Nb Fs s(v, v)).card = t - 2 :=
+    · have hc : (nj Fs s(v, v)).card = t - 2 :=
         (mem_filter.1 (mem_filter.1 (mem_filter.1 (mem_filter.1 h).2).1).1).2
-      have hnd : (Nb Fs s(v, v)).card = 0 := by
+      have hnd : (nj Fs s(v, v)).card = 0 := by
         rw [card_eq_zero, eq_empty_iff_forall_notMem]
         intro x hx
-        exact (PEdge_mk.1 (hFs _ ((mem_Nb Fs).1 hx))).1 rfl
+        exact (fp.1 (hFs _ ((ka Fs).1 hx))).1 rfl
       omega
     · obtain ⟨u', hu'E, hfu⟩ := mem_image.1 h
       exact (hf u' hu'E).2.1 hfu
@@ -3216,7 +3216,7 @@ lemma G0b_half {H : Finset (↥B × Sym2 (Fin n))} (hg2 : Good2 (cmp B) H) (hS :
   rw [card_union_of_disjoint hdisj, card_image_of_injOn hinj] at hcard
   omega
 
-lemma incl_excl3 (A B' C : Finset (Fin n)) :
+lemma dx (A B' C : Finset (Fin n)) :
     A.card + B'.card + C.card ≤ (A ∩ B').card + (A ∩ C).card + (B' ∩ C).card + n := by
   classical
   have h1 := card_union_add_card_inter A B'
@@ -3228,61 +3228,61 @@ lemma incl_excl3 (A B' C : Finset (Fin n)) :
 
 include ht hB hcol hFs in
 /-- A `β`-triangle has no pair with many common good neighbours of a single colour family. -/
-lemma beta_pair_contra (hL : LocStar t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUnion)
-    {H : Finset (↥B × Sym2 (Fin n))} (hHp : H ⊆ proj G B) {x x' : ↥B}
-    (hb : BetaPair (cmp B) H x x') {p q r : Fin n} (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r)
-    (hT : CNX H x x' = tri p q r) (hp : p ∉ Bst Fs t) (hq : q ∉ Bst Fs t) (hr : r ∉ Bst Fs t)
+lemma aw (hL : ib t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUnion)
+    {H : Finset (↥B × Sym2 (Fin n))} (hHp : H ⊆ ln G B) {x x' : ↥B}
+    (hb : ff (mj B) H x x') {p q r : Fin n} (hpq : p ≠ q) (hqr : q ≠ r) (hpr : p ≠ r)
+    (hT : lu H x x' = mv p q r) (hp : p ∉ ls Fs t) (hq : q ∉ ls Fs t) (hr : r ∉ ls Fs t)
     (N2 : Fin n → Finset (Fin n))
-    (hN2 : ∀ v w, w ∈ N2 v → Nb Fs s(v, w) ∈ J2 Fs t ∧ w ∉ Bst Fs t ∧ w ≠ v)
-    (hbig : (J2 Fs t).card * (J2 Fs t).card + 2 ≤ (N2 p ∩ N2 q).card) : False := by
+    (hN2 : ∀ v w, w ∈ N2 v → nj Fs s(v, w) ∈ nf Fs t ∧ w ∉ ls Fs t ∧ w ≠ v)
+    (hbig : (nf Fs t).card * (nf Fs t).card + 2 ≤ (N2 p ∩ N2 q).card) : False := by
   classical
-  have hJ2 : ∀ S ∈ J2 Fs t, S.card = t - 2 := fun S hS => (mem_filter.1 (mem_filter.1 hS).1).2.1
-  have hBst : ∀ z, z ∉ Bst Fs t → ∀ S ∈ J2 Fs t, ¬ ∀ T ∈ S, z ∈ T.1 := by
+  have hJ2 : ∀ S ∈ nf Fs t, S.card = t - 2 := fun S hS => (mem_filter.1 (mem_filter.1 hS).1).2.1
+  have hBst : ∀ z, z ∉ ls Fs t → ∀ S ∈ nf Fs t, ¬ ∀ T ∈ S, z ∈ T.1 := by
     intro z hz S hS hall
     exact hz (mem_filter.2 ⟨mem_univ _, S, hS, hall⟩)
   have hpW : p ∉ N2 p ∩ N2 q := fun h => (hN2 p p (mem_inter.1 h).1).2.2 rfl
   have hqW : q ∉ N2 p ∩ N2 q := fun h => (hN2 q q (mem_inter.1 h).2).2.2 rfl
-  obtain ⟨S, hSc⟩ := mono_K2t ht hB col hcol hFs hL hpq (N2 p ∩ N2 q) hpW hqW (J2 Fs t) hJ2
+  obtain ⟨S, hSc⟩ := gj ht hB col hcol hFs hL hpq (N2 p ∩ N2 q) hpW hqW (nf Fs t) hJ2
     (fun w hw => ⟨(hN2 p w (mem_inter.1 hw).1).1, (hN2 q w (mem_inter.1 hw).2).1⟩)
     (fun S hS z hz => by
       rcases hz with rfl | rfl | hz
       · exact hBst _ hp S hS
       · exact hBst _ hq S hS
       · exact hBst _ (hN2 p z (mem_inter.1 hz).1).2.1 S hS)
-  set Wm := (N2 p ∩ N2 q).filter (fun w => Nb Fs s(p, w) = S ∧ Nb Fs s(q, w) = S)
+  set Wm := (N2 p ∩ N2 q).filter (fun w => nj Fs s(p, w) = S ∧ nj Fs s(q, w) = S)
   obtain ⟨w1, hw1, w2, hw2, hw12⟩ := one_lt_card.1 (show 1 < Wm.card by omega)
   have hm1 := (mem_filter.1 hw1).2
   have hm2 := (mem_filter.1 hw2).2
-  have hS2 : S ∈ J2 Fs t := hm1.1 ▸ (hN2 p w1 (mem_inter.1 (mem_filter.1 hw1).1).1).1
-  have hedges : ∀ w, Nb Fs s(p, w) = S → Nb Fs s(q, w) = S →
+  have hS2 : S ∈ nf Fs t := hm1.1 ▸ (hN2 p w1 (mem_inter.1 (mem_filter.1 hw1).1).1).1
+  have hedges : ∀ w, nj Fs s(p, w) = S → nj Fs s(q, w) = S →
       ∀ T ∈ S, (T, s(p, w)) ∈ Fs ∧ (T, s(q, w)) ∈ Fs := by
     intro w h1 h2 T hT
-    exact ⟨(mem_Nb Fs).1 (h1 ▸ hT), (mem_Nb Fs).1 (h2 ▸ hT)⟩
+    exact ⟨(ka Fs).1 (h1 ▸ hT), (ka Fs).1 (h2 ▸ hT)⟩
   obtain ⟨c0, hc0⟩ := hL p q hpq
   have hin : ∀ T ∈ S, c0 ∈ T.1 := by
-    rcases ctr_family ht hB hFs hc0 hpq (hedges w1 hm1.1 hm1.2) with h | h
-    · rcases ctr_family ht hB hFs hc0 hpq (hedges w2 hm2.1 hm2.2) with h' | h'
+    rcases dv ht hB hFs hc0 hpq (hedges w1 hm1.1 hm1.2) with h | h
+    · rcases dv ht hB hFs hc0 hpq (hedges w2 hm2.1 hm2.2) with h' | h'
       · exact absurd (h.symm.trans h') hw12
       · exact h'
     · exact h
-  have hc0B : c0 ∈ Bst Fs t := mem_filter.2 ⟨mem_univ _, S, hS2, hin⟩
-  have hTp : CNX (proj G B) x x' = tri p q r := by
-    rw [hb.of_sub hHp (proj_good1 ht hB hR h0)]; exact hT
-  have := center_eq_third ht hB hb.2.1 hpq hqr hpr hTp hc0
+  have hc0B : c0 ∈ ls Fs t := mem_filter.2 ⟨mem_univ _, S, hS2, hin⟩
+  have hTp : lu (ln G B) x x' = mv p q r := by
+    rw [hb.of_sub hHp (ec ht hB hR h0)]; exact hT
+  have := az ht hB hb.2.1 hpq hqr hpr hTp hc0
   exact hr (this ▸ hc0B)
 
 include ht hB hcol hFs in
 /-- No `β`-triangle has all three vertices of large good degree. -/
-lemma no_beta_in_V (hL : LocStar t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUnion)
-    {H : Finset (↥B × Sym2 (Fin n))} (hHp : H ⊆ proj G B) {x x' : ↥B}
-    (hb : BetaPair (cmp B) H x x') {a b c : Fin n} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
-    (hT : CNX H x x' = tri a b c) (ha : a ∉ Bst Fs t) (hb' : b ∉ Bst Fs t) (hc : c ∉ Bst Fs t)
+lemma ck (hL : ib t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUnion)
+    {H : Finset (↥B × Sym2 (Fin n))} (hHp : H ⊆ ln G B) {x x' : ↥B}
+    (hb : ff (mj B) H x x') {a b c : Fin n} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
+    (hT : lu H x x' = mv a b c) (ha : a ∉ ls Fs t) (hb' : b ∉ ls Fs t) (hc : c ∉ ls Fs t)
     (N2 : Fin n → Finset (Fin n))
-    (hN2 : ∀ v w, w ∈ N2 v → Nb Fs s(v, w) ∈ J2 Fs t ∧ w ∉ Bst Fs t ∧ w ≠ v)
+    (hN2 : ∀ v w, w ∈ N2 v → nj Fs s(v, w) ∈ nf Fs t ∧ w ∉ ls Fs t ∧ w ≠ v)
     (hdeg : 9 * n ≤ 8 * ((N2 a).card + (N2 b).card + (N2 c).card))
-    (hn : 24 * ((J2 Fs t).card * (J2 Fs t).card + 2) ≤ n) : False := by
-  have hie := incl_excl3 (N2 a) (N2 b) (N2 c)
-  have key : 24 * ((J2 Fs t).card * (J2 Fs t).card + 2) ≤
+    (hn : 24 * ((nf Fs t).card * (nf Fs t).card + 2) ≤ n) : False := by
+  have hie := dx (N2 a) (N2 b) (N2 c)
+  have key : 24 * ((nf Fs t).card * (nf Fs t).card + 2) ≤
       24 * max (N2 a ∩ N2 b).card (max (N2 a ∩ N2 c).card (N2 b ∩ N2 c).card) := by
     have := le_max_left (N2 a ∩ N2 b).card (max (N2 a ∩ N2 c).card (N2 b ∩ N2 c).card)
     have := le_max_left (N2 a ∩ N2 c).card (N2 b ∩ N2 c).card
@@ -3291,35 +3291,35 @@ lemma no_beta_in_V (hL : LocStar t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjoin
     omega
   rcases le_total (max (N2 a ∩ N2 c).card (N2 b ∩ N2 c).card) (N2 a ∩ N2 b).card with h | h
   · rw [max_eq_left h] at key
-    exact beta_pair_contra ht hB col hcol hFs hL h0 hR hHp hb hab hbc hac hT ha hb' hc N2 hN2
+    exact aw ht hB col hcol hFs hL h0 hR hHp hb hab hbc hac hT ha hb' hc N2 hN2
       (by omega)
   · rw [max_eq_right h] at key
     rcases le_total (N2 b ∩ N2 c).card (N2 a ∩ N2 c).card with h' | h'
     · rw [max_eq_left h'] at key
-      exact beta_pair_contra ht hB col hcol hFs hL h0 hR hHp hb hac hbc.symm hab hT' ha hc hb'
+      exact aw ht hB col hcol hFs hL h0 hR hHp hb hac hbc.symm hab hT' ha hc hb'
         N2 hN2 (by omega)
     · rw [max_eq_right h'] at key
-      exact beta_pair_contra ht hB col hcol hFs hL h0 hR hHp hb hbc hac.symm hab.symm hT'' hb' hc ha
+      exact aw ht hB col hcol hFs hL h0 hR hHp hb hbc hac.symm hab.symm hT'' hb' hc ha
         N2 hN2 (by omega)
   where
-    hT' : CNX H x x' = tri a c b := by rw [hT, tri_perm_bc]
-    hT'' : CNX H x x' = tri b c a := by rw [hT, tri_perm_ab, tri_perm_bc]
+    hT' : lu H x x' = mv a c b := by rw [hT, dp]
+    hT'' : lu H x x' = mv b c a := by rw [hT, dn, dp]
 
-/-- Inside a set `V` containing no `β`-triangle, `G0b`-degrees are bounded by `|Vᶜ|`. -/
-lemma G0b_deg_V {H : Finset (↥B × Sym2 (Fin n))} (hg2 : Good2 (cmp B) H) (hS : DLStruct Fs H)
+/-- Inside a set `V` containing no `β`-triangle, `ma`-degrees are bounded by `|Vᶜ|`. -/
+lemma er {H : Finset (↥B × Sym2 (Fin n))} (hg2 : kp (mj B) H) (hS : fj Fs H)
     (V : Finset (Fin n))
-    (hV : ∀ x x' a b c, BetaPair (cmp B) H x x' → CNX H x x' = tri a b c → a ∈ V → b ∈ V →
+    (hV : ∀ x x' a b c, ff (mj B) H x x' → lu H x x' = mv a b c → a ∈ V → b ∈ V →
       c ∈ V → False)
     {v : Fin n} (hv : v ∈ V) :
-    ((univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ G0b Fs H t)).card ≤ (univ \ V).card := by
+    ((univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ ma Fs H t)).card ≤ (univ \ V).card := by
   classical
-  set E := (univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ G0b Fs H t)
-  have hw : ∀ u ∈ E, ∃ z, z ∉ V ∧ ∃ x x' w, BetaPair (cmp B) H x x' ∧
-      CNX H x x' = tri v u w ∧ (z = u ∨ z = w) := by
+  set E := (univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ ma Fs H t)
+  have hw : ∀ u ∈ E, ∃ z, z ∉ V ∧ ∃ x x' w, ff (mj B) H x x' ∧
+      lu H x x' = mv v u w ∧ (z = u ∨ z = w) := by
     intro u hu
     have hu' := (mem_filter.1 hu).2
-    obtain ⟨x, x', hb, hex⟩ := G0_beta hS (mem_filter.1 hu').1
-    obtain ⟨w, -, -, hT⟩ := third_vertex hb hex
+    obtain ⟨x, x', hb, hex⟩ := gx hS (mem_filter.1 hu').1
+    obtain ⟨w, -, -, hT⟩ := cr hb hex
     by_cases huV : u ∈ V
     · by_cases hwV : w ∈ V
       · exact absurd (hV x x' v u w hb hT hv huV hwV) id
@@ -3337,21 +3337,21 @@ lemma G0b_deg_V {H : Finset (↥B × Sym2 (Fin n))} (hg2 : Good2 (cmp B) H) (hS 
           obtain ⟨hz1, x1, x1', w1, hb1, hT1, hzu1⟩ := hf u1 h1
           obtain ⟨-, x2, x2', w2, hb2, hT2, hzu2⟩ := hf u2 h2
           have hzv : f u1 ≠ v := fun h => hz1 (h ▸ hv)
-          have m1 : s(v, f u1) ∈ CNX H x1 x1' := by
-            rw [hT1]; rcases hzu1 with h | h <;> rw [h] <;> simp [tri]
-          have m2 : s(v, f u1) ∈ CNX H x2 x2' := by
-            rw [hT2, heq]; rcases hzu2 with h | h <;> rw [h] <;> simp [tri]
+          have m1 : s(v, f u1) ∈ lu H x1 x1' := by
+            rw [hT1]; rcases hzu1 with h | h <;> rw [h] <;> simp [mv]
+          have m2 : s(v, f u1) ∈ lu H x2 x2' := by
+            rw [hT2, heq]; rcases hzu2 with h | h <;> rw [h] <;> simp [mv]
           have hsame := hg2 _ _ _ _ hb1 hb2 ⟨_, mem_inter.2 ⟨m1, m2⟩⟩
           by_contra hne
           have hu1 := (mem_filter.1 h1).2
-          have e2 : s(v, u2) ∈ CNX H x1 x1' := by rw [hsame, hT2]; simp [tri]
-          have := (mem_filter.1 hu1).2 x1 x1' hb1 (by rw [hT1]; simp [tri]) _ e2
+          have e2 : s(v, u2) ∈ lu H x1 x1' := by rw [hsame, hT2]; simp [mv]
+          have := (mem_filter.1 hu1).2 x1 x1' hb1 (by rw [hT1]; simp [mv]) _ e2
             (fun h => hne (Sym2.congr_right.1 h).symm)
           exact (mem_filter.1 (mem_filter.1 (mem_filter.1 h2).2).1).2 this
     _ = _ := rfl
 
 /-- Handshake lemma for a set of non-diagonal pairs. -/
-lemma handshake (Q : Finset (Sym2 (Fin n))) (hQ : ∀ e ∈ Q, ¬ e.IsDiag) :
+lemma ev (Q : Finset (Sym2 (Fin n))) (hQ : ∀ e ∈ Q, ¬ e.IsDiag) :
     ∑ v : Fin n, ((univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ Q)).card = 2 * Q.card := by
   classical
   have h1 : ∑ v : Fin n, ((univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ Q)).card =
@@ -3390,60 +3390,60 @@ lemma handshake (Q : Finset (Sym2 (Fin n))) (hQ : ∀ e ∈ Q, ¬ e.IsDiag) :
   rw [this, card_pair (by simp [hab])]
 
 include ht hB hcol hFs in
-/-- **The cluster lemma** for a single block, with explicit error terms. -/
-theorem cluster (hL : LocStar t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUnion)
-    {H : Finset (↥B × Sym2 (Fin n))} (hFsH : Fs ⊆ H) (hHp : H ⊆ proj G B)
-    (hg2 : Good2 (cmp B) H) (hS : DLStruct Fs H) (hM : DLMore Fs H) (δN : ℕ)
+/-- **The im lemma** for a single block, with explicit error terms. -/
+theorem im (hL : ib t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUnion)
+    {H : Finset (↥B × Sym2 (Fin n))} (hFsH : Fs ⊆ H) (hHp : H ⊆ ln G B)
+    (hg2 : kp (mj B) H) (hS : fj Fs H) (hM : jp Fs H) (δN : ℕ)
     (hdens : (t - 2) * n.choose 2 ≤ Fs.card + δN)
-    (hn24 : 24 * ((J2 Fs t).card * (J2 Fs t).card + 2) ≤ n)
-    (hV3 : 16 * (4 * δN + (∑ S ∈ J1 Fs t, (leaves Fs h0 S).card) + (Bst Fs t).card * n) +
-      (n - 8) * (Bst Fs t).card + 3 * (n - 8) ≤ (n - 8) * n) :
+    (hn24 : 24 * ((nf Fs t).card * (nf Fs t).card + 2) ≤ n)
+    (hV3 : 16 * (4 * δN + (∑ S ∈ nd Fs t, (jv Fs h0 S).card) + (ls Fs t).card * n) +
+      (n - 8) * (ls Fs t).card + 3 * (n - 8) ≤ (n - 8) * n) :
     ∃ S : Finset ↥B, ∃ v v' : Fin n, ∃ W : Finset (Fin n), ∃ x m : ℕ,
-      v ≠ v' ∧ v ∉ W ∧ v' ∉ W ∧ (∀ w ∈ W, Nb Fs s(v, w) = S ∧ Nb Fs s(v', w) = S) ∧
-      (W.Nonempty → S ∈ FamC B t) ∧
-      n ≤ W.card + (J2 Fs t).card * (J2 Fs t).card + 2 + 2 * m + 2 * x ∧
+      v ≠ v' ∧ v ∉ W ∧ v' ∉ W ∧ (∀ w ∈ W, nj Fs s(v, w) = S ∧ nj Fs s(v', w) = S) ∧
+      (W.Nonempty → S ∈ la B t) ∧
+      n ≤ W.card + (nf Fs t).card * (nf Fs t).card + 2 + 2 * m + 2 * x ∧
       (n - x - 1) * m ≤
-        2 * (4 * δN + (∑ S ∈ J1 Fs t, (leaves Fs h0 S).card) + (Bst Fs t).card * n) ∧
+        2 * (4 * δN + (∑ S ∈ nd Fs t, (jv Fs h0 S).card) + (ls Fs t).card * n) ∧
       (n - 8) * x ≤
-        16 * (4 * δN + (∑ S ∈ J1 Fs t, (leaves Fs h0 S).card) + (Bst Fs t).card * n) +
-          (n - 8) * (Bst Fs t).card := by
+        16 * (4 * δN + (∑ S ∈ nd Fs t, (jv Fs h0 S).card) + (ls Fs t).card * n) +
+          (n - 8) * (ls Fs t).card := by
   classical
-  set Λ := ∑ S ∈ J1 Fs t, (leaves Fs h0 S).card with hΛ
-  set b := (Bst Fs t).card with hb
-  set j2 := (J2 Fs t).card with hj2
+  set Λ := ∑ S ∈ nd Fs t, (jv Fs h0 S).card with hΛ
+  set b := (ls Fs t).card with hb
+  set j2 := (nf Fs t).card with hj2
   set Mis := 4 * δN + Λ + b * n with hMis
   -- basic facts
   have hnd : ∀ p ∈ Fs, ¬ p.2.IsDiag := by
     rintro ⟨A, e⟩ hp
     obtain ⟨u, v, rfl, huv, -⟩ := hFs _ hp
     simpa using huv
-  have hS' : ∀ e, CompatSet (cmp B) (Nb Fs e) ∨ (Nb Fs e).card ≤ 2 := by
+  have hS' : ∀ e, eq (mj B) (nj Fs e) ∨ (nj Fs e).card ≤ 2 := by
     intro e
     rcases hS e with h | ⟨x, x', hxx, -, -⟩
     · exact Or.inl h
     · right; rw [hxx]; exact card_le_two
-  have hle := Nb_card_le ht col hcol hS'
-  have hNM := notmax_card hnd hle
+  have hle := ds ht col hcol hS'
+  have hNM := dh hnd hle
   set NotMax := (univ : Finset (Sym2 (Fin n))).filter
-    (fun e => ¬ e.IsDiag ∧ (Nb Fs e).card < t - 2) with hNotMax
+    (fun e => ¬ e.IsDiag ∧ (nj Fs e).card < t - 2) with hNotMax
   have hNMc : NotMax.card ≤ δN := by omega
-  have hLow : Low Fs ⊆ NotMax := by
+  have hLow : md Fs ⊆ NotMax := by
     intro e he
-    simp only [Low, mem_filter, mem_univ, true_and] at he
+    simp only [md, mem_filter, mem_univ, true_and] at he
     simp only [hNotMax, mem_filter, mem_univ, true_and]
     exact ⟨he.1, by omega⟩
-  have hG0a := G0a_card hg2 hS hM (t := t)
+  have hG0a := fk hg2 hS hM (t := t)
   have hLowc := card_le_card hLow
-  have hGMnd : ∀ e ∈ Gmax Fs t, ¬ e.IsDiag := by
+  have hGMnd : ∀ e ∈ lb Fs t, ¬ e.IsDiag := by
     intro e he hd
     have hc := (mem_filter.1 he).2
-    have h0' : (Nb Fs e).card = 0 := by
+    have h0' : (nj Fs e).card = 0 := by
       rw [card_eq_zero, eq_empty_iff_forall_notMem]
-      intro x hx; exact hnd _ ((mem_Nb Fs).1 hx) hd
+      intro x hx; exact hnd _ ((ka Fs).1 hx) hd
     omega
   -- the good graph `Q`
-  set G2s := (Gmax Fs t).filter (fun e => Nb Fs e ∈ J2 Fs t ∧ ∀ z ∈ e, z ∉ Bst Fs t) with hG2s
-  set G0s := (G0b Fs H t).filter (fun e => ∀ z ∈ e, z ∉ Bst Fs t) with hG0s
+  set G2s := (lb Fs t).filter (fun e => nj Fs e ∈ nf Fs t ∧ ∀ z ∈ e, z ∉ ls Fs t) with hG2s
+  set G0s := (ma Fs H t).filter (fun e => ∀ z ∈ e, z ∉ ls Fs t) with hG0s
   set Q := G2s ∪ G0s with hQ
   have hQnd : ∀ e ∈ Q, ¬ e.IsDiag := by
     intro e he
@@ -3452,61 +3452,61 @@ theorem cluster (hL : LocStar t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUn
     · exact hGMnd e (mem_filter.1 (mem_filter.1 (mem_filter.1 h).1).1).1
   -- covering all pairs
   set ND := (univ : Finset (Sym2 (Fin n))).filter (fun e => ¬ e.IsDiag) with hND
-  set G1 := (Gmax Fs t).filter (fun e => Nb Fs e ∈ J1 Fs t) with hG1
-  set Touch := (Bst Fs t).biUnion (fun z => (univ : Finset (Fin n)).image (fun u => s(z, u)))
+  set G1 := (lb Fs t).filter (fun e => nj Fs e ∈ nd Fs t) with hG1
+  set Touch := (ls Fs t).biUnion (fun z => (univ : Finset (Fin n)).image (fun u => s(z, u)))
     with hTouch
-  have hcover : ND ⊆ NotMax ∪ G1 ∪ (G0 Fs t \ G0b Fs H t) ∪ Touch ∪ Q := by
+  have hcover : ND ⊆ NotMax ∪ G1 ∪ (na Fs t \ ma Fs H t) ∪ Touch ∪ Q := by
     intro e he
     have hend := (mem_filter.1 he).2
-    by_cases hlt : (Nb Fs e).card < t - 2
+    by_cases hlt : (nj Fs e).card < t - 2
     · simp [hNotMax, hend, hlt]
-    have hGM : e ∈ Gmax Fs t := mem_filter.2 ⟨mem_univ _, by have := hle e; omega⟩
-    by_cases htc : ∃ z ∈ e, z ∈ Bst Fs t
+    have hGM : e ∈ lb Fs t := mem_filter.2 ⟨mem_univ _, by have := hle e; omega⟩
+    by_cases htc : ∃ z ∈ e, z ∈ ls Fs t
     · obtain ⟨z, hz, hzB⟩ := htc
-      obtain ⟨u, rfl⟩ := exists_other hz
+      obtain ⟨u, rfl⟩ := ce hz
       simp only [mem_union]
       exact Or.inl (Or.inr (mem_biUnion.2 ⟨z, hzB, mem_image.2 ⟨u, mem_univ _, rfl⟩⟩))
     push_neg at htc
-    by_cases hc : CompatSet (cmp B) (Nb Fs e)
-    · have hF : Nb Fs e ∈ FamC B t := by
-        simp only [FamC, mem_filter, mem_univ, true_and]
+    by_cases hc : eq (mj B) (nj Fs e)
+    · have hF : nj Fs e ∈ la B t := by
+        simp only [la, mem_filter, mem_univ, true_and]
         exact ⟨(mem_filter.1 hGM).2, hc⟩
-      by_cases hst : IsStarE (cls Fs (Nb Fs e))
+      by_cases hst : hh (mi Fs (nj Fs e))
       · have : e ∈ G1 := mem_filter.2 ⟨hGM, mem_filter.2 ⟨hF, hst⟩⟩
         simp [this]
       · have : e ∈ Q := mem_union_left _ (mem_filter.2 ⟨hGM, mem_filter.2 ⟨hF, hst⟩, htc⟩)
         simp [this]
-    · have hG0 : e ∈ G0 Fs t := mem_filter.2 ⟨hGM, hc⟩
-      by_cases hb0 : e ∈ G0b Fs H t
+    · have hG0 : e ∈ na Fs t := mem_filter.2 ⟨hGM, hc⟩
+      by_cases hb0 : e ∈ ma Fs H t
       · have : e ∈ Q := mem_union_right _ (mem_filter.2 ⟨hb0, htc⟩)
         simp [this]
-      · have : e ∈ G0 Fs t \ G0b Fs H t := mem_sdiff.2 ⟨hG0, hb0⟩
+      · have : e ∈ na Fs t \ ma Fs H t := mem_sdiff.2 ⟨hG0, hb0⟩
         simp [this]
   have hG1c : G1.card ≤ Λ := by
-    calc G1.card ≤ ((J1 Fs t).biUnion (cls Fs)).card := by
+    calc G1.card ≤ ((nd Fs t).biUnion (mi Fs)).card := by
           apply card_le_card
           intro e he
-          exact mem_biUnion.2 ⟨_, (mem_filter.1 he).2, mem_cls.2 rfl⟩
-      _ ≤ ∑ S ∈ J1 Fs t, (cls Fs S).card := card_biUnion_le
-      _ ≤ Λ := sum_le_sum (fun S hS => cls_card_le_leaves h0 (mem_filter.1 hS).2)
+          exact mem_biUnion.2 ⟨_, (mem_filter.1 he).2, jd.2 rfl⟩
+      _ ≤ ∑ S ∈ nd Fs t, (mi Fs S).card := card_biUnion_le
+      _ ≤ Λ := sum_le_sum (fun S hS => ak h0 (mem_filter.1 hS).2)
   have hTc : Touch.card ≤ b * n := by
-    calc Touch.card ≤ ∑ z ∈ Bst Fs t, ((univ : Finset (Fin n)).image (fun u => s(z, u))).card :=
+    calc Touch.card ≤ ∑ z ∈ ls Fs t, ((univ : Finset (Fin n)).image (fun u => s(z, u))).card :=
           card_biUnion_le
-      _ ≤ ∑ _z ∈ Bst Fs t, n := sum_le_sum (fun z _ => card_image_le.trans (by simp))
+      _ ≤ ∑ _z ∈ ls Fs t, n := sum_le_sum (fun z _ => card_image_le.trans (by simp))
       _ = b * n := by rw [sum_const, smul_eq_mul]
-  have hNDc : ND.card = n.choose 2 := card_nondiag
+  have hNDc : ND.card = n.choose 2 := cd
   have hQbig : n.choose 2 ≤ Mis + Q.card := by
     have := card_le_card hcover
-    have h1 := card_union_le (NotMax ∪ G1 ∪ (G0 Fs t \ G0b Fs H t) ∪ Touch) Q
-    have h2 := card_union_le (NotMax ∪ G1 ∪ (G0 Fs t \ G0b Fs H t)) Touch
-    have h3 := card_union_le (NotMax ∪ G1) (G0 Fs t \ G0b Fs H t)
+    have h1 := card_union_le (NotMax ∪ G1 ∪ (na Fs t \ ma Fs H t) ∪ Touch) Q
+    have h2 := card_union_le (NotMax ∪ G1 ∪ (na Fs t \ ma Fs H t)) Touch
+    have h3 := card_union_le (NotMax ∪ G1) (na Fs t \ ma Fs H t)
     have h4 := card_union_le NotMax G1
     omega
   -- degrees
-  set dQ : Fin n → ℕ := fun v => ((univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ Q)).card
+  set nr : Fin n → ℕ := fun v => ((univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ Q)).card
     with hdQ
-  have hhs := handshake Q hQnd
-  have hhsND := handshake ND (fun e he => (mem_filter.1 he).2)
+  have hhs := ev Q hQnd
+  have hhsND := ev ND (fun e he => (mem_filter.1 he).2)
   have hNDdeg : ∀ v : Fin n, ((univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ ND)).card =
       n - 1 := by
     intro v
@@ -3515,35 +3515,35 @@ theorem cluster (hL : LocStar t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUn
     rw [this, card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
   rw [sum_congr rfl (fun v _ => hNDdeg v), sum_const, card_univ, Fintype.card_fin,
     smul_eq_mul, hNDc] at hhsND
-  have hdQle : ∀ v, dQ v ≤ n - 1 := by
+  have hdQle : ∀ v, nr v ≤ n - 1 := by
     intro v
     rw [← hNDdeg v]
     apply card_le_card
     intro u hu
     simp only [mem_filter, mem_univ, true_and] at hu ⊢
     exact mem_filter.2 ⟨mem_univ _, hQnd _ hu⟩
-  set mm : Fin n → ℕ := fun v => n - 1 - dQ v with hmm
+  set mm : Fin n → ℕ := fun v => n - 1 - nr v with hmm
   have hsum_m : ∑ v : Fin n, mm v ≤ 2 * Mis := by
-    have h1 : ∑ v : Fin n, mm v + ∑ v : Fin n, dQ v = ∑ _v : Fin n, (n - 1) := by
+    have h1 : ∑ v : Fin n, mm v + ∑ v : Fin n, nr v = ∑ _v : Fin n, (n - 1) := by
       rw [← sum_add_distrib]
       apply sum_congr rfl
       intro v _
       simp only [hmm]; have := hdQle v; omega
     rw [sum_const, card_univ, Fintype.card_fin, smul_eq_mul] at h1
-    have h2 : ∑ v : Fin n, dQ v = 2 * Q.card := hhs
+    have h2 : ∑ v : Fin n, nr v = 2 * Q.card := hhs
     omega
   -- `G2` neighbourhoods
   set N2 : Fin n → Finset (Fin n) := fun v => (univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ G2s)
     with hN2def
-  have hN2 : ∀ v w, w ∈ N2 v → Nb Fs s(v, w) ∈ J2 Fs t ∧ w ∉ Bst Fs t ∧ w ≠ v := by
+  have hN2 : ∀ v w, w ∈ N2 v → nj Fs s(v, w) ∈ nf Fs t ∧ w ∉ ls Fs t ∧ w ≠ v := by
     intro v w hw
     simp only [hN2def, mem_filter, mem_univ, true_and, hG2s] at hw
     refine ⟨hw.2.1, hw.2.2 w (by simp), fun h => hGMnd _ hw.1 (by simp [h])⟩
   set E0 : Fin n → Finset (Fin n) := fun v =>
-    (univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ G0b Fs H t) with hE0def
-  have hdQ_split : ∀ v, dQ v ≤ (N2 v).card + (E0 v).card := by
+    (univ : Finset (Fin n)).filter (fun u => s(v, u) ∈ ma Fs H t) with hE0def
+  have hdQ_split : ∀ v, nr v ≤ (N2 v).card + (E0 v).card := by
     intro v
-    calc dQ v ≤ (N2 v ∪ E0 v).card := by
+    calc nr v ≤ (N2 v ∪ E0 v).card := by
           apply card_le_card
           intro u hu
           simp only [hdQ, mem_filter, mem_univ, true_and, hQ, mem_union, hG0s] at hu
@@ -3551,34 +3551,34 @@ theorem cluster (hL : LocStar t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUn
           · exact mem_union_left _ (by simp [hN2def, h])
           · exact mem_union_right _ (by simp [hE0def, h.1])
       _ ≤ _ := card_union_le _ _
-  have hE0half : ∀ v, 2 * (E0 v).card ≤ n := fun v => G0b_half ht hFs hg2 hS v
+  have hE0half : ∀ v, 2 * (E0 v).card ≤ n := fun v => fl ht hFs hg2 hS v
   -- the set `V`
-  set V := (univ : Finset (Fin n)).filter (fun v => v ∉ Bst Fs t ∧ 7 * n ≤ 8 * dQ v) with hVdef
+  set V := (univ : Finset (Fin n)).filter (fun v => v ∉ ls Fs t ∧ 7 * n ≤ 8 * nr v) with hVdef
   have hV2 : ∀ v ∈ V, 3 * n ≤ 8 * (N2 v).card := by
     intro v hv
     have h1 := (mem_filter.1 hv).2.2
     have h2 := hdQ_split v
     have h3 := hE0half v
     omega
-  have hnoV : ∀ x x' a b' c, BetaPair (cmp B) H x x' → CNX H x x' = tri a b' c → a ∈ V →
+  have hnoV : ∀ x x' a b' c, ff (mj B) H x x' → lu H x x' = mv a b' c → a ∈ V →
       b' ∈ V → c ∈ V → False := by
     intro x x' a b' c hbt hT ha hb' hc
-    have hd : ∀ {p q : Fin n}, s(p, q) ∈ CNX H x x' → p ≠ q := by
+    have hd : ∀ {p q : Fin n}, s(p, q) ∈ lu H x x' → p ≠ q := by
       intro p q h hpq
-      rw [mem_CNX] at h
-      exact (PEdge_mk.1 ((mem_proj).1 (hHp h.1))).1 hpq
-    have hab : a ≠ b' := hd (hT ▸ (by simp [tri]))
-    have hbc : b' ≠ c := hd (hT ▸ (by simp [tri]))
-    have hac : a ≠ c := hd (hT ▸ (by simp [tri]))
-    exact no_beta_in_V ht hB col hcol hFs hL h0 hR hHp hbt hab hbc hac hT
+      rw [ix] at h
+      exact (fp.1 ((gi).1 (hHp h.1))).1 hpq
+    have hab : a ≠ b' := hd (hT ▸ (by simp [mv]))
+    have hbc : b' ≠ c := hd (hT ▸ (by simp [mv]))
+    have hac : a ≠ c := hd (hT ▸ (by simp [mv]))
+    exact ck ht hB col hcol hFs hL h0 hR hHp hbt hab hbc hac hT
       (mem_filter.1 ha).2.1 (mem_filter.1 hb').2.1 (mem_filter.1 hc).2.1 N2 hN2
       (by have := hV2 a ha; have := hV2 b' hb'; have := hV2 c hc; omega) hn24
-  have hE0V : ∀ v ∈ V, (E0 v).card ≤ (univ \ V).card := fun v hv => G0b_deg_V hg2 hS V hnoV hv
+  have hE0V : ∀ v ∈ V, (E0 v).card ≤ (univ \ V).card := fun v hv => er hg2 hS V hnoV hv
   set x := (univ \ V).card with hx
   -- vertices outside `V`
   have hxb : (n - 8) * x ≤ 16 * Mis + (n - 8) * b := by
-    set Lo := (univ : Finset (Fin n)).filter (fun v => 8 * dQ v < 7 * n)
-    have hsub : univ \ V ⊆ Bst Fs t ∪ Lo := by
+    set Lo := (univ : Finset (Fin n)).filter (fun v => 8 * nr v < 7 * n)
+    have hsub : univ \ V ⊆ ls Fs t ∪ Lo := by
       intro v hv
       simp only [mem_sdiff, mem_univ, true_and, hVdef, mem_filter, not_and_or, not_not,
         not_le] at hv
@@ -3597,7 +3597,7 @@ theorem cluster (hL : LocStar t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUn
         _ = 8 * ∑ v : Fin n, mm v := by rw [mul_sum]
         _ ≤ 16 * Mis := by omega
     have := card_le_card hsub
-    have := card_union_le (Bst Fs t) Lo
+    have := card_union_le (ls Fs t) Lo
     have : (n - 8) * x ≤ (n - 8) * (b + Lo.card) := Nat.mul_le_mul_left _ (by omega)
     rw [mul_add] at this
     omega
@@ -3636,10 +3636,10 @@ theorem cluster (hL : LocStar t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUn
   set W0 := N2 v ∩ N2 v' with hW0
   have hvW0 : v ∉ W0 := fun h => (hN2 v v (mem_inter.1 h).1).2.2 rfl
   have hv'W0 : v' ∉ W0 := fun h => (hN2 v' v' (mem_inter.1 h).2).2.2 rfl
-  have hBst_out : ∀ z, z ∉ Bst Fs t → ∀ S ∈ J2 Fs t, ¬ ∀ T ∈ S, z ∈ T.1 := by
+  have hBst_out : ∀ z, z ∉ ls Fs t → ∀ S ∈ nf Fs t, ¬ ∀ T ∈ S, z ∈ T.1 := by
     intro z hz S hS hall
     exact hz (mem_filter.2 ⟨mem_univ _, S, hS, hall⟩)
-  obtain ⟨S, hSc⟩ := mono_K2t ht hB col hcol hFs hL hvv' W0 hvW0 hv'W0 (J2 Fs t)
+  obtain ⟨S, hSc⟩ := gj ht hB col hcol hFs hL hvv' W0 hvW0 hv'W0 (nf Fs t)
     (fun S hS => (mem_filter.1 (mem_filter.1 hS).1).2.1)
     (fun w hw => ⟨(hN2 v w (mem_inter.1 hw).1).1, (hN2 v' w (mem_inter.1 hw).2).1⟩)
     (fun S hS z hz => by
@@ -3647,7 +3647,7 @@ theorem cluster (hL : LocStar t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUn
       · exact hBst_out _ (mem_filter.1 hv).2.1 S hS
       · exact hBst_out _ (mem_filter.1 hv'V).2.1 S hS
       · exact hBst_out _ (hN2 v z (mem_inter.1 hz).1).2.1 S hS)
-  set W := W0.filter (fun w => Nb Fs s(v, w) = S ∧ Nb Fs s(v', w) = S) with hW
+  set W := W0.filter (fun w => nj Fs s(v, w) = S ∧ nj Fs s(v', w) = S) with hW
   refine ⟨S, v, v', W, x, mm v', hvv', fun h => hvW0 (mem_filter.1 h).1,
     fun h => hv'W0 (mem_filter.1 h).1, fun w hw => (mem_filter.1 hw).2, ?_, ?_, ho2, hxb⟩
   · rintro ⟨w, hw⟩
@@ -3660,10 +3660,10 @@ theorem cluster (hL : LocStar t G) (h0 : Fin n) (hR : ¬ G.HasRepeatedDisjointUn
     have h4 := hdQle v'
     have k1 : (N2 v).card + (N2 v').card ≤ W.card + j2 * j2 + n := by
       have e1 := hSc; rw [← hj2] at e1; have := hW0c; omega
-    have k2 : dQ v ≤ (N2 v).card + x := by simp only [hmm] at h1; omega
-    have k3 : dQ v' ≤ (N2 v').card + x := by simp only [hmm] at h2; omega
-    have k4 : dQ v' ≤ dQ v := by simp only [hmm] at hmv; omega
-    show n ≤ W.card + j2 * j2 + 2 + 2 * (n - 1 - dQ v') + 2 * x
+    have k2 : nr v ≤ (N2 v).card + x := by simp only [hmm] at h1; omega
+    have k3 : nr v' ≤ (N2 v').card + x := by simp only [hmm] at h2; omega
+    have k4 : nr v' ≤ nr v := by simp only [hmm] at hmv; omega
+    show n ≤ W.card + j2 * j2 + 2 + 2 * (n - 1 - nr v') + 2 * x
     omega
 
 end Cluster
@@ -3681,7 +3681,7 @@ open Finset OMA_DL
 variable {n : ℕ}
 
 /-- Two colourings with the same fibre sizes differ by a permutation. -/
-lemma exists_perm_of_fibres {C : Type*} [Fintype C] [DecidableEq C] (p ψ : Fin n → C)
+lemma ae {C : Type*} [Fintype C] [DecidableEq C] (p ψ : Fin n → C)
     (h : ∀ c, (univ.filter (fun v => p v = c)).card = (univ.filter (fun v => ψ v = c)).card) :
     ∃ τ : Equiv.Perm (Fin n), ∀ v, ψ (τ v) = p v := by
   classical
@@ -3692,66 +3692,66 @@ lemma exists_perm_of_fibres {C : Type*} [Fintype C] [DecidableEq C] (p ψ : Fin 
   exact ⟨τ, fun v => (e (p v) ⟨v, rfl⟩).2⟩
 
 /-- The image of a set under a permutation. -/
-def img (σ : Equiv.Perm (Fin n)) (A : Finset (Fin n)) : Finset (Fin n) := A.map σ.toEmbedding
+def mp (σ : Equiv.Perm (Fin n)) (A : Finset (Fin n)) : Finset (Fin n) := A.map σ.toEmbedding
 
-@[simp] lemma mem_img {σ : Equiv.Perm (Fin n)} {A : Finset (Fin n)} {v : Fin n} :
-    v ∈ img σ A ↔ σ.symm v ∈ A := by
-  simp only [img, mem_map_equiv]
+@[simp] lemma je {σ : Equiv.Perm (Fin n)} {A : Finset (Fin n)} {v : Fin n} :
+    v ∈ mp σ A ↔ σ.symm v ∈ A := by
+  simp only [mp, mem_map_equiv]
 
-lemma img_mul (σ τ : Equiv.Perm (Fin n)) (A : Finset (Fin n)) :
-    img (τ * σ) A = img τ (img σ A) := by
+lemma iu (σ τ : Equiv.Perm (Fin n)) (A : Finset (Fin n)) :
+    mp (τ * σ) A = mp τ (mp σ A) := by
   ext v; simp [Equiv.Perm.mul_def, Equiv.symm_trans_apply]
 
-lemma img_one (A : Finset (Fin n)) : img (1 : Equiv.Perm (Fin n)) A = A := by
-  ext v; rw [mem_img]; exact Iff.rfl
+lemma iv (A : Finset (Fin n)) : mp (1 : Equiv.Perm (Fin n)) A = A := by
+  ext v; rw [je]; exact Iff.rfl
 
-lemma card_img (σ : Equiv.Perm (Fin n)) (A : Finset (Fin n)) : (img σ A).card = A.card := by
-  simp [img]
+lemma fu (σ : Equiv.Perm (Fin n)) (A : Finset (Fin n)) : (mp σ A).card = A.card := by
+  simp [mp]
 
-lemma img_inter (σ : Equiv.Perm (Fin n)) (A A' : Finset (Fin n)) :
-    img σ (A ∩ A') = img σ A ∩ img σ A' := by
+lemma ex (σ : Equiv.Perm (Fin n)) (A A' : Finset (Fin n)) :
+    mp σ (A ∩ A') = mp σ A ∩ mp σ A' := by
   ext v; simp
 
 /-- The colouring recording a pair of sets. -/
-def pcol (A A' : Finset (Fin n)) (v : Fin n) : Fin 4 :=
+def ll (A A' : Finset (Fin n)) (v : Fin n) : Fin 4 :=
   if v ∈ A then (if v ∈ A' then 2 else 0) else (if v ∈ A' then 1 else 3)
 
-lemma pcol_card (A A' : Finset (Fin n)) (c : Fin 4) :
-    ((univ : Finset (Fin n)).filter (fun v => pcol A A' v = c)).card =
+lemma fb (A A' : Finset (Fin n)) (c : Fin 4) :
+    ((univ : Finset (Fin n)).filter (fun v => ll A A' v = c)).card =
       if c = 0 then (A \ A').card else if c = 1 then (A' \ A).card else
       if c = 2 then (A ∩ A').card else (univ \ (A ∪ A')).card := by
   classical
   fin_cases c <;> simp only [Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, ↓reduceIte,
     Fin.reduceEq] <;> congr 1 <;> ext v <;> rw [mem_filter] <;> by_cases h1 : v ∈ A <;>
-    by_cases h2 : v ∈ A' <;> simp [pcol, h1, h2]
+    by_cases h2 : v ∈ A' <;> simp [ll, h1, h2]
 
 /-- The ordered pairs of sets with the same sizes and intersection size as `(A, A')`. -/
-noncomputable def Pj (A A' : Finset (Fin n)) : Finset (Finset (Fin n) × Finset (Fin n)) := by
+noncomputable def nk (A A' : Finset (Fin n)) : Finset (Finset (Fin n) × Finset (Fin n)) := by
   classical
   exact univ.filter (fun P => P.1.card = A.card ∧ P.2.card = A'.card ∧
     (P.1 ∩ P.2).card = (A ∩ A').card)
 
-lemma mem_Pj {A A' : Finset (Fin n)} {P : Finset (Fin n) × Finset (Fin n)} :
-    P ∈ Pj A A' ↔ P.1.card = A.card ∧ P.2.card = A'.card ∧ (P.1 ∩ P.2).card = (A ∩ A').card := by
+lemma kb {A A' : Finset (Fin n)} {P : Finset (Fin n) × Finset (Fin n)} :
+    P ∈ nk A A' ↔ P.1.card = A.card ∧ P.2.card = A'.card ∧ (P.1 ∩ P.2).card = (A ∩ A').card := by
   classical
-  simp [Pj]
+  simp [nk]
 
-lemma img_mem_Pj (σ : Equiv.Perm (Fin n)) (A A' : Finset (Fin n)) :
-    (img σ A, img σ A') ∈ Pj A A' := by
-  rw [mem_Pj]
-  refine ⟨card_img _ _, card_img _ _, ?_⟩
-  simp only; rw [← img_inter, card_img]
+lemma dw (σ : Equiv.Perm (Fin n)) (A A' : Finset (Fin n)) :
+    (mp σ A, mp σ A') ∈ nk A A' := by
+  rw [kb]
+  refine ⟨fu _ _, fu _ _, ?_⟩
+  simp only; rw [← ex, fu]
 
-/-- For a pair in `Pj A A'` there is a permutation carrying `(A, A')` to it. -/
-lemma exists_perm_pair {A A' : Finset (Fin n)} {P : Finset (Fin n) × Finset (Fin n)}
-    (hP : P ∈ Pj A A') : ∃ τ : Equiv.Perm (Fin n), img τ A = P.1 ∧ img τ A' = P.2 := by
+/-- For a pair in `nk A A'` there is a permutation carrying `(A, A')` to it. -/
+lemma ay {A A' : Finset (Fin n)} {P : Finset (Fin n) × Finset (Fin n)}
+    (hP : P ∈ nk A A') : ∃ τ : Equiv.Perm (Fin n), mp τ A = P.1 ∧ mp τ A' = P.2 := by
   classical
-  rw [mem_Pj] at hP
+  rw [kb] at hP
   obtain ⟨h1, h2, h3⟩ := hP
-  have hc : ∀ c, ((univ : Finset (Fin n)).filter (fun v => pcol A A' v = c)).card =
-      ((univ : Finset (Fin n)).filter (fun v => pcol P.1 P.2 v = c)).card := by
+  have hc : ∀ c, ((univ : Finset (Fin n)).filter (fun v => ll A A' v = c)).card =
+      ((univ : Finset (Fin n)).filter (fun v => ll P.1 P.2 v = c)).card := by
     intro c
-    rw [pcol_card, pcol_card]
+    rw [fb, fb]
     have e1 : (A \ A').card = A.card - (A ∩ A').card := by
       rw [card_sdiff]; congr 1; rw [inter_comm]
     have e2 : (A' \ A).card = A'.card - (A ∩ A').card := by
@@ -3771,54 +3771,54 @@ lemma exists_perm_pair {A A' : Finset (Fin n)} {P : Finset (Fin n) × Finset (Fi
     · rw [e2, f2, h2, h3]
     · exact h3.symm
     · rw [g1, g2, h1, h2, h3]
-  obtain ⟨τ, hτ⟩ := exists_perm_of_fibres (pcol A A') (pcol P.1 P.2) hc
+  obtain ⟨τ, hτ⟩ := ae (ll A A') (ll P.1 P.2) hc
   refine ⟨τ, ?_, ?_⟩
   · ext v
-    rw [mem_img]
+    rw [je]
     have := hτ (τ.symm v)
-    simp only [Equiv.apply_symm_apply, pcol] at this
+    simp only [Equiv.apply_symm_apply, ll] at this
     by_contra hne
     split_ifs at this <;> simp_all
   · ext v
-    rw [mem_img]
+    rw [je]
     have := hτ (τ.symm v)
-    simp only [Equiv.apply_symm_apply, pcol] at this
+    simp only [Equiv.apply_symm_apply, ll] at this
     by_contra hne
     split_ifs at this <;> simp_all
 
-lemma img_symm_of {τ : Equiv.Perm (Fin n)} {A B : Finset (Fin n)} (h : img τ A = B) :
-    img τ⁻¹ B = A := by
-  rw [← h, ← img_mul]; simp [img_one]
+lemma db {τ : Equiv.Perm (Fin n)} {A B : Finset (Fin n)} (h : mp τ A = B) :
+    mp τ⁻¹ B = A := by
+  rw [← h, ← iu]; simp [iv]
 
 /-- **Averaging over permutations.** -/
-theorem perm_avg (A A' : Finset (Fin n)) (g : Finset (Fin n) × Finset (Fin n) → ℕ) :
-    (∑ σ : Equiv.Perm (Fin n), g (img σ A, img σ A')) * (Pj A A').card =
-      Fintype.card (Equiv.Perm (Fin n)) * ∑ P ∈ Pj A A', g P := by
+theorem gk (A A' : Finset (Fin n)) (g : Finset (Fin n) × Finset (Fin n) → ℕ) :
+    (∑ σ : Equiv.Perm (Fin n), g (mp σ A, mp σ A')) * (nk A A').card =
+      Fintype.card (Equiv.Perm (Fin n)) * ∑ P ∈ nk A A', g P := by
   classical
   set fib : Finset (Fin n) × Finset (Fin n) → Finset (Equiv.Perm (Fin n)) :=
-    fun P => univ.filter (fun σ => (img σ A, img σ A') = P) with hfib
+    fun P => univ.filter (fun σ => (mp σ A, mp σ A') = P) with hfib
   set K := (fib (A, A')).card with hK
-  have hconst : ∀ P ∈ Pj A A', (fib P).card = K := by
+  have hconst : ∀ P ∈ nk A A', (fib P).card = K := by
     intro P hP
-    obtain ⟨τ, h1, h2⟩ := exists_perm_pair hP
+    obtain ⟨τ, h1, h2⟩ := ay hP
     symm
     apply card_bij (fun σ _ => τ * σ)
     · intro σ hσ
       simp only [hfib, mem_filter, mem_univ, true_and, Prod.mk.injEq] at hσ ⊢
-      rw [img_mul, img_mul, hσ.1, hσ.2]
+      rw [iu, iu, hσ.1, hσ.2]
       exact Prod.ext h1 h2
     · intro σ _ σ' _ h; exact mul_left_cancel h
     · intro σ' hσ'
       refine ⟨τ⁻¹ * σ', ?_, by simp⟩
       simp only [hfib, mem_filter, mem_univ, true_and, Prod.mk.injEq] at hσ' ⊢
-      rw [img_mul, img_mul]
-      have e1 : img σ' A = P.1 := by rw [← hσ']
-      have e2 : img σ' A' = P.2 := by rw [← hσ']
+      rw [iu, iu]
+      have e1 : mp σ' A = P.1 := by rw [← hσ']
+      have e2 : mp σ' A' = P.2 := by rw [← hσ']
       rw [e1, e2]
-      exact ⟨img_symm_of h1, img_symm_of h2⟩
-  have hmaps : ∀ σ ∈ (univ : Finset (Equiv.Perm (Fin n))), (img σ A, img σ A') ∈ Pj A A' :=
-    fun σ _ => img_mem_Pj σ A A'
-  have hsum : ∑ σ : Equiv.Perm (Fin n), g (img σ A, img σ A') = K * ∑ P ∈ Pj A A', g P := by
+      exact ⟨db h1, db h2⟩
+  have hmaps : ∀ σ ∈ (univ : Finset (Equiv.Perm (Fin n))), (mp σ A, mp σ A') ∈ nk A A' :=
+    fun σ _ => dw σ A A'
+  have hsum : ∑ σ : Equiv.Perm (Fin n), g (mp σ A, mp σ A') = K * ∑ P ∈ nk A A', g P := by
     rw [← sum_fiberwise_of_maps_to hmaps, mul_sum]
     apply sum_congr rfl
     intro P hP
@@ -3826,7 +3826,7 @@ theorem perm_avg (A A' : Finset (Fin n)) (g : Finset (Fin n) × Finset (Fin n) �
     apply sum_congr rfl
     intro σ hσ
     rw [(mem_filter.1 hσ).2]
-  have hcard : Fintype.card (Equiv.Perm (Fin n)) = K * (Pj A A').card := by
+  have hcard : Fintype.card (Equiv.Perm (Fin n)) = K * (nk A A').card := by
     have := hsum.symm.trans rfl
     have h1 := sum_fiberwise_of_maps_to hmaps (fun _ => (1 : ℕ))
     rw [← card_univ, card_eq_sum_ones, ← h1]
@@ -3841,35 +3841,35 @@ theorem perm_avg (A A' : Finset (Fin n)) (g : Finset (Fin n) × Finset (Fin n) �
 
 open scoped Classical in
 /-- `CN_G(S, S')`: sets `T` disjoint from `S ∪ S'` with `S ∪ T, S' ∪ T ∈ G`. -/
-noncomputable def CNG (G : Finset (Finset (Fin n))) (S S' : Finset (Fin n)) :
+noncomputable def lt (G : Finset (Finset (Fin n))) (S S' : Finset (Fin n)) :
     Finset (Finset (Fin n)) :=
   univ.filter (fun T => Disjoint T S ∧ Disjoint T S' ∧ S ∪ T ∈ G ∧ S' ∪ T ∈ G)
 
-lemma mem_CNG {G : Finset (Finset (Fin n))} {S S' T : Finset (Fin n)} :
-    T ∈ CNG G S S' ↔ Disjoint T S ∧ Disjoint T S' ∧ S ∪ T ∈ G ∧ S' ∪ T ∈ G := by
+lemma iw {G : Finset (Finset (Fin n))} {S S' T : Finset (Fin n)} :
+    T ∈ lt G S S' ↔ Disjoint T S ∧ Disjoint T S' ∧ S ∪ T ∈ G ∧ S' ∪ T ∈ G := by
   classical
-  simp [CNG]
+  simp [lt]
 
 /-- A family of sets with a common vertex. -/
-def StarF (F : Finset (Finset (Fin n))) : Prop := ∃ c, ∀ T ∈ F, c ∈ T
+def ks (F : Finset (Finset (Fin n))) : Prop := ∃ c, ∀ T ∈ F, c ∈ T
 
 open scoped Classical in
 /-- The chosen centre of `CN_G(S, S')` (arbitrary if it is not a star). -/
-noncomputable def frc (G : Finset (Finset (Fin n))) (h0 : Fin n) (S S' : Finset (Fin n)) : Fin n :=
-  if h : StarF (CNG G S S') then h.choose else h0
+noncomputable def mn (G : Finset (Finset (Fin n))) (h0 : Fin n) (S S' : Finset (Fin n)) : Fin n :=
+  if h : ks (lt G S S') then h.choose else h0
 
-lemma frc_spec {G : Finset (Finset (Fin n))} (h0 : Fin n) {S S' : Finset (Fin n)}
-    (h : StarF (CNG G S S')) : ∀ T ∈ CNG G S S', frc G h0 S S' ∈ T := by
+lemma gd {G : Finset (Finset (Fin n))} (h0 : Fin n) {S S' : Finset (Fin n)}
+    (h : ks (lt G S S')) : ∀ T ∈ lt G S S', mn G h0 S S' ∈ T := by
   classical
-  rw [frc, dif_pos h]; exact h.choose_spec
+  rw [mn, dif_pos h]; exact h.choose_spec
 
 /-- Common links of disjoint nonempty sets are intersecting. -/
-lemma CNG_intersecting {G : Finset (Finset (Fin n))} (hR : ¬ G.HasRepeatedDisjointUnion)
+lemma av {G : Finset (Finset (Fin n))} (hR : ¬ G.HasRepeatedDisjointUnion)
     {S S' : Finset (Fin n)} (hSS' : Disjoint S S') (hS : S.Nonempty) (hS' : S'.Nonempty)
-    {T T' : Finset (Fin n)} (hT : T ∈ CNG G S S') (hT' : T' ∈ CNG G S S') (hTne : T.Nonempty) :
+    {T T' : Finset (Fin n)} (hT : T ∈ lt G S S') (hT' : T' ∈ lt G S S') (hTne : T.Nonempty) :
     (T ∩ T').Nonempty := by
   classical
-  rw [mem_CNG] at hT hT'
+  rw [iw] at hT hT'
   obtain ⟨d1, d2, g1, g2⟩ := hT
   obtain ⟨d1', d2', g1', g2'⟩ := hT'
   by_contra hdis
@@ -3892,16 +3892,16 @@ lemma CNG_intersecting {G : Finset (Finset (Fin n))} (hR : ¬ G.HasRepeatedDisjo
   · rw [disjoint_union_left, disjoint_union_right, disjoint_union_right]
     exact ⟨⟨hSS', d1.symm⟩, ⟨d2', hdis.symm⟩⟩
   · ext v; simp only [mem_union]; tauto
-  · exact ne_of_mem_not_mem (mem_union_left _ ha) (by simp [hab, haT'])
-  · exact ne_of_mem_not_mem (mem_union_left _ ha) (by simp [hab, haT])
-  · exact ne_of_mem_not_mem (mem_union_right _ hc) (by simp [hcS, hcT'])
-  · exact ne_of_mem_not_mem (mem_union_left _ ha) (by simp [hab, haT])
-  · exact ne_of_mem_not_mem (mem_union_left _ hb) (by simp [hba, hbT'])
-  · exact (ne_of_mem_not_mem (mem_union_right _ hc) (by simp [hcS', hcT'])).symm
+  · exact aq (mem_union_left _ ha) (by simp [hab, haT'])
+  · exact aq (mem_union_left _ ha) (by simp [hab, haT])
+  · exact aq (mem_union_right _ hc) (by simp [hcS, hcT'])
+  · exact aq (mem_union_left _ ha) (by simp [hab, haT])
+  · exact aq (mem_union_left _ hb) (by simp [hba, hbT'])
+  · exact (aq (mem_union_right _ hc) (by simp [hcS', hcT'])).symm
 
 /-! ## Crude counting -/
 
-lemma card_supersets_le' (k : ℕ) (T : Finset (Fin n)) :
+lemma ai (k : ℕ) (T : Finset (Fin n)) :
     ((univ.powersetCard k).filter (fun S : Finset (Fin n) => T ⊆ S)).card ≤
       n ^ (k - T.card) := by
   classical
@@ -3921,13 +3921,13 @@ lemma card_supersets_le' (k : ℕ) (T : Finset (Fin n)) :
     _ ≤ n ^ (k - T.card) := Nat.choose_le_pow _ _
 
 /-- A nonstar intersecting family of `q`-sets has at most `q² n^(q-2)` members. -/
-lemma nonstar_card {q : ℕ} (F : Finset (Finset (Fin n))) (hcard : ∀ T ∈ F, T.card = q)
-    (hint : ∀ T ∈ F, ∀ T' ∈ F, (T ∩ T').Nonempty) (hns : ¬ StarF F) :
+lemma cl {q : ℕ} (F : Finset (Finset (Fin n))) (hcard : ∀ T ∈ F, T.card = q)
+    (hint : ∀ T ∈ F, ∀ T' ∈ F, (T ∩ T').Nonempty) (hns : ¬ ks F) :
     F.card ≤ q * q * n ^ (q - 2) := by
   classical
   rcases F.eq_empty_or_nonempty with he | ⟨T1, hT1⟩
   · rw [he]; simp
-  simp only [StarF, not_exists, not_forall, exists_prop] at hns
+  simp only [ks, not_exists, not_forall, exists_prop] at hns
   choose! T2 hT2 hT2' using hns
   have hsub : F ⊆ T1.biUnion (fun a => (T2 a).biUnion (fun b =>
       (univ.powersetCard q).filter (fun T : Finset (Fin n) => ({a, b} : Finset (Fin n)) ⊆ T))) := by
@@ -3952,7 +3952,7 @@ lemma nonstar_card {q : ℕ} (F : Finset (Finset (Fin n))) (hcard : ∀ T ∈ F,
               apply sum_le_sum
               intro b hb
               have hab : a ≠ b := fun h => hT2' a (h ▸ hb)
-              have := card_supersets_le' q ({a, b} : Finset (Fin n))
+              have := ai q ({a, b} : Finset (Fin n))
               rwa [card_pair hab] at this
           _ = q * n ^ (q - 2) := by rw [sum_const, smul_eq_mul, hcard _ (hT2 a)]
     _ = q * q * n ^ (q - 2) := by rw [sum_const, smul_eq_mul, hcard _ hT1, mul_assoc]
@@ -3961,34 +3961,34 @@ lemma nonstar_card {q : ℕ} (F : Finset (Finset (Fin n))) (hcard : ∀ T ∈ F,
 
 open scoped Classical in
 /-- Vertex set of a `Y`-pair. -/
-noncomputable def vset (e : Sym2 (Fin n)) : Finset (Fin n) := univ.filter (· ∈ e)
+noncomputable def lq (e : Sym2 (Fin n)) : Finset (Fin n) := univ.filter (· ∈ e)
 
-lemma vset_mk (u v : Fin n) : vset s(u, v) = {u, v} := by
+lemma jk (u v : Fin n) : lq s(u, v) = {u, v} := by
   classical
-  ext z; simp [vset]
+  ext z; simp [lq]
 
 open scoped Classical in
 /-- The edges deleted for the pair `(B₁, B₂)`. -/
-noncomputable def gam (G : Finset (Finset (Fin n))) (h0 : Fin n) (B₁ B₂ : Finset (Fin n)) : ℕ :=
-  (univ.filter (fun e : Sym2 (Fin n) => PEdge G B₁ e ∧ PEdge G B₂ e ∧
-    frc G h0 (B₁ \ B₂) (B₂ \ B₁) ∉ e ∧ frc G h0 (B₁ \ B₂) (B₂ \ B₁) ∉ B₁ ∩ B₂)).card
+noncomputable def mo (G : Finset (Finset (Fin n))) (h0 : Fin n) (B₁ B₂ : Finset (Fin n)) : ℕ :=
+  (univ.filter (fun e : Sym2 (Fin n) => kr G B₁ e ∧ kr G B₂ e ∧
+    mn G h0 (B₁ \ B₂) (B₂ \ B₁) ∉ e ∧ mn G h0 (B₁ \ B₂) (B₂ \ B₁) ∉ B₁ ∩ B₂)).card
 
 open scoped Classical in
 /-- The cleaning cost of a pair is at most the number of non-star common links through `B₁ ∩ B₂`. -/
-lemma gam_le (G : Finset (Finset (Fin n))) (h0 : Fin n) (B₁ B₂ : Finset (Fin n)) :
-    gam G h0 B₁ B₂ ≤ ((if StarF (CNG G (B₁ \ B₂) (B₂ \ B₁)) then ∅ else
-      CNG G (B₁ \ B₂) (B₂ \ B₁)).filter (fun R => B₁ ∩ B₂ ⊆ R)).card := by
-  set f := frc G h0 (B₁ \ B₂) (B₂ \ B₁)
-  apply card_le_card_of_injOn (fun e => (B₁ ∩ B₂) ∪ vset e)
+lemma ju (G : Finset (Finset (Fin n))) (h0 : Fin n) (B₁ B₂ : Finset (Fin n)) :
+    mo G h0 B₁ B₂ ≤ ((if ks (lt G (B₁ \ B₂) (B₂ \ B₁)) then ∅ else
+      lt G (B₁ \ B₂) (B₂ \ B₁)).filter (fun R => B₁ ∩ B₂ ⊆ R)).card := by
+  set f := mn G h0 (B₁ \ B₂) (B₂ \ B₁)
+  apply card_le_card_of_injOn (fun e => (B₁ ∩ B₂) ∪ lq e)
   · intro e he
     simp only [coe_filter, mem_univ, true_and, Set.mem_setOf_eq] at he
     obtain ⟨h1, h2, hf1, hf2⟩ := he
     obtain ⟨u, v, rfl, huv, hu1, hv1, hG1⟩ := h1
-    obtain ⟨-, hu2, hv2, hG2⟩ := PEdge_mk.1 h2
-    show B₁ ∩ B₂ ∪ vset s(u, v) ∈ _
-    rw [vset_mk]
-    have hmem : (B₁ ∩ B₂) ∪ {u, v} ∈ CNG G (B₁ \ B₂) (B₂ \ B₁) := by
-      rw [mem_CNG]
+    obtain ⟨-, hu2, hv2, hG2⟩ := fp.1 h2
+    show B₁ ∩ B₂ ∪ lq s(u, v) ∈ _
+    rw [jk]
+    have hmem : (B₁ ∩ B₂) ∪ {u, v} ∈ lt G (B₁ \ B₂) (B₂ \ B₁) := by
+      rw [iw]
       refine ⟨?_, ?_, ?_, ?_⟩
       · rw [disjoint_left]; intro z hz hz'
         simp only [mem_union, mem_inter, mem_insert, mem_singleton, mem_sdiff] at hz hz'
@@ -4004,7 +4004,7 @@ lemma gam_le (G : Finset (Finset (Fin n))) (h0 : Fin n) (B₁ B₂ : Finset (Fin
     refine ⟨?_, subset_union_left⟩
     split_ifs with hst
     · exfalso
-      have := frc_spec h0 hst _ hmem
+      have := gd h0 hst _ hmem
       simp only [mem_union, mem_insert, mem_singleton] at this
       rcases this with h | h | h
       · exact hf2 h
@@ -4015,7 +4015,7 @@ lemma gam_le (G : Finset (Finset (Fin n))) (h0 : Fin n) (B₁ B₂ : Finset (Fin
     simp only [coe_filter, mem_univ, true_and, Set.mem_setOf_eq] at he he'
     obtain ⟨u, v, rfl, -, hu1, hv1, -⟩ := he.1
     obtain ⟨u', v', rfl, -, hu1', hv1', -⟩ := he'.1
-    simp only [vset_mk] at h
+    simp only [jk] at h
     have key : ∀ z, z ∈ ({u, v} : Finset (Fin n)) ↔ z ∈ ({u', v'} : Finset (Fin n)) := by
       intro z
       have hz := congrArg (z ∈ ·) h
@@ -4044,10 +4044,10 @@ lemma gam_le (G : Finset (Finset (Fin n))) (h0 : Fin n) (B₁ B₂ : Finset (Fin
 
 open scoped Classical in
 /-- Ordered pairs of disjoint `k'`-sets. -/
-noncomputable def Dk (k' : ℕ) : Finset (Finset (Fin n) × Finset (Fin n)) :=
+noncomputable def mz (k' : ℕ) : Finset (Finset (Fin n) × Finset (Fin n)) :=
   univ.filter (fun SS => SS.1.card = k' ∧ SS.2.card = k' ∧ Disjoint SS.1 SS.2)
 
-lemma un_sdiff {S S' J : Finset (Fin n)} (hd : Disjoint S S') (hJ1 : Disjoint J S)
+lemma gu {S S' J : Finset (Fin n)} (hd : Disjoint S S') (hJ1 : Disjoint J S)
     (hJ2 : Disjoint J S') : (S ∪ J) \ (S' ∪ J) = S := by
   ext z; simp only [mem_sdiff, mem_union, not_or]
   constructor
@@ -4057,7 +4057,7 @@ lemma un_sdiff {S S' J : Finset (Fin n)} (hd : Disjoint S S') (hJ1 : Disjoint J 
   · intro h
     exact ⟨Or.inl h, fun h' => disjoint_left.1 hd h h', fun h' => disjoint_left.1 hJ1 h' h⟩
 
-lemma un_inter {S S' J : Finset (Fin n)} (hd : Disjoint S S') :
+lemma gt {S S' J : Finset (Fin n)} (hd : Disjoint S S') :
     (S ∪ J) ∩ (S' ∪ J) = J := by
   ext z; simp only [mem_inter, mem_union]
   constructor
@@ -4068,7 +4068,7 @@ lemma un_inter {S S' J : Finset (Fin n)} (hd : Disjoint S S') :
     · exact h
   · intro h; exact ⟨Or.inr h, Or.inr h⟩
 
-lemma disj_of_sub_compl {S S' J : Finset (Fin n)} (h : J ⊆ univ \ (S ∪ S')) :
+lemma am {S S' J : Finset (Fin n)} (h : J ⊆ univ \ (S ∪ S')) :
     Disjoint J S ∧ Disjoint J S' := by
   have key : ∀ z ∈ J, z ∉ S ∧ z ∉ S' := by
     intro z hz
@@ -4077,9 +4077,9 @@ lemma disj_of_sub_compl {S S' J : Finset (Fin n)} (h : J ⊆ univ \ (S ∪ S')) 
     exact this
   exact ⟨disjoint_left.2 (fun z hz => (key z hz).1), disjoint_left.2 (fun z hz => (key z hz).2)⟩
 
-lemma sum_Pj_eq {A A' : Finset (Fin n)} (hAA' : A.card = A'.card)
+lemma fd {A A' : Finset (Fin n)} (hAA' : A.card = A'.card)
     (f : Finset (Fin n) × Finset (Fin n) → ℕ) :
-    ∑ P ∈ Pj A A', f P = ∑ SS ∈ Dk (A \ A').card, ∑ J ∈ (univ \ (SS.1 ∪ SS.2)).powersetCard
+    ∑ P ∈ nk A A', f P = ∑ SS ∈ mz (A \ A').card, ∑ J ∈ (univ \ (SS.1 ∪ SS.2)).powersetCard
       (A ∩ A').card, f (SS.1 ∪ J, SS.2 ∪ J) := by
   classical
   have hk1 : (A \ A').card + (A ∩ A').card = A.card := card_sdiff_add_card_inter A A'
@@ -4092,27 +4092,27 @@ lemma sum_Pj_eq {A A' : Finset (Fin n)} (hAA' : A.card = A'.card)
     (fun x hx => ?_) (fun P hP => ?_) (fun x _ => rfl)
   · rw [mem_sigma] at hx
     obtain ⟨hSS, hJ⟩ := hx
-    rw [Dk, mem_filter] at hSS
+    rw [mz, mem_filter] at hSS
     obtain ⟨-, h1, h2, hd⟩ := hSS
     rw [mem_powersetCard] at hJ
     obtain ⟨hJs, hJc⟩ := hJ
-    obtain ⟨hJ1, hJ2⟩ := disj_of_sub_compl hJs
-    rw [mem_Pj]
+    obtain ⟨hJ1, hJ2⟩ := am hJs
+    rw [kb]
     refine ⟨?_, ?_, ?_⟩
     · show (x.1.1 ∪ x.2).card = A.card
       rw [card_union_of_disjoint hJ1.symm, h1, hJc]; omega
     · show (x.1.2 ∪ x.2).card = A'.card
       rw [card_union_of_disjoint hJ2.symm, h2, hJc]; omega
     · show ((x.1.1 ∪ x.2) ∩ (x.1.2 ∪ x.2)).card = _
-      rw [un_inter hd, hJc]
-  · rw [mem_Pj] at hP
+      rw [gt hd, hJc]
+  · rw [kb] at hP
     obtain ⟨h1, h2, h3⟩ := hP
     have c1 : (P.1 \ P.2).card = P.1.card - (P.1 ∩ P.2).card := by
       rw [card_sdiff]; congr 1; rw [inter_comm]
     have c2 : (P.2 \ P.1).card = P.2.card - (P.1 ∩ P.2).card := by rw [card_sdiff]
     rw [mem_sigma]
     refine ⟨?_, ?_⟩
-    · rw [Dk, mem_filter]
+    · rw [mz, mem_filter]
       refine ⟨mem_univ _, ?_, ?_, ?_⟩
       · show (P.1 \ P.2).card = _; rw [c1, h1, h3]; omega
       · show (P.2 \ P.1).card = _; rw [c2, h2, h3]; omega
@@ -4126,12 +4126,12 @@ lemma sum_Pj_eq {A A' : Finset (Fin n)} (hAA' : A.card = A'.card)
       exact ⟨fun h => h.2 hz.2, fun h => h.2 hz.1⟩
   · rw [mem_sigma] at hx
     obtain ⟨hSS, hJ⟩ := hx
-    rw [Dk, mem_filter] at hSS
+    rw [mz, mem_filter] at hSS
     obtain ⟨-, -, -, hd⟩ := hSS
-    obtain ⟨hJ1, hJ2⟩ := disj_of_sub_compl (mem_powersetCard.1 hJ).1
-    have e1 := un_sdiff hd hJ1 hJ2
-    have e2 := un_sdiff hd.symm hJ2 hJ1
-    have e3 := un_inter (J := x.2) hd
+    obtain ⟨hJ1, hJ2⟩ := am (mem_powersetCard.1 hJ).1
+    have e1 := gu hd hJ1 hJ2
+    have e2 := gu hd.symm hJ2 hJ1
+    have e3 := gt (J := x.2) hd
     simp only [e1, e2, e3]
   · ext1
     · show P.1 \ P.2 ∪ P.1 ∩ P.2 = P.1
@@ -4141,7 +4141,7 @@ lemma sum_Pj_eq {A A' : Finset (Fin n)} (hAA' : A.card = A'.card)
 
 /-! ## Expected cleaning cost -/
 
-lemma power_le_binomial' {n k : ℕ} (hn : 0 < n) (hlarge : 2 * k ≤ n) :
+lemma al {n k : ℕ} (hn : 0 < n) (hlarge : 2 * k ≤ n) :
     n ^ k ≤ 2 ^ k * k.factorial * (n - 1).choose k := by
   have hbase : n ≤ 2 * (n - k) := by omega
   have hpow : (n - k) ^ k ≤ (n - 1).descFactorial k := by
@@ -4154,9 +4154,9 @@ lemma power_le_binomial' {n k : ℕ} (hn : 0 < n) (hlarge : 2 * k ≤ n) :
     _ = _ := by rw [Nat.descFactorial_eq_factorial_mul_choose, mul_assoc]
 
 /-- `n^j ≤ 4^j j! C(m, j)` when `m` is at least half of `n` and `2j ≤ m`. -/
-lemma pow_le_choose_of_half {n m j : ℕ} (hm : n ≤ 2 * m) (hj : 2 * j ≤ m) (hm0 : 0 < m) :
+lemma af {n m j : ℕ} (hm : n ≤ 2 * m) (hj : 2 * j ≤ m) (hm0 : 0 < m) :
     n ^ j ≤ 4 ^ j * j.factorial * m.choose j := by
-  have h1 := power_le_binomial' hm0 hj
+  have h1 := al hm0 hj
   have h2 : (m - 1).choose j ≤ m.choose j := Nat.choose_le_choose j (Nat.sub_le m 1)
   calc n ^ j ≤ (2 * m) ^ j := Nat.pow_le_pow_left hm j
     _ = 2 ^ j * m ^ j := mul_pow _ _ _
@@ -4168,36 +4168,36 @@ lemma pow_le_choose_of_half {n m j : ℕ} (hm : n ≤ 2 * m) (hj : 2 * j ≤ m) 
         rw [show (4 : ℕ) ^ j = 2 ^ j * 2 ^ j by rw [← mul_pow]; norm_num]; ring
 
 open scoped Classical in
-lemma card_CNG_mem {G : Finset (Finset (Fin n))} {t : ℕ} (hGt : ∀ E ∈ G, E.card = t)
-    {S S' T : Finset (Fin n)} (hT : T ∈ CNG G S S') : T.card = t - S.card := by
-  rw [mem_CNG] at hT
+lemma cc {G : Finset (Finset (Fin n))} {t : ℕ} (hGt : ∀ E ∈ G, E.card = t)
+    {S S' T : Finset (Fin n)} (hT : T ∈ lt G S S') : T.card = t - S.card := by
+  rw [iw] at hT
   have := hGt _ hT.2.2.1
   rw [card_union_of_disjoint hT.1.symm] at this
   omega
 
 /-- The constant in the expected cleaning cost. -/
-def cG (t : ℕ) : ℕ := t * t * 2 ^ t * (4 ^ t * t.factorial)
+def np (t : ℕ) : ℕ := t * t * 2 ^ t * (4 ^ t * t.factorial)
 
 open scoped Classical in
-lemma Gamma_card {G : Finset (Finset (Fin n))} {t : ℕ} (hGt : ∀ E ∈ G, E.card = t)
+lemma dq {G : Finset (Finset (Fin n))} {t : ℕ} (hGt : ∀ E ∈ G, E.card = t)
     (hR : ¬ G.HasRepeatedDisjointUnion) {S S' : Finset (Fin n)} (hd : Disjoint S S')
     (hS : S.Nonempty) (hS' : S'.Nonempty) (hq : S.card < t) :
-    (if StarF (CNG G S S') then ∅ else CNG G S S').card ≤
+    (if ks (lt G S S') then ∅ else lt G S S').card ≤
       (t - S.card) * (t - S.card) * n ^ (t - S.card - 2) := by
   split_ifs with hst
   · simp
-  · apply nonstar_card _ (fun T hT => card_CNG_mem hGt hT) _ hst
+  · apply cl _ (fun T hT => cc hGt hT) _ hst
     intro T hT T' hT'
-    have hTc := card_CNG_mem hGt hT
-    exact CNG_intersecting hR hd hS hS' hT hT' (by rw [← card_pos, hTc]; omega)
+    have hTc := cc hGt hT
+    exact av hR hd hS hS' hT hT' (by rw [← card_pos, hTc]; omega)
 
 open scoped Classical in
 /-- **Expected cleaning cost** of a compatible pair: `O(1)` on average over its pattern class. -/
-theorem gam_sum {G : Finset (Finset (Fin n))} {t : ℕ} (ht : 4 ≤ t)
+theorem iq {G : Finset (Finset (Fin n))} {t : ℕ} (ht : 4 ≤ t)
     (hGt : ∀ E ∈ G, E.card = t) (hR : ¬ G.HasRepeatedDisjointUnion) (h0 : Fin n)
     {A A' : Finset (Fin n)} (hA : A.card = t - 2) (hA' : A'.card = t - 2) (hne : A ≠ A')
     (hint : (A ∩ A').Nonempty) (hn : 4 * t ≤ n) :
-    ∑ P ∈ Pj A A', gam G h0 P.1 P.2 ≤ cG t * (Pj A A').card := by
+    ∑ P ∈ nk A A', mo G h0 P.1 P.2 ≤ np t * (nk A A').card := by
   have hAA : A.card = A'.card := by rw [hA, hA']
   have hk1 : (A \ A').card + (A ∩ A').card = A.card := card_sdiff_add_card_inter A A'
   have hk'pos : 0 < (A \ A').card := by
@@ -4208,21 +4208,21 @@ theorem gam_sum {G : Finset (Finset (Fin n))} {t : ℕ} (ht : 4 ≤ t)
   have hjpos : 0 < (A ∩ A').card := card_pos.2 hint
   set k' := (A \ A').card with hk'
   set j := (A ∩ A').card with hj
-  rw [sum_Pj_eq hAA, show (Pj A A').card = ∑ P ∈ Pj A A', 1 from card_eq_sum_ones _,
-    sum_Pj_eq hAA (fun _ => 1), mul_sum]
+  rw [fd hAA, show (nk A A').card = ∑ P ∈ nk A A', 1 from card_eq_sum_ones _,
+    fd hAA (fun _ => 1), mul_sum]
   apply sum_le_sum
   intro SS hSS
-  rw [Dk, mem_filter] at hSS
+  rw [mz, mem_filter] at hSS
   obtain ⟨-, h1, h2, hd⟩ := hSS
   have hS : SS.1.Nonempty := by rw [← card_pos, h1]; exact hk'pos
   have hS' : SS.2.Nonempty := by rw [← card_pos, h2]; exact hk'pos
   set PC := (univ \ (SS.1 ∪ SS.2)).powersetCard j with hPC
-  set Γs := if StarF (CNG G SS.1 SS.2) then ∅ else CNG G SS.1 SS.2 with hΓs
-  have step1 : ∀ J ∈ PC, gam G h0 (SS.1 ∪ J) (SS.2 ∪ J) ≤ (Γs.filter (fun R => J ⊆ R)).card := by
+  set Γs := if ks (lt G SS.1 SS.2) then ∅ else lt G SS.1 SS.2 with hΓs
+  have step1 : ∀ J ∈ PC, mo G h0 (SS.1 ∪ J) (SS.2 ∪ J) ≤ (Γs.filter (fun R => J ⊆ R)).card := by
     intro J hJ
-    obtain ⟨hJ1, hJ2⟩ := disj_of_sub_compl (mem_powersetCard.1 hJ).1
-    have := gam_le G h0 (SS.1 ∪ J) (SS.2 ∪ J)
-    rwa [un_sdiff hd hJ1 hJ2, un_sdiff hd.symm hJ2 hJ1, un_inter hd] at this
+    obtain ⟨hJ1, hJ2⟩ := am (mem_powersetCard.1 hJ).1
+    have := ju G h0 (SS.1 ∪ J) (SS.2 ∪ J)
+    rwa [gu hd hJ1 hJ2, gu hd.symm hJ2 hJ1, gt hd] at this
   have step2 : ∑ J ∈ PC, (Γs.filter (fun R => J ⊆ R)).card =
       ∑ R ∈ Γs, (PC.filter (fun J => J ⊆ R)).card := by
     simp_rw [card_filter]
@@ -4230,11 +4230,11 @@ theorem gam_sum {G : Finset (Finset (Fin n))} {t : ℕ} (ht : 4 ≤ t)
   have step3 : ∀ R ∈ Γs, (PC.filter (fun J => J ⊆ R)).card ≤ 2 ^ t := by
     intro R hR'
     have hRc : R.card = t - k' := by
-      have hRm : R ∈ CNG G SS.1 SS.2 := by
+      have hRm : R ∈ lt G SS.1 SS.2 := by
         rw [hΓs] at hR'; split_ifs at hR' with h
         · simp at hR'
         · exact hR'
-      rw [card_CNG_mem hGt hRm, h1]
+      rw [cc hGt hRm, h1]
     calc (PC.filter (fun J => J ⊆ R)).card ≤ (R.powersetCard j).card := by
           apply card_le_card
           intro J hJ
@@ -4244,7 +4244,7 @@ theorem gam_sum {G : Finset (Finset (Fin n))} {t : ℕ} (ht : 4 ≤ t)
       _ ≤ 2 ^ R.card := Nat.choose_le_two_pow _ _
       _ ≤ 2 ^ t := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hΓc : Γs.card ≤ t * t * n ^ j := by
-    have := Gamma_card hGt hR hd hS hS' (by rw [h1]; omega)
+    have := dq hGt hR hd hS hS' (by rw [h1]; omega)
     rw [h1] at this
     have e1 : t - k' - 2 = j := by omega
     rw [e1] at this
@@ -4256,7 +4256,7 @@ theorem gam_sum {G : Finset (Finset (Fin n))} {t : ℕ} (ht : 4 ≤ t)
     congr 1; omega
   have hbin : n ^ j ≤ 4 ^ t * t.factorial * PC.card := by
     rw [hPCc]
-    have := pow_le_choose_of_half (n := n) (m := n - 2 * k') (j := j) (by omega) (by omega)
+    have := af (n := n) (m := n - 2 * k') (j := j) (by omega) (by omega)
       (by omega)
     calc n ^ j ≤ 4 ^ j * j.factorial * (n - 2 * k').choose j := this
       _ ≤ 4 ^ t * t.factorial * (n - 2 * k').choose j := by
@@ -4264,18 +4264,18 @@ theorem gam_sum {G : Finset (Finset (Fin n))} {t : ℕ} (ht : 4 ≤ t)
           apply Nat.mul_le_mul
           · exact Nat.pow_le_pow_right (by norm_num) (by omega)
           · exact Nat.factorial_le (by omega)
-  calc ∑ J ∈ PC, gam G h0 (SS.1 ∪ J) (SS.2 ∪ J) ≤ ∑ J ∈ PC, (Γs.filter (fun R => J ⊆ R)).card :=
+  calc ∑ J ∈ PC, mo G h0 (SS.1 ∪ J) (SS.2 ∪ J) ≤ ∑ J ∈ PC, (Γs.filter (fun R => J ⊆ R)).card :=
         sum_le_sum step1
     _ = ∑ R ∈ Γs, (PC.filter (fun J => J ⊆ R)).card := step2
     _ ≤ ∑ _R ∈ Γs, 2 ^ t := sum_le_sum step3
     _ = Γs.card * 2 ^ t := by rw [sum_const, smul_eq_mul]
     _ ≤ t * t * n ^ j * 2 ^ t := Nat.mul_le_mul_right _ hΓc
     _ ≤ t * t * (4 ^ t * t.factorial * PC.card) * 2 ^ t := by gcongr
-    _ = cG t * ∑ _J ∈ PC, 1 := by rw [cG, ← card_eq_sum_ones]; ring
+    _ = np t * ∑ _J ∈ PC, 1 := by rw [np, ← card_eq_sum_ones]; ring
 
 /-! ## Expected exceptional pairs -/
 
-lemma card_powersetCard_mem {U : Finset (Fin n)} {f : Fin n} (hf : f ∈ U) {j : ℕ} (hj : 1 ≤ j) :
+lemma ad {U : Finset (Fin n)} {f : Fin n} (hf : f ∈ U) {j : ℕ} (hj : 1 ≤ j) :
     ((U.powersetCard j).filter (fun J => f ∈ J)).card * U.card = j * (U.powersetCard j).card := by
   classical
   have hc : ((U.powersetCard j).filter (fun J => f ∈ J)).card =
@@ -4308,33 +4308,33 @@ lemma card_powersetCard_mem {U : Finset (Fin n)} {f : Fin n} (hf : f ∈ U) {j :
 open scoped Classical in
 /-- **Expected exceptional pairs**: the centre lands in the intersection with probability
 `≤ j/(n - 2k')`. -/
-theorem alph_sum {G : Finset (Finset (Fin n))} (h0 : Fin n) {A A' : Finset (Fin n)}
+theorem fr {G : Finset (Finset (Fin n))} (h0 : Fin n) {A A' : Finset (Fin n)}
     (hAA : A.card = A'.card) (hint : (A ∩ A').Nonempty) :
-    (∑ P ∈ Pj A A', if frc G h0 (P.1 \ P.2) (P.2 \ P.1) ∈ P.1 ∩ P.2 then 1 else 0) *
-      (n - 2 * (A \ A').card) ≤ (A ∩ A').card * (Pj A A').card := by
+    (∑ P ∈ nk A A', if mn G h0 (P.1 \ P.2) (P.2 \ P.1) ∈ P.1 ∩ P.2 then 1 else 0) *
+      (n - 2 * (A \ A').card) ≤ (A ∩ A').card * (nk A A').card := by
   have hjpos : 1 ≤ (A ∩ A').card := card_pos.2 hint
-  rw [sum_Pj_eq hAA, show (Pj A A').card = ∑ P ∈ Pj A A', 1 from card_eq_sum_ones _,
-    sum_Pj_eq hAA (fun _ => 1), mul_sum, sum_mul]
+  rw [fd hAA, show (nk A A').card = ∑ P ∈ nk A A', 1 from card_eq_sum_ones _,
+    fd hAA (fun _ => 1), mul_sum, sum_mul]
   apply sum_le_sum
   intro SS hSS
-  rw [Dk, mem_filter] at hSS
+  rw [mz, mem_filter] at hSS
   obtain ⟨-, h1, h2, hd⟩ := hSS
   set U := univ \ (SS.1 ∪ SS.2)
   have hU : U.card = n - 2 * (A \ A').card := by
     rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin,
       card_union_of_disjoint hd, h1, h2]; ring_nf
-  set f := frc G h0 SS.1 SS.2
+  set f := mn G h0 SS.1 SS.2
   have hrw : ∀ J ∈ U.powersetCard (A ∩ A').card,
-      (if frc G h0 ((SS.1 ∪ J, SS.2 ∪ J).1 \ (SS.1 ∪ J, SS.2 ∪ J).2)
+      (if mn G h0 ((SS.1 ∪ J, SS.2 ∪ J).1 \ (SS.1 ∪ J, SS.2 ∪ J).2)
         ((SS.1 ∪ J, SS.2 ∪ J).2 \ (SS.1 ∪ J, SS.2 ∪ J).1) ∈
         (SS.1 ∪ J, SS.2 ∪ J).1 ∩ (SS.1 ∪ J, SS.2 ∪ J).2 then 1 else 0) =
       if f ∈ J then 1 else 0 := by
     intro J hJ
-    obtain ⟨hJ1, hJ2⟩ := disj_of_sub_compl (mem_powersetCard.1 hJ).1
-    simp only [un_sdiff hd hJ1 hJ2, un_sdiff hd.symm hJ2 hJ1, un_inter hd, f]
+    obtain ⟨hJ1, hJ2⟩ := am (mem_powersetCard.1 hJ).1
+    simp only [gu hd hJ1 hJ2, gu hd.symm hJ2 hJ1, gt hd, f]
   rw [sum_congr rfl hrw, ← card_filter, ← hU, ← card_eq_sum_ones]
   by_cases hf : f ∈ U
-  · rw [card_powersetCard_mem hf hjpos]
+  · rw [ad hf hjpos]
   · have : (U.powersetCard (A ∩ A').card).filter (fun J => f ∈ J) = ∅ := by
       rw [filter_eq_empty_iff]
       intro J hJ hfJ
@@ -4344,32 +4344,32 @@ theorem alph_sum {G : Finset (Finset (Fin n))} (h0 : Fin n) {A A' : Finset (Fin 
 /-! ## Expected degrees -/
 
 open scoped Classical in
-noncomputable def pdeg (G : Finset (Finset (Fin n))) (B : Finset (Fin n)) : ℕ :=
-  (univ.filter (fun e => PEdge G B e)).card
+noncomputable def lm (G : Finset (Finset (Fin n))) (B : Finset (Fin n)) : ℕ :=
+  (univ.filter (fun e => kr G B e)).card
 
 open scoped Classical in
-lemma sum_pdeg {G : Finset (Finset (Fin n))} {t : ℕ} (ht : 2 ≤ t) (hGt : ∀ E ∈ G, E.card = t) :
-    G.card * t.choose 2 ≤ ∑ B ∈ (univ : Finset (Fin n)).powersetCard (t - 2), pdeg G B := by
+lemma gp {G : Finset (Finset (Fin n))} {t : ℕ} (ht : 2 ≤ t) (hGt : ∀ E ∈ G, E.card = t) :
+    G.card * t.choose 2 ≤ ∑ B ∈ (univ : Finset (Fin n)).powersetCard (t - 2), lm G B := by
   have hdom : (G.sigma (fun E => E.offDiag.image (fun p => s(p.1, p.2)))).card =
       G.card * t.choose 2 := by
     rw [card_sigma, sum_congr rfl (fun E hE => by
       rw [show (E.offDiag.image (fun p => s(p.1, p.2))) = E.offDiag.image Sym2.mk.uncurry from rfl,
         Sym2.card_image_offDiag, hGt E hE]), sum_const, smul_eq_mul]
   rw [← hdom]
-  simp only [pdeg]
+  simp only [lm]
   rw [← card_sigma]
-  apply card_le_card_of_injOn (fun x => ⟨x.1 \ vset x.2, x.2⟩)
+  apply card_le_card_of_injOn (fun x => ⟨x.1 \ lq x.2, x.2⟩)
   · intro x hx
     simp only [coe_sigma, Set.mem_sigma_iff, mem_coe, mem_image, mem_offDiag] at hx
     obtain ⟨hE, ⟨u, v⟩, ⟨hu, hv, huv⟩, he⟩ := hx
     simp only [coe_sigma, Set.mem_sigma_iff, mem_coe, mem_powersetCard, subset_univ, true_and,
       mem_filter, mem_univ]
-    rw [← he, vset_mk]
+    rw [← he, jk]
     have hsub : ({u, v} : Finset (Fin n)) ⊆ x.1 := by
       intro z hz; simp only [mem_insert, mem_singleton] at hz; rcases hz with rfl | rfl <;> assumption
     refine ⟨?_, ?_⟩
     · rw [card_sdiff_of_subset hsub, card_pair huv, hGt _ hE]
-    · rw [PEdge_mk]
+    · rw [fp]
       refine ⟨huv, by simp, by simp, ?_⟩
       convert hE using 1
       ext z; simp only [mem_insert, mem_sdiff, mem_singleton]
@@ -4387,11 +4387,11 @@ lemma sum_pdeg {G : Finset (Finset (Fin n))} {t : ℕ} (ht : 2 ≤ t) (hGt : ∀
     simp only [coe_sigma, Set.mem_sigma_iff, mem_coe, mem_image, mem_offDiag] at hx hy
     obtain ⟨-, ⟨u, v⟩, ⟨hu, hv, -⟩, he⟩ := hx
     obtain ⟨-, ⟨u', v'⟩, ⟨hu', hv', -⟩, he'⟩ := hy
-    have hsub : vset x.2 ⊆ x.1 := by
-      rw [← he, vset_mk]; intro z hz; simp only [mem_insert, mem_singleton] at hz
+    have hsub : lq x.2 ⊆ x.1 := by
+      rw [← he, jk]; intro z hz; simp only [mem_insert, mem_singleton] at hz
       rcases hz with rfl | rfl <;> assumption
-    have hsub' : vset y.2 ⊆ y.1 := by
-      rw [← he', vset_mk]; intro z hz; simp only [mem_insert, mem_singleton] at hz
+    have hsub' : lq y.2 ⊆ y.1 := by
+      rw [← he', jk]; intro z hz; simp only [mem_insert, mem_singleton] at hz
       rcases hz with rfl | rfl <;> assumption
     have : x.1 = y.1 := by
       rw [← sdiff_union_of_subset hsub, ← sdiff_union_of_subset hsub', h1, h2']
@@ -4404,14 +4404,14 @@ section Blocks
 variable {k q : ℕ}
 
 /-- The point in row `i` and column `a`. -/
-def pt (hkq : k * q ≤ n) (i : Fin k) (a : Fin q) : Fin n :=
+def nu (hkq : k * q ≤ n) (i : Fin k) (a : Fin q) : Fin n :=
   ⟨i.val * q + a.val, by
     have h1 : i.val * q + a.val < (i.val + 1) * q := by rw [add_mul, one_mul]; omega
     have h2 : (i.val + 1) * q ≤ k * q := Nat.mul_le_mul_right _ (by omega)
     omega⟩
 
-lemma pt_inj (hkq : k * q ≤ n) {i i' : Fin k} {a a' : Fin q} (h : pt hkq i a = pt hkq i' a') : i = i' ∧ a = a' := by
-  simp only [pt, Fin.mk.injEq] at h
+lemma kg (hkq : k * q ≤ n) {i i' : Fin k} {a a' : Fin q} (h : nu hkq i a = nu hkq i' a') : i = i' ∧ a = a' := by
+  simp only [nu, Fin.mk.injEq] at h
   have ha : a.val < q := a.isLt
   have ha' : a'.val < q := a'.isLt
   have hq : 0 < q := lt_of_le_of_lt (Nat.zero_le _) ha
@@ -4424,109 +4424,109 @@ lemma pt_inj (hkq : k * q ≤ n) {i i' : Fin k} {a a' : Fin q} (h : pt hkq i a =
   rw [hi] at h; omega
 
 /-- The transversal of `x : Fin k → Fin q`. -/
-def trv (hkq : k * q ≤ n) (x : Fin k → Fin q) : Finset (Fin n) := univ.image (fun i => pt hkq i (x i))
+def mw (hkq : k * q ≤ n) (x : Fin k → Fin q) : Finset (Fin n) := univ.image (fun i => nu hkq i (x i))
 
-lemma mem_trv (hkq : k * q ≤ n) {x : Fin k → Fin q} {v : Fin n} : v ∈ trv hkq x ↔ ∃ i, pt hkq i (x i) = v := by
-  simp [trv]
+lemma jg (hkq : k * q ≤ n) {x : Fin k → Fin q} {v : Fin n} : v ∈ mw hkq x ↔ ∃ i, nu hkq i (x i) = v := by
+  simp [mw]
 
-lemma trv_card (hkq : k * q ≤ n) (x : Fin k → Fin q) : (trv hkq x).card = k := by
-  rw [trv, card_image_of_injective, card_univ, Fintype.card_fin]
+lemma gr (hkq : k * q ≤ n) (x : Fin k → Fin q) : (mw hkq x).card = k := by
+  rw [mw, card_image_of_injective, card_univ, Fintype.card_fin]
   intro i i' h
-  exact (pt_inj hkq h).1
+  exact (kg hkq h).1
 
-lemma trv_meet (hkq : k * q ≤ n) {x y : Fin k → Fin q} (h : (trv hkq x ∩ trv hkq y).Nonempty) : ∃ i, x i = y i := by
+lemma gs (hkq : k * q ≤ n) {x y : Fin k → Fin q} (h : (mw hkq x ∩ mw hkq y).Nonempty) : ∃ i, x i = y i := by
   obtain ⟨v, hv⟩ := h
-  rw [mem_inter, mem_trv, mem_trv] at hv
+  rw [mem_inter, jg, jg] at hv
   obtain ⟨⟨i, hi⟩, ⟨i', hi'⟩⟩ := hv
-  obtain ⟨h1, h2⟩ := pt_inj hkq (hi.trans hi'.symm)
+  obtain ⟨h1, h2⟩ := kg hkq (hi.trans hi'.symm)
   subst h1
   exact ⟨i, h2⟩
 
-lemma trv_eq (hkq : k * q ≤ n) {x y : Fin k → Fin q} (h : trv hkq x = trv hkq y) : x = y := by
+lemma kn (hkq : k * q ≤ n) {x y : Fin k → Fin q} (h : mw hkq x = mw hkq y) : x = y := by
   funext i
-  have : pt hkq i (x i) ∈ trv hkq y := h ▸ (mem_trv hkq).2 ⟨i, rfl⟩
-  obtain ⟨i', hi'⟩ := (mem_trv hkq).1 this
-  obtain ⟨h1, h2⟩ := pt_inj hkq hi'
+  have : nu hkq i (x i) ∈ mw hkq y := h ▸ (jg hkq).2 ⟨i, rfl⟩
+  obtain ⟨i', hi'⟩ := (jg hkq).1 this
+  obtain ⟨h1, h2⟩ := kg hkq hi'
   subst h1
   exact h2.symm
 
-/-- The cyclic shift of a transversal pattern. -/
-def shift (c : Fin k → Fin q) (s : Fin q) : Fin k → Fin q := fun i => c i + s
+/-- The cyclic ky of a transversal pattern. -/
+def ky (c : Fin k → Fin q) (s : Fin q) : Fin k → Fin q := fun i => c i + s
 
 /-- Shifts of one pattern are pairwise disjoint transversals (a perfect matching). -/
-lemma shift_disjoint (hkq : k * q ≤ n) {c : Fin k → Fin q} {s s' : Fin q} (hne : s ≠ s') :
-    Disjoint (trv hkq (shift c s)) (trv hkq (shift c s')) := by
+lemma bh (hkq : k * q ≤ n) {c : Fin k → Fin q} {s s' : Fin q} (hne : s ≠ s') :
+    Disjoint (mw hkq (ky c s)) (mw hkq (ky c s')) := by
   rw [disjoint_iff_inter_eq_empty, ← not_nonempty_iff_eq_empty]
   intro h
-  obtain ⟨i, hi⟩ := trv_meet hkq h
-  simp only [shift] at hi
+  obtain ⟨i, hi⟩ := gs hkq h
+  simp only [ky] at hi
   exact hne (add_left_cancel hi)
 
 /-- The matching generated by a pattern. -/
-def mat (hkq : k * q ≤ n) (c : Fin k → Fin q) : Finset (Finset (Fin n)) :=
-  univ.image (fun s => trv hkq (shift c s))
+def mq (hkq : k * q ≤ n) (c : Fin k → Fin q) : Finset (Finset (Fin n)) :=
+  univ.image (fun s => mw hkq (ky c s))
 
-lemma mat_card (hkq : k * q ≤ n) (c : Fin k → Fin q) (hk : 0 < k) : (mat hkq c).card = q := by
-  rw [mat, card_image_of_injective, card_univ, Fintype.card_fin]
+lemma gh (hkq : k * q ≤ n) (c : Fin k → Fin q) (hk : 0 < k) : (mq hkq c).card = q := by
+  rw [mq, card_image_of_injective, card_univ, Fintype.card_fin]
   intro s s' h
-  have := congrFun (trv_eq hkq h) ⟨0, hk⟩
-  simpa [shift] using this
+  have := congrFun (kn hkq h) ⟨0, hk⟩
+  simpa [ky] using this
 
 /-- Patterns normalised to vanish in row `0`. -/
-def Reps (hk : 0 < k) (hq : 0 < q) : Finset (Fin k → Fin q) :=
+def lc (hk : 0 < k) (hq : 0 < q) : Finset (Fin k → Fin q) :=
   univ.filter (fun c => c ⟨0, hk⟩ = ⟨0, hq⟩)
 
 /-- Each member of a block determines its pattern. -/
-lemma rep_unique (hkq : k * q ≤ n) (hk : 0 < k) (hq : 0 < q) {c c' : Fin k → Fin q}
-    (hc : c ∈ Reps hk hq) (hc' : c' ∈ Reps hk hq) {A : Finset (Fin n)} (h1 : A ∈ mat hkq c)
-    (h2 : A ∈ mat hkq c') : c = c' := by
-  simp only [mat, mem_image, mem_univ, true_and] at h1 h2
+lemma ee (hkq : k * q ≤ n) (hk : 0 < k) (hq : 0 < q) {c c' : Fin k → Fin q}
+    (hc : c ∈ lc hk hq) (hc' : c' ∈ lc hk hq) {A : Finset (Fin n)} (h1 : A ∈ mq hkq c)
+    (h2 : A ∈ mq hkq c') : c = c' := by
+  simp only [mq, mem_image, mem_univ, true_and] at h1 h2
   obtain ⟨s, rfl⟩ := h1
   obtain ⟨s', hs'⟩ := h2
-  have h := trv_eq hkq hs'
+  have h := kn hkq hs'
   have h0 := congrFun h ⟨0, hk⟩
-  simp only [Reps, mem_filter, mem_univ, true_and] at hc hc'
-  simp only [shift, hc, hc'] at h0
+  simp only [lc, mem_filter, mem_univ, true_and] at hc hc'
+  simp only [ky, hc, hc'] at h0
   have hss : s' = s := add_left_cancel h0
   subst hss
   funext i
   have := congrFun h i
-  simp only [shift] at this
+  simp only [ky] at this
   exact (add_right_cancel this).symm
 
-lemma mat_compat (hkq : k * q ≤ n) {c : Fin k → Fin q} {A A' : Finset (Fin n)}
-    (hA : A ∈ mat hkq c) (hA' : A' ∈ mat hkq c) : A = A' ∨ Disjoint A A' := by
-  simp only [mat, mem_image, mem_univ, true_and] at hA hA'
+lemma dz (hkq : k * q ≤ n) {c : Fin k → Fin q} {A A' : Finset (Fin n)}
+    (hA : A ∈ mq hkq c) (hA' : A' ∈ mq hkq c) : A = A' ∨ Disjoint A A' := by
+  simp only [mq, mem_image, mem_univ, true_and] at hA hA'
   obtain ⟨s, rfl⟩ := hA
   obtain ⟨s', rfl⟩ := hA'
   by_cases h : s = s'
   · left; rw [h]
-  · right; exact shift_disjoint hkq h
+  · right; exact bh hkq h
 
-lemma reps_card_ge (hk : 0 < k) (hq : 0 < q) : q ^ (k - 1) ≤ (Reps hk hq).card := by
+lemma co (hk : 0 < k) (hq : 0 < q) : q ^ (k - 1) ≤ (lc hk hq).card := by
   classical
   obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
   calc q ^ (k' + 1 - 1) = (univ : Finset (Fin k' → Fin q)).card := by simp
-    _ ≤ (Reps hk hq).card := by
+    _ ≤ (lc hk hq).card := by
         apply card_le_card_of_injOn
           (fun y : Fin k' → Fin q => (Fin.cons ⟨0, hq⟩ y : Fin (k' + 1) → Fin q))
         · intro y _
-          simp only [Reps, coe_filter, mem_univ, true_and, Set.mem_setOf_eq]
+          simp only [lc, coe_filter, mem_univ, true_and, Set.mem_setOf_eq]
           rfl
         · intro y _ y' _ h
           exact Fin.cons_right_injective _ h
 
 /-- The `β`-th block: the matchings of `k` consecutive patterns. -/
-noncomputable def blk (hkq : k * q ≤ n) (hk : 0 < k) (hq : 0 < q)
-    (β : Fin ((Reps hk hq).card / k)) : Finset (Finset (Fin n)) :=
-  (univ : Finset (Fin k)).biUnion (fun l => mat hkq ((Reps hk hq).equivFin.symm
+noncomputable def mf (hkq : k * q ≤ n) (hk : 0 < k) (hq : 0 < q)
+    (β : Fin ((lc hk hq).card / k)) : Finset (Finset (Fin n)) :=
+  (univ : Finset (Fin k)).biUnion (fun l => mq hkq ((lc hk hq).equivFin.symm
     ⟨β.val * k + l.val, by
       have h1 : β.val * k + l.val < (β.val + 1) * k := by rw [add_mul, one_mul]; omega
-      have h2 : (β.val + 1) * k ≤ (Reps hk hq).card / k * k := Nat.mul_le_mul_right _ (by omega)
-      have h3 := Nat.div_mul_le_self (Reps hk hq).card k
+      have h2 : (β.val + 1) * k ≤ (lc hk hq).card / k * k := Nat.mul_le_mul_right _ (by omega)
+      have h3 := Nat.div_mul_le_self (lc hk hq).card k
       omega⟩).1)
 
-lemma idx_inj {k N : ℕ} {β β' : Fin (N / k)} {l l' : Fin k} (h : β.val * k + l.val = β'.val * k + l'.val) :
+lemma ir {k N : ℕ} {β β' : Fin (N / k)} {l l' : Fin k} (h : β.val * k + l.val = β'.val * k + l'.val) :
     β = β' ∧ l = l' := by
   have hk : 0 < k := lt_of_le_of_lt (Nat.zero_le _) l.isLt
   have h1 : (β.val * k + l.val) / k = β.val := by
@@ -4537,67 +4537,67 @@ lemma idx_inj {k N : ℕ} {β β' : Fin (N / k)} {l l' : Fin k} (h : β.val * k 
   refine ⟨Fin.ext hb, Fin.ext ?_⟩
   rw [hb] at h; omega
 
-lemma mem_blk {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} {β : Fin ((Reps hk hq).card / k)}
-    {A : Finset (Fin n)} : A ∈ blk hkq hk hq β ↔ ∃ l : Fin k, A ∈ mat hkq ((Reps hk hq).equivFin.symm
+lemma jc {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} {β : Fin ((lc hk hq).card / k)}
+    {A : Finset (Fin n)} : A ∈ mf hkq hk hq β ↔ ∃ l : Fin k, A ∈ mq hkq ((lc hk hq).equivFin.symm
       ⟨β.val * k + l.val, by
         have h1 : β.val * k + l.val < (β.val + 1) * k := by rw [add_mul, one_mul]; omega
-        have h2 : (β.val + 1) * k ≤ (Reps hk hq).card / k * k := Nat.mul_le_mul_right _ (by omega)
-        have h3 := Nat.div_mul_le_self (Reps hk hq).card k
+        have h2 : (β.val + 1) * k ≤ (lc hk hq).card / k * k := Nat.mul_le_mul_right _ (by omega)
+        have h3 := Nat.div_mul_le_self (lc hk hq).card k
         omega⟩).1 := by
-  simp [blk]
+  simp [mf]
 
-lemma blk_mem_card {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} {β : Fin ((Reps hk hq).card / k)}
-    {A : Finset (Fin n)} (hA : A ∈ blk hkq hk hq β) : A.card = k := by
-  obtain ⟨l, hl⟩ := mem_blk.1 hA
-  simp only [mat, mem_image, mem_univ, true_and] at hl
+lemma cb {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} {β : Fin ((lc hk hq).card / k)}
+    {A : Finset (Fin n)} (hA : A ∈ mf hkq hk hq β) : A.card = k := by
+  obtain ⟨l, hl⟩ := jc.1 hA
+  simp only [mq, mem_image, mem_univ, true_and] at hl
   obtain ⟨s, rfl⟩ := hl
-  exact trv_card hkq _
+  exact gr hkq _
 
-lemma blk_rep_eq {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} {β β' : Fin ((Reps hk hq).card / k)}
+lemma du {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} {β β' : Fin ((lc hk hq).card / k)}
     {l l' : Fin k} {A : Finset (Fin n)}
-    (h1 : A ∈ mat hkq ((Reps hk hq).equivFin.symm ⟨β.val * k + l.val, by
+    (h1 : A ∈ mq hkq ((lc hk hq).equivFin.symm ⟨β.val * k + l.val, by
         have h1 : β.val * k + l.val < (β.val + 1) * k := by rw [add_mul, one_mul]; omega
-        have h2 : (β.val + 1) * k ≤ (Reps hk hq).card / k * k := Nat.mul_le_mul_right _ (by omega)
-        have h3 := Nat.div_mul_le_self (Reps hk hq).card k
+        have h2 : (β.val + 1) * k ≤ (lc hk hq).card / k * k := Nat.mul_le_mul_right _ (by omega)
+        have h3 := Nat.div_mul_le_self (lc hk hq).card k
         omega⟩).1)
-    (h2 : A ∈ mat hkq ((Reps hk hq).equivFin.symm ⟨β'.val * k + l'.val, by
+    (h2 : A ∈ mq hkq ((lc hk hq).equivFin.symm ⟨β'.val * k + l'.val, by
         have h1 : β'.val * k + l'.val < (β'.val + 1) * k := by rw [add_mul, one_mul]; omega
-        have h2 : (β'.val + 1) * k ≤ (Reps hk hq).card / k * k := Nat.mul_le_mul_right _ (by omega)
-        have h3 := Nat.div_mul_le_self (Reps hk hq).card k
+        have h2 : (β'.val + 1) * k ≤ (lc hk hq).card / k * k := Nat.mul_le_mul_right _ (by omega)
+        have h3 := Nat.div_mul_le_self (lc hk hq).card k
         omega⟩).1) : β = β' ∧ l = l' := by
-  have := rep_unique hkq hk hq (Subtype.mem _) (Subtype.mem _) h1 h2
-  have h' := (Reps hk hq).equivFin.symm.injective (Subtype.ext this)
+  have := ee hkq hk hq (Subtype.mem _) (Subtype.mem _) h1 h2
+  have h' := (lc hk hq).equivFin.symm.injective (Subtype.ext this)
   simp only [Fin.mk.injEq] at h'
-  exact idx_inj h'
+  exact ir h'
 
-lemma blk_disjoint {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} {β β' : Fin ((Reps hk hq).card / k)}
-    (hne : β ≠ β') : Disjoint (blk hkq hk hq β) (blk hkq hk hq β') := by
+lemma ca {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} {β β' : Fin ((lc hk hq).card / k)}
+    (hne : β ≠ β') : Disjoint (mf hkq hk hq β) (mf hkq hk hq β') := by
   rw [disjoint_left]
   intro A hA hA'
-  obtain ⟨l, hl⟩ := mem_blk.1 hA
-  obtain ⟨l', hl'⟩ := mem_blk.1 hA'
-  exact hne (blk_rep_eq hl hl').1
+  obtain ⟨l, hl⟩ := jc.1 hA
+  obtain ⟨l', hl'⟩ := jc.1 hA'
+  exact hne (du hl hl').1
 
-lemma blk_card {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} (β : Fin ((Reps hk hq).card / k)) :
-    (blk hkq hk hq β).card = k * q := by
-  rw [blk, card_biUnion]
-  · rw [sum_congr rfl (fun l _ => mat_card hkq _ hk), sum_const, card_univ, Fintype.card_fin,
+lemma ft {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} (β : Fin ((lc hk hq).card / k)) :
+    (mf hkq hk hq β).card = k * q := by
+  rw [mf, card_biUnion]
+  · rw [sum_congr rfl (fun l _ => gh hkq _ hk), sum_const, card_univ, Fintype.card_fin,
       smul_eq_mul]
   · intro l _ l' _ hne
     rw [Function.onFun, disjoint_left]
     intro A h1 h2
-    exact hne (blk_rep_eq h1 h2).2
+    exact hne (du h1 h2).2
 
 /-- The matching colouring of a block. -/
-lemma blk_col {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} (β : Fin ((Reps hk hq).card / k)) :
-    ∃ col : ↥(blk hkq hk hq β) → Fin k,
-      ∀ A A' : ↥(blk hkq hk hq β), col A = col A' → A = A' ∨ Disjoint A.1 A'.1 := by
-  choose col hcol using fun A : ↥(blk hkq hk hq β) => mem_blk.1 A.2
+lemma il {hkq : k * q ≤ n} {hk : 0 < k} {hq : 0 < q} (β : Fin ((lc hk hq).card / k)) :
+    ∃ col : ↥(mf hkq hk hq β) → Fin k,
+      ∀ A A' : ↥(mf hkq hk hq β), col A = col A' → A = A' ∨ Disjoint A.1 A'.1 := by
+  choose col hcol using fun A : ↥(mf hkq hk hq β) => jc.1 A.2
   refine ⟨col, fun A A' h => ?_⟩
   have h1 := hcol A
   have h2 := hcol A'
   rw [h] at h1
-  rcases mat_compat hkq h1 h2 with h' | h'
+  rcases dz hkq h1 h2 with h' | h'
   · exact Or.inl (Subtype.ext h')
   · exact Or.inr h'
 
@@ -4605,156 +4605,156 @@ end Blocks
 
 /-! ## Images of blocks -/
 
-lemma img_injective (σ : Equiv.Perm (Fin n)) : Function.Injective (img σ) := by
+lemma bt (σ : Equiv.Perm (Fin n)) : Function.Injective (mp σ) := by
   intro A B h
-  rw [← img_symm_of (rfl : img σ A = img σ A), h, img_symm_of rfl]
+  rw [← db (rfl : mp σ A = mp σ A), h, db rfl]
 
-lemma img_disjoint (σ : Equiv.Perm (Fin n)) {A A' : Finset (Fin n)} (h : Disjoint A A') :
-    Disjoint (img σ A) (img σ A') := by
-  rw [disjoint_left]; intro v hv hv'; rw [mem_img] at hv hv'; exact disjoint_left.1 h hv hv'
+lemma ch (σ : Equiv.Perm (Fin n)) {A A' : Finset (Fin n)} (h : Disjoint A A') :
+    Disjoint (mp σ A) (mp σ A') := by
+  rw [disjoint_left]; intro v hv hv'; rw [je] at hv hv'; exact disjoint_left.1 h hv hv'
 
-noncomputable def imgB (σ : Equiv.Perm (Fin n)) (B : Finset (Finset (Fin n))) :
-    Finset (Finset (Fin n)) := B.image (img σ)
+noncomputable def lj (σ : Equiv.Perm (Fin n)) (B : Finset (Finset (Fin n))) :
+    Finset (Finset (Fin n)) := B.image (mp σ)
 
-lemma imgB_card (σ : Equiv.Perm (Fin n)) (B : Finset (Finset (Fin n))) :
-    (imgB σ B).card = B.card := card_image_of_injective _ (img_injective σ)
+lemma ew (σ : Equiv.Perm (Fin n)) (B : Finset (Finset (Fin n))) :
+    (lj σ B).card = B.card := card_image_of_injective _ (bt σ)
 
-lemma imgB_disjoint (σ : Equiv.Perm (Fin n)) {B B' : Finset (Finset (Fin n))} (h : Disjoint B B') :
-    Disjoint (imgB σ B) (imgB σ B') := by
+lemma br (σ : Equiv.Perm (Fin n)) {B B' : Finset (Finset (Fin n))} (h : Disjoint B B') :
+    Disjoint (lj σ B) (lj σ B') := by
   rw [disjoint_left]
   intro A hA hA'
   obtain ⟨A1, h1, rfl⟩ := mem_image.1 hA
   obtain ⟨A2, h2, he⟩ := mem_image.1 hA'
-  rw [img_injective σ he] at h2
+  rw [bt σ he] at h2
   exact disjoint_left.1 h h1 h2
 
-lemma imgB_mem_card (σ : Equiv.Perm (Fin n)) {B : Finset (Finset (Fin n))} {k : ℕ}
-    (hB : ∀ A ∈ B, A.card = k) : ∀ A ∈ imgB σ B, A.card = k := by
+lemma bs (σ : Equiv.Perm (Fin n)) {B : Finset (Finset (Fin n))} {k : ℕ}
+    (hB : ∀ A ∈ B, A.card = k) : ∀ A ∈ lj σ B, A.card = k := by
   intro A hA
   obtain ⟨A1, h1, rfl⟩ := mem_image.1 hA
-  rw [card_img]; exact hB A1 h1
+  rw [fu]; exact hB A1 h1
 
-lemma imgB_col (σ : Equiv.Perm (Fin n)) {B : Finset (Finset (Fin n))} {k : ℕ}
+lemma gf (σ : Equiv.Perm (Fin n)) {B : Finset (Finset (Fin n))} {k : ℕ}
     (h : ∃ col : ↥B → Fin k, ∀ A A' : ↥B, col A = col A' → A = A' ∨ Disjoint A.1 A'.1) :
-    ∃ col : ↥(imgB σ B) → Fin k,
-      ∀ A A' : ↥(imgB σ B), col A = col A' → A = A' ∨ Disjoint A.1 A'.1 := by
+    ∃ col : ↥(lj σ B) → Fin k,
+      ∀ A A' : ↥(lj σ B), col A = col A' → A = A' ∨ Disjoint A.1 A'.1 := by
   obtain ⟨col, hcol⟩ := h
-  have hpre : ∀ A : ↥(imgB σ B), img σ⁻¹ A.1 ∈ B := by
+  have hpre : ∀ A : ↥(lj σ B), mp σ⁻¹ A.1 ∈ B := by
     intro A
     obtain ⟨A1, h1, he⟩ := mem_image.1 A.2
-    rw [← he, ← img_mul]; simpa [img_one] using h1
-  refine ⟨fun A => col ⟨img σ⁻¹ A.1, hpre A⟩, fun A A' hc => ?_⟩
-  have himg : ∀ A : ↥(imgB σ B), img σ (img σ⁻¹ A.1) = A.1 := by
-    intro A; rw [← img_mul]; simp [img_one]
+    rw [← he, ← iu]; simpa [iv] using h1
+  refine ⟨fun A => col ⟨mp σ⁻¹ A.1, hpre A⟩, fun A A' hc => ?_⟩
+  have himg : ∀ A : ↥(lj σ B), mp σ (mp σ⁻¹ A.1) = A.1 := by
+    intro A; rw [← iu]; simp [iv]
   rcases hcol _ _ hc with h' | h'
   · left
     apply Subtype.ext
     rw [← himg A, ← himg A']
-    exact congrArg (fun X : ↥B => img σ X.1) h'
+    exact congrArg (fun X : ↥B => mp σ X.1) h'
   · right
     rw [← himg A, ← himg A']
-    exact img_disjoint σ h'
+    exact ch σ h'
 
 /-! ## Compatible pairs of a block and the cleaned graph -/
 
 open scoped Classical in
-noncomputable def CPs (X : Finset (Finset (Fin n))) : Finset (Finset (Fin n) × Finset (Fin n)) :=
+noncomputable def lv (X : Finset (Finset (Fin n))) : Finset (Finset (Fin n) × Finset (Fin n)) :=
   (X ×ˢ X).filter (fun p => p.1 ≠ p.2 ∧ (p.1 ∩ p.2).Nonempty)
 
-lemma CPs_img (σ : Equiv.Perm (Fin n)) (B : Finset (Finset (Fin n))) (g : Finset (Fin n) × Finset (Fin n) → ℕ) :
-    ∑ p ∈ CPs (imgB σ B), g p = ∑ p ∈ CPs B, g (img σ p.1, img σ p.2) := by
+lemma gw (σ : Equiv.Perm (Fin n)) (B : Finset (Finset (Fin n))) (g : Finset (Fin n) × Finset (Fin n) → ℕ) :
+    ∑ p ∈ lv (lj σ B), g p = ∑ p ∈ lv B, g (mp σ p.1, mp σ p.2) := by
   classical
   symm
-  apply sum_nbij' (fun p => (img σ p.1, img σ p.2)) (fun p => (img σ⁻¹ p.1, img σ⁻¹ p.2))
+  apply sum_nbij' (fun p => (mp σ p.1, mp σ p.2)) (fun p => (mp σ⁻¹ p.1, mp σ⁻¹ p.2))
   · intro p hp
-    simp only [CPs, mem_filter, mem_product, imgB] at hp ⊢
+    simp only [lv, mem_filter, mem_product, lj] at hp ⊢
     refine ⟨⟨mem_image_of_mem _ hp.1.1, mem_image_of_mem _ hp.1.2⟩,
-      fun h => hp.2.1 (img_injective σ h), ?_⟩
-    rw [← img_inter]; obtain ⟨v, hv⟩ := hp.2.2; exact ⟨σ v, by simp [hv]⟩
+      fun h => hp.2.1 (bt σ h), ?_⟩
+    rw [← ex]; obtain ⟨v, hv⟩ := hp.2.2; exact ⟨σ v, by simp [hv]⟩
   · intro p hp
-    simp only [CPs, mem_filter, mem_product, imgB] at hp ⊢
-    have h1 : img σ⁻¹ p.1 ∈ B := by
+    simp only [lv, mem_filter, mem_product, lj] at hp ⊢
+    have h1 : mp σ⁻¹ p.1 ∈ B := by
       obtain ⟨A, hA, he⟩ := mem_image.1 hp.1.1
-      rw [← he, ← img_mul]; simpa [img_one] using hA
-    have h2 : img σ⁻¹ p.2 ∈ B := by
+      rw [← he, ← iu]; simpa [iv] using hA
+    have h2 : mp σ⁻¹ p.2 ∈ B := by
       obtain ⟨A, hA, he⟩ := mem_image.1 hp.1.2
-      rw [← he, ← img_mul]; simpa [img_one] using hA
-    refine ⟨⟨h1, h2⟩, fun h => hp.2.1 (img_injective σ⁻¹ h), ?_⟩
-    rw [← img_inter]; obtain ⟨v, hv⟩ := hp.2.2
+      rw [← he, ← iu]; simpa [iv] using hA
+    refine ⟨⟨h1, h2⟩, fun h => hp.2.1 (bt σ⁻¹ h), ?_⟩
+    rw [← ex]; obtain ⟨v, hv⟩ := hp.2.2
     exact ⟨σ⁻¹ v, by simpa [Equiv.Perm.inv_def] using hv⟩
-  · intro p _; simp [← img_mul, img_one]
-  · intro p _; simp [← img_mul, img_one]
+  · intro p _; simp [← iu, iv]
+  · intro p _; simp [← iu, iv]
   · intro p _; rfl
 
 open scoped Classical in
 /-- Edges `(A, e)` that obstruct a star for some compatible partner `A'`. -/
-noncomputable def badE (G : Finset (Finset (Fin n))) (h0 : Fin n) (X : Finset (Finset (Fin n))) :
+noncomputable def lf (G : Finset (Finset (Fin n))) (h0 : Fin n) (X : Finset (Finset (Fin n))) :
     Finset (↥X × Sym2 (Fin n)) :=
-  univ.filter (fun p => ∃ A' ∈ X, A' ≠ p.1.1 ∧ (p.1.1 ∩ A').Nonempty ∧ PEdge G p.1.1 p.2 ∧
-    PEdge G A' p.2 ∧ frc G h0 (p.1.1 \ A') (A' \ p.1.1) ∉ p.2 ∧
-    frc G h0 (p.1.1 \ A') (A' \ p.1.1) ∉ p.1.1 ∩ A')
+  univ.filter (fun p => ∃ A' ∈ X, A' ≠ p.1.1 ∧ (p.1.1 ∩ A').Nonempty ∧ kr G p.1.1 p.2 ∧
+    kr G A' p.2 ∧ mn G h0 (p.1.1 \ A') (A' \ p.1.1) ∉ p.2 ∧
+    mn G h0 (p.1.1 \ A') (A' \ p.1.1) ∉ p.1.1 ∩ A')
 
 /-- The cleaned graph. -/
-noncomputable def Hc (G : Finset (Finset (Fin n))) (h0 : Fin n) (X : Finset (Finset (Fin n))) :
+noncomputable def nc (G : Finset (Finset (Fin n))) (h0 : Fin n) (X : Finset (Finset (Fin n))) :
     Finset (↥X × Sym2 (Fin n)) :=
-  proj G X \ badE G h0 X
+  ln G X \ lf G h0 X
 
-lemma Hc_sub (G : Finset (Finset (Fin n))) (h0 : Fin n) (X : Finset (Finset (Fin n))) :
-    Hc G h0 X ⊆ proj G X := sdiff_subset
+lemma jr (G : Finset (Finset (Fin n))) (h0 : Fin n) (X : Finset (Finset (Fin n))) :
+    nc G h0 X ⊆ ln G X := sdiff_subset
 
-lemma Hc_cost (G : Finset (Finset (Fin n))) (h0 : Fin n) (X : Finset (Finset (Fin n))) :
-    (proj G X).card ≤ (Hc G h0 X).card + ∑ p ∈ CPs X, gam G h0 p.1 p.2 := by
+lemma gz (G : Finset (Finset (Fin n))) (h0 : Fin n) (X : Finset (Finset (Fin n))) :
+    (ln G X).card ≤ (nc G h0 X).card + ∑ p ∈ lv X, mo G h0 p.1 p.2 := by
   classical
-  have h1 : (proj G X).card ≤ (Hc G h0 X).card + (badE G h0 X).card := by
-    have := card_sdiff_add_card_inter (proj G X) (badE G h0 X)
-    have h2 := card_le_card (inter_subset_right (s₁ := proj G X) (s₂ := badE G h0 X))
-    rw [Hc]; omega
-  have hmem : ∀ p ∈ CPs X, p.1 ∈ X := fun p hp => (mem_product.1 (mem_filter.1 hp).1).1
-  have h2 : (badE G h0 X).card ≤ ∑ p ∈ CPs X, gam G h0 p.1 p.2 := by
+  have h1 : (ln G X).card ≤ (nc G h0 X).card + (lf G h0 X).card := by
+    have := card_sdiff_add_card_inter (ln G X) (lf G h0 X)
+    have h2 := card_le_card (inter_subset_right (s₁ := ln G X) (s₂ := lf G h0 X))
+    rw [nc]; omega
+  have hmem : ∀ p ∈ lv X, p.1 ∈ X := fun p hp => (mem_product.1 (mem_filter.1 hp).1).1
+  have h2 : (lf G h0 X).card ≤ ∑ p ∈ lv X, mo G h0 p.1 p.2 := by
     rw [← sum_attach]
-    calc (badE G h0 X).card ≤ ((CPs X).attach.biUnion (fun p =>
-          (univ.filter (fun e : Sym2 (Fin n) => PEdge G p.1.1 e ∧ PEdge G p.1.2 e ∧
-            frc G h0 (p.1.1 \ p.1.2) (p.1.2 \ p.1.1) ∉ e ∧
-            frc G h0 (p.1.1 \ p.1.2) (p.1.2 \ p.1.1) ∉ p.1.1 ∩ p.1.2)).image
+    calc (lf G h0 X).card ≤ ((lv X).attach.biUnion (fun p =>
+          (univ.filter (fun e : Sym2 (Fin n) => kr G p.1.1 e ∧ kr G p.1.2 e ∧
+            mn G h0 (p.1.1 \ p.1.2) (p.1.2 \ p.1.1) ∉ e ∧
+            mn G h0 (p.1.1 \ p.1.2) (p.1.2 \ p.1.1) ∉ p.1.1 ∩ p.1.2)).image
           (fun e => ((⟨p.1.1, hmem p.1 p.2⟩ : ↥X), e)))).card := by
           apply card_le_card
           rintro ⟨A, e⟩ hAe
-          simp only [badE, mem_filter, mem_univ, true_and] at hAe
+          simp only [lf, mem_filter, mem_univ, true_and] at hAe
           obtain ⟨A', hA'X, hne, hint, h1, h2, h3, h4⟩ := hAe
-          have hp : (A.1, A') ∈ CPs X := by
-            simp only [CPs, mem_filter, mem_product]
+          have hp : (A.1, A') ∈ lv X := by
+            simp only [lv, mem_filter, mem_product]
             exact ⟨⟨A.2, hA'X⟩, Ne.symm hne, hint⟩
           refine mem_biUnion.2 ⟨⟨(A.1, A'), hp⟩, mem_attach _ _, mem_image.2 ⟨e, ?_, rfl⟩⟩
           simp only [mem_filter, mem_univ, true_and]
           exact ⟨h1, h2, h3, h4⟩
-      _ ≤ ∑ p ∈ (CPs X).attach, (univ.filter (fun e : Sym2 (Fin n) => PEdge G p.1.1 e ∧
-            PEdge G p.1.2 e ∧ frc G h0 (p.1.1 \ p.1.2) (p.1.2 \ p.1.1) ∉ e ∧
-            frc G h0 (p.1.1 \ p.1.2) (p.1.2 \ p.1.1) ∉ p.1.1 ∩ p.1.2)).card :=
+      _ ≤ ∑ p ∈ (lv X).attach, (univ.filter (fun e : Sym2 (Fin n) => kr G p.1.1 e ∧
+            kr G p.1.2 e ∧ mn G h0 (p.1.1 \ p.1.2) (p.1.2 \ p.1.1) ∉ e ∧
+            mn G h0 (p.1.1 \ p.1.2) (p.1.2 \ p.1.1) ∉ p.1.1 ∩ p.1.2)).card :=
           card_biUnion_le.trans (sum_le_sum (fun p _ => card_image_le))
       _ = _ := by rfl
   omega
 
-lemma Hc_alpha (G : Finset (Finset (Fin n))) (h0 : Fin n) (X : Finset (Finset (Fin n))) :
-    (OMA_DL.alphaO (cmp X) (Hc G h0 X)).card ≤
-      ((CPs X).filter (fun p => frc G h0 (p.1 \ p.2) (p.2 \ p.1) ∈ p.1 ∩ p.2)).card := by
+lemma fm (G : Finset (Finset (Fin n))) (h0 : Fin n) (X : Finset (Finset (Fin n))) :
+    (OMA_DL.js (mj X) (nc G h0 X)).card ≤
+      ((lv X).filter (fun p => mn G h0 (p.1 \ p.2) (p.2 \ p.1) ∈ p.1 ∩ p.2)).card := by
   classical
   apply card_le_card_of_injOn (fun p => (p.1.1, p.2.1))
   · rintro ⟨A, A'⟩ hp
-    simp only [OMA_DL.alphaO, coe_filter, mem_offDiag, mem_univ, true_and, Set.mem_setOf_eq] at hp
+    simp only [OMA_DL.js, coe_filter, mem_offDiag, mem_univ, true_and, Set.mem_setOf_eq] at hp
     obtain ⟨hne, hc, hns⟩ := hp
-    simp only [coe_filter, CPs, mem_filter, mem_product, Set.mem_setOf_eq]
+    simp only [coe_filter, lv, mem_filter, mem_product, Set.mem_setOf_eq]
     refine ⟨⟨⟨A.2, A'.2⟩, fun h => hne (Subtype.ext h), hc⟩, ?_⟩
     by_contra hf
     apply hns
-    refine ⟨frc G h0 (A.1 \ A'.1) (A'.1 \ A.1), fun e he => ?_⟩
-    rw [mem_CNX] at he
+    refine ⟨mn G h0 (A.1 \ A'.1) (A'.1 \ A.1), fun e he => ?_⟩
+    rw [ix] at he
     obtain ⟨h1, h2⟩ := he
     by_contra hfe
     have h1' := (mem_sdiff.1 h1)
-    have h2p : PEdge G A'.1 e := mem_proj.1 (mem_sdiff.1 h2).1
+    have h2p : kr G A'.1 e := gi.1 (mem_sdiff.1 h2).1
     apply h1'.2
-    simp only [badE, mem_filter, mem_univ, true_and]
-    exact ⟨A'.1, A'.2, fun h => hne (Subtype.ext h.symm), hc, mem_proj.1 h1'.1, h2p, hfe, hf⟩
+    simp only [lf, mem_filter, mem_univ, true_and]
+    exact ⟨A'.1, A'.2, fun h => hne (Subtype.ext h.symm), hc, gi.1 h1'.1, h2p, hfe, hf⟩
   · intro p _ p' _ h
     simp only [Prod.mk.injEq] at h
     exact Prod.ext (Subtype.ext h.1) (Subtype.ext h.2)
@@ -4772,103 +4772,103 @@ open Finset OMA_DL
 variable {n : ℕ}
 
 /-- The constant `2^(D+1)` with `D = (t-2)²`. -/
-def cJ (t : ℕ) : ℕ := 2 ^ ((t - 2) * (t - 2) + 1)
+def nq (t : ℕ) : ℕ := 2 ^ ((t - 2) * (t - 2) + 1)
 
-/-- The bound for the leaves sum. -/
-def ΛB (n t : ℕ) : ℕ := Nat.sqrt (n * cJ t * (2 * (n * n) + n * cJ t * n)) + 1
+/-- The bound for the jv sum. -/
+def ΛB (n t : ℕ) : ℕ := Nat.sqrt (n * nq t * (2 * (n * n) + n * nq t * n)) + 1
 
-lemma lt_sqrt_succ {a b : ℕ} (h : a * a ≤ b) : a < Nat.sqrt b + 1 := by
+lemma ci {a b : ℕ} (h : a * a ≤ b) : a < Nat.sqrt b + 1 := by
   have := Nat.le_sqrt.2 h
   omega
 
 open scoped Classical in
-/-- **Per-block theorem**: cleaning, the deletion lemma, and the cluster lemma. -/
-theorem block_cluster {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))}
-    (hR : ¬ G.HasRepeatedDisjointUnion) (hL : LocStar t G) (h0 : Fin n)
+/-- **Per-block theorem**: cleaning, the deletion lemma, and the im lemma. -/
+theorem bn {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))}
+    (hR : ¬ G.HasRepeatedDisjointUnion) (hL : ib t G) (h0 : Fin n)
     {X : Finset (Finset (Fin n))} (hX : ∀ A ∈ X, A.card = t - 2)
     (hcolX : ∃ col : ↥X → Fin (t - 2), ∀ A A' : ↥X, col A = col A' → A = A' ∨ Disjoint A.1 A'.1)
-    (hXn : X.card ≤ n) (x0 : ↥X) {Kα : ℕ} (hα : (alphaO (cmp X) (Hc G h0 X)).card ≤ Kα)
+    (hXn : X.card ≤ n) (x0 : ↥X) {Kα : ℕ} (hα : (js (mj X) (nc G h0 X)).card ≤ Kα)
     (δN : ℕ)
-    (hδ : t * n.choose 2 + ∑ p ∈ CPs X, gam G h0 p.1 p.2 +
-      (9 * (n * (alphaO (cmp X) (Hc G h0 X)).card) +
+    (hδ : t * n.choose 2 + ∑ p ∈ lv X, mo G h0 p.1 p.2 +
+      (9 * (n * (js (mj X) (nc G h0 X)).card) +
         10 * (n * ((t - 2) * (t - 2)) * ((t - 2) * (t - 2))) +
-        n * ((t - 2) * (t - 2) * (alphaO (cmp X) (Hc G h0 X)).card)) ≤ (proj G X).card + δN)
-    (hn24 : 24 * ((Kα * cJ t) * (Kα * cJ t) + 2) ≤ n)
-    (hV3 : 16 * (4 * δN + ΛB n t + (Kα * cJ t * (t - 2)) * n) + (n - 8) * (Kα * cJ t * (t - 2)) +
+        n * ((t - 2) * (t - 2) * (js (mj X) (nc G h0 X)).card)) ≤ (ln G X).card + δN)
+    (hn24 : 24 * ((Kα * nq t) * (Kα * nq t) + 2) ≤ n)
+    (hV3 : 16 * (4 * δN + ΛB n t + (Kα * nq t * (t - 2)) * n) + (n - 8) * (Kα * nq t * (t - 2)) +
       3 * (n - 8) ≤ (n - 8) * n) :
     ∃ S : Finset ↥X, ∃ W : Finset (Fin n), ∃ x m : ℕ,
       (W.Nonempty → S.card = t - 2) ∧
-      (∀ w ∈ W, ∀ w' ∈ W, w ≠ w' → ∀ c, Ctr t G w w' c → ∀ T ∈ S, c ∈ T.1) ∧
-      n ≤ W.card + (Kα * cJ t) * (Kα * cJ t) + 2 + 2 * m + 2 * x ∧
-      (n - x - 1) * m ≤ 2 * (4 * δN + ΛB n t + (Kα * cJ t * (t - 2)) * n) ∧
-      (n - 8) * x ≤ 16 * (4 * δN + ΛB n t + (Kα * cJ t * (t - 2)) * n) +
-        (n - 8) * (Kα * cJ t * (t - 2)) := by
+      (∀ w ∈ W, ∀ w' ∈ W, w ≠ w' → ∀ c, lx t G w w' c → ∀ T ∈ S, c ∈ T.1) ∧
+      n ≤ W.card + (Kα * nq t) * (Kα * nq t) + 2 + 2 * m + 2 * x ∧
+      (n - x - 1) * m ≤ 2 * (4 * δN + ΛB n t + (Kα * nq t * (t - 2)) * n) ∧
+      (n - 8) * x ≤ 16 * (4 * δN + ΛB n t + (Kα * nq t * (t - 2)) * n) +
+        (n - 8) * (Kα * nq t * (t - 2)) := by
   obtain ⟨col, hcol⟩ := hcolX
   set D := (t - 2) * (t - 2) with hD
-  set F := Hc G h0 X with hF
-  have hFp : F ⊆ proj G X := Hc_sub G h0 X
-  have hg1p := proj_good1 ht hX hR h0 (G := G)
-  have hg1 : Good1 (cmp X) F := hg1p.mono hFp
-  have hg2 : Good2 (cmp X) F := (proj_good2 ht hX hL).mono hFp hg1p
-  have hg3 : ∀ u v, u ≠ v → YDiag F u v → ∃ w, G3 (cmp X) F s(u, v) w := by
+  set F := nc G h0 X with hF
+  have hFp : F ⊆ ln G X := jr G h0 X
+  have hg1p := ec ht hX hR h0 (G := G)
+  have hg1 : ko (mj X) F := hg1p.mono hFp
+  have hg2 : kp (mj X) F := (ed ht hX hL).mono hFp hg1p
+  have hg3 : ∀ u v, u ≠ v → ku F u v → ∃ w, nb (mj X) F s(u, v) w := by
     intro u v huv _
-    obtain ⟨w, hw⟩ := proj_G3 ht hX hL huv (B := X)
-    exact ⟨w, G3_mono hFp hw⟩
-  have hnd : ∀ p ∈ F, ¬ p.2.IsDiag := fun p hp => proj_nd p (hFp hp)
-  have hDb : ∀ A, (cnb (cmp X) A).card ≤ D := fun A => cnb_card_le col hcol A (hX A.1 A.2)
+    obtain ⟨w, hw⟩ := jh ht hX hL huv (B := X)
+    exact ⟨w, gy hFp hw⟩
+  have hnd : ∀ p ∈ F, ¬ p.2.IsDiag := fun p hp => ji p (hFp hp)
+  have hDb : ∀ A, (ml (mj X) A).card ≤ D := fun A => da col hcol A (hX A.1 A.2)
   obtain ⟨Fs, hFsF, hcost, hS, hM⟩ :=
-    deletion_lemma (cmp_symm X) hDb F hnd hg1 hg2 hg3 h0 x0
-  have hFs : ∀ p ∈ Fs, PEdge G p.1.1 p.2 := fun p hp => mem_proj.1 (hFp (hFsF hp))
+    be (ga X) hDb F hnd hg1 hg2 hg3 h0 x0
+  have hFs : ∀ p ∈ Fs, kr G p.1.1 p.2 := fun p hp => gi.1 (hFp (hFsF hp))
   -- density
   have hXc : Fintype.card ↥X ≤ n := by rw [Fintype.card_coe]; exact hXn
   have hch : (Fintype.card ↥X).choose 2 ≤ n.choose 2 := Nat.choose_le_choose 2 hXc
-  have hpr : (proj G X).card ≤ F.card + ∑ p ∈ CPs X, gam G h0 p.1 p.2 := Hc_cost G h0 X
+  have hpr : (ln G X).card ≤ F.card + ∑ p ∈ lv X, mo G h0 p.1 p.2 := gz G h0 X
   have hdens : (t - 2) * n.choose 2 ≤ Fs.card + δN := by
-    have e1 : 9 * (Fintype.card ↥X * (alphaO (cmp X) F).card) ≤ 9 * (n * (alphaO (cmp X) F).card) :=
+    have e1 : 9 * (Fintype.card ↥X * (js (mj X) F).card) ≤ 9 * (n * (js (mj X) F).card) :=
       Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hXc)
     have e2 : 10 * (Fintype.card ↥X * D * D) ≤ 10 * (n * D * D) :=
       Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hXc))
     have ht2 : t * n.choose 2 = (t - 2) * n.choose 2 + 2 * n.choose 2 := by
       rw [← add_mul]; congr 1; omega
     omega
-  -- bounds for the cluster lemma
-  have hj2 : (J2 Fs t).card ≤ Kα * cJ t :=
-    (J2_card_le ht hX col hcol hFsF).trans (Nat.mul_le_mul_right _ hα)
-  have hb : (Bst Fs t).card ≤ Kα * cJ t * (t - 2) :=
-    (Bst_card_le ht hX).trans (Nat.mul_le_mul_right _ hj2)
-  have hJ1 : (J1 Fs t).card ≤ n * cJ t := by
-    calc (J1 Fs t).card ≤ (FamC X t).card := card_le_card (filter_subset _ _)
-      _ ≤ (univ : Finset ↥X).card * cJ t := famC_card_le col hcol ht hX
-      _ ≤ n * cJ t := by
+  -- bounds for the im lemma
+  have hj2 : (nf Fs t).card ≤ Kα * nq t :=
+    (dr ht hX col hcol hFsF).trans (Nat.mul_le_mul_right _ hα)
+  have hb : (ls Fs t).card ≤ Kα * nq t * (t - 2) :=
+    (cv ht hX).trans (Nat.mul_le_mul_right _ hj2)
+  have hJ1 : (nd Fs t).card ≤ n * nq t := by
+    calc (nd Fs t).card ≤ (la X t).card := card_le_card (filter_subset _ _)
+      _ ≤ (univ : Finset ↥X).card * nq t := cf col hcol ht hX
+      _ ≤ n * nq t := by
           apply Nat.mul_le_mul_right; rw [card_univ]; exact hXc
-  have hΛ : ∑ S ∈ J1 Fs t, (leaves Fs h0 S).card ≤ ΛB n t := by
-    have hsq := leaves_sq ht hX col hcol hFs hL h0
-    have : (∑ S ∈ J1 Fs t, (leaves Fs h0 S).card) * (∑ S ∈ J1 Fs t, (leaves Fs h0 S).card) ≤
-        n * cJ t * (2 * (n * n) + n * cJ t * n) := by
+  have hΛ : ∑ S ∈ nd Fs t, (jv Fs h0 S).card ≤ ΛB n t := by
+    have hsq := fa ht hX col hcol hFs hL h0
+    have : (∑ S ∈ nd Fs t, (jv Fs h0 S).card) * (∑ S ∈ nd Fs t, (jv Fs h0 S).card) ≤
+        n * nq t * (2 * (n * n) + n * nq t * n) := by
       rw [← sq]
       refine hsq.trans ?_
       exact Nat.mul_le_mul hJ1 (Nat.add_le_add_left (Nat.mul_le_mul_right _ hJ1) _)
-    exact (lt_sqrt_succ this).le
-  have hn24' : 24 * ((J2 Fs t).card * (J2 Fs t).card + 2) ≤ n :=
+    exact (ci this).le
+  have hn24' : 24 * ((nf Fs t).card * (nf Fs t).card + 2) ≤ n :=
     le_trans (Nat.mul_le_mul_left _ (Nat.add_le_add_right (Nat.mul_le_mul hj2 hj2) _)) hn24
-  have hMis : 4 * δN + (∑ S ∈ J1 Fs t, (leaves Fs h0 S).card) + (Bst Fs t).card * n ≤
-      4 * δN + ΛB n t + (Kα * cJ t * (t - 2)) * n := by
+  have hMis : 4 * δN + (∑ S ∈ nd Fs t, (jv Fs h0 S).card) + (ls Fs t).card * n ≤
+      4 * δN + ΛB n t + (Kα * nq t * (t - 2)) * n := by
     have := Nat.mul_le_mul_right n hb
     omega
-  have hV3' : 16 * (4 * δN + (∑ S ∈ J1 Fs t, (leaves Fs h0 S).card) + (Bst Fs t).card * n) +
-      (n - 8) * (Bst Fs t).card + 3 * (n - 8) ≤ (n - 8) * n := by
+  have hV3' : 16 * (4 * δN + (∑ S ∈ nd Fs t, (jv Fs h0 S).card) + (ls Fs t).card * n) +
+      (n - 8) * (ls Fs t).card + 3 * (n - 8) ≤ (n - 8) * n := by
     have := Nat.mul_le_mul_left (n - 8) hb
     omega
   obtain ⟨S, v, v', W, x, m, hvv', hvW, hv'W, hWS, hFam, h1, h2, h3⟩ :=
-    cluster ht hX col hcol hFs hL h0 hR hFsF hFp hg2 hS hM δN hdens hn24' hV3'
+    im ht hX col hcol hFs hL h0 hR hFsF hFp hg2 hS hM δN hdens hn24' hV3'
   refine ⟨S, W, x, m, fun hne => (mem_filter.1 (hFam hne)).2.1, ?_, ?_, ?_, ?_⟩
   · intro w hw w' hw' hww' c hc
-    apply ctr_in_family ht hX hFs hc hww' hvv'
+    apply bq ht hX hFs hc hww' hvv'
     intro T hT
     have e1 := hWS w hw
     have e2 := hWS w' hw'
-    refine ⟨(mem_Nb Fs).1 (e1.1 ▸ hT), (mem_Nb Fs).1 (e1.2 ▸ hT), (mem_Nb Fs).1 (e2.1 ▸ hT),
-      (mem_Nb Fs).1 (e2.2 ▸ hT)⟩
+    refine ⟨(ka Fs).1 (e1.1 ▸ hT), (ka Fs).1 (e1.2 ▸ hT), (ka Fs).1 (e2.1 ▸ hT),
+      (ka Fs).1 (e2.2 ▸ hT)⟩
   · have := Nat.mul_le_mul hj2 hj2; omega
   · exact h2.trans (Nat.mul_le_mul_left _ hMis)
   · have := Nat.mul_le_mul_left 16 hMis
@@ -4876,43 +4876,43 @@ theorem block_cluster {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))}
     omega
 
 open scoped Classical in
-/-- On every block, `|proj| ≤ t C(n,2) + cleaning cost + error`. -/
-theorem block_proj_le {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))}
-    (hR : ¬ G.HasRepeatedDisjointUnion) (hL : LocStar t G) (h0 : Fin n)
+/-- On every block, `|ln| ≤ t C(n,2) + cleaning cost + error`. -/
+theorem bo {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))}
+    (hR : ¬ G.HasRepeatedDisjointUnion) (hL : ib t G) (h0 : Fin n)
     {X : Finset (Finset (Fin n))} (hX : ∀ A ∈ X, A.card = t - 2)
     (hcolX : ∃ col : ↥X → Fin (t - 2), ∀ A A' : ↥X, col A = col A' → A = A' ∨ Disjoint A.1 A'.1)
     (hXn : X.card ≤ n) (x0 : ↥X) :
-    (proj G X).card ≤ t * n.choose 2 + ∑ p ∈ CPs X, gam G h0 p.1 p.2 +
-      (9 * (n * (alphaO (cmp X) (Hc G h0 X)).card) +
+    (ln G X).card ≤ t * n.choose 2 + ∑ p ∈ lv X, mo G h0 p.1 p.2 +
+      (9 * (n * (js (mj X) (nc G h0 X)).card) +
         10 * (n * ((t - 2) * (t - 2)) * ((t - 2) * (t - 2))) +
-        n * ((t - 2) * (t - 2) * (alphaO (cmp X) (Hc G h0 X)).card)) := by
+        n * ((t - 2) * (t - 2) * (js (mj X) (nc G h0 X)).card)) := by
   obtain ⟨col, hcol⟩ := hcolX
   set D := (t - 2) * (t - 2) with hD
-  set F := Hc G h0 X with hF
-  have hFp : F ⊆ proj G X := Hc_sub G h0 X
-  have hg1p := proj_good1 ht hX hR h0 (G := G)
-  have hg1 : Good1 (cmp X) F := hg1p.mono hFp
-  have hg2 : Good2 (cmp X) F := (proj_good2 ht hX hL).mono hFp hg1p
-  have hg3 : ∀ u v, u ≠ v → YDiag F u v → ∃ w, G3 (cmp X) F s(u, v) w := by
+  set F := nc G h0 X with hF
+  have hFp : F ⊆ ln G X := jr G h0 X
+  have hg1p := ec ht hX hR h0 (G := G)
+  have hg1 : ko (mj X) F := hg1p.mono hFp
+  have hg2 : kp (mj X) F := (ed ht hX hL).mono hFp hg1p
+  have hg3 : ∀ u v, u ≠ v → ku F u v → ∃ w, nb (mj X) F s(u, v) w := by
     intro u v huv _
-    obtain ⟨w, hw⟩ := proj_G3 ht hX hL huv (B := X)
-    exact ⟨w, G3_mono hFp hw⟩
-  have hnd : ∀ p ∈ F, ¬ p.2.IsDiag := fun p hp => proj_nd p (hFp hp)
-  have hDb : ∀ A, (cnb (cmp X) A).card ≤ D := fun A => cnb_card_le col hcol A (hX A.1 A.2)
+    obtain ⟨w, hw⟩ := jh ht hX hL huv (B := X)
+    exact ⟨w, gy hFp hw⟩
+  have hnd : ∀ p ∈ F, ¬ p.2.IsDiag := fun p hp => ji p (hFp hp)
+  have hDb : ∀ A, (ml (mj X) A).card ≤ D := fun A => da col hcol A (hX A.1 A.2)
   obtain ⟨Fs, hFsF, hcost, hS, -⟩ :=
-    deletion_lemma (cmp_symm X) hDb F hnd hg1 hg2 hg3 h0 x0
-  have hFs : ∀ p ∈ Fs, PEdge G p.1.1 p.2 := fun p hp => mem_proj.1 (hFp (hFsF hp))
+    be (ga X) hDb F hnd hg1 hg2 hg3 h0 x0
+  have hFs : ∀ p ∈ Fs, kr G p.1.1 p.2 := fun p hp => gi.1 (hFp (hFsF hp))
   have hndFs : ∀ p ∈ Fs, ¬ p.2.IsDiag := fun p hp => hnd p (hFsF hp)
-  have hS' : ∀ e, CompatSet (cmp X) (Nb Fs e) ∨ (Nb Fs e).card ≤ 2 := by
+  have hS' : ∀ e, eq (mj X) (nj Fs e) ∨ (nj Fs e).card ≤ 2 := by
     intro e
     rcases hS e with h | ⟨x, x', hxx, -, -⟩
     · exact Or.inl h
     · right; rw [hxx]; exact card_le_two
-  have hFsc := notmax_card hndFs (Nb_card_le ht col hcol hS')
+  have hFsc := dh hndFs (ds ht col hcol hS')
   have hXc : Fintype.card ↥X ≤ n := by rw [Fintype.card_coe]; exact hXn
   have hch : (Fintype.card ↥X).choose 2 ≤ n.choose 2 := Nat.choose_le_choose 2 hXc
-  have hpr : (proj G X).card ≤ F.card + ∑ p ∈ CPs X, gam G h0 p.1 p.2 := Hc_cost G h0 X
-  have e1 : 9 * (Fintype.card ↥X * (alphaO (cmp X) F).card) ≤ 9 * (n * (alphaO (cmp X) F).card) :=
+  have hpr : (ln G X).card ≤ F.card + ∑ p ∈ lv X, mo G h0 p.1 p.2 := gz G h0 X
+  have e1 : 9 * (Fintype.card ↥X * (js (mj X) F).card) ≤ 9 * (n * (js (mj X) F).card) :=
     Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hXc)
   have e2 : 10 * (Fintype.card ↥X * D * D) ≤ 10 * (n * D * D) :=
     Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hXc))
@@ -4923,33 +4923,33 @@ theorem block_proj_le {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))}
 /-! ## Averages over permutations for a base block -/
 
 open scoped Classical in
-lemma proj_card_eq (G : Finset (Finset (Fin n))) (X : Finset (Finset (Fin n))) :
-    (proj G X).card = ∑ A ∈ X, pdeg G A := by
+lemma cn (G : Finset (Finset (Fin n))) (X : Finset (Finset (Fin n))) :
+    (ln G X).card = ∑ A ∈ X, lm G A := by
   rw [card_eq_sum_card_fiberwise (f := Prod.fst) (t := univ) (fun _ _ => mem_univ _)]
-  rw [← sum_coe_sort X (pdeg G)]
+  rw [← sum_coe_sort X (lm G)]
   apply sum_congr rfl
   intro A _
-  rw [pdeg]
+  rw [lm]
   apply card_bij (fun p _ => p.2)
   · intro p hp
     simp only [mem_filter, mem_univ, true_and] at hp ⊢
-    rw [← hp.2]; exact mem_proj.1 hp.1
+    rw [← hp.2]; exact gi.1 hp.1
   · intro p hp p' hp' h
     simp only [mem_filter] at hp hp'
     exact Prod.ext (hp.2.trans hp'.2.symm) h
   · intro e he
     simp only [mem_filter, mem_univ, true_and] at he
-    exact ⟨(A, e), mem_filter.2 ⟨mem_proj.2 he, rfl⟩, rfl⟩
+    exact ⟨(A, e), mem_filter.2 ⟨gi.2 he, rfl⟩, rfl⟩
 
-lemma sum_imgB (σ : Equiv.Perm (Fin n)) (B : Finset (Finset (Fin n))) (f : Finset (Fin n) → ℕ) :
-    ∑ A ∈ imgB σ B, f A = ∑ A ∈ B, f (img σ A) :=
-  sum_image (fun A _ A' _ h => img_injective σ h)
+lemma go (σ : Equiv.Perm (Fin n)) (B : Finset (Finset (Fin n))) (f : Finset (Fin n) → ℕ) :
+    ∑ A ∈ lj σ B, f A = ∑ A ∈ B, f (mp σ A) :=
+  sum_image (fun A _ A' _ h => bt σ h)
 
-lemma Pj_self_card (A : Finset (Fin n)) : (Pj A A).card = n.choose A.card := by
+lemma bz (A : Finset (Fin n)) : (nk A A).card = n.choose A.card := by
   classical
-  have : Pj A A = (univ.powersetCard A.card).image (fun B => (B, B)) := by
+  have : nk A A = (univ.powersetCard A.card).image (fun B => (B, B)) := by
     ext ⟨B1, B2⟩
-    simp only [mem_Pj, mem_image, mem_powersetCard, subset_univ, true_and, Prod.mk.injEq, inter_self]
+    simp only [kb, mem_image, mem_powersetCard, subset_univ, true_and, Prod.mk.injEq, inter_self]
     constructor
     · rintro ⟨h1, h2, h3⟩
       have e1 : B1 ∩ B2 = B1 := eq_of_subset_of_card_le inter_subset_left (by omega)
@@ -4959,12 +4959,12 @@ lemma Pj_self_card (A : Finset (Fin n)) : (Pj A A).card = n.choose A.card := by
   rw [this, card_image_of_injective _ (fun B B' h => by simpa using h), card_powersetCard,
     card_univ, Fintype.card_fin]
 
-lemma Pj_self_sum (A : Finset (Fin n)) (f : Finset (Fin n) → ℕ) :
-    ∑ P ∈ Pj A A, f P.1 = ∑ B ∈ (univ : Finset (Fin n)).powersetCard A.card, f B := by
+lemma cx (A : Finset (Fin n)) (f : Finset (Fin n) → ℕ) :
+    ∑ P ∈ nk A A, f P.1 = ∑ B ∈ (univ : Finset (Fin n)).powersetCard A.card, f B := by
   classical
-  have : Pj A A = (univ.powersetCard A.card).image (fun B => (B, B)) := by
+  have : nk A A = (univ.powersetCard A.card).image (fun B => (B, B)) := by
     ext ⟨B1, B2⟩
-    simp only [mem_Pj, mem_image, mem_powersetCard, subset_univ, true_and, Prod.mk.injEq, inter_self]
+    simp only [kb, mem_image, mem_powersetCard, subset_univ, true_and, Prod.mk.injEq, inter_self]
     constructor
     · rintro ⟨h1, h2, h3⟩
       have e1 : B1 ∩ B2 = B1 := eq_of_subset_of_card_le inter_subset_left (by omega)
@@ -4973,99 +4973,99 @@ lemma Pj_self_sum (A : Finset (Fin n)) (f : Finset (Fin n) → ℕ) :
     · rintro ⟨B, hB, rfl, rfl⟩; simp [hB]
   rw [this, sum_image (fun B _ B' _ h => by simpa using h)]
 
-/-- `Σ_σ |proj(σ B₀)| · C(n, t-2) ≥ n! · |B₀| · |G| C(t,2)`. -/
-theorem avg_proj {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))} (hGt : ∀ E ∈ G, E.card = t)
+/-- `Σ_σ |ln(σ B₀)| · C(n, t-2) ≥ n! · |B₀| · |G| C(t,2)`. -/
+theorem fs {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))} (hGt : ∀ E ∈ G, E.card = t)
     {B0 : Finset (Finset (Fin n))} (hB0 : ∀ A ∈ B0, A.card = t - 2) :
     Fintype.card (Equiv.Perm (Fin n)) * B0.card * (G.card * t.choose 2) ≤
-      (∑ σ : Equiv.Perm (Fin n), (proj G (imgB σ B0)).card) * n.choose (t - 2) := by
-  simp_rw [proj_card_eq, sum_imgB]
+      (∑ σ : Equiv.Perm (Fin n), (ln G (lj σ B0)).card) * n.choose (t - 2) := by
+  simp_rw [cn, go]
   rw [sum_comm, sum_mul]
   rw [mul_comm (Fintype.card _) B0.card, mul_assoc, card_eq_sum_ones B0, sum_mul, one_mul]
   apply sum_le_sum
   intro A hA
-  have h1 := perm_avg A A (fun P => pdeg G P.1)
+  have h1 := gk A A (fun P => lm G P.1)
   simp only at h1
-  rw [Pj_self_card, hB0 A hA, Pj_self_sum, hB0 A hA] at h1
+  rw [bz, hB0 A hA, cx, hB0 A hA] at h1
   rw [h1]
-  exact Nat.mul_le_mul_left _ (sum_pdeg (by omega) hGt)
+  exact Nat.mul_le_mul_left _ (gp (by omega) hGt)
 
-lemma mem_CPs {X : Finset (Finset (Fin n))} {p : Finset (Fin n) × Finset (Fin n)} :
-    p ∈ CPs X ↔ p.1 ∈ X ∧ p.2 ∈ X ∧ p.1 ≠ p.2 ∧ (p.1 ∩ p.2).Nonempty := by
+lemma iy {X : Finset (Finset (Fin n))} {p : Finset (Fin n) × Finset (Fin n)} :
+    p ∈ lv X ↔ p.1 ∈ X ∧ p.2 ∈ X ∧ p.1 ≠ p.2 ∧ (p.1 ∩ p.2).Nonempty := by
   classical
-  simp [CPs, and_assoc]
+  simp [lv, and_assoc]
 
-/-- `Σ_σ Σ_{CP(σB₀)} gam ≤ n! · |CP(B₀)| · cG`. -/
-theorem avg_gam {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))} (hGt : ∀ E ∈ G, E.card = t)
+/-- `Σ_σ Σ_{CP(σB₀)} mo ≤ n! · |CP(B₀)| · np`. -/
+theorem ij {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))} (hGt : ∀ E ∈ G, E.card = t)
     (hR : ¬ G.HasRepeatedDisjointUnion) (h0 : Fin n) (hn : 4 * t ≤ n)
     {B0 : Finset (Finset (Fin n))} (hB0 : ∀ A ∈ B0, A.card = t - 2) :
-    ∑ σ : Equiv.Perm (Fin n), ∑ p ∈ CPs (imgB σ B0), gam G h0 p.1 p.2 ≤
-      Fintype.card (Equiv.Perm (Fin n)) * (CPs B0).card * cG t := by
-  rw [sum_congr rfl (fun σ _ => CPs_img σ B0 (fun p => gam G h0 p.1 p.2))]
-  rw [sum_comm, mul_assoc, mul_comm (CPs B0).card, ← mul_assoc, card_eq_sum_ones (CPs B0),
+    ∑ σ : Equiv.Perm (Fin n), ∑ p ∈ lv (lj σ B0), mo G h0 p.1 p.2 ≤
+      Fintype.card (Equiv.Perm (Fin n)) * (lv B0).card * np t := by
+  rw [sum_congr rfl (fun σ _ => gw σ B0 (fun p => mo G h0 p.1 p.2))]
+  rw [sum_comm, mul_assoc, mul_comm (lv B0).card, ← mul_assoc, card_eq_sum_ones (lv B0),
     mul_sum]
   apply sum_le_sum
   intro p hp
-  rw [mem_CPs] at hp
+  rw [iy] at hp
   obtain ⟨h1, h2, hne, hint⟩ := hp
-  have hav := perm_avg p.1 p.2 (fun P => gam G h0 P.1 P.2)
-  have hgs := gam_sum ht hGt hR h0 (hB0 _ h1) (hB0 _ h2) hne hint hn
-  have hpos : 0 < (Pj p.1 p.2).card := card_pos.2 ⟨_, img_mem_Pj 1 p.1 p.2⟩
-  have : (∑ σ : Equiv.Perm (Fin n), gam G h0 (img σ p.1) (img σ p.2)) * (Pj p.1 p.2).card ≤
-      (Fintype.card (Equiv.Perm (Fin n)) * cG t * 1) * (Pj p.1 p.2).card := by
+  have hav := gk p.1 p.2 (fun P => mo G h0 P.1 P.2)
+  have hgs := iq ht hGt hR h0 (hB0 _ h1) (hB0 _ h2) hne hint hn
+  have hpos : 0 < (nk p.1 p.2).card := card_pos.2 ⟨_, dw 1 p.1 p.2⟩
+  have : (∑ σ : Equiv.Perm (Fin n), mo G h0 (mp σ p.1) (mp σ p.2)) * (nk p.1 p.2).card ≤
+      (Fintype.card (Equiv.Perm (Fin n)) * np t * 1) * (nk p.1 p.2).card := by
     rw [hav, mul_one, mul_assoc]; exact Nat.mul_le_mul_left _ hgs
   exact Nat.le_of_mul_le_mul_right this hpos
 
-/-- `Σ_σ |αO(Hc(σB₀))| · (n - 2t) ≤ n! · |CP(B₀)| · t`. -/
-theorem avg_alpha {t : ℕ} {G : Finset (Finset (Fin n))} (h0 : Fin n)
+/-- `Σ_σ |αO(nc(σB₀))| · (n - 2t) ≤ n! · |CP(B₀)| · t`. -/
+theorem et {t : ℕ} {G : Finset (Finset (Fin n))} (h0 : Fin n)
     {B0 : Finset (Finset (Fin n))} (hB0 : ∀ A ∈ B0, A.card = t - 2) :
-    (∑ σ : Equiv.Perm (Fin n), (alphaO (cmp (imgB σ B0)) (Hc G h0 (imgB σ B0))).card) * (n - 2 * t) ≤
-      Fintype.card (Equiv.Perm (Fin n)) * (CPs B0).card * t := by
+    (∑ σ : Equiv.Perm (Fin n), (js (mj (lj σ B0)) (nc G h0 (lj σ B0))).card) * (n - 2 * t) ≤
+      Fintype.card (Equiv.Perm (Fin n)) * (lv B0).card * t := by
   classical
   set g : Finset (Fin n) × Finset (Fin n) → ℕ :=
-    fun P => if frc G h0 (P.1 \ P.2) (P.2 \ P.1) ∈ P.1 ∩ P.2 then 1 else 0 with hg
-  have hstep : ∀ σ : Equiv.Perm (Fin n), (alphaO (cmp (imgB σ B0)) (Hc G h0 (imgB σ B0))).card ≤
-      ∑ p ∈ CPs B0, g (img σ p.1, img σ p.2) := by
+    fun P => if mn G h0 (P.1 \ P.2) (P.2 \ P.1) ∈ P.1 ∩ P.2 then 1 else 0 with hg
+  have hstep : ∀ σ : Equiv.Perm (Fin n), (js (mj (lj σ B0)) (nc G h0 (lj σ B0))).card ≤
+      ∑ p ∈ lv B0, g (mp σ p.1, mp σ p.2) := by
     intro σ
-    refine (Hc_alpha G h0 (imgB σ B0)).trans ?_
-    rw [card_filter, ← CPs_img σ B0 g]
-  have hper : ∀ p ∈ CPs B0, (∑ σ : Equiv.Perm (Fin n), g (img σ p.1, img σ p.2)) * (n - 2 * t) ≤
+    refine (fm G h0 (lj σ B0)).trans ?_
+    rw [card_filter, ← gw σ B0 g]
+  have hper : ∀ p ∈ lv B0, (∑ σ : Equiv.Perm (Fin n), g (mp σ p.1, mp σ p.2)) * (n - 2 * t) ≤
       Fintype.card (Equiv.Perm (Fin n)) * t := by
     intro p hp
-    rw [mem_CPs] at hp
+    rw [iy] at hp
     obtain ⟨h1, h2, hne, hint⟩ := hp
     have hAA : p.1.card = p.2.card := by rw [hB0 _ h1, hB0 _ h2]
-    have hav := perm_avg p.1 p.2 g
-    have hal := alph_sum (G := G) h0 hAA hint
+    have hav := gk p.1 p.2 g
+    have hal := fr (G := G) h0 hAA hint
     have hk' : (p.1 \ p.2).card ≤ t := (card_le_card sdiff_subset).trans (by rw [hB0 _ h1]; omega)
     have hj : (p.1 ∩ p.2).card ≤ t := (card_le_card inter_subset_left).trans (by rw [hB0 _ h1]; omega)
-    have hpos : 0 < (Pj p.1 p.2).card := card_pos.2 ⟨_, img_mem_Pj 1 p.1 p.2⟩
-    have key : (∑ σ : Equiv.Perm (Fin n), g (img σ p.1, img σ p.2)) * (n - 2 * t) *
-        (Pj p.1 p.2).card ≤ Fintype.card (Equiv.Perm (Fin n)) * t * (Pj p.1 p.2).card := by
-      calc _ = (∑ σ : Equiv.Perm (Fin n), g (img σ p.1, img σ p.2)) * (Pj p.1 p.2).card *
+    have hpos : 0 < (nk p.1 p.2).card := card_pos.2 ⟨_, dw 1 p.1 p.2⟩
+    have key : (∑ σ : Equiv.Perm (Fin n), g (mp σ p.1, mp σ p.2)) * (n - 2 * t) *
+        (nk p.1 p.2).card ≤ Fintype.card (Equiv.Perm (Fin n)) * t * (nk p.1 p.2).card := by
+      calc _ = (∑ σ : Equiv.Perm (Fin n), g (mp σ p.1, mp σ p.2)) * (nk p.1 p.2).card *
             (n - 2 * t) := by ring
-        _ = Fintype.card (Equiv.Perm (Fin n)) * (∑ P ∈ Pj p.1 p.2, g P) * (n - 2 * t) := by
+        _ = Fintype.card (Equiv.Perm (Fin n)) * (∑ P ∈ nk p.1 p.2, g P) * (n - 2 * t) := by
             rw [hav]
-        _ ≤ Fintype.card (Equiv.Perm (Fin n)) * (∑ P ∈ Pj p.1 p.2, g P) *
+        _ ≤ Fintype.card (Equiv.Perm (Fin n)) * (∑ P ∈ nk p.1 p.2, g P) *
             (n - 2 * (p.1 \ p.2).card) := Nat.mul_le_mul_left _ (by omega)
-        _ = Fintype.card (Equiv.Perm (Fin n)) * ((∑ P ∈ Pj p.1 p.2, g P) *
+        _ = Fintype.card (Equiv.Perm (Fin n)) * ((∑ P ∈ nk p.1 p.2, g P) *
             (n - 2 * (p.1 \ p.2).card)) := by ring
-        _ ≤ Fintype.card (Equiv.Perm (Fin n)) * ((p.1 ∩ p.2).card * (Pj p.1 p.2).card) :=
+        _ ≤ Fintype.card (Equiv.Perm (Fin n)) * ((p.1 ∩ p.2).card * (nk p.1 p.2).card) :=
             Nat.mul_le_mul_left _ hal
-        _ ≤ Fintype.card (Equiv.Perm (Fin n)) * (t * (Pj p.1 p.2).card) :=
+        _ ≤ Fintype.card (Equiv.Perm (Fin n)) * (t * (nk p.1 p.2).card) :=
             Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hj)
         _ = _ := by ring
     exact Nat.le_of_mul_le_mul_right key hpos
-  calc (∑ σ : Equiv.Perm (Fin n), (alphaO (cmp (imgB σ B0)) (Hc G h0 (imgB σ B0))).card) *
-        (n - 2 * t) ≤ (∑ σ : Equiv.Perm (Fin n), ∑ p ∈ CPs B0, g (img σ p.1, img σ p.2)) *
+  calc (∑ σ : Equiv.Perm (Fin n), (js (mj (lj σ B0)) (nc G h0 (lj σ B0))).card) *
+        (n - 2 * t) ≤ (∑ σ : Equiv.Perm (Fin n), ∑ p ∈ lv B0, g (mp σ p.1, mp σ p.2)) *
         (n - 2 * t) := Nat.mul_le_mul_right _ (sum_le_sum (fun σ _ => hstep σ))
-    _ = ∑ p ∈ CPs B0, (∑ σ : Equiv.Perm (Fin n), g (img σ p.1, img σ p.2)) * (n - 2 * t) := by
+    _ = ∑ p ∈ lv B0, (∑ σ : Equiv.Perm (Fin n), g (mp σ p.1, mp σ p.2)) * (n - 2 * t) := by
         rw [sum_comm, sum_mul]
-    _ ≤ ∑ _p ∈ CPs B0, Fintype.card (Equiv.Perm (Fin n)) * t := sum_le_sum hper
+    _ ≤ ∑ _p ∈ lv B0, Fintype.card (Equiv.Perm (Fin n)) * t := sum_le_sum hper
     _ = _ := by rw [sum_const, smul_eq_mul]; ring
 
 /-! ## Helper facts for the assembly -/
 
-lemma binom_identity (n t : ℕ) (ht : 2 ≤ t) (hn : t ≤ n) :
+lemma bb (n t : ℕ) (ht : 2 ≤ t) (hn : t ≤ n) :
     2 * n * (t.choose 2 * (n - 1).choose (t - 1)) =
       t * (n - t + 2) * (n - t + 1) * n.choose (t - 2) := by
   obtain ⟨s, rfl⟩ : ∃ s, t = s + 2 := ⟨t - 2, by omega⟩
@@ -5089,27 +5089,27 @@ lemma binom_identity (n t : ℕ) (ht : 2 ≤ t) (hn : t ≤ n) :
     (((m + 1).choose (s + 1 + 1) : ℤ) * (s + 1 + 1)) * hc2 +
     ((s + 2 : ℤ) * (s + 1)) * e2 + ((s + 2 : ℤ) * (a + 1)) * e3
 
-lemma CPs_card_le {t : ℕ} (ht : 4 ≤ t) {B : Finset (Finset (Fin n))} (hB : ∀ A ∈ B, A.card = t - 2)
+lemma cw {t : ℕ} (ht : 4 ≤ t) {B : Finset (Finset (Fin n))} (hB : ∀ A ∈ B, A.card = t - 2)
     (hcol : ∃ col : ↥B → Fin (t - 2), ∀ A A' : ↥B, col A = col A' → A = A' ∨ Disjoint A.1 A'.1) :
-    (CPs B).card ≤ B.card * ((t - 2) * (t - 2)) := by
+    (lv B).card ≤ B.card * ((t - 2) * (t - 2)) := by
   classical
   obtain ⟨col, hcol⟩ := hcol
-  calc (CPs B).card ≤ ((univ : Finset ↥B).biUnion (fun A => (cnb (cmp B) A).image
+  calc (lv B).card ≤ ((univ : Finset ↥B).biUnion (fun A => (ml (mj B) A).image
         (fun A' => (A.1, A'.1)))).card := by
         apply card_le_card
         intro p hp
-        rw [mem_CPs] at hp
+        rw [iy] at hp
         obtain ⟨h1, h2, hne, hint⟩ := hp
         refine mem_biUnion.2 ⟨⟨p.1, h1⟩, mem_univ _, mem_image.2 ⟨⟨p.2, h2⟩, ?_, rfl⟩⟩
-        simp only [cnb, mem_filter, mem_univ, true_and, ne_eq, Subtype.mk.injEq]
+        simp only [ml, mem_filter, mem_univ, true_and, ne_eq, Subtype.mk.injEq]
         exact ⟨fun h => hne h.symm, hint⟩
-    _ ≤ ∑ A : ↥B, ((cnb (cmp B) A).image (fun A' => (A.1, A'.1))).card := card_biUnion_le
+    _ ≤ ∑ A : ↥B, ((ml (mj B) A).image (fun A' => (A.1, A'.1))).card := card_biUnion_le
     _ ≤ ∑ _A : ↥B, (t - 2) * (t - 2) := sum_le_sum (fun A _ =>
-        card_image_le.trans (cnb_card_le col hcol A (hB A.1 A.2)))
+        card_image_le.trans (da col hcol A (hB A.1 A.2)))
     _ = B.card * ((t - 2) * (t - 2)) := by rw [sum_const, card_univ, Fintype.card_coe, smul_eq_mul]
 
-/-- Arithmetic of the cluster output. -/
-lemma W_bound {n Wc j2 x m Mis b L : ℕ} (hL : 1000 ≤ L) (hn : 16 ≤ n) (hb : 4 * (b + 1) ≤ n)
+/-- Arithmetic of the im output. -/
+lemma ii {n Wc j2 x m Mis b L : ℕ} (hL : 1000 ≤ L) (hn : 16 ≤ n) (hb : 4 * (b + 1) ≤ n)
     (hMis : L * Mis ≤ 6 * (n * n))
     (h1 : n ≤ Wc + j2 * j2 + 2 + 2 * m + 2 * x) (h2 : (n - x - 1) * m ≤ 2 * Mis)
     (h3 : (n - 8) * x ≤ 16 * Mis + (n - 8) * b) :
@@ -5166,17 +5166,17 @@ lemma W_bound {n Wc j2 x m Mis b L : ℕ} (hL : 1000 ≤ L) (hn : 16 ≤ n) (hb 
 /-! ## Markov for one base block -/
 
 /-- The quantities attached to a placed block. -/
-noncomputable def aQ (G : Finset (Finset (Fin n))) (h0 : Fin n) (t : ℕ) (X : Finset (Finset (Fin n))) : ℕ :=
-  t * n.choose 2 + ∑ p ∈ CPs X, gam G h0 p.1 p.2 +
-    (9 * (n * (alphaO (cmp X) (Hc G h0 X)).card) +
+noncomputable def nn (G : Finset (Finset (Fin n))) (h0 : Fin n) (t : ℕ) (X : Finset (Finset (Fin n))) : ℕ :=
+  t * n.choose 2 + ∑ p ∈ lv X, mo G h0 p.1 p.2 +
+    (9 * (n * (js (mj X) (nc G h0 X)).card) +
       10 * (n * ((t - 2) * (t - 2)) * ((t - 2) * (t - 2))) +
-      n * ((t - 2) * (t - 2) * (alphaO (cmp X) (Hc G h0 X)).card))
+      n * ((t - 2) * (t - 2) * (js (mj X) (nc G h0 X)).card))
 
-noncomputable def dQ (G : Finset (Finset (Fin n))) (h0 : Fin n) (t : ℕ) (X : Finset (Finset (Fin n))) : ℕ :=
-  aQ G h0 t X - (proj G X).card
+noncomputable def nr (G : Finset (Finset (Fin n))) (h0 : Fin n) (t : ℕ) (X : Finset (Finset (Fin n))) : ℕ :=
+  nn G h0 t X - (ln G X).card
 
 /-- The real arithmetic behind the Markov bound (pure real inequalities). -/
-lemma markov_real {n t L Kα N B0c Gc SAl SGm Sa SP cnt c2t cn1 cnk cg : ℝ}
+lemma de {n t L Kα N B0c Gc SAl SGm Sa SP cnt c2t cn1 cnk cg : ℝ}
     (ht : 4 ≤ t) (hL1 : 1 ≤ L) (hn4 : 4 * t ≤ n) (hN : 0 ≤ N) (hcg : 0 ≤ cg) (hSAl0 : 0 ≤ SAl)
     (hc2t : 0 ≤ c2t) (hcnk : 0 < cnk) (hGc : 0 ≤ Gc) (hcn1 : 0 ≤ cn1) (hcnt0 : 0 ≤ cnt)
     (hKα : 16 * t * ((t - 2) * (t - 2)) ≤ Kα)
@@ -5311,13 +5311,13 @@ lemma markov_real {n t L Kα N B0c Gc SAl SGm Sa SP cnt c2t cn1 cnk cg : ℝ}
   linarith
 
 /-- The real arithmetic behind the Markov bound. -/
-lemma markov_arith {n t L Kα N k D B0c Gc SAl SGm Sa SP cnt : ℕ} (ht : 4 ≤ t) (hL1 : 1 ≤ L)
+lemma cj {n t L Kα N k D B0c Gc SAl SGm Sa SP cnt : ℕ} (ht : 4 ≤ t) (hL1 : 1 ≤ L)
     (hKα : 16 * t * D ≤ Kα) (hn4 : 4 * t ≤ n)
-    (hnC : 128 * (2 * t * k + 10 * D * D + D * cG t + (9 + D) * (2 * D * t) + t * k ^ 3) * L ≤ n)
+    (hnC : 128 * (2 * t * k + 10 * D * D + D * np t + (9 + D) * (2 * D * t) + t * k ^ 3) * L ≤ n)
     (hD : D = (t - 2) * (t - 2)) (hk : k = t - 2)
     (hB0big : n - k ≤ B0c) (hSPa : SP ≤ Sa)
     (hSa : Sa = N * (t * n.choose 2) + SGm + (9 * n + n * D) * SAl + N * (10 * (n * D * D)))
-    (hAl : SAl * (n - 2 * t) ≤ N * (n * D) * t) (hGm : SGm ≤ N * (n * D) * cG t)
+    (hAl : SAl * (n - 2 * t) ≤ N * (n * D) * t) (hGm : SGm ≤ N * (n * D) * np t)
     (hP : N * B0c * (Gc * t.choose 2) ≤ SP * n.choose k)
     (hbin : 2 * n * (t.choose 2 * (n - 1).choose (t - 1)) =
       t * (n - k) * (n - k - 1) * n.choose k)
@@ -5337,14 +5337,14 @@ lemma markov_arith {n t L Kα N k D B0c Gc SAl SGm Sa SP cnt : ℕ} (ht : 4 ≤ 
     exact_mod_cast hcnt
   have r2 : ((16 * t * ((t - 2) * (t - 2)) : ℕ) : ℝ) ≤ Kα := by exact_mod_cast hKα
   have r3 : ((128 * (2 * t * (t - 2) + 10 * ((t - 2) * (t - 2)) * ((t - 2) * (t - 2)) +
-      (t - 2) * (t - 2) * cG t + (9 + (t - 2) * (t - 2)) * (2 * ((t - 2) * (t - 2)) * t) +
+      (t - 2) * (t - 2) * np t + (9 + (t - 2) * (t - 2)) * (2 * ((t - 2) * (t - 2)) * t) +
       t * (t - 2) ^ 3) * L : ℕ) : ℝ) ≤ n := by exact_mod_cast hnC
   have r4 : (Sa : ℝ) = ((N * (t * n.choose 2) + SGm + (9 * n + n * ((t - 2) * (t - 2))) * SAl +
       N * (10 * (n * ((t - 2) * (t - 2)) * ((t - 2) * (t - 2)))) : ℕ) : ℝ) := by
     exact_mod_cast hSa
   have r5 : ((SAl * (n - 2 * t) : ℕ) : ℝ) ≤ ((N * (n * ((t - 2) * (t - 2))) * t : ℕ) : ℝ) := by
     exact_mod_cast hAl
-  have r6 : (SGm : ℝ) ≤ ((N * (n * ((t - 2) * (t - 2))) * cG t : ℕ) : ℝ) := by exact_mod_cast hGm
+  have r6 : (SGm : ℝ) ≤ ((N * (n * ((t - 2) * (t - 2))) * np t : ℕ) : ℝ) := by exact_mod_cast hGm
   have r7 : ((N * B0c * (Gc * t.choose 2) : ℕ) : ℝ) ≤ ((SP * n.choose (t - 2) : ℕ) : ℝ) := by
     exact_mod_cast hP
   have r8 : ((2 * n * (t.choose 2 * (n - 1).choose (t - 1)) : ℕ) : ℝ) =
@@ -5359,104 +5359,104 @@ lemma markov_arith {n t L Kα N k D B0c Gc SAl SGm Sa SP cnt : ℕ} (ht : 4 ≤ 
   rw [hnk, hnk1] at r8
   rw [hnk] at r9
   rw [Nat.cast_choose_two] at r4
-  have := markov_real (n := n) (t := t) (L := L) (Kα := Kα) (N := N) (B0c := B0c) (Gc := Gc)
+  have := de (n := n) (t := t) (L := L) (Kα := Kα) (N := N) (B0c := B0c) (Gc := Gc)
     (SAl := SAl) (SGm := SGm) (Sa := Sa) (SP := SP) (cnt := cnt) (c2t := (t.choose 2 : ℕ))
-    (cn1 := ((n - 1).choose (t - 1) : ℕ)) (cnk := (n.choose (t - 2) : ℕ)) (cg := cG t)
+    (cn1 := ((n - 1).choose (t - 1) : ℕ)) (cnk := (n.choose (t - 2) : ℕ)) (cg := np t)
     (by exact_mod_cast ht) (by exact_mod_cast hL1) (by exact_mod_cast hn4) (by positivity)
     (by positivity) (by positivity) (by positivity) r10 (by positivity) (by positivity)
     (by positivity) r2 r3 r9 r4 r5 r6 r7 r8 hG r1
   exact_mod_cast this
 
 open scoped Classical in
-theorem bad_count {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))} (hGt : ∀ E ∈ G, E.card = t)
-    (hR : ¬ G.HasRepeatedDisjointUnion) (hL : LocStar t G) (h0 : Fin n) {L Kα : ℕ}
+theorem eu {t : ℕ} (ht : 4 ≤ t) {G : Finset (Finset (Fin n))} (hGt : ∀ E ∈ G, E.card = t)
+    (hR : ¬ G.HasRepeatedDisjointUnion) (hL : ib t G) (h0 : Fin n) {L Kα : ℕ}
     (hL1 : 1 ≤ L) (hKα : 16 * t * ((t - 2) * (t - 2)) ≤ Kα)
     {B0 : Finset (Finset (Fin n))} (hB0 : ∀ A ∈ B0, A.card = t - 2)
     (hcol : ∃ col : ↥B0 → Fin (t - 2), ∀ A A' : ↥B0, col A = col A' → A = A' ∨ Disjoint A.1 A'.1)
     (hB0n : B0.card ≤ n) (hB0big : n - (t - 2) ≤ B0.card) (hB0ne : B0.Nonempty)
     (hn4 : 4 * t ≤ n)
     (hnC : 128 * (2 * t * (t - 2) + 10 * ((t - 2) * (t - 2)) * ((t - 2) * (t - 2)) +
-      (t - 2) * (t - 2) * cG t + (9 + (t - 2) * (t - 2)) * (2 * ((t - 2) * (t - 2)) * t) +
+      (t - 2) * (t - 2) * np t + (9 + (t - 2) * (t - 2)) * (2 * ((t - 2) * (t - 2)) * t) +
       t * (t - 2) ^ 3) * L ≤ n)
     (hG : (1 - 1 / (64 * t * L : ℝ)) * (((n - 1).choose (t - 1) : ℕ) : ℝ) ≤ (G.card : ℝ)) :
     5 * ((univ : Finset (Equiv.Perm (Fin n))).filter (fun σ =>
-      n * n < L * dQ G h0 t (imgB σ B0) ∨ Kα < (alphaO (cmp (imgB σ B0)) (Hc G h0 (imgB σ B0))).card)).card ≤
+      n * n < L * nr G h0 t (lj σ B0) ∨ Kα < (js (mj (lj σ B0)) (nc G h0 (lj σ B0))).card)).card ≤
       Fintype.card (Equiv.Perm (Fin n)) := by
   set N := Fintype.card (Equiv.Perm (Fin n)) with hN
   set D := (t - 2) * (t - 2) with hD
   set k := t - 2 with hk
-  set X : Equiv.Perm (Fin n) → Finset (Finset (Fin n)) := fun σ => imgB σ B0 with hX
-  set Al : Equiv.Perm (Fin n) → ℕ := fun σ => (alphaO (cmp (X σ)) (Hc G h0 (X σ))).card with hAl
-  set Gm : Equiv.Perm (Fin n) → ℕ := fun σ => ∑ p ∈ CPs (X σ), gam G h0 p.1 p.2 with hGm
-  set P : Equiv.Perm (Fin n) → ℕ := fun σ => (proj G (X σ)).card with hP
+  set X : Equiv.Perm (Fin n) → Finset (Finset (Fin n)) := fun σ => lj σ B0 with hX
+  set Al : Equiv.Perm (Fin n) → ℕ := fun σ => (js (mj (X σ)) (nc G h0 (X σ))).card with hAl
+  set Gm : Equiv.Perm (Fin n) → ℕ := fun σ => ∑ p ∈ lv (X σ), mo G h0 p.1 p.2 with hGm
+  set P : Equiv.Perm (Fin n) → ℕ := fun σ => (ln G (X σ)).card with hP
   -- every placed block satisfies `P ≤ a`
   have hXprops : ∀ σ, (∀ A ∈ X σ, A.card = t - 2) ∧
       (∃ col : ↥(X σ) → Fin (t - 2), ∀ A A' : ↥(X σ), col A = col A' → A = A' ∨ Disjoint A.1 A'.1) ∧
       (X σ).card ≤ n ∧ (X σ).Nonempty := by
     intro σ
-    refine ⟨imgB_mem_card σ hB0, imgB_col σ hcol, by rw [imgB_card]; exact hB0n, ?_⟩
+    refine ⟨bs σ hB0, gf σ hcol, by rw [ew]; exact hB0n, ?_⟩
     obtain ⟨A, hA⟩ := hB0ne
-    exact ⟨img σ A, mem_image_of_mem _ hA⟩
-  have hPa : ∀ σ, P σ ≤ aQ G h0 t (X σ) := by
+    exact ⟨mp σ A, mem_image_of_mem _ hA⟩
+  have hPa : ∀ σ, P σ ≤ nn G h0 t (X σ) := by
     intro σ
     obtain ⟨h1, h2, h3, ⟨A, hA⟩⟩ := hXprops σ
-    exact block_proj_le ht hR hL h0 h1 h2 h3 ⟨A, hA⟩
+    exact bo ht hR hL h0 h1 h2 h3 ⟨A, hA⟩
   -- per-σ Markov
   have hbad : ((univ : Finset (Equiv.Perm (Fin n))).filter (fun σ =>
-      n * n < L * dQ G h0 t (X σ) ∨ Kα < Al σ)).card * (n * n * Kα) ≤
-      L * Kα * ∑ σ, dQ G h0 t (X σ) + n * n * ∑ σ, Al σ := by
+      n * n < L * nr G h0 t (X σ) ∨ Kα < Al σ)).card * (n * n * Kα) ≤
+      L * Kα * ∑ σ, nr G h0 t (X σ) + n * n * ∑ σ, Al σ := by
     rw [card_eq_sum_ones, sum_mul, sum_filter, mul_sum, mul_sum, ← sum_add_distrib]
     apply sum_le_sum
     intro σ _
     split_ifs with h
     · rw [one_mul]
       rcases h with h | h
-      · have : n * n * Kα ≤ L * dQ G h0 t (X σ) * Kα := Nat.mul_le_mul_right _ h.le
-        rw [show L * dQ G h0 t (X σ) * Kα = L * Kα * dQ G h0 t (X σ) by ring] at this
+      · have : n * n * Kα ≤ L * nr G h0 t (X σ) * Kα := Nat.mul_le_mul_right _ h.le
+        rw [show L * nr G h0 t (X σ) * Kα = L * Kα * nr G h0 t (X σ) by ring] at this
         exact le_trans this (Nat.le_add_right _ _)
       · have : n * n * Kα ≤ n * n * Al σ := Nat.mul_le_mul_left _ h.le
         exact le_trans this (Nat.le_add_left _ _)
     · positivity
   -- averages
-  have hCP : (CPs B0).card ≤ n * D := (CPs_card_le ht hB0 hcol).trans (Nat.mul_le_mul_right _ hB0n)
+  have hCP : (lv B0).card ≤ n * D := (cw ht hB0 hcol).trans (Nat.mul_le_mul_right _ hB0n)
   have hAlsum : (∑ σ, Al σ) * (n - 2 * t) ≤ N * (n * D) * t :=
-    (avg_alpha h0 hB0).trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hCP))
-  have hGmsum : ∑ σ, Gm σ ≤ N * (n * D) * cG t :=
-    (avg_gam ht hGt hR h0 hn4 hB0).trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hCP))
-  have hPsum := avg_proj ht hGt hB0
+    (et h0 hB0).trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hCP))
+  have hGmsum : ∑ σ, Gm σ ≤ N * (n * D) * np t :=
+    (ij ht hGt hR h0 hn4 hB0).trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hCP))
+  have hPsum := fs ht hGt hB0
   -- the sum of the deficits
-  have hSd : ∑ σ, dQ G h0 t (X σ) = ∑ σ, aQ G h0 t (X σ) - ∑ σ, P σ :=
+  have hSd : ∑ σ, nr G h0 t (X σ) = ∑ σ, nn G h0 t (X σ) - ∑ σ, P σ :=
     sum_tsub_distrib _ (fun σ _ => hPa σ)
-  have hpt : ∀ σ, aQ G h0 t (X σ) = t * n.choose 2 + Gm σ +
+  have hpt : ∀ σ, nn G h0 t (X σ) = t * n.choose 2 + Gm σ +
       (9 * (n * Al σ) + 10 * (n * D * D) + n * (D * Al σ)) := fun σ => rfl
-  have hSa : ∑ σ, aQ G h0 t (X σ) = N * (t * n.choose 2) + ∑ σ, Gm σ +
+  have hSa : ∑ σ, nn G h0 t (X σ) = N * (t * n.choose 2) + ∑ σ, Gm σ +
       (9 * n + n * D) * ∑ σ, Al σ + N * (10 * (n * D * D)) := by
     rw [sum_congr rfl (fun σ _ => hpt σ)]
     simp only [sum_add_distrib, sum_const, card_univ, smul_eq_mul, ← hN]
     rw [← mul_sum, ← mul_sum, ← mul_sum, ← mul_sum]
     ring
-  have hSPa : ∑ σ, P σ ≤ ∑ σ, aQ G h0 t (X σ) := sum_le_sum (fun σ _ => hPa σ)
-  have hbin := binom_identity n t (by omega) (by omega)
+  have hSPa : ∑ σ, P σ ≤ ∑ σ, nn G h0 t (X σ) := sum_le_sum (fun σ _ => hPa σ)
+  have hbin := bb n t (by omega) (by omega)
   have hnk : n - t + 2 = n - k := by omega
   have hnk1 : n - t + 1 = n - k - 1 := by omega
   rw [hnk, hnk1] at hbin
   have hCnk : 0 < n.choose k := Nat.choose_pos (by omega)
   have hG' : (1 - 1 / (64 * t * L : ℝ)) * (((n - 1).choose (t - 1) : ℕ) : ℝ) ≤ (G.card : ℝ) := hG
   show 5 * ((univ : Finset (Equiv.Perm (Fin n))).filter (fun σ =>
-    n * n < L * dQ G h0 t (X σ) ∨ Kα < Al σ)).card ≤ N
+    n * n < L * nr G h0 t (X σ) ∨ Kα < Al σ)).card ≤ N
   have hD' : D = (t - 2) * (t - 2) := by rw [hD, hk]
   have hPsum' : N * B0.card * (G.card * t.choose 2) ≤ (∑ σ, P σ) * n.choose k := by
     rw [hk]; exact hPsum
   have hbin' : 2 * n * (t.choose 2 * (n - 1).choose (t - 1)) =
       t * (n - k) * (n - k - 1) * n.choose k := by rw [hk]; rw [hk] at hbin; exact hbin
   clear_value N D k X Al Gm P
-  exact markov_arith ht hL1 hKα hn4 hnC hD' hk hB0big hSPa hSa hAlsum hGmsum hPsum' hbin' hCnk hG'
+  exact cj ht hL1 hKα hn4 hnC hD' hk hB0big hSPa hSa hAlsum hGmsum hPsum' hbin' hCnk hG'
     (hSd ▸ hbad)
 
 
 /-! ## Final assembly helpers -/
 
-lemma exists_few_bad {α β : Type*} [Fintype α] [Fintype β] [Nonempty α] (P : α → β → Prop)
+lemma bf {α β : Type*} [Fintype α] [Fintype β] [Nonempty α] (P : α → β → Prop)
     [∀ a b, Decidable (P a b)]
     (h : ∀ b, 5 * (univ.filter (fun a => P a b)).card ≤ Fintype.card α) :
     ∃ a, 5 * (univ.filter (fun b => P a b)).card ≤ Fintype.card β := by
@@ -5477,7 +5477,7 @@ lemma exists_few_bad {α β : Type*} [Fintype α] [Fintype β] [Nonempty α] (P 
   exact lt_irrefl _ this
 
 open scoped Classical in
-lemma card_meet_two (T1 : Finset (Fin n)) (k : ℕ) (hT1 : T1.card = k) :
+lemma bp (T1 : Finset (Fin n)) (k : ℕ) (hT1 : T1.card = k) :
     ((univ.powersetCard k).filter (fun T : Finset (Fin n) => 2 ≤ (T1 ∩ T).card)).card ≤
       k * k * n ^ (k - 2) := by
   have hsub : (univ.powersetCard k).filter (fun T : Finset (Fin n) => 2 ≤ (T1 ∩ T).card) ⊆
@@ -5501,14 +5501,14 @@ lemma card_meet_two (T1 : Finset (Fin n)) (k : ℕ) (hT1 : T1.card = k) :
         apply sum_le_sum
         intro p hp
         have h2 : ({p.1, p.2} : Finset (Fin n)).card = 2 := card_pair (mem_offDiag.1 hp).2.2
-        have := card_supersets_le' k ({p.1, p.2} : Finset (Fin n))
+        have := ai k ({p.1, p.2} : Finset (Fin n))
         rw [h2] at this
         convert this using 2
     _ ≤ k * k * n ^ (k - 2) := by
         rw [sum_const, smul_eq_mul, offDiag_card, hT1]
         exact Nat.mul_le_mul_right _ (Nat.sub_le _ _)
 
-lemma many_blocks {n k q : ℕ} (hk : 2 ≤ k) (hq0 : 5 * k ^ 3 * (2 * k) ^ (k - 2) + 6 * k ≤ q)
+lemma dd {n k q : ℕ} (hk : 2 ≤ k) (hq0 : 5 * k ^ 3 * (2 * k) ^ (k - 2) + 6 * k ≤ q)
     (hn : n ≤ 2 * k * q) : k * (5 * (k * k * n ^ (k - 2)) + 6) ≤ q ^ (k - 1) := by
   have h1 : n ^ (k - 2) ≤ (2 * k) ^ (k - 2) * q ^ (k - 2) := by
     rw [← mul_pow]; exact Nat.pow_le_pow_left hn _
@@ -5523,7 +5523,7 @@ lemma many_blocks {n k q : ℕ} (hk : 2 ≤ k) (hq0 : 5 * k ^ 3 * (2 * k) ^ (k -
     _ = (5 * k ^ 3 * (2 * k) ^ (k - 2) + 6 * k) * q ^ (k - 2) := by ring
     _ ≤ q * q ^ (k - 2) := Nat.mul_le_mul_right _ hq0
 
-lemma sqrt_bound {M P n : ℕ} (h : M * M * P ≤ n) : M * Nat.sqrt (P * n ^ 3) ≤ n * n := by
+lemma eg {M P n : ℕ} (h : M * M * P ≤ n) : M * Nat.sqrt (P * n ^ 3) ≤ n * n := by
   have hs := Nat.sqrt_le (P * n ^ 3)
   have : (M * Nat.sqrt (P * n ^ 3)) * (M * Nat.sqrt (P * n ^ 3)) ≤ (n * n) * (n * n) := by
     calc (M * Nat.sqrt (P * n ^ 3)) * (M * Nat.sqrt (P * n ^ 3))
@@ -5534,7 +5534,7 @@ lemma sqrt_bound {M P n : ℕ} (h : M * M * P ≤ n) : M * Nat.sqrt (P * n ^ 3) 
       _ = (n * n) * (n * n) := by ring
   exact Nat.mul_self_le_mul_self_iff.1 this
 
-lemma size_conds {n L δ s b : ℕ} (hL : 1000 ≤ L) (hδ : L * δ ≤ n * n) (hs : L * s ≤ n * n)
+lemma ef {n L δ s b : ℕ} (hL : 1000 ≤ L) (hδ : L * δ ≤ n * n) (hs : L * s ≤ n * n)
     (hn : L * (b + 1) + 40 * b + 100 ≤ n) :
     16 * (4 * δ + (s + 1) + b * n) + (n - 8) * b + 3 * (n - 8) ≤ (n - 8) * n ∧
     L * (4 * δ + (s + 1) + b * n) ≤ 6 * (n * n) := by
@@ -5570,12 +5570,12 @@ theorem OMA.solution : OMA.R_Erdos643_erdos_643_parts_ii_R1_H2_R1_H1_R1.H2 := by
     rw [hLdef]; push_cast; linarith
   obtain ⟨Kα, hKαdef⟩ : ∃ Kα : ℕ, Kα = 16 * t * ((t - 2) * (t - 2)) := ⟨_, rfl⟩
   have hKα : 16 * t * ((t - 2) * (t - 2)) ≤ Kα := hKαdef.ge
-  obtain ⟨j2, hj2⟩ : ∃ j2 : ℕ, j2 = Kα * cJ t := ⟨_, rfl⟩
-  obtain ⟨b, hb⟩ : ∃ b : ℕ, b = Kα * cJ t * (t - 2) := ⟨_, rfl⟩
+  obtain ⟨j2, hj2⟩ : ∃ j2 : ℕ, j2 = Kα * nq t := ⟨_, rfl⟩
+  obtain ⟨b, hb⟩ : ∃ b : ℕ, b = Kα * nq t * (t - 2) := ⟨_, rfl⟩
   obtain ⟨c0, hc0⟩ : ∃ c0 : ℕ, c0 = j2 * j2 + 2 + 2 * b := ⟨_, rfl⟩
-  obtain ⟨P, hP⟩ : ∃ P : ℕ, P = cJ t * (2 + cJ t) := ⟨_, rfl⟩
+  obtain ⟨P, hP⟩ : ∃ P : ℕ, P = nq t * (2 + nq t) := ⟨_, rfl⟩
   obtain ⟨Cn, hCn⟩ : ∃ Cn : ℕ, Cn = 128 * (2 * t * (t - 2) + 10 * ((t - 2) * (t - 2)) * ((t - 2) * (t - 2)) +
-      (t - 2) * (t - 2) * cG t + (9 + (t - 2) * (t - 2)) * (2 * ((t - 2) * (t - 2)) * t) +
+      (t - 2) * (t - 2) * np t + (9 + (t - 2) * (t - 2)) * (2 * ((t - 2) * (t - 2)) * t) +
       t * (t - 2) ^ 3) * L := ⟨_, rfl⟩
   obtain ⟨q0, hq0⟩ : ∃ q0 : ℕ, q0 = 5 * (t - 2) ^ 3 * (2 * (t - 2)) ^ (t - 2 - 2) + 6 * (t - 2) :=
     ⟨_, rfl⟩
@@ -5589,12 +5589,12 @@ theorem OMA.solution : OMA.R_Erdos643_erdos_643_parts_ii_R1_H2_R1_H1_R1.H2 := by
     fun n hn => ?_⟩
   intro G hGu hR hG hLS
   have hGt : ∀ E ∈ G, E.card = t := fun E hE => hGu E hE
-  have hL : LocStar t G := hLS
+  have hL : ib t G := hLS
   have hn4 : 4 * t ≤ n := by omega
   have hnC : 128 * (2 * t * (t - 2) + 10 * ((t - 2) * (t - 2)) * ((t - 2) * (t - 2)) +
-      (t - 2) * (t - 2) * cG t + (9 + (t - 2) * (t - 2)) * (2 * ((t - 2) * (t - 2)) * t) +
+      (t - 2) * (t - 2) * np t + (9 + (t - 2) * (t - 2)) * (2 * ((t - 2) * (t - 2)) * t) +
       t * (t - 2) ^ 3) * L ≤ n := by rw [← hCn]; omega
-  have hn24 : 24 * ((Kα * cJ t) * (Kα * cJ t) + 2) ≤ n := by rw [← hj2, ← hN24]; omega
+  have hn24 : 24 * ((Kα * nq t) * (Kα * nq t) + 2) ≤ n := by rw [← hj2, ← hN24]; omega
   have hnLP : L * L * P ≤ n := by rw [← hNLP]; omega
   have hnLb : L * (b + 1) + 40 * b + 100 ≤ n := by rw [← hNLb]; omega
   have hn16 : 16 ≤ n := by omega
@@ -5627,13 +5627,13 @@ theorem OMA.solution : OMA.R_Erdos643_erdos_643_parts_ii_R1_H2_R1_H1_R1.H2 := by
   have hB0big : n - (t - 2) ≤ (t - 2) * q := by
     have : n < (t - 2) * q + (t - 2) := by rw [mul_add, mul_one] at hnlt; exact hnlt
     omega
-  set M := (Reps hk0 hq).card / (t - 2) with hM
+  set M := (lc hk0 hq).card / (t - 2) with hM
   obtain ⟨Zb, hZb⟩ : ∃ Zb : ℕ, Zb = (t - 2) * (t - 2) * n ^ (t - 2 - 2) := ⟨_, rfl⟩
   have hMbig : 5 * Zb + 6 ≤ M := by
-    have h1 := many_blocks ht2 (hq0 ▸ hqq0) hn2kq
-    have h2 := reps_card_ge hk0 hq
-    have h3 := Nat.div_add_mod (Reps hk0 hq).card (t - 2)
-    have h4 := Nat.mod_lt (Reps hk0 hq).card hk0
+    have h1 := dd ht2 (hq0 ▸ hqq0) hn2kq
+    have h2 := co hk0 hq
+    have h3 := Nat.div_add_mod (lc hk0 hq).card (t - 2)
+    have h4 := Nat.mod_lt (lc hk0 hq).card hk0
     rw [← hZb] at h1
     rw [← hM] at h3
     by_contra hcon
@@ -5643,40 +5643,40 @@ theorem OMA.solution : OMA.R_Erdos643_erdos_643_parts_ii_R1_H2_R1_H1_R1.H2 := by
     omega
   let h0 : Fin n := ⟨0, hn0⟩
   let XB : Equiv.Perm (Fin n) → Fin M → Finset (Finset (Fin n)) := fun σ β =>
-    imgB σ (blk hkq hk0 hq β)
+    lj σ (mf hkq hk0 hq β)
   let bad : Equiv.Perm (Fin n) → Fin M → Prop := fun σ β =>
-    n * n < L * dQ G h0 t (XB σ β) ∨ Kα < (alphaO (cmp (XB σ β)) (Hc G h0 (XB σ β))).card
-  have hblkne : ∀ β : Fin M, (blk hkq hk0 hq β).Nonempty := fun β =>
-    card_pos.1 (by rw [blk_card]; positivity)
+    n * n < L * nr G h0 t (XB σ β) ∨ Kα < (js (mj (XB σ β)) (nc G h0 (XB σ β))).card
+  have hblkne : ∀ β : Fin M, (mf hkq hk0 hq β).Nonempty := fun β =>
+    card_pos.1 (by rw [ft]; positivity)
   have hbc : ∀ β, 5 * (univ.filter (fun σ => bad σ β)).card ≤ Fintype.card (Equiv.Perm (Fin n)) := by
     intro β
-    exact bad_count ht hGt hR hL h0 hL1 hKα (B0 := blk hkq hk0 hq β) (fun A hA => blk_mem_card hA)
-      (blk_col β) (by rw [blk_card]; exact hkq) (by rw [blk_card]; exact hB0big) (hblkne β) hn4 hnC hG
-  obtain ⟨σ, hσ⟩ := exists_few_bad bad (h := hbc)
+    exact eu ht hGt hR hL h0 hL1 hKα (B0 := mf hkq hk0 hq β) (fun A hA => cb hA)
+      (il β) (by rw [ft]; exact hkq) (by rw [ft]; exact hB0big) (hblkne β) hn4 hnC hG
+  obtain ⟨σ, hσ⟩ := bf bad (h := hbc)
   rw [Fintype.card_fin] at hσ
   -- per-block outcome
   have hgood : ∀ β, ¬ bad σ β → ∃ S : Finset (Finset (Fin n)), ∃ W : Finset (Fin n),
       S ⊆ XB σ β ∧ (W.Nonempty → S.card = t - 2) ∧
-      (∀ w ∈ W, ∀ w' ∈ W, w ≠ w' → ∀ c, Ctr t G w w' c → ∀ T ∈ S, c ∈ T) ∧
+      (∀ w ∈ W, ∀ w' ∈ W, w ≠ w' → ∀ c, lx t G w w' c → ∀ T ∈ S, c ∈ T) ∧
       (n : ℝ) - W.card ≤ 432 * n / L + (c0 : ℝ) := by
     intro β hβ
     simp only [bad, not_or, not_lt] at hβ
     obtain ⟨hβ1, hβ2⟩ := hβ
-    have hXm : ∀ A ∈ XB σ β, A.card = t - 2 := imgB_mem_card σ (fun A hA => blk_mem_card hA)
-    have hXc := imgB_col σ (blk_col (hkq := hkq) (hk := hk0) (hq := hq) β)
+    have hXm : ∀ A ∈ XB σ β, A.card = t - 2 := bs σ (fun A hA => cb hA)
+    have hXc := gf σ (il (hkq := hkq) (hk := hk0) (hq := hq) β)
     have hXn : (XB σ β).card ≤ n := by
-      show (imgB σ (blk hkq hk0 hq β)).card ≤ n
-      rw [imgB_card, blk_card]; exact hkq
+      show (lj σ (mf hkq hk0 hq β)).card ≤ n
+      rw [ew, ft]; exact hkq
     obtain ⟨A, hA⟩ := hblkne β
-    have hδ' : aQ G h0 t (XB σ β) ≤ (proj G (XB σ β)).card + dQ G h0 t (XB σ β) := by
-      unfold dQ; omega
-    have hsq : L * Nat.sqrt (n * cJ t * (2 * (n * n) + n * cJ t * n)) ≤ n * n := by
-      have e : n * cJ t * (2 * (n * n) + n * cJ t * n) = P * n ^ 3 := by rw [hP]; ring
-      rw [e]; exact sqrt_bound hnLP
-    obtain ⟨hV3, hMis⟩ := size_conds hL1000 hβ1 hsq hnLb
+    have hδ' : nn G h0 t (XB σ β) ≤ (ln G (XB σ β)).card + nr G h0 t (XB σ β) := by
+      unfold nr; omega
+    have hsq : L * Nat.sqrt (n * nq t * (2 * (n * n) + n * nq t * n)) ≤ n * n := by
+      have e : n * nq t * (2 * (n * n) + n * nq t * n) = P * n ^ 3 := by rw [hP]; ring
+      rw [e]; exact eg hnLP
+    obtain ⟨hV3, hMis⟩ := ef hL1000 hβ1 hsq hnLb
     rw [hb] at hV3 hMis
-    obtain ⟨S, W, x, m, h1, h2, h3, h4, h5⟩ := block_cluster ht hR hL h0 hXm hXc hXn
-      ⟨img σ A, mem_image_of_mem _ hA⟩ hβ2 (dQ G h0 t (XB σ β)) hδ' hn24 hV3
+    obtain ⟨S, W, x, m, h1, h2, h3, h4, h5⟩ := bn ht hR hL h0 hXm hXc hXn
+      ⟨mp σ A, mem_image_of_mem _ hA⟩ hβ2 (nr G h0 t (XB σ β)) hδ' hn24 hV3
     refine ⟨S.map (Function.Embedding.subtype _), W, ?_, ?_, ?_, ?_⟩
     · intro T hT
       obtain ⟨T', _, rfl⟩ := mem_map.1 hT
@@ -5685,7 +5685,7 @@ theorem OMA.solution : OMA.R_Erdos643_erdos_643_parts_ii_R1_H2_R1_H1_R1.H2 := by
     · intro w hw w' hw' hne c hc T hT
       obtain ⟨T', hT', rfl⟩ := mem_map.1 hT
       exact h2 w hw w' hw' hne c hc T' hT'
-    · have := W_bound hL1000 hn16 (hb ▸ hb4) hMis h3 h4 h5
+    · have := ii hL1000 hn16 (hb ▸ hb4) hMis h3 h4 h5
       rw [hc0, ← hj2, ← hb] at *
       convert this using 3 <;> simp [hj2, hb]
   choose! Sf Wf hSX hSc hctr hWb using hgood
@@ -5714,7 +5714,7 @@ theorem OMA.solution : OMA.R_Erdos643_erdos_643_parts_ii_R1_H2_R1_H1_R1.H2 := by
     exact_mod_cast this
   have hS1c := hSc β1 hβ1' hW1ne
   obtain ⟨T1, hT1⟩ : (Sf β1).Nonempty := card_pos.1 (by omega)
-  have hT1c : T1.card = t - 2 := imgB_mem_card σ (fun A hA => blk_mem_card hA) T1 (hSX β1 hβ1' hT1)
+  have hT1c : T1.card = t - 2 := bs σ (fun A hA => cb hA) T1 (hSX β1 hβ1' hT1)
   let I : Fin M → Finset (Fin n) := fun β => univ.filter (fun c => ∀ T ∈ Sf β, c ∈ T)
   set Z := Good.filter (fun β => (Wf β).Nonempty ∧ 2 ≤ (I β1 ∩ I β).card) with hZ
   have hZc : Z.card ≤ Zb := by
@@ -5727,7 +5727,7 @@ theorem OMA.solution : OMA.R_Erdos643_erdos_643_parts_ii_R1_H2_R1_H1_R1.H2 := by
       exact ⟨T, hT, trivial⟩
     choose! Tf hTf _ using hex
     rw [hZb]
-    refine le_trans ?_ (card_meet_two T1 (t - 2) hT1c)
+    refine le_trans ?_ (bp T1 (t - 2) hT1c)
     apply card_le_card_of_injOn Tf
     · intro β hβ
       have hβ' := hβ
@@ -5735,14 +5735,14 @@ theorem OMA.solution : OMA.R_Erdos643_erdos_643_parts_ii_R1_H2_R1_H1_R1.H2 := by
       have hg : ¬ bad σ β := (mem_filter.1 hβ'.1).2
       have hTX := hSX β hg (hTf β hβ)
       rw [mem_coe, mem_filter, mem_powersetCard]
-      refine ⟨⟨subset_univ _, imgB_mem_card σ (fun A hA => blk_mem_card hA) _ hTX⟩, ?_⟩
+      refine ⟨⟨subset_univ _, bs σ (fun A hA => cb hA) _ hTX⟩, ?_⟩
       refine le_trans hβ'.2.2 (card_le_card ?_)
       intro c hc
       rw [mem_inter] at hc ⊢
       exact ⟨(mem_filter.1 hc.1).2 T1 hT1, (mem_filter.1 hc.2).2 _ (hTf β hβ)⟩
     · intro β hβ β' hβ' heq
       by_contra hne
-      have hd := imgB_disjoint σ (blk_disjoint (hkq := hkq) (hk := hk0) (hq := hq) hne)
+      have hd := br σ (ca (hkq := hkq) (hk := hk0) (hq := hq) hne)
       have hg : ¬ bad σ β := (mem_filter.1 (mem_filter.1 hβ).1).2
       have hg' : ¬ bad σ β' := (mem_filter.1 (mem_filter.1 hβ').1).2
       have a1 := hSX β hg (hTf β hβ)

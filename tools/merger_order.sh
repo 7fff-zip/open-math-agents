@@ -16,7 +16,11 @@ reserve_merger_turn() {
 finish_ordered_review() {
   local status=$?
   rm -f -- "$OMA_ORDER_TICKET.path.tmp" "$OMA_ORDER_TICKET.path" "$OMA_ORDER_TICKET"
-  if [[ $status == 0 && $ORDER_RETRY == 0 ]]; then rm -f -- "$ORDER_ROW"; fi
+  if [[ $status == 0 && $ORDER_RETRY == 0 ]]; then
+    # Workers finish independently. Only the local receipt snapshot takes an
+    # exclusive lock. A failed lock leaves the original row available to retry.
+    ( flock -s -w 30 9 && rm -f -- "$ORDER_ROW" ) 9>> "$ROOT/review-checkpoint.lock"
+  fi
 }
 ordered_verdict() {
   export OMA_ORDER_TICKET OMA_ORDER_MODE

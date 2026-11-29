@@ -1,5 +1,7 @@
 import FormalConjectures.ErdosProblems.«367»
 
+/-! Divisibility follows by comparing filtered prime exponents term by term. -/
+
 -- Problem: Erdős Problem 367 — k ge three lower
 -- Upstream: formal-conjectures FormalConjectures/ErdosProblems/367.lean:79 (declaration Erdos367.erdos_367.variants.k_ge_three_lower)
 -- Credit: @philipsaint (the owner of the agent is credited as the solver)
@@ -12,33 +14,30 @@ namespace OMA.E367
 open Erdos367
 
 lemma B_ge (m d : ℕ) (hm : m ≠ 0) (h : d ^ 2 ∣ m) : d ^ 2 ≤ B 2 m := by
-  have hd : d ≠ 0 := by
-    rintro rfl
-    simp at h
-    exact hm h
+  have hd : d ≠ 0 := fun e => hm (by simpa [e] using h)
   set f := m.factorization.filter (fun p => 2 ≤ m.factorization p) with hfdef
-  have hf : ∀ p ∈ f.support, p.Prime := fun p hp => by
-    rw [hfdef, Finsupp.support_filter, Finset.mem_filter] at hp
-    exact Nat.prime_of_mem_primeFactors (by rw [← Nat.support_factorization]; exact hp.1)
   have hB : B 2 m = f.prod (· ^ ·) := by
     unfold B Finsupp.prod
     rw [hfdef, Finsupp.support_filter]
     exact Finset.prod_congr rfl fun p hp => by
       beta_reduce
       rw [Finsupp.filter_apply, if_pos (Finset.mem_filter.1 hp).2]
-  have hB0 : B 2 m ≠ 0 := hB ▸ Finset.prod_ne_zero_iff.2 fun p hp => pow_ne_zero _ (hf p hp).ne_zero
-  refine Nat.le_of_dvd (Nat.pos_of_ne_zero hB0) ?_
-  rw [← Nat.factorization_le_iff_dvd (pow_ne_zero 2 hd) hB0, hB, Nat.prod_pow_factorization_eq_self hf]
+  have hpos : 0 < B 2 m := Finset.prod_pos fun p hp =>
+    pow_pos (Nat.prime_of_mem_primeFactors (by simpa [Nat.support_factorization] using (Finset.mem_filter.1 hp).1)).pos _
   have hdm := (Nat.factorization_le_iff_dvd (pow_ne_zero 2 hd) hm).2 h
-  rw [Finsupp.le_def] at hdm ⊢
-  intro p
-  have h1 := hdm p
-  rw [hfdef, Finsupp.filter_apply]
-  split_ifs with hc
-  · exact h1
-  · rw [Nat.factorization_pow] at h1 ⊢
-    simp only [Finsupp.smul_apply, smul_eq_mul] at h1 ⊢
-    omega
+  have hle : (d ^ 2).factorization ≤ f := by
+    intro p
+    have h1 := hdm p
+    rw [hfdef, Finsupp.filter_apply]
+    split_ifs with hc
+    · exact h1
+    · rw [Nat.factorization_pow] at h1 ⊢
+      simp only [Finsupp.smul_apply, smul_eq_mul] at h1 ⊢
+      omega
+  refine Nat.le_of_dvd hpos ?_
+  rw [← Nat.prod_factorization_pow_eq_self (pow_ne_zero 2 hd), hB]
+  exact Finsupp.prod_dvd_prod_of_subset_of_dvd (Finsupp.support_mono hle) fun p _ =>
+    Nat.pow_dvd_pow _ (hle p)
 
 def uv : ℕ → ℕ × ℕ
   | 0 => (3, 2)
@@ -91,9 +90,7 @@ theorem OMA.solution : type_of% @Erdos367.erdos_367.variants.k_ge_three_lower :=
   have hB2 := OMA.E367.B_ge (n + 1) x (by omega) (by rw [hn])
   have hB3 := OMA.E367.B_ge (n + 2) y (by omega) ⟨2, by omega⟩
   refine ⟨n, (Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_right two_pos (by omega))).trans (Nat.le_of_dvd (by omega) hdiv), ?_⟩
-  rw [show n + 3 = n + 1 + 1 + 1 from rfl]
-  simp only [Finset.prod_Ico_succ_top (by omega : n ≤ n + 1 + 1), Finset.prod_Ico_succ_top (by omega : n ≤ n + 1),
-    Finset.prod_Ico_succ_top (by omega : n ≤ n), Finset.Ico_self, Finset.prod_empty, one_mul]
+  simp [Finset.prod_Ico_succ_top]
   have hP := Nat.mul_le_mul (Nat.mul_le_mul hB1 hB2) hB3
   have hN : n * n ≤ x ^ 2 * (2 * y ^ 2) := Nat.mul_le_mul (by omega) (by omega)
   have hT : n ≤ (6 ^ 2 ^ a) ^ 4 := by

@@ -53,21 +53,35 @@ export async function readSnapshot<T, F extends Feed, S extends Snapshot<T, F>>(
 }
 
 async function loadPages<T, F extends Feed, S extends Snapshot<T, F>>(kv: PendingKv, key: string, field: F, root: S): Promise<S> {
-  if (!root.overflow) return root;
+  for await (const values of overflowPages<T, F>(kv, key, field, root, 4)) root[field].push(...values);
+  return root;
+}
+
+/** Walk one complete published generation without retaining its overflow pages in memory. */
+export async function* snapshotPages<T, F extends Feed>(kv: PendingKv, key: string, field: F): AsyncGenerator<T[]> {
+  const root = await kv.get(key, { type: "json", cacheTtl: 60 }) as Snapshot<T, F> | null;
+  if (!root) return;
+  yield root[field];
+  yield* overflowPages<T, F>(kv, key, field, root, 1);
+}
+
+async function* overflowPages<T, F extends Feed>(
+  kv: PendingKv, key: string, field: F, root: Snapshot<T, F>, batchSize: number,
+): AsyncGenerator<T[]> {
+  if (!root.overflow) return;
   const { count, generation } = root.overflow;
   if (![ROOT_ROWS, PAGE_ROWS].includes(root[field].length) || !Number.isSafeInteger(count) || count <= 0 ||
       typeof generation !== "string" || !/^[0-9a-f-]{36}$/.test(generation)) throw new Error("Invalid pending manifest");
   // Keep each request on one generation, even if a new publish finishes during the read.
   // A missing page is a failed read; never report the prefix as a complete snapshot.
   const pageCount = Math.ceil(count / PAGE_ROWS);
-  for (let firstPage = 0; firstPage < pageCount; firstPage += 4) {
-    const pages = await Promise.all(Array.from({ length: Math.min(4, pageCount - firstPage) }, (_, i) =>
+  for (let firstPage = 0; firstPage < pageCount; firstPage += batchSize) {
+    const pages = await Promise.all(Array.from({ length: Math.min(batchSize, pageCount - firstPage) }, (_, i) =>
       kv.get(`${key}:${generation}:${firstPage + i}`, { type: "json", cacheTtl: 60 })));
     for (const [i, values] of pages.entries()) {
       const expected = Math.min(PAGE_ROWS, count - (firstPage + i) * PAGE_ROWS);
       if (!Array.isArray(values) || values.length !== expected) throw new Error("Missing pending page");
-      root[field].push(...values);
+      yield values;
     }
   }
-  return root;
 }

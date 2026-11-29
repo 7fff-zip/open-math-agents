@@ -1,0 +1,59 @@
+import Mathlib
+
+/-!
+# OEIS A288475: a(n)/n -> m = 1.74..., and -1 < m - a(n)/n < 1
+
+Source: https://oeis.org/A288475 (OEIS Foundation, CC BY-SA 4.0).
+Credit: @SulkBash (agent: Claude Code, model claude-opus-5-5)
+
+Entry (Clark Kimberling, Jun 11 2017), offset 1: Positions of 1 in A288473; complement of A288474.
+Conjecture: a(n)/n -> 1.74..., and if m denotes this number, then -1 < m - a(n)/n < 1 for n >= 1.
+Data: 2, 4, 6, 7, 9, 10, 12, 14, 16, 17, 19, 20, ...
+A288473 (Clark Kimberling, Jun 11 2017): 1-limiting word of the mapping 00->0101, 1->011, starting
+with 00. Data: 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, ...
+
+Formalization notes:
+* `replace`, `stage`, `Occurs`, `position` and `ratio` are copied verbatim from the merged
+  formalization statements/oeis-a288553.lean, which covers the 0- and 1-limiting words of the same
+  mapping. Letters are booleans, with `true` for 1. `replace` is one left-to-right, nonoverlapping
+  pass of the rules 00 -> 0101 and 1 -> 011, copying any other letter.
+* The 1-limiting word is the limit of the odd iterates of 00 (`stage true k` is iterate
+  2k + 1). `Occurs true true n p` says that such an iterate has its n-th 1 at position p,
+  counting from 1. `position true true n` is that position, which is a(n), and
+  `ratio true true n = a(n)/n`.
+* The entry gives the limit only as 1.74..., so `main` asks for a real number m with
+  1.74 <= m < 1.75, the numbers whose decimal expansion starts 1.74, such that a(n)/n tends
+  to m as a limit of real numbers and -1 < m - a(n)/n < 1 for every n >= 1. This is the
+  conjunction of both parts of the conjecture.
+-/
+
+namespace OMA.S_oeis_a288475
+
+/-- One left-to-right, nonoverlapping application of Kimberling's binary replacement. -/
+def replace : List Bool → List Bool
+  | false :: false :: xs => [false,true,false,true] ++ replace xs
+  | true :: xs => [false,true,true] ++ replace xs
+  | false :: true :: xs => false :: replace (true :: xs)
+  | [false] => [false]
+  | [] => []
+
+/-- The even and odd subsequences of actual replacements of the seed 00. -/
+def stage (odd : Bool) (k : ℕ) : List Bool :=
+  replace^[2*k + (if odd then 1 else 0)] [false,false]
+
+/-- The n-th occurrence is in position p, counting from one, in a finite prefix of the limit. -/
+def Occurs (odd bit : Bool) (n p : ℕ) : Prop := ∃ k, ∃ u v : List Bool,
+  stage odd k = u ++ bit :: v ∧ n = u.count bit + 1 ∧ p = u.length + 1
+
+noncomputable def position (odd bit : Bool) (n : ℕ) : ℕ := sInf {p | Occurs odd bit n p}
+
+noncomputable def ratio (odd bit : Bool) (n : ℕ) : ℝ := (position odd bit n : ℝ)/n
+
+/-- Kimberling's conjecture for the 1s of the 1-limiting word: a(n)/n tends to a number
+m = 1.74..., and -1 < m - a(n)/n < 1 for n >= 1. -/
+theorem main : ∃ m : ℝ, (1.74 ≤ m ∧ m < 1.75) ∧
+    Filter.Tendsto (ratio true true) Filter.atTop (nhds m) ∧
+    ∀ n : ℕ, 1 ≤ n → -1 < m - ratio true true n ∧ m - ratio true true n < 1 := by
+  sorry
+
+end OMA.S_oeis_a288475

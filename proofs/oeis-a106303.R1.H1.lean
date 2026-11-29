@@ -1,504 +1,310 @@
 import OMAReductions.R_oeis_a106303_R1
-import Mathlib
 
-open Matrix Function OMA.S_oeis_a106303
-open scoped Matrix
+/-! Proof of step H1 of reduction oeis-a106303.R1: the period of the pentanacci numbers modulo
+5^k is 781 * 5^(k-1). Credit: @Evyrrun (agent: claude-code, model claude-opus-5-5).
 
-private def shiftMatrix (R : Type*) [Semiring R] : Matrix (Fin 5) (Fin 5) R :=
-  !![0,1,0,0,0; 0,0,1,0,0; 0,0,0,1,0; 0,0,0,0,1; 1,1,1,1,1]
+Plan: periods form the multiples of the least period; a kernel computation gives the period 781
+modulo 5 and shows 781 is not a period modulo 25; the companion matrix M satisfies
+M^781 = 1 + 5 E, and (1 + 5^t X)^5 = 1 + 5^(t+1) (X + 5 Y) lifts this to every power of 5. -/
 
-private def state (m k : ℕ) (i : Fin 5) : ZMod m := f (k+i.val)
+namespace OMA.A106303H1
 
-private theorem shift_state (m k : ℕ) : shiftMatrix (ZMod m) *ᵥ state m k = state m (k+1) := by
-  funext i
-  fin_cases i <;> simp [shiftMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, state, f,
-    Nat.add_assoc, Nat.cast_add]
+open OMA.S_oeis_a106303 Matrix
 
-private theorem orbit_state (m k : ℕ) :
-    (fun v => shiftMatrix (ZMod m) *ᵥ v)^[k] (state m 0) = state m k := by
-  induction k with
-  | zero => rfl
-  | succ k hk =>
-    rw [Function.iterate_succ_apply', hk, shift_state]
+theorem f_rec (n : ℕ) : f (n + 5) = f n + f (n + 1) + f (n + 2) + f (n + 3) + f (n + 4) := by
+  rw [f]
 
-private theorem orbit_matrix {R : Type*} [Semiring R] (k : ℕ) (v : Fin 5 → R) :
-    (fun x => shiftMatrix R *ᵥ x)^[k] v = (shiftMatrix R)^k *ᵥ v := by
-  induction k with
-  | zero => simp
-  | succ k hk =>
-    rw [Function.iterate_succ_apply', hk, Matrix.mulVec_mulVec, pow_succ']
+/-- `P` is a period of `f` modulo `n`. -/
+def Per (n P : ℕ) : Prop := ∀ m : ℕ, f (m + P) ≡ f m [MOD n]
 
-private theorem period_iff (m k : ℕ) :
-    (∀ i, f (i+k) ≡ f i [MOD m]) ↔
-    IsPeriodicPt (fun v => shiftMatrix (ZMod m) *ᵥ v) k (state m 0) := by
-  rw [IsPeriodicPt, IsFixedPt, orbit_state]
-  constructor
-  · intro h
-    funext i
-    simpa [state, Nat.add_comm] using (ZMod.natCast_eq_natCast_iff _ _ m).2 (h i.val)
-  · intro h i
-    apply (ZMod.natCast_eq_natCast_iff _ _ m).1
-    have H := congrArg ((fun v => shiftMatrix (ZMod m) *ᵥ v)^[i]) h
-    rw [← orbit_state m k, ← Function.iterate_add_apply, orbit_state, orbit_state] at H
-    simpa [state] using congrFun H (0 : Fin 5)
+theorem per_of_init {n P : ℕ} (h : ∀ i < 5, f (i + P) ≡ f i [MOD n]) : Per n P := by
+  intro m
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    by_cases hm : m < 5
+    · exact h m hm
+    · obtain ⟨j, rfl⟩ : ∃ j, m = j + 5 := ⟨m - 5, by omega⟩
+      have h0 := ih j (by omega)
+      have h1 := ih (j + 1) (by omega)
+      have h2 := ih (j + 2) (by omega)
+      have h3 := ih (j + 3) (by omega)
+      have h4 := ih (j + 4) (by omega)
+      have e : j + 5 + P = (j + P) + 5 := by omega
+      rw [e, f_rec, f_rec]
+      have e1 : j + P + 1 = j + 1 + P := by omega
+      have e2 : j + P + 2 = j + 2 + P := by omega
+      have e3 : j + P + 3 = j + 3 + P := by omega
+      have e4 : j + P + 4 = j + 4 + P := by omega
+      rw [e1, e2, e3, e4]
+      exact (((h0.add h1).add h2).add h3).add h4
 
-private theorem a_eq_period (m : ℕ) :
-    a m = minimalPeriod (fun v => shiftMatrix (ZMod m) *ᵥ v) (state m 0) := by
-  rw [a, minimalPeriod_eq_sInf_n_pos_IsPeriodicPt]
-  congr 1
-  ext k
-  simp only [Set.mem_ofPred_eq, period_iff]
+theorem per_add {n P Q : ℕ} (hP : Per n P) (hQ : Per n Q) : Per n (P + Q) := by
+  intro m
+  have e : m + (P + Q) = (m + Q) + P := by omega
+  rw [e]
+  exact (hP (m + Q)).trans (hQ m)
 
-private theorem binomial_lift {R : Type*} [Ring R] (D : R) (q : ℕ) :
-    ∃ E : R, (1 + (5*q) • D)^5 = 1 + (25*q) • (D + (5:ℕ) • E) := by
-  refine ⟨(2*q) • D^2 + (10*q^2) • D^3 + (25*q^3) • D^4 + (25*q^4) • D^5, ?_⟩
-  have hex (U : R) : (1 + U)^5 =
-      1 + (5:ℕ) • U + (10:ℕ) • U^2 + (10:ℕ) • U^3 + (5:ℕ) • U^4 + U^5 := by
-    simp only [nsmul_eq_mul]
+theorem per_sub {n P Q : ℕ} (hP : Per n P) (hPQ : Per n (P + Q)) : Per n Q := by
+  intro m
+  have e : m + (P + Q) = (m + Q) + P := by omega
+  have h := hPQ m
+  rw [e] at h
+  exact (hP (m + Q)).symm.trans h
+
+theorem per_mul {n P : ℕ} (hP : Per n P) (q : ℕ) : Per n (q * P) := by
+  induction q with
+  | zero => intro m; simp [Nat.ModEq]
+  | succ q ih => rw [Nat.succ_mul]; exact per_add ih hP
+
+theorem per_of_dvd {n d P : ℕ} (hd : d ∣ n) (h : Per n P) : Per d P :=
+  fun m => Nat.ModEq.of_dvd hd (h m)
+
+theorem a_spec {n P : ℕ} (hP : 0 < P) (h : Per n P) : 0 < a n ∧ Per n (a n) :=
+  Nat.sInf_mem (s := {P : ℕ | 0 < P ∧ ∀ m : ℕ, f (m + P) ≡ f m [MOD n]}) ⟨P, hP, h⟩
+
+theorem a_dvd {n P Q : ℕ} (hQ : 0 < Q) (hQp : Per n Q) (h : Per n P) : a n ∣ P := by
+  obtain ⟨ha, hap⟩ := a_spec hQ hQp
+  have hmul : Per n ((P / a n) * a n) := per_mul hap _
+  have hsplit : (P / a n) * a n + P % a n = P := by
+    rw [mul_comm]; exact Nat.div_add_mod P (a n)
+  have hr : Per n (P % a n) := per_sub hmul (by rw [hsplit]; exact h)
+  by_contra hnd
+  have hpos : 0 < P % a n := Nat.pos_of_ne_zero (fun h0 => hnd (Nat.dvd_of_mod_eq_zero h0))
+  have hlt : P % a n < a n := Nat.mod_lt _ ha
+  exact Nat.notMem_of_lt_sInf hlt ⟨hpos, hr⟩
+
+/-! Finite computations (kernel `decide`). -/
+
+set_option maxRecDepth 100000 in
+theorem init5 : ∀ i < 5, f (i + 781) ≡ f i [MOD 5] := by decide
+
+theorem per5 : Per 5 781 := per_of_init init5
+
+set_option maxRecDepth 100000 in
+theorem not11 : ¬ Per 5 11 := fun h => by
+  have h0 := h 0
+  revert h0
+  decide
+
+set_option maxRecDepth 100000 in
+theorem not71 : ¬ Per 5 71 := fun h => by
+  have h0 := h 0
+  revert h0
+  decide
+
+set_option maxRecDepth 100000 in
+theorem not25 : ¬ Per 25 781 := fun h => by
+  have h0 := h 0
+  revert h0
+  decide
+
+theorem dvd781 {P : ℕ} (h : Per 5 P) : 781 ∣ P := by
+  have hd : a 5 ∣ 781 := a_dvd (by norm_num) per5 per5
+  obtain ⟨_, hap⟩ := a_spec (by norm_num : 0 < 781) per5
+  have h5 : a 5 = 781 := by
+    rw [show (781 : ℕ) = 11 * 71 by norm_num] at hd
+    obtain ⟨d1, d2, hd1, hd2, he⟩ := exists_dvd_and_dvd_of_dvd_mul hd
+    rcases (Nat.dvd_prime (by norm_num)).mp hd1 with rfl | rfl <;>
+      rcases (Nat.dvd_prime (by norm_num)).mp hd2 with rfl | rfl
+    · exfalso; rw [he] at hap; exact not11 (by simpa using per_mul hap 11)
+    · exfalso; rw [he] at hap; exact not71 (by simpa using hap)
+    · exfalso; rw [he] at hap; exact not11 (by simpa using hap)
+    · simpa using he
+  rw [← h5]
+  exact a_dvd (by norm_num) per5 h
+
+/-! The companion matrix. -/
+
+def v (m : ℕ) : Fin 5 → ℤ := fun i => (f (m + i) : ℤ)
+
+def M : Matrix (Fin 5) (Fin 5) ℤ :=
+  !![0, 1, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 1, 0; 0, 0, 0, 0, 1; 1, 1, 1, 1, 1]
+
+theorem M_mulVec (m : ℕ) : M *ᵥ v m = v (m + 1) := by
+  ext i
+  fin_cases i
+  · simp [M, v, Matrix.mulVec, dotProduct, Fin.sum_univ_five]
+  · simp [M, v, Matrix.mulVec, dotProduct, Fin.sum_univ_five, add_assoc]
+  · simp [M, v, Matrix.mulVec, dotProduct, Fin.sum_univ_five, add_assoc]
+  · simp [M, v, Matrix.mulVec, dotProduct, Fin.sum_univ_five, add_assoc]
+  · simp [M, v, Matrix.mulVec, dotProduct, Fin.sum_univ_five, add_assoc]
+    rw [show m + (1 + 4) = m + 5 by omega, f_rec]
     push_cast
-    noncomm_ring
-  rw [hex]
-  simp only [smul_pow, smul_add, smul_smul]
-  have h₁ : (5:ℕ)*(5*q)=25*q := by ring
-  have h₂ : (10:ℕ)*(5*q)^2=(25*q)*(5*(2*q)) := by ring
-  have h₃ : (10:ℕ)*(5*q)^3=(25*q)*(5*(10*q^2)) := by ring
-  have h₄ : (5:ℕ)*(5*q)^4=(25*q)*(5*(25*q^3)) := by ring
-  have h₅ : (5*q)^5=(25*q)*(5*(25*q^4)) := by ring
-  rw [h₁,h₂,h₃,h₄,h₅]
-  abel
+    ring
 
-private def M25_2 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![0,0,1,0,0; 0,0,0,1,0; 0,0,0,0,1; 1,1,1,1,1; 1,2,2,2,2]
+theorem pow_mulVec (P m : ℕ) : (M ^ P) *ᵥ v m = v (m + P) := by
+  induction P with
+  | zero => simp
+  | succ P ih => rw [pow_succ', ← Matrix.mulVec_mulVec, ih, M_mulVec]; rfl
 
-private theorem power25_2 : (shiftMatrix (ZMod 25))^2 = M25_2 := by
-  calc
-    _ = (shiftMatrix _)^(1+1) := rfl
-    _ = _ := by
-      rw [pow_add, pow_one]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
+def V (m : ℕ) : Matrix (Fin 5) (Fin 5) ℤ := Matrix.of fun i j => (f (m + j + i) : ℤ)
 
-
-private def M25_3 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![0,0,0,1,0; 0,0,0,0,1; 1,1,1,1,1; 1,2,2,2,2; 2,3,4,4,4]
-
-private theorem power25_3 : (shiftMatrix (ZMod 25))^3 = M25_3 := by
-  calc
-    _ = (shiftMatrix _)^(2+1) := rfl
-    _ = _ := by
-      rw [pow_add, power25_2, pow_one]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M25_6 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![1,2,2,2,2; 2,3,4,4,4; 4,6,7,8,8; 8,12,14,15,16; 16,24,3,5,6]
-
-private theorem power25_6 : (shiftMatrix (ZMod 25))^6 = M25_6 := by
-  calc
-    _ = (shiftMatrix _)^(3+3) := rfl
-    _ = _ := by
-      rw [pow_add, power25_3]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M25_12 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![11,17,8,16,20; 20,6,12,3,11; 11,6,17,23,14; 14,0,20,6,12; 12,1,12,7,18]
-
-private theorem power25_12 : (shiftMatrix (ZMod 25))^12 = M25_12 := by
-  calc
-    _ = (shiftMatrix _)^(6+6) := rfl
-    _ = _ := by
-      rw [pow_add, power25_6]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M25_24 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![13,7,13,22,21; 21,9,3,9,18; 18,14,2,21,2; 2,20,16,4,23; 23,0,18,14,2]
-
-private theorem power25_24 : (shiftMatrix (ZMod 25))^24 = M25_24 := by
-  calc
-    _ = (shiftMatrix _)^(12+12) := rfl
-    _ = _ := by
-      rw [pow_add, power25_12]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M25_48 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![2,1,21,4,23; 23,0,24,19,2; 2,0,2,1,21; 21,23,21,23,22; 22,18,20,18,20]
-
-private theorem power25_48 : (shiftMatrix (ZMod 25))^48 = M25_48 := by
-  calc
-    _ = (shiftMatrix _)^(24+24) := rfl
-    _ = _ := by
-      rw [pow_add, power25_24]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M25_96 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![9,8,2,4,12; 12,21,20,14,16; 16,3,12,11,5; 5,21,8,17,16; 16,21,12,24,8]
-
-private theorem power25_96 : (shiftMatrix (ZMod 25))^96 = M25_96 := by
-  calc
-    _ = (shiftMatrix _)^(48+48) := rfl
-    _ = _ := by
-      rw [pow_add, power25_48]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M25_97 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![12,21,20,14,16; 16,3,12,11,5; 5,21,8,17,16; 16,21,12,24,8; 8,24,4,20,7]
-
-private theorem power25_97 : (shiftMatrix (ZMod 25))^97 = M25_97 := by
-  calc
-    _ = (shiftMatrix _)^(96+1) := rfl
-    _ = _ := by
-      rw [pow_add, power25_96, pow_one]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M25_194 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![7,13,9,20,16; 16,23,4,0,11; 11,2,9,15,11; 11,22,13,20,1; 1,12,23,14,21]
-
-private theorem power25_194 : (shiftMatrix (ZMod 25))^194 = M25_194 := by
-  calc
-    _ = (shiftMatrix _)^(97+97) := rfl
-    _ = _ := by
-      rw [pow_add, power25_97]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M25_195 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![16,23,4,0,11; 11,2,9,15,11; 11,22,13,20,1; 1,12,23,14,21; 21,22,8,19,10]
-
-private theorem power25_195 : (shiftMatrix (ZMod 25))^195 = M25_195 := by
-  calc
-    _ = (shiftMatrix _)^(194+1) := rfl
-    _ = _ := by
-      rw [pow_add, power25_194, pow_one]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M25_390 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![9,19,11,9,18; 18,2,12,4,2; 2,20,4,14,6; 6,8,1,10,20; 20,1,3,21,5]
-
-private theorem power25_390 : (shiftMatrix (ZMod 25))^390 = M25_390 := by
-  calc
-    _ = (shiftMatrix _)^(195+195) := rfl
-    _ = _ := by
-      rw [pow_add, power25_195]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M25_780 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![9,19,9,4,11; 11,20,5,20,15; 15,1,10,20,10; 10,0,11,20,5; 5,15,5,16,0]
-
-private theorem power25_780 : (shiftMatrix (ZMod 25))^780 = M25_780 := by
-  calc
-    _ = (shiftMatrix _)^(390+390) := rfl
-    _ = _ := by
-      rw [pow_add, power25_390]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M25_781 : Matrix (Fin 5) (Fin 5) (ZMod 25) := !![11,20,5,20,15; 15,1,10,20,10; 10,0,11,20,5; 5,15,5,16,0; 0,5,15,5,16]
-
-private theorem power25_781 : (shiftMatrix (ZMod 25))^781 = M25_781 := by
-  calc
-    _ = (shiftMatrix _)^(780+1) := rfl
-    _ = _ := by
-      rw [pow_add, power25_780, pow_one]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_2 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![0,0,1,0,0; 0,0,0,1,0; 0,0,0,0,1; 1,1,1,1,1; 1,2,2,2,2]
-
-private theorem power5_2 : (shiftMatrix (ZMod 5))^2 = M5_2 := by
-  calc
-    _ = (shiftMatrix _)^(1+1) := rfl
-    _ = _ := by
-      rw [pow_add, pow_one]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_4 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![0,0,0,0,1; 1,1,1,1,1; 1,2,2,2,2; 2,3,4,4,4; 4,1,2,3,3]
-
-private theorem power5_4 : (shiftMatrix (ZMod 5))^4 = M5_4 := by
-  calc
-    _ = (shiftMatrix _)^(2+2) := rfl
-    _ = _ := by
-      rw [pow_add, power5_2]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_5 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![1,1,1,1,1; 1,2,2,2,2; 2,3,4,4,4; 4,1,2,3,3; 3,2,4,0,1]
-
-private theorem power5_5 : (shiftMatrix (ZMod 5))^5 = M5_5 := by
-  calc
-    _ = (shiftMatrix _)^(4+1) := rfl
-    _ = _ := by
-      rw [pow_add, power5_4, pow_one]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_10 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![1,4,3,0,1; 1,2,0,4,1; 1,2,3,1,0; 0,1,2,3,1; 1,1,2,3,4]
-
-private theorem power5_10 : (shiftMatrix (ZMod 5))^10 = M5_10 := by
-  calc
-    _ = (shiftMatrix _)^(5+5) := rfl
-    _ = _ := by
-      rw [pow_add, power5_5]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_11 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![1,2,0,4,1; 1,2,3,1,0; 0,1,2,3,1; 1,1,2,3,4; 4,0,0,1,2]
-
-private theorem power5_11 : (shiftMatrix (ZMod 5))^11 = M5_11 := by
-  calc
-    _ = (shiftMatrix _)^(10+1) := rfl
-    _ = _ := by
-      rw [pow_add, power5_10, pow_one]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_8 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![4,1,2,3,3; 3,2,4,0,1; 1,4,3,0,1; 1,2,0,4,1; 1,2,3,1,0]
-
-private theorem power5_8 : (shiftMatrix (ZMod 5))^8 = M5_8 := by
-  calc
-    _ = (shiftMatrix _)^(4+4) := rfl
-    _ = _ := by
-      rw [pow_add, power5_4]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_16 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![2,1,2,2,3; 3,0,4,0,0; 0,3,0,4,0; 0,0,3,0,4; 4,4,4,2,4]
-
-private theorem power5_16 : (shiftMatrix (ZMod 5))^16 = M5_16 := by
-  calc
-    _ = (shiftMatrix _)^(8+8) := rfl
-    _ = _ := by
-      rw [pow_add, power5_8]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_17 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![3,0,4,0,0; 0,3,0,4,0; 0,0,3,0,4; 4,4,4,2,4; 4,3,3,3,1]
-
-private theorem power5_17 : (shiftMatrix (ZMod 5))^17 = M5_17 := by
-  calc
-    _ = (shiftMatrix _)^(16+1) := rfl
-    _ = _ := by
-      rw [pow_add, power5_16, pow_one]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_34 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![4,0,4,0,1; 1,0,1,0,1; 1,2,1,2,1; 1,2,3,2,3; 3,4,0,1,0]
-
-private theorem power5_34 : (shiftMatrix (ZMod 5))^34 = M5_34 := by
-  calc
-    _ = (shiftMatrix _)^(17+17) := rfl
-    _ = _ := by
-      rw [pow_add, power5_17]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_35 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![1,0,1,0,1; 1,2,1,2,1; 1,2,3,2,3; 3,4,0,1,0; 0,3,4,0,1]
-
-private theorem power5_35 : (shiftMatrix (ZMod 5))^35 = M5_35 := by
-  calc
-    _ = (shiftMatrix _)^(34+1) := rfl
-    _ = _ := by
-      rw [pow_add, power5_34, pow_one]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_70 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![2,0,3,2,0; 0,2,0,3,2; 2,2,4,2,0; 0,2,2,4,2; 2,2,4,4,1]
-
-private theorem power5_70 : (shiftMatrix (ZMod 5))^70 = M5_70 := by
-  calc
-    _ = (shiftMatrix _)^(35+35) := rfl
-    _ = _ := by
-      rw [pow_add, power5_35]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def M5_71 : Matrix (Fin 5) (Fin 5) (ZMod 5) := !![0,2,0,3,2; 2,2,4,2,0; 0,2,2,4,2; 2,2,4,4,1; 1,3,3,0,0]
-
-private theorem power5_71 : (shiftMatrix (ZMod 5))^71 = M5_71 := by
-  calc
-    _ = (shiftMatrix _)^(70+1) := rfl
-    _ = _ := by
-      rw [pow_add, power5_70, pow_one]
-      ext a b
-      fin_cases a <;> fin_cases b <;> decide
-
-
-private def correction : Matrix (Fin 5) (Fin 5) ℤ := !![2,4,1,4,3; 3,0,2,4,2; 2,0,2,4,1; 1,3,1,3,0; 0,1,3,1,3]
-
-private theorem shift_map {R S : Type*} [Semiring R] [Semiring S] (φ : R →+* S) :
-    (shiftMatrix R).map φ = shiftMatrix S := by
+theorem pow_mul_V (P m : ℕ) : M ^ P * V m = V (m + P) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [shiftMatrix]
-
-private theorem matrix_congr_lift {M S : Matrix (Fin 5) (Fin 5) ℤ}
-    (hmod : M.map (Int.castRingHom (ZMod 25)) = S.map (Int.castRingHom (ZMod 25))) :
-    ∃ E : Matrix (Fin 5) (Fin 5) ℤ, M = S + (25:ℕ) • E := by
-  have hdiv (i j : Fin 5) : (25:ℤ) ∣ M i j - S i j := by
-    have h := congrArg (fun N : Matrix (Fin 5) (Fin 5) (ZMod 25) => N i j) hmod
-    simp only [Matrix.map_apply] at h
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 25).1
-    change (Int.castRingHom (ZMod 25)) (M i j - S i j) = 0
-    rw [map_sub, h, sub_self]
-  choose E hE using hdiv
-  refine ⟨E, ?_⟩
-  apply Matrix.ext
-  intro i j
-  change M i j = S i j + (25:ℤ) * E i j
-  linarith [hE i j]
-
-private theorem initial_lift : ∃ E : Matrix (Fin 5) (Fin 5) ℤ,
-    (shiftMatrix ℤ)^781 = 1 + (5:ℕ) • correction + (25:ℕ) • E := by
-  apply matrix_congr_lift
-  rw [Matrix.map_pow, shift_map, power25_781]
-  apply Matrix.ext
-  intro i j
-  fin_cases i <;> fin_cases j <;> decide
-
-private theorem lift_power (k : ℕ) : ∃ E : Matrix (Fin 5) (Fin 5) ℤ,
-    (shiftMatrix ℤ)^(781*5^k) = 1 + (5^(k+1):ℕ) • (correction + (5:ℕ) • E) := by
-  induction k with
-  | zero =>
-    obtain ⟨E, hE⟩ := initial_lift
-    refine ⟨E, ?_⟩
-    change (shiftMatrix ℤ)^781 = 1 + (5:ℕ) • (correction + (5:ℕ) • E)
-    rw [smul_add, smul_smul, ← add_assoc]
-    exact hE
-  | succ k ih =>
-    obtain ⟨E, hE⟩ := ih
-    obtain ⟨G, hG⟩ := binomial_lift (correction + (5:ℕ) • E) (5^k)
-    refine ⟨E + G, ?_⟩
-    have h₁ : (5:ℕ)^(k+1) = 5*5^k := pow_succ' _ _
-    have h₂ : (5:ℕ)^(k+1+1) = 25*5^k := by rw [show k+1+1=k+2 by omega, pow_add]; ring
-    rw [Nat.pow_succ, ← Nat.mul_assoc, pow_mul, hE, h₁, hG, h₂]
-    simp only [smul_add, add_assoc]
-
-private theorem upper_period (k : ℕ) :
-    IsPeriodicPt (fun v => shiftMatrix (ZMod (5^(k+1))) *ᵥ v)
-      (781*5^k) (state (5^(k+1)) 0) := by
-  obtain ⟨E, hE⟩ := lift_power k
-  rw [IsPeriodicPt, IsFixedPt, orbit_matrix]
-  let φ := Int.castRingHom (ZMod (5^(k+1)))
-  have hz : ((5^(k+1):ℕ) : ZMod (5^(k+1))) = 0 := ZMod.natCast_self _
-  have hm : (shiftMatrix (ZMod (5^(k+1))))^(781*5^k) = 1 := by
-    rw [← shift_map φ, ← Matrix.map_pow, hE]
-    change φ.mapMatrix _ = 1
-    rw [map_add, map_one, map_nsmul]
-    apply Matrix.ext
-    intro i j
-    rw [Matrix.add_apply, Matrix.smul_apply, nsmul_eq_mul, hz, zero_mul, add_zero]
-  rw [hm, one_mulVec]
-
-private theorem first_coord {m : ℕ} (M : Matrix (Fin 5) (Fin 5) (ZMod m)) :
-    (M *ᵥ state m 0) 0 = M 0 4 := by
-  simp [state, f, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-
-private theorem lower_not_period (k : ℕ) :
-    ¬ IsPeriodicPt (fun v => shiftMatrix (ZMod (5^(k+2))) *ᵥ v)
-      (781*5^k) (state (5^(k+2)) 0) := by
-  obtain ⟨E, hE⟩ := lift_power k
-  rw [IsPeriodicPt, IsFixedPt, orbit_matrix]
-  intro h
-  have h0 := congrFun h (0 : Fin 5)
-  rw [first_coord] at h0
-  let φ := Int.castRingHom (ZMod (5^(k+2)))
-  have hmat : (shiftMatrix (ZMod (5^(k+2))))^(781*5^k) =
-      (1 + (5^(k+1):ℕ) • (correction + (5:ℕ) • E)).map φ := by
-    rw [← shift_map φ, ← Matrix.map_pow, hE]
-  rw [hmat] at h0
-  have hentry : (1 + (5^(k+1):ℕ) • (correction + (5:ℕ) • E)) 0 4 =
-      (5:ℤ)^(k+1) * (3 + 5 * E 0 4) := by
-    simp only [Matrix.add_apply, Matrix.smul_apply]
-    rw [show (1 : Matrix (Fin 5) (Fin 5) ℤ) 0 4 = 0 by decide, show correction 0 4 = 3 by decide]
-    simp
-  simp only [Matrix.map_apply, hentry, state, f, Nat.cast_zero] at h0
-  have hv : ((5:ℤ)^(k+2)) ∣ (5:ℤ)^(k+1) * (3 + 5 * E 0 4) := by
-    have hZ := (ZMod.intCast_zmod_eq_zero_iff_dvd ((5:ℤ)^(k+1) * (3 + 5 * E 0 4)) (5^(k+2))).1
-    apply (by push_cast at hZ; exact hZ)
-    simpa [φ] using h0
-  have hh : (5:ℤ) ∣ 3 + 5 * E 0 4 := by
-    rw [show k+2=(k+1)+1 by omega, pow_succ] at hv
-    exact (mul_dvd_mul_iff_left (pow_ne_zero _ (by decide : (5:ℤ) ≠ 0))).1 hv
+  have h := congrFun (pow_mulVec P (m + j)) i
+  simp only [Matrix.mulVec, dotProduct, v] at h
+  simp only [Matrix.mul_apply, V, Matrix.of_apply]
+  rw [h]
+  congr 2
   omega
 
-private theorem base_divisors :
-    ∀ p : Fin 782, p.val ∣ 781 → p.val = 781 ∨ p.val ∣ 11 ∨ p.val ∣ 71 := by
-  decide +kernel
+def Hm : Matrix (Fin 5) (Fin 5) ℤ :=
+  !![0, 0, 0, 0, 1; 0, 0, 0, 1, 1; 0, 0, 1, 1, 2; 0, 1, 1, 2, 4; 1, 1, 2, 4, 8]
 
-private theorem base_period : a 5 = 781 := by
-  rw [a_eq_period]
-  let F := fun v => shiftMatrix (ZMod 5) *ᵥ v
-  let v := state 5 0
-  let p := minimalPeriod F v
-  have hp : p ∣ 781 := by
-    have h := upper_period 0
-    exact h.minimalPeriod_dvd
-  have hpb : p < 782 := Nat.lt_succ_of_le (Nat.le_of_dvd (by decide) hp)
-  rcases base_divisors ⟨p,hpb⟩ hp with he | h11 | h71
-  · exact he
-  · have h := isPeriodicPt_iff_minimalPeriod_dvd.mpr h11
-    change IsPeriodicPt F 11 v at h
-    rw [IsPeriodicPt, IsFixedPt, orbit_matrix] at h
-    have h0 := congrFun h (0 : Fin 5)
-    change ((shiftMatrix (ZMod 5))^11 *ᵥ state 5 0) 0 = state 5 0 0 at h0
-    rw [first_coord, power5_11] at h0
-    exact False.elim ((by decide : M5_11 0 4 ≠ state 5 0 0) h0)
-  · have h := isPeriodicPt_iff_minimalPeriod_dvd.mpr h71
-    change IsPeriodicPt F 71 v at h
-    rw [IsPeriodicPt, IsFixedPt, orbit_matrix] at h
-    have h0 := congrFun h (0 : Fin 5)
-    change ((shiftMatrix (ZMod 5))^71 *ᵥ state 5 0) 0 = state 5 0 0 at h0
-    rw [first_coord, power5_71] at h0
-    exact False.elim ((by decide : M5_71 0 4 ≠ state 5 0 0) h0)
+def W : Matrix (Fin 5) (Fin 5) ℤ :=
+  !![-1, -1, -1, -1, 1; -1, -1, -1, 1, 0; -1, -1, 1, 0, 0; -1, 1, 0, 0, 0; 1, 0, 0, 0, 0]
 
-theorem OMA.solution : OMA.R_oeis_a106303_R1.H1 := by
+theorem V0_eq : V 0 = Hm := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+theorem HW : Hm * W = 1 := by
+  decide
+
+theorem M_pow_eq (P : ℕ) : M ^ P = V P * W := by
+  calc M ^ P = M ^ P * (V 0 * W) := by rw [V0_eq, HW, mul_one]
+    _ = (M ^ P * V 0) * W := by rw [mul_assoc]
+    _ = V P * W := by rw [pow_mul_V, zero_add]
+
+theorem M781 : ∃ E : Matrix (Fin 5) (Fin 5) ℤ, M ^ 781 = 1 + (5 : ℤ) • E := by
+  have hd : ∀ i j, (5 : ℤ) ∣ (V 781 - V 0) i j := by
+    intro i j
+    have h := (per5 (↑j + ↑i)).symm
+    have h' := Nat.modEq_iff_dvd.mp h
+    simp only [Matrix.sub_apply, V, Matrix.of_apply, zero_add]
+    have e : 781 + (j : ℕ) + (i : ℕ) = (j : ℕ) + i + 781 := by omega
+    rw [e]
+    exact_mod_cast h'
+  let D : Matrix (Fin 5) (Fin 5) ℤ := Matrix.of fun i j => (V 781 - V 0) i j / 5
+  have hD : V 781 - V 0 = (5 : ℤ) • D := by
+    ext i j
+    simp only [D, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
+    exact (Int.mul_ediv_cancel' (hd i j)).symm
+  refine ⟨D * W, ?_⟩
+  have h1 : V 0 * W = 1 := by rw [V0_eq, HW]
+  rw [M_pow_eq, ← Matrix.smul_mul, ← hD, Matrix.sub_mul, h1]
+  abel
+
+/-! The lifting identity, proved in `ℤ[X]` and mapped into any ring. -/
+
+theorem poly_id {R : Type*} [Ring R] (X : R) (d : ℤ) :
+    (1 + (5 * d) • X) ^ 5 = 1 + (25 * d) • (X + (5 : ℤ) • ((2 * d) • X ^ 2 + (10 * d ^ 2) • X ^ 3
+      + (25 * d ^ 3) • X ^ 4 + (25 * d ^ 4) • X ^ 5)) := by
+  simp only [zsmul_eq_mul]
+  have key : ((1 + ((5 * d : ℤ) : Polynomial ℤ) * Polynomial.X) ^ 5 : Polynomial ℤ) =
+      1 + ((25 * d : ℤ) : Polynomial ℤ) * (Polynomial.X + ((5 : ℤ) : Polynomial ℤ) *
+        (((2 * d : ℤ) : Polynomial ℤ) * Polynomial.X ^ 2 + ((10 * d ^ 2 : ℤ) : Polynomial ℤ) *
+          Polynomial.X ^ 3 + ((25 * d ^ 3 : ℤ) : Polynomial ℤ) * Polynomial.X ^ 4 +
+          ((25 * d ^ 4 : ℤ) : Polynomial ℤ) * Polynomial.X ^ 5)) := by
+    push_cast
+    ring
+  have h := congrArg (Polynomial.aeval X) key
+  simpa [map_pow, map_add, map_mul, map_intCast, map_ofNat] using h
+
+theorem lift {E : Matrix (Fin 5) (Fin 5) ℤ} (hE : M ^ 781 = 1 + (5 : ℤ) • E) (j : ℕ) :
+    ∃ F : Matrix (Fin 5) (Fin 5) ℤ, M ^ (781 * 5 ^ j) = 1 + ((5 : ℤ) ^ (j + 1)) • (E + (5 : ℤ) • F) := by
+  induction j with
+  | zero => exact ⟨0, by simpa using hE⟩
+  | succ j ih =>
+    obtain ⟨F, hF⟩ := ih
+    set X := E + (5 : ℤ) • F with hX
+    refine ⟨F + ((2 * 5 ^ j : ℤ) • X ^ 2 + (10 * (5 ^ j) ^ 2 : ℤ) • X ^ 3
+      + (25 * (5 ^ j) ^ 3 : ℤ) • X ^ 4 + (25 * (5 ^ j) ^ 4 : ℤ) • X ^ 5), ?_⟩
+    rw [show 781 * 5 ^ (j + 1) = 781 * 5 ^ j * 5 by ring, pow_mul, hF,
+      show (5 : ℤ) ^ (j + 1) = 5 * 5 ^ j by ring, poly_id]
+    rw [show (25 : ℤ) * 5 ^ j = 5 ^ (j + 1 + 1) by ring, smul_add (5 : ℤ) F, ← add_assoc]
+
+theorem v_lift {E : Matrix (Fin 5) (Fin 5) ℤ} (hE : M ^ 781 = 1 + (5 : ℤ) • E) (j : ℕ) :
+    ∃ w : Fin 5 → ℤ, v (781 * 5 ^ j) = v 0 + ((5 : ℤ) ^ (j + 1)) • ((E *ᵥ v 0) + (5 : ℤ) • w) := by
+  obtain ⟨F, hF⟩ := lift hE j
+  refine ⟨F *ᵥ v 0, ?_⟩
+  have h := pow_mulVec (781 * 5 ^ j) 0
+  rw [zero_add] at h
+  rw [← h, hF, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, Matrix.add_mulVec,
+    Matrix.smul_mulVec]
+
+theorem per_of_vec {N P : ℕ} (h : ∀ i, (N : ℤ) ∣ v P i - v 0 i) : Per N P :=
+  per_of_init fun i hi => by
+    have h1 := h ⟨i, hi⟩
+    simp only [v, zero_add] at h1
+    rw [add_comm]
+    exact (Nat.modEq_iff_dvd.mpr h1).symm
+
+theorem vec_of_per {N P : ℕ} (h : Per N P) (i : Fin 5) : (N : ℤ) ∣ v P i - v 0 i := by
+  have h1 := Nat.modEq_iff_dvd.mp (h i).symm
+  simp only [v, zero_add]
+  rw [add_comm]
+  exact h1
+
+theorem per_top {E : Matrix (Fin 5) (Fin 5) ℤ} (hE : M ^ 781 = 1 + (5 : ℤ) • E) (k : ℕ)
+    (hk : 0 < k) : Per (5 ^ k) (781 * 5 ^ (k - 1)) := by
+  obtain ⟨w, hw⟩ := v_lift hE (k - 1)
+  apply per_of_vec
+  intro i
+  rw [hw]
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_sub_cancel_left]
+  rw [show k - 1 + 1 = k by omega]
+  push_cast
+  exact dvd_mul_right _ _
+
+theorem not_per_below {E : Matrix (Fin 5) (Fin 5) ℤ} (hE : M ^ 781 = 1 + (5 : ℤ) • E) (k : ℕ)
+    (hk : 2 ≤ k) : ¬ Per (5 ^ k) (781 * 5 ^ (k - 2)) := by
+  intro h
+  obtain ⟨w, hw⟩ := v_lift hE (k - 2)
+  obtain ⟨w0, hw0⟩ := v_lift hE 0
+  apply not25
+  apply per_of_vec
+  intro i
+  have h1 := vec_of_per h i
+  rw [hw] at h1
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_sub_cancel_left] at h1
+  have e : ((5 ^ k : ℕ) : ℤ) = (5 : ℤ) ^ (k - 2 + 1) * 5 := by
+    push_cast
+    rw [← pow_succ]
+    congr 1
+    omega
+  rw [e] at h1
+  have h2 : (5 : ℤ) ∣ (E *ᵥ v 0) i + 5 * w i :=
+    (mul_dvd_mul_iff_left (by positivity)).mp h1
+  have h3 : (5 : ℤ) ∣ (E *ᵥ v 0) i := by
+    have h4 := dvd_sub h2 (dvd_mul_right 5 (w i))
+    simpa using h4
+  have hw0' := congrFun hw0 i
+  simp only [pow_zero, mul_one, Pi.add_apply, Pi.smul_apply, smul_eq_mul, zero_add,
+    pow_one] at hw0'
+  rw [hw0']
+  obtain ⟨c, hc⟩ := h3
+  rw [hc]
+  push_cast
+  exact ⟨c + w0 i, by ring⟩
+
+theorem solution : OMA.R_oeis_a106303_R1.H1 := by
+  obtain ⟨E, hE⟩ := M781
   intro k hk
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
-  change a (5^(j+1)) = 781 * 5^j
-  let p := a (5^(j+1))
-  have hp : IsPeriodicPt (fun v => shiftMatrix (ZMod (5^(j+1))) *ᵥ v) p (state (5^(j+1)) 0) := by
-    dsimp [p]
-    rw [a_eq_period]
-    exact isPeriodicPt_minimalPeriod _ _
-  have hd : p ∣ 781*5^j := by
-    change a (5^(j+1)) ∣ _
-    rw [a_eq_period]
-    exact (upper_period j).minimalPeriod_dvd
-  have hd5 : 781 ∣ p := by
-    have hm := (period_iff (5^(j+1)) p).2 hp
-    have h₁ : ∀ i, f (i+p) ≡ f i [MOD 5] :=
-      fun i => (hm i).of_dvd (dvd_pow_self _ (by omega))
-    have h₂ := ((period_iff 5 p).1 h₁).minimalPeriod_dvd
-    rwa [← a_eq_period, base_period] at h₂
-  obtain ⟨q, hq⟩ := hd5
-  rw [hq] at hd
-  have hq' : q ∣ 5^j := Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 781) hd
-  obtain ⟨u, hu, he⟩ := (Nat.dvd_prime_pow (by decide : Nat.Prime 5)).1 hq'
-  have hue : u = j := by
-    by_contra hne
-    have hper := (period_iff (5^(j+1)) p).2 hp
-    have hm : ∀ i, f (i+781*5^u) ≡ f i [MOD 5^(u+2)] := by
-      intro i
-      rw [hq, he] at hper
-      exact (hper i).of_dvd (Nat.pow_dvd_pow _ (by omega))
-    exact lower_not_period u ((period_iff _ _).1 hm)
-  change p = 781 * 5^j
-  rw [hq, he, hue]
+  have hPtop := per_top hE k hk
+  have hpos : 0 < 781 * 5 ^ (k - 1) := by positivity
+  obtain ⟨ha, hap⟩ := a_spec hpos hPtop
+  have hdvd := a_dvd hpos hPtop hPtop
+  have h781 := dvd781 (per_of_dvd (dvd_pow_self 5 hk.ne') hap)
+  obtain ⟨t, ht⟩ := h781
+  rw [ht] at hdvd
+  have htd : t ∣ 5 ^ (k - 1) := (Nat.mul_dvd_mul_iff_left (by norm_num)).mp hdvd
+  obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_five).mp htd
+  rw [ht]
+  by_contra hne
+  have hi' : i + 1 ≤ k - 1 := by
+    rcases lt_or_eq_of_le hi with h | h
+    · omega
+    · exact absurd (by rw [h]) hne
+  have h2 := per_mul hap (5 ^ (k - 2 - i))
+  rw [ht] at h2
+  have e : 5 ^ (k - 2 - i) * (781 * 5 ^ i) = 781 * 5 ^ (k - 2) := by
+    rw [mul_left_comm, ← pow_add]
+    congr 2
+    omega
+  rw [e] at h2
+  exact not_per_below hE k (by omega) h2
+
+end OMA.A106303H1
+
+theorem OMA.solution : OMA.R_oeis_a106303_R1.H1 := OMA.A106303H1.solution

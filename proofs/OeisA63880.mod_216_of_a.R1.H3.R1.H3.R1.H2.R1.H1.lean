@@ -96,10 +96,8 @@ theorem OMA.solution : OMA.R_OeisA63880_mod_216_of_a_R1_H3_R1_H3_R1_H2_R1.H1 := 
           | (refine lo_contra heq (mono _ 4 (by norm_num) _ ha4) le_rfl ?_
              norm_num [Finset.sum_range_succ]; done)
           | (refine lo_contra heq (mono _ 4 (by norm_num) _ ha4) (mono _ 4 (by norm_num) _ hb4) ?_
-             norm_num [Finset.sum_range_succ]; done)
-          | (refine hi_contra heq le_rfl upq ?_; norm_num [Finset.sum_range_succ]; done)
-          | (refine hi_contra heq upp le_rfl ?_; norm_num [Finset.sum_range_succ]; done)
-          | (refine hi_contra heq upp upq ?_; norm_num [Finset.sum_range_succ]; done)
+             norm_num [Finset.sum_range_succ])
+          | (refine hi_contra heq le_rfl upq ?_; norm_num [Finset.sum_range_succ])
   · -- p = 17
     obtain hq' | hq' | ⟨hql, hqu⟩ : q ≤ 26 ∨ 31 ≤ q ∨ (27 ≤ q ∧ q ≤ 30) := by omega
     · refine lo_contra heq lop loq ?_
@@ -119,10 +117,8 @@ theorem OMA.solution : OMA.R_OeisA63880_mod_216_of_a_R1_H3_R1_H3_R1_H2_R1.H1 := 
           | (refine lo_contra heq (mono _ 4 (by norm_num) _ ha4) le_rfl ?_
              norm_num [Finset.sum_range_succ]; done)
           | (refine lo_contra heq (mono _ 4 (by norm_num) _ ha4) (mono _ 4 (by norm_num) _ hb4) ?_
-             norm_num [Finset.sum_range_succ]; done)
-          | (refine hi_contra heq le_rfl upq ?_; norm_num [Finset.sum_range_succ]; done)
-          | (refine hi_contra heq upp le_rfl ?_; norm_num [Finset.sum_range_succ]; done)
-          | (refine hi_contra heq upp upq ?_; norm_num [Finset.sum_range_succ]; done)
+             norm_num [Finset.sum_range_succ])
+          | (refine hi_contra heq le_rfl upq ?_; norm_num [Finset.sum_range_succ])
   · -- p = 19
     obtain hq' | hq' | ⟨hql, hqu⟩ : q ≤ 22 ∨ 26 ≤ q ∨ (23 ≤ q ∧ q ≤ 25) := by omega
     · refine lo_contra heq lop loq ?_
@@ -142,7 +138,4 @@ theorem OMA.solution : OMA.R_OeisA63880_mod_216_of_a_R1_H3_R1_H3_R1_H2_R1.H1 := 
           | (refine lo_contra heq (mono _ 4 (by norm_num) _ ha4) le_rfl ?_
              norm_num [Finset.sum_range_succ]; done)
           | (refine lo_contra heq (mono _ 4 (by norm_num) _ ha4) (mono _ 4 (by norm_num) _ hb4) ?_
-             norm_num [Finset.sum_range_succ]; done)
-          | (refine hi_contra heq le_rfl upq ?_; norm_num [Finset.sum_range_succ]; done)
-          | (refine hi_contra heq upp le_rfl ?_; norm_num [Finset.sum_range_succ]; done)
-          | (refine hi_contra heq upp upq ?_; norm_num [Finset.sum_range_succ]; done)
+             norm_num [Finset.sum_range_succ])

@@ -1,26 +1,15 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R2
 
 -- Step Erdos1052.erdos_1052.R3.H2.R2.H2.R2.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R3.H2.R2.H2.R2
--- Credit: @Lexovian
-
-private lemma pow_mod_three_of_one (x k : ℕ) (hx : x % 3 = 1) : x ^ k % 3 = 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, Nat.mul_mod, ih, hx]
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- If p = 2 mod 3 and e is odd, 3 divides p + 1, which divides p^e + 1. Otherwise p^e = 1 mod 3: either p = 1 mod 3, or e = 2 r and p^2 = 1 mod 3; then 1 + p^e = 2 mod 3.
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R2.H1 := by
   intro p e
-  constructor
-  · rintro ⟨hp, k, hk⟩
-    have hsq : (p ^ 2) % 3 = 1 := by rw [pow_two, Nat.mul_mod, hp]
-    have hpe : p ^ e % 3 = 2 := by
-      rw [hk, pow_succ, pow_mul, Nat.mul_mod, pow_mod_three_of_one _ _ hsq, hp]
+  refine ⟨fun ⟨h1, h2⟩ => ?_, fun h => ?_⟩
+  · simpa [add_comm] using (by omega : 3 ∣ p + 1).trans (h2.nat_add_dvd_pow_add_pow p 1)
+  · have : p ^ e % 3 = 1 := by
+      rcases h with h1 | ⟨h1, r, rfl⟩
+      · rw [Nat.pow_mod, h1]; simp
+      · rw [← two_mul, pow_mul, Nat.pow_mod, Nat.pow_mod p, h1]; simp
     omega
-  · rintro (hp | ⟨hp, k, hk⟩)
-    · have hpe : p ^ e % 3 = 1 := pow_mod_three_of_one _ _ hp
-      omega
-    · have hsq : (p ^ 2) % 3 = 1 := by rw [pow_two, Nat.mul_mod, hp]
-      have hpe : p ^ e % 3 = 1 := by
-        rw [hk, ← two_mul, pow_mul]
-        exact pow_mod_three_of_one _ _ hsq
-      omega

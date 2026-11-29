@@ -15,6 +15,7 @@ three steps later for a 1. Letter c + 1 of 1x is letter c + 2 of 00x, i.e. a(c +
 namespace OMA.P284388
 
 open OMA.S_oeis_a284388
+open List hiding iter
 
 /-- D(0) = 1, D(k+1) = 1 followed by the image of D(k). -/
 def D : ℕ → List ℕ
@@ -41,26 +42,26 @@ lemma iter_even_odd (n : ℕ) :
 
 lemma flatMap_prefix {u v : List ℕ} (h : u <+: v) : u.flatMap sub <+: v.flatMap sub := by
   obtain ⟨t, rfl⟩ := h
-  rw [List.flatMap_append]
-  exact List.prefix_append _ _
+  rw [flatMap_append]
+  exact prefix_append _ _
 
 lemma D_prefix_succ (k : ℕ) : D k <+: D (k + 1) := by
   induction k with
   | zero => exact ⟨[0, 0, 1], rfl⟩
   | succ k ih =>
     rw [D_succ, D_succ (k + 1)]
-    exact List.cons_prefix_cons.mpr ⟨rfl, flatMap_prefix ih⟩
+    exact cons_prefix_cons.mpr ⟨rfl, flatMap_prefix ih⟩
 
 lemma D_mono {j k : ℕ} (h : j ≤ k) : D j <+: D k := by
   induction k, h using Nat.le_induction with
-  | base => exact List.prefix_refl _
+  | base => exact prefix_refl _
   | succ k _ ih => exact ih.trans (D_prefix_succ k)
 
 lemma flatMap_length_ge (w : List ℕ) : w.length ≤ (w.flatMap sub).length := by
   induction w with
   | nil => simp
   | cons x w ih =>
-    rw [List.flatMap_cons, List.length_append, List.length_cons]
+    rw [flatMap_cons, length_append, length_cons]
     have : 1 ≤ (sub x).length := by cases x <;> simp [sub]
     omega
 
@@ -68,7 +69,7 @@ lemma D_length (k : ℕ) : k + 1 ≤ (D k).length := by
   induction k with
   | zero => simp [D]
   | succ k ih =>
-    rw [D_succ, List.length_cons]
+    rw [D_succ, length_cons]
     have := flatMap_length_ge (D k)
     omega
 
@@ -80,10 +81,10 @@ lemma D_get (k j : ℕ) (h : j < (D k).length) : (D k)[j]? = some (e j) := by
   have key : (D k)[j]? = (D j)[j]? := by
     rcases le_total j k with hjk | hkj
     · obtain ⟨t, ht⟩ := D_mono hjk
-      rw [← ht, List.getElem?_append_left hj]
+      rw [← ht, getElem?_append_left hj]
     · obtain ⟨t, ht⟩ := D_mono hkj
-      rw [← ht, List.getElem?_append_left h]
-  rw [key, e, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]
+      rw [← ht, getElem?_append_left h]
+  rw [key, e, getD_eq_getElem?_getD, getElem?_eq_getElem hj]
   rfl
 
 lemma a_get (K j : ℕ) (h1 : 1 ≤ j) (h2 : j ≤ K + 1) :
@@ -94,14 +95,14 @@ lemma a_get (K j : ℕ) (h1 : 1 ≤ j) (h2 : j ≤ K + 1) :
   have hlen := D_length (2 * (j - 1))
   have hlt : j - 1 < ([0, 0] ++ D (2 * (j - 1))).length := by simp; omega
   unfold a
-  rw [(iter_even_odd K).1, ← ht, hA, ← List.append_assoc, List.getElem?_append_left hlt,
-    List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt]
+  rw [(iter_even_odd K).1, ← ht, hA, ← append_assoc, getElem?_append_left hlt,
+    getD_eq_getElem?_getD, getElem?_eq_getElem hlt]
   rfl
 
 lemma a_e (j : ℕ) : a (j + 3) = e j := by
   have h := a_get (j + 2) (j + 3) (by omega) (by omega)
   rw [(iter_even_odd (j + 2)).1, show j + 3 - 1 = 2 + j by omega,
-    List.getElem?_append_right (by simp), D_get] at h
+    getElem?_append_right (by simp), D_get] at h
   · simp at h
     exact h.symm
   · have := D_length (2 * (j + 2))
@@ -113,21 +114,20 @@ lemma iter_le_one (k : ℕ) : ∀ x ∈ iter k, x ≤ 1 := by
   | zero => intro x hx; simp [iter] at hx; omega
   | succ k ih =>
     intro x hx
-    rw [iter_succ, List.mem_flatMap] at hx
+    rw [iter_succ, mem_flatMap] at hx
     obtain ⟨y, _, hy⟩ := hx
     cases y <;> simp [sub] at hy <;> omega
 
 lemma a_le_one (n : ℕ) : a n ≤ 1 := by
   unfold a
-  rw [List.getD_eq_getElem?_getD]
+  rw [getD_eq_getElem?_getD]
   rcases h : (iter (2 * n))[n - 1]? with _ | x
   · simp
-  · simpa using iter_le_one _ x (List.mem_of_getElem? h)
+  · simpa using iter_le_one _ x (mem_of_getElem? h)
 
 lemma sub_ne_zero {x : ℕ} (hx : x ≠ 0) : sub x = [0, 0, 1] := by
-  cases x with
-  | zero => exact absurd rfl hx
-  | succ x => rfl
+  cases x
+  exacts [(hx rfl).elim, rfl]
 
 lemma head_info (w : List ℕ) :
     (w[0]? = some 0 → (w.flatMap sub)[0]? = some 1) ∧
@@ -155,7 +155,7 @@ lemma G (w : List ℕ) (t : ℕ) (ht : (w.flatMap sub)[t]? = some 1) :
   induction w generalizing t with
   | nil => simp at ht
   | cons y w ih =>
-    rw [List.flatMap_cons] at ht ⊢
+    rw [flatMap_cons] at ht ⊢
     rcases Nat.eq_zero_or_pos y with rfl | hy
     · simp only [sub] at ht ⊢
       rcases t with _ | t
@@ -180,55 +180,47 @@ lemma count_eq (K : ℕ) (i : ℕ) (h1 : 1 ≤ i) (h2 : i ≤ K + 2) :
   induction i, h1 using Nat.le_induction with
   | base => simp [Nat.count_succ]
   | succ i hi ih =>
-    rw [Nat.count_succ, ih (by omega), show i + 1 - 1 = (i - 1) + 1 by omega, List.take_add_one,
-      a_get K i hi (by omega), List.count_append]
+    rw [Nat.count_succ, ih (by omega), show i + 1 - 1 = (i - 1) + 1 by omega, take_add_one,
+      a_get K i hi (by omega), count_append]
     by_cases h : a i = 1 <;> simp [isOne, hi, h]
 
 lemma key (i : ℕ) (hi : 1 ≤ i) (ha : a i = 1) :
     (a (i + 1) = 1 ∧ a (Nat.count isOne i + 3) = 0) ∨
     (a (i + 1) = 0 ∧ a (i + 2) = 0 ∧ a (i + 3) = 1 ∧ a (Nat.count isOne i + 3) = 1) := by
-  have hL : iter (2 * (i + 3) + 2) = (iter (2 * (i + 2) + 3)).flatMap sub := by
-    rw [show 2 * (i + 3) + 2 = (2 * (i + 2) + 3) + 1 by ring]
-    rfl
+  have hL : iter (2 * (i + 3) + 2) = (iter (2 * (i + 2) + 3)).flatMap sub := rfl
   have ht : (iter (2 * (i + 3) + 2))[i - 1]? = some 1 := by
     rw [a_get (i + 3) i hi (by omega), ha]
   have hc := count_eq (i + 3) i hi (by omega)
   rw [hL] at ht hc
   obtain ⟨g1, g2⟩ := G _ _ ht
-  rw [← hc] at g1 g2
-  rw [← hL] at g1 g2
-  set c := Nat.count isOne i with hcdef
-  have hcle : c ≤ i := Nat.count_le _
+  rw [← hc, ← hL] at g1 g2
+  set c := Nat.count isOne i
+  have := Nat.count_le (p := isOne) (n := i)
   have hW : (iter (2 * (i + 2) + 3))[c + 1]? = some (a (c + 3)) := by
-    rw [(iter_even_odd (i + 2)).2, a_e, List.getElem?_append_right (by simp)]
-    simp only [List.length_singleton, Nat.add_sub_cancel]
+    rw [(iter_even_odd (i + 2)).2, a_e, getElem?_append_right (by simp)]
+    simp only [length_singleton, Nat.add_sub_cancel]
     apply D_get
     have := D_length (2 * (i + 2) + 1)
     omega
-  have e1 : (iter (2 * (i + 3) + 2))[i - 1 + 1]? = some (a (i + 1)) := by
-    rw [show i - 1 + 1 = (i + 1) - 1 by omega]; exact a_get _ _ (by omega) (by omega)
-  have e2 : (iter (2 * (i + 3) + 2))[i - 1 + 2]? = some (a (i + 2)) := by
-    rw [show i - 1 + 2 = (i + 2) - 1 by omega]; exact a_get _ _ (by omega) (by omega)
-  have e3 : (iter (2 * (i + 3) + 2))[i - 1 + 3]? = some (a (i + 3)) := by
-    rw [show i - 1 + 3 = (i + 3) - 1 by omega]; exact a_get _ _ (by omega) (by omega)
+  have e (k : ℕ) (hk : 1 ≤ k ∧ k ≤ 3) :
+      (iter (2 * (i + 3) + 2))[i - 1 + k]? = some (a (i + k)) := by
+    rw [show i - 1 + k = (i + k) - 1 by omega]; exact a_get _ _ (by omega) (by omega)
   rcases Nat.eq_zero_or_pos (a (c + 3)) with h0 | hpos
   · left
     have := g1 (by rw [hW, h0])
-    rw [e1] at this
+    rw [e 1 (by omega)] at this
     exact ⟨by simpa using this, h0⟩
   · right
     obtain ⟨f1, f2, f3⟩ := g2 _ hW (by omega)
-    rw [e1] at f1
-    rw [e2] at f2
-    rw [e3] at f3
+    rw [e 1 (by omega)] at f1
+    rw [e 2 (by omega)] at f2
+    rw [e 3 (by omega)] at f3
     have := a_le_one (c + 3)
     exact ⟨by simpa using f1, by simpa using f2, by simpa using f3, by omega⟩
 
-lemma a_three : a 3 = 1 := by decide
-
 lemma exists_ge (n : ℕ) : ∃ j, n ≤ j ∧ isOne j := by
   induction n with
-  | zero => exact ⟨3, by omega, by omega, a_three⟩
+  | zero => exact ⟨3, by omega, by omega, by decide⟩
   | succ n ih =>
     obtain ⟨j, hj, hp⟩ := ih
     rcases Nat.lt_or_ge n j with h | h

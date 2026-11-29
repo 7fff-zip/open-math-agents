@@ -404,7 +404,8 @@ theorem recurrence (n : ℕ) (hn : 7 < n) :
   push_cast
   ring
 
-theorem val (n v : ℕ) (hn : 5 ≤ n) (h : 18 * (n : ℤ) ^ 2 + 57 * (n : ℤ) - 99 = v) : a n = v := by
+theorem val (n v : ℕ) (hn : 5 ≤ n := by norm_num)
+    (h : 18 * (n : ℤ) ^ 2 + 57 * (n : ℤ) - 99 = v := by norm_num) : a n = v := by
   have := a_poly n hn
   rw [h] at this
   exact_mod_cast this
@@ -429,8 +430,8 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else a n) * (1 - X
   have v3 : a 3 = 241 := by exact_mod_cast small3
   have v4 : a 4 = 418 := by exact_mod_cast small4
   have v5 : a 5 = 636 := by exact_mod_cast small5
-  have v6 : a 6 = 891 := val 6 _ (by norm_num) (by norm_num)
-  have v7 : a 7 = 1182 := val 7 _ (by norm_num) (by norm_num)
+  have v6 : a 6 = 891 := val 6 _
+  have v7 : a 7 = 1182 := val 7 _
   rcases Nat.lt_or_ge n 8 with hn | hn
   · interval_cases n <;> simp [ v1, v2, v3, v4, v5, v6, v7]
   · obtain ⟨q, rfl⟩ : ∃ q, n = q + 8 := ⟨n - 8, by omega⟩
@@ -454,24 +455,24 @@ theorem controls : a 1 = 32 ∧ a 2 = 113 ∧ a 3 = 241 ∧ a 4 = 418 ∧ a 5 = 
     a 32 = 20157 ∧ a 33 = 21384 ∧ a 34 = 22647 ∧ a 35 = 23946 ∧ a 36 = 25281 ∧ a 37 = 26652 ∧
     a 38 = 28059 ∧ a 39 = 29502 ∧ a 40 = 30981 :=
   ⟨ by exact_mod_cast small1, by exact_mod_cast small2, by exact_mod_cast small3,
-    by exact_mod_cast small4, by exact_mod_cast small5, val 6 _ (by norm_num) (by norm_num),
-    val 7 _ (by norm_num) (by norm_num), val 8 _ (by norm_num) (by norm_num),
-    val 9 _ (by norm_num) (by norm_num), val 10 _ (by norm_num) (by norm_num),
-    val 11 _ (by norm_num) (by norm_num), val 12 _ (by norm_num) (by norm_num),
-    val 13 _ (by norm_num) (by norm_num), val 14 _ (by norm_num) (by norm_num),
-    val 15 _ (by norm_num) (by norm_num), val 16 _ (by norm_num) (by norm_num),
-    val 17 _ (by norm_num) (by norm_num), val 18 _ (by norm_num) (by norm_num),
-    val 19 _ (by norm_num) (by norm_num), val 20 _ (by norm_num) (by norm_num),
-    val 21 _ (by norm_num) (by norm_num), val 22 _ (by norm_num) (by norm_num),
-    val 23 _ (by norm_num) (by norm_num), val 24 _ (by norm_num) (by norm_num),
-    val 25 _ (by norm_num) (by norm_num), val 26 _ (by norm_num) (by norm_num),
-    val 27 _ (by norm_num) (by norm_num), val 28 _ (by norm_num) (by norm_num),
-    val 29 _ (by norm_num) (by norm_num), val 30 _ (by norm_num) (by norm_num),
-    val 31 _ (by norm_num) (by norm_num), val 32 _ (by norm_num) (by norm_num),
-    val 33 _ (by norm_num) (by norm_num), val 34 _ (by norm_num) (by norm_num),
-    val 35 _ (by norm_num) (by norm_num), val 36 _ (by norm_num) (by norm_num),
-    val 37 _ (by norm_num) (by norm_num), val 38 _ (by norm_num) (by norm_num),
-    val 39 _ (by norm_num) (by norm_num), val 40 _ (by norm_num) (by norm_num)⟩
+    by exact_mod_cast small4, by exact_mod_cast small5, val 6 _,
+    val 7 _, val 8 _,
+    val 9 _, val 10 _,
+    val 11 _, val 12 _,
+    val 13 _, val 14 _,
+    val 15 _, val 16 _,
+    val 17 _, val 18 _,
+    val 19 _, val 20 _,
+    val 21 _, val 22 _,
+    val 23 _, val 24 _,
+    val 25 _, val 26 _,
+    val 27 _, val 28 _,
+    val 29 _, val 30 _,
+    val 31 _, val 32 _,
+    val 33 _, val 34 _,
+    val 35 _, val 36 _,
+    val 37 _, val 38 _,
+    val 39 _, val 40 _⟩
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

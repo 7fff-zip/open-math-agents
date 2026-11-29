@@ -1,45 +1,17 @@
 import OMAStatements.S_oeis_a136162
 
--- Problem: A136162: List of prime quadruplets {p, p+2, p+6, p+8}.
--- Upstream: formal-conjectures statements/oeis-a136162.lean:0 (declaration OMA.S_oeis_a136162.main)
--- Credit: @agchua (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
--- Idea: a prime divisible by 3 is 3. For twin primes q, q+2 with q > 3 we have q = 3t+2, so
--- Q-2 = q*(q+2)-2 = 3*(3t^2+6t+2) > 3 is not prime. For Q = q*r with q < r primes and 3 not
--- dividing Q we have Q >= 10, and one of Q-4, Q-2 is a multiple of 3 larger than 3. If 3 divides
--- Q then q = 3, or r = 3 and q = 2, where Q-2 = 4. For q = 3 the next prime is 5, Q = 15.
-
-open OMA.S_oeis_a136162 in
+-- One lemma for Q = q*r with q < r primes and (q = 3 -> r = 5): mod 3, a quadruplet forces 3 | Q,
+-- so q = 3, or r = 3 and q = 2 (then Q-2 = 4). Part 1 takes r = q+2; part 2 gets r = 5 from the gap.
+open OMA.S_oeis_a136162 Nat in
 theorem OMA.solution : type_of% @OMA.S_oeis_a136162.main := by
-  have h3 : ∀ n, n.Prime → 3 ∣ n → n = 3 := fun n hn h =>
-    ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hn).1 h).symm
-  have p2 : ∀ q r : ℕ, q.Prime → r.Prime → q < r → (∀ m : ℕ, q < m → m < r → ¬ m.Prime) →
-      (IsPrimeQuad (q * r - 4) ↔ q = 3) := by
-    intro q r hq hr hqr hgap
-    have hq2 := hq.two_le
-    constructor
-    · rintro ⟨h1, h2, -, -⟩
-      by_contra hne
-      by_cases h : 3 ∣ q * r
-      · rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h | h
-        · exact hne (h3 q hq h)
-        · obtain rfl := h3 r hr h
-          obtain rfl : q = 2 := by omega
-          norm_num at h2
-      · have : r ≠ 4 := by rintro rfl; norm_num at hr
-        have : r ≠ 3 := by rintro rfl; exact h (dvd_mul_left 3 q)
-        have : 2 * 5 ≤ q * r := Nat.mul_le_mul hq2 (by omega)
-        rcases (show 3 ∣ q * r - 4 ∨ 3 ∣ q * r - 4 + 2 by omega) with k | k
-        · have := h3 _ h1 k; omega
-        · have := h3 _ h2 k; omega
-    · rintro rfl
-      obtain rfl : r = 5 := by
-        by_contra hne
-        have : r ≠ 4 := by rintro rfl; norm_num at hr
-        exact hgap 5 (by norm_num) (by omega) (by norm_num)
-      norm_num [IsPrimeQuad]
-  refine ⟨fun q hq hq2 => p2 q _ hq hq2 (by omega) fun m h1 h2 hm => ?_, p2⟩
-  obtain rfl : m = q + 1 := by omega
-  rcases hq.eq_two_or_odd' with rfl | ho
-  · norm_num at hq2
-  · have := (Nat.Prime.even_iff hm).1 ho.add_one; have := hq.two_le; omega
+  have L {q r} : q.Prime → r.Prime → q < r → (q = 3 → r = 5) → (IsPrimeQuad (q * r - 4) ↔ q = 3) :=
+    fun hq hr _ h5 => ⟨fun ⟨h1, h2, h3, h4⟩ => by
+      have := h1.two_le
+      have := h3.eq_one_or_self_of_dvd 3
+      have := h4.eq_one_or_self_of_dvd 3
+      rcases prime_three.dvd_mul.1 (by omega : 3 ∣ q * r) with h | h
+      · have := hq.eq_one_or_self_of_dvd 3 h; omega
+      rcases hr.eq_one_or_self_of_dvd 3 h with _ | rfl <;> have := h2.eq_one_or_self_of_dvd 2 <;> omega,
+      fun e => by rw [e, h5 e]; norm_num [IsPrimeQuad]⟩
+  exact ⟨fun q hq hr => L hq hr (by omega) (by omega), fun q r hq hr hqr hg => L hq hr hqr fun e => by
+    have := hr.eq_two_or_odd; by_contra; exact hg 5 (by omega) (by omega) prime_five⟩

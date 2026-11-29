@@ -1,33 +1,7 @@
 import OMAStatements.S_mo_172292
-import Mathlib
 
-open OMA.S_mo_172292
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_172292.main) := by
-  rintro ⟨a, ⟨h00, hrec⟩, hcong⟩
-  have ha10 : a 1 0 = -(1 : ℚ) / 5 := by
-    have he := hrec 1 0
-    norm_num [h00] at he
-    linarith
-  have ha01 : a 0 1 = -(1 : ℚ) / 35 := by
-    have he := hrec 0 1
-    norm_num [ha10] at he
-    linarith
-  have ha20 : a 2 0 = -(1 : ℚ) / 35 := by
-    have he := hrec 2 0
-    norm_num [ha10, ha01] at he
-    linarith
-  have ha11 : a 1 1 = -(1 : ℚ) / 1925 := by
-    have he := hrec 1 1
-    norm_num [ha20, ha01] at he
-    linarith
-  have ha02 : a 0 2 = -(1 : ℚ) / 25025 := by
-    have he := hrec 0 2
-    norm_num [ha11] at he
-    linarith
-  have he := hcong 1 2 0 0 2 (by decide) (by decide) (by decide) (by decide)
-  rw [ha20, ha02] at he
-  have hfalse : ¬ ratCongruent 4 (-(1 : ℚ) / 35) (-(1 : ℚ) / 25025) := by
-    unfold ratCongruent
-    decide +kernel
-  exact hfalse he
+-- The recurrence forces a 0 0 = 1 and a 0 2 = -1/25025, which are not congruent mod 4 (n = 1).
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_172292.main) := fun ⟨a, ⟨h, r⟩, c⟩ =>
+  (fun i j k l m t => by
+    simp at i j k l m
+    norm_num [OMA.S_mo_172292.ratCongruent, h, show a 0 2 = -1/25025 by linarith] at t) (r 1 0) (r 0 1) (r 2 0) (r 1 1) (r 0 2) (c 1 0 0 0 2)

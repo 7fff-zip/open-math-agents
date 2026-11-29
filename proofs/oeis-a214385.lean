@@ -144,7 +144,7 @@ theorem rank_decomp {L : ℕ} (P : (Fin L → ℕ) → Prop) [DecidablePred P]
         exact ⟨by rw [h]; exact Nat.lt_succ_iff.mp (mem_range.mp hj), h⟩
     rw [hset, card_powersetCard, card_univ, Fintype.card_fin]
   · intro x _
-    simp only [hT, coe_filter, mem_univ, true_and, Set.mem_setOf_eq]
+    simp only [hT, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq]
     calc (univ.image x).card ≤ (univ : Finset (Fin L)).card := card_image_le
       _ = L := by simp
 
@@ -230,74 +230,42 @@ lemma sum_split (q : ℕ) (fa : ℕ → ℕ → ℕ → ℕ) (fb : ℕ → ℕ �
 /-- The count over Fin q. -/
 def bc (q : ℕ) : ℕ := ((univ : Finset (Fin 6 → Fin q)).filter (fun x => P (fun i => (x i : ℕ)))).card
 
-lemma b_split (q : ℕ) : bc q =
-    (∑ u : Fin q, ∑ v : Fin q, (∑ w : Fin q, wa w u v) *
-        ∑ p : Fin q × Fin q × Fin q, wb u v p.1 p.2.1 p.2.2) := by
-  rw [bc, card_filter]
+private def splitCount (q : ℕ) : ℕ :=
+  ∑ u : Fin q, ∑ v : Fin q, (∑ w : Fin q, wa w u v) *
+    ∑ p : Fin q × Fin q × Fin q, wb u v p.1 p.2.1 p.2.2
+
+lemma b_split (q : ℕ) : bc q = splitCount q := by
+  rw [bc, splitCount, card_filter]
   simp only [ind_P]
   rw [sum_split q wa wb]
 
-theorem check_all :
-    (∑ u : Fin 1, ∑ v : Fin 1, (∑ w : Fin 1, wa w u v) *
-        ∑ p : Fin 1 × Fin 1 × Fin 1, wb u v p.1 p.2.1 p.2.2) = 0 ∧
-    (∑ u : Fin 2, ∑ v : Fin 2, (∑ w : Fin 2, wa w u v) *
-        ∑ p : Fin 2 × Fin 2 × Fin 2, wb u v p.1 p.2.1 p.2.2) = 8 ∧
-    (∑ u : Fin 3, ∑ v : Fin 3, (∑ w : Fin 3, wa w u v) *
-        ∑ p : Fin 3 × Fin 3 × Fin 3, wb u v p.1 p.2.1 p.2.2) = 94 ∧
-    (∑ u : Fin 4, ∑ v : Fin 4, (∑ w : Fin 4, wa w u v) *
-        ∑ p : Fin 4 × Fin 4 × Fin 4, wb u v p.1 p.2.1 p.2.2) = 456 ∧
-    (∑ u : Fin 5, ∑ v : Fin 5, (∑ w : Fin 5, wa w u v) *
-        ∑ p : Fin 5 × Fin 5 × Fin 5, wb u v p.1 p.2.1 p.2.2) = 1506 ∧
-    (∑ u : Fin 6, ∑ v : Fin 6, (∑ w : Fin 6, wa w u v) *
-        ∑ p : Fin 6 × Fin 6 × Fin 6, wb u v p.1 p.2.1 p.2.2) = 3976 := by
+private def sampleCount (q : Fin 7) : ℕ :=
+  ([0, 0, 8, 94, 456, 1506, 3976] : List ℕ)[q.val]?.getD 0
+
+private theorem check_all : ∀ q : Fin 7, splitCount q.val = sampleCount q := by
   decide +kernel
 
-/-- The triangular system for the c_j, over an arbitrary function (kept apart from surjCount, whose
-values the kernel would otherwise compute when it compares terms). -/
+/-- Solve the triangular system without evaluating the surjection counts directly. -/
 lemma solve (s : ℕ → ℕ)
-    (e0 : 0 = ∑ j ∈ range 7, (0 : ℕ).choose j * s j)
-    (e1 : 0 = ∑ j ∈ range 7, (1 : ℕ).choose j * s j)
-    (e2 : 8 = ∑ j ∈ range 7, (2 : ℕ).choose j * s j)
-    (e3 : 94 = ∑ j ∈ range 7, (3 : ℕ).choose j * s j)
-    (e4 : 456 = ∑ j ∈ range 7, (4 : ℕ).choose j * s j)
-    (e5 : 1506 = ∑ j ∈ range 7, (5 : ℕ).choose j * s j)
-    (e6 : 3976 = ∑ j ∈ range 7, (6 : ℕ).choose j * s j) :
+    (h : ∀ q : Fin 7, sampleCount q = ∑ j ∈ range 7, q.val.choose j * s j) :
     s 0 = 0 ∧ s 1 = 0 ∧ s 2 = 8 ∧ s 3 = 70 ∧ s 4 = 128 ∧ s 5 = 86 ∧ s 6 = 20 := by
-  simp only [sum_range_succ, sum_range_zero, zero_add, one_mul, zero_mul, add_zero,
-    show (0 : ℕ).choose 0 = 1 by decide, show (0 : ℕ).choose 1 = 0 by decide, show (0 : ℕ).choose 2 = 0 by decide, show (0 : ℕ).choose 3 = 0 by decide, show (0 : ℕ).choose 4 = 0 by decide, show (0 : ℕ).choose 5 = 0 by decide, show (0 : ℕ).choose 6 = 0 by decide,
-    show (1 : ℕ).choose 0 = 1 by decide, show (1 : ℕ).choose 1 = 1 by decide, show (1 : ℕ).choose 2 = 0 by decide, show (1 : ℕ).choose 3 = 0 by decide, show (1 : ℕ).choose 4 = 0 by decide, show (1 : ℕ).choose 5 = 0 by decide, show (1 : ℕ).choose 6 = 0 by decide,
-    show (2 : ℕ).choose 0 = 1 by decide, show (2 : ℕ).choose 1 = 2 by decide, show (2 : ℕ).choose 2 = 1 by decide, show (2 : ℕ).choose 3 = 0 by decide, show (2 : ℕ).choose 4 = 0 by decide, show (2 : ℕ).choose 5 = 0 by decide, show (2 : ℕ).choose 6 = 0 by decide,
-    show (3 : ℕ).choose 0 = 1 by decide, show (3 : ℕ).choose 1 = 3 by decide, show (3 : ℕ).choose 2 = 3 by decide, show (3 : ℕ).choose 3 = 1 by decide, show (3 : ℕ).choose 4 = 0 by decide, show (3 : ℕ).choose 5 = 0 by decide, show (3 : ℕ).choose 6 = 0 by decide,
-    show (4 : ℕ).choose 0 = 1 by decide, show (4 : ℕ).choose 1 = 4 by decide, show (4 : ℕ).choose 2 = 6 by decide, show (4 : ℕ).choose 3 = 4 by decide, show (4 : ℕ).choose 4 = 1 by decide, show (4 : ℕ).choose 5 = 0 by decide, show (4 : ℕ).choose 6 = 0 by decide,
-    show (5 : ℕ).choose 0 = 1 by decide, show (5 : ℕ).choose 1 = 5 by decide, show (5 : ℕ).choose 2 = 10 by decide, show (5 : ℕ).choose 3 = 10 by decide, show (5 : ℕ).choose 4 = 5 by decide, show (5 : ℕ).choose 5 = 1 by decide, show (5 : ℕ).choose 6 = 0 by decide,
-    show (6 : ℕ).choose 0 = 1 by decide, show (6 : ℕ).choose 1 = 6 by decide, show (6 : ℕ).choose 2 = 15 by decide, show (6 : ℕ).choose 3 = 20 by decide, show (6 : ℕ).choose 4 = 15 by decide, show (6 : ℕ).choose 5 = 6 by decide, show (6 : ℕ).choose 6 = 1 by decide] at e0 e1 e2 e3 e4 e5 e6
+  have e0 := h 0
+  have e1 := h 1
+  have e2 := h 2
+  have e3 := h 3
+  have e4 := h 4
+  have e5 := h 5
+  have e6 := h 6
+  norm_num [sampleCount, sum_range_succ, Nat.choose] at e0 e1 e2 e3 e4 e5 e6
   omega
 
-lemma c_vals : surjCount P 0 = 0 ∧ surjCount P 1 = 0 ∧ surjCount P 2 = 8 ∧ surjCount P 3 = 70 ∧ surjCount P 4 = 128 ∧ surjCount P 5 = 86 ∧ surjCount P 6 = 20 := by
-  have hb1 : bc 1 = 0 := (b_split 1).trans check_all.1
-  have hb2 : bc 2 = 8 := (b_split 2).trans check_all.2.1
-  have hb3 : bc 3 = 94 := (b_split 3).trans check_all.2.2.1
-  have hb4 : bc 4 = 456 := (b_split 4).trans check_all.2.2.2.1
-  have hb5 : bc 5 = 1506 := (b_split 5).trans check_all.2.2.2.2.1
-  have hb6 : bc 6 = 3976 := (b_split 6).trans check_all.2.2.2.2.2
-  have e0 : bc 0 = ∑ j ∈ range 7, (0 : ℕ).choose j * surjCount P j :=
-    rank_decomp P P_inv 0
-  have e1 : bc 1 = ∑ j ∈ range 7, (1 : ℕ).choose j * surjCount P j :=
-    rank_decomp P P_inv 1
-  have e2 : bc 2 = ∑ j ∈ range 7, (2 : ℕ).choose j * surjCount P j :=
-    rank_decomp P P_inv 2
-  have e3 : bc 3 = ∑ j ∈ range 7, (3 : ℕ).choose j * surjCount P j :=
-    rank_decomp P P_inv 3
-  have e4 : bc 4 = ∑ j ∈ range 7, (4 : ℕ).choose j * surjCount P j :=
-    rank_decomp P P_inv 4
-  have e5 : bc 5 = ∑ j ∈ range 7, (5 : ℕ).choose j * surjCount P j :=
-    rank_decomp P P_inv 5
-  have e6 : bc 6 = ∑ j ∈ range 7, (6 : ℕ).choose j * surjCount P j :=
-    rank_decomp P P_inv 6
-  have hb0 : bc 0 = 0 := by
-    rw [b_split]
-    simp
-  exact solve _ (hb0.symm.trans e0) (hb1.symm.trans e1) (hb2.symm.trans e2) (hb3.symm.trans e3) (hb4.symm.trans e4) (hb5.symm.trans e5) (hb6.symm.trans e6)
+lemma c_vals : surjCount P 0 = 0 ∧ surjCount P 1 = 0 ∧ surjCount P 2 = 8 ∧ surjCount P 3 = 70 ∧
+    surjCount P 4 = 128 ∧ surjCount P 5 = 86 ∧ surjCount P 6 = 20 := by
+  refine solve _ (fun q => ?_)
+  calc
+    sampleCount q = splitCount q.val := (check_all q).symm
+    _ = bc q.val := (b_split q.val).symm
+    _ = _ := rank_decomp P P_inv q.val
 
 lemma a_sum (n : ℕ) : (a n : ℚ) = ∑ j ∈ range 7, (((n + 1).choose j : ℕ) : ℚ) *
     (surjCount P j : ℚ) := by

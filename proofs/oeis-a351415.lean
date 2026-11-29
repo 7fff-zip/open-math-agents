@@ -493,123 +493,80 @@ private theorem one_small_return (k : ℕ) (hk : 0 < k) (hA : Arc (phase k)) :
         exact Or.inl (by norm_num; linarith only [ht1, ta, tr, root_hi])
 
 
-private theorem sample (g : ℤ) (hg0 : 2 ≤ g) (hg1 : g ≤ 6) :
+private def HasSample (g : ℤ) : Prop :=
     ∃ l u : ℝ, 0 ≤ l ∧ l < u ∧ u ≤ 1 ∧
       ∀ t : ℝ, l < t → t < u → Arc t ∧
         ∃ d : ℕ, 0 < d ∧ Arc (Int.fract (t+(d : ℝ)*alpha)) ∧
           (∀ j : ℕ, 0 < j → j < d → ¬Arc (Int.fract (t+(j : ℝ)*alpha))) ∧
-          ⌊Int.fract (2*t) + (d : ℝ)*root⌋ = g := by
-  have ta : a = (1 - root/5)/2 := rfl
-  have tb : b = root/5 := rfl
-  have tr : alpha = (root-1)/2 := rfl
-  interval_cases g
-  · refine ⟨15/100, 16/100, by norm_num, by norm_num, by norm_num, ?_⟩
-    intro t hl hu
-    refine ⟨?_, ?_⟩
-    · exact Or.inl (by linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-    · refine ⟨1, by decide, ?_, ?_, ?_⟩
-      · rw [frac_as (q := 0) (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-          (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])]
-        exact Or.inr (Or.inr (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu]))
-      · intro j h0 h1
-        omega
-      · rw [frac_as (q := 0) (by norm_num; linarith only [hl, hu])
-          (by norm_num; linarith only [hl, hu])]
-        apply Int.floor_eq_iff.mpr
-        exact ⟨by norm_num; linarith only [root_lo, hl], by norm_num; linarith only [root_hi, hu]⟩
-  · refine ⟨47/100, 48/100, by norm_num, by norm_num, by norm_num, ?_⟩
-    intro t hl hu
-    refine ⟨?_, ?_⟩
-    · exact Or.inr (Or.inl ⟨by linarith only [ta, tb, tr, root_lo, root_hi, hl, hu], by linarith only [ta, tb, tr, root_lo, root_hi, hl, hu]⟩)
-    · refine ⟨1, by decide, ?_, ?_, ?_⟩
-      · rw [frac_as (q := 1) (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-          (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])]
-        exact Or.inl (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-      · intro j h0 h1
-        omega
-      · rw [frac_as (q := 0) (by norm_num; linarith only [hl, hu])
-          (by norm_num; linarith only [hl, hu])]
-        apply Int.floor_eq_iff.mpr
-        exact ⟨by norm_num; linarith only [root_lo, hl], by norm_num; linarith only [root_hi, hu]⟩
-  · refine ⟨1/100, 2/100, by norm_num, by norm_num, by norm_num, ?_⟩
-    intro t hl hu
-    refine ⟨?_, ?_⟩
-    · exact Or.inl (by linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-    · refine ⟨2, by decide, ?_, ?_, ?_⟩
-      · rw [frac_as (q := 1) (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-          (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])]
-        exact Or.inl (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-      · intro j h0 h1
-        interval_cases j
-        rw [frac_as (q := 0) (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-          (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])]
-        rintro (h | ⟨hm,hm'⟩ | h)
-        · norm_num at h
-          linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, h]
-        · norm_num at hm'
-          linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, hm']
-        · norm_num at h
-          linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, h]
-      · rw [frac_as (q := 0) (by norm_num; linarith only [hl, hu])
-          (by norm_num; linarith only [hl, hu])]
-        apply Int.floor_eq_iff.mpr
-        exact ⟨by norm_num; linarith only [root_lo, hl], by norm_num; linarith only [root_hi, hu]⟩
-  · refine ⟨78/100, 79/100, by norm_num, by norm_num, by norm_num, ?_⟩
-    intro t hl hu
-    refine ⟨?_, ?_⟩
-    · exact Or.inr (Or.inr (by linarith only [ta, tb, tr, root_lo, root_hi, hl, hu]))
-    · refine ⟨2, by decide, ?_, ?_, ?_⟩
-      · rw [frac_as (q := 2) (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-          (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])]
-        exact Or.inl (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-      · intro j h0 h1
-        interval_cases j
-        rw [frac_as (q := 1) (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-          (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])]
-        rintro (h | ⟨hm,hm'⟩ | h)
-        · norm_num at h
-          linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, h]
-        · norm_num at hm
-          linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, hm]
-        · norm_num at h
-          linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, h]
-      · rw [frac_as (q := 1) (by norm_num; linarith only [hl, hu])
-          (by norm_num; linarith only [hl, hu])]
-        apply Int.floor_eq_iff.mpr
-        exact ⟨by norm_num; linarith only [root_lo, hl], by norm_num; linarith only [root_hi, hu]⟩
-  · refine ⟨5/100, 6/100, by norm_num, by norm_num, by norm_num, ?_⟩
-    intro t hl hu
-    refine ⟨?_, ?_⟩
-    · exact Or.inl (by linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-    · refine ⟨3, by decide, ?_, ?_, ?_⟩
-      · rw [frac_as (q := 1) (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-          (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])]
-        exact Or.inr (Or.inr (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu]))
-      · intro j h0 h1
-        interval_cases j
-        · rw [frac_as (q := 0) (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-            (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])]
-          rintro (h | ⟨hm,hm'⟩ | h)
-          · norm_num at h
-            linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, h]
-          · norm_num at hm'
-            linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, hm']
-          · norm_num at h
-            linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, h]
-        · rw [frac_as (q := 1) (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])
-            (by norm_num; linarith only [ta, tb, tr, root_lo, root_hi, hl, hu])]
-          rintro (h | ⟨hm,hm'⟩ | h)
-          · norm_num at h
-            linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, h]
-          · norm_num at hm
-            linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, hm]
-          · norm_num at h
-            linarith only [ta, tb, tr, root_lo, root_hi, hl, hu, h]
-      · rw [frac_as (q := 0) (by norm_num; linarith only [hl, hu])
-          (by norm_num; linarith only [hl, hu])]
-        apply Int.floor_eq_iff.mpr
-        exact ⟨by norm_num; linarith only [root_lo, hl], by norm_num; linarith only [root_hi, hu]⟩
+          ⌊Int.fract (2*t) + (d : ℝ)*root⌋ = g
 
+-- Verify the integer offsets used to take fractional parts across a sample interval.
+private theorem sampleFromOffsets (g : ℤ) (l u : ℝ) (d : ℕ) (qGap : ℤ) (offset : ℕ → ℤ)
+    (hl : 0 ≤ l) (hlu : l < u) (hu : u ≤ 1) (hd : 0 < d)
+    (check : ∀ t : ℝ, l < t → t < u → Arc t ∧
+      ((qGap : ℝ) ≤ 2 * t ∧ 2 * t < qGap + 1) ∧
+      ((g : ℝ) ≤ 2 * t - qGap + (d : ℝ) * root ∧ 2 * t - qGap + (d : ℝ) * root < g + 1) ∧
+      ∀ j : ℕ, 0 < j → j ≤ d →
+        (offset j : ℝ) ≤ t + (j : ℝ) * alpha ∧ t + (j : ℝ) * alpha < offset j + 1 ∧
+        (Arc (t + (j : ℝ) * alpha - offset j) ↔ j = d)) :
+    HasSample g := by
+  refine ⟨l, u, hl, hlu, hu, fun t ht ht' => ?_⟩
+  obtain ⟨hArc, ⟨hq, hq'⟩, hgap, hshift⟩ := check t ht ht'
+  refine ⟨hArc, d, hd, ?_, ?_, ?_⟩
+  · obtain ⟨h, h', harc⟩ := hshift d hd le_rfl
+    rw [frac_as h h']
+    exact harc.mpr rfl
+  · intro j hj hjd
+    obtain ⟨h, h', harc⟩ := hshift j hj hjd.le
+    rw [frac_as h h']
+    exact fun hArc' => hjd.ne (harc.mp hArc')
+  · rw [frac_as hq hq']
+    exact Int.floor_eq_iff.mpr hgap
+
+private theorem sample (g : ℤ) (hg0 : 2 ≤ g) (hg1 : g ≤ 6) : HasSample g := by
+  have ta : a = (1 - root / 5) / 2 := rfl
+  have tb : b = root / 5 := rfl
+  have tr : alpha = (root - 1) / 2 := rfl
+  have hrl := root_lo
+  have hrh := root_hi
+  interval_cases g
+  all_goals
+    first
+    | refine sampleFromOffsets 2 (15/100) (16/100) 1 0 (fun _ => 0)
+        (by norm_num) (by norm_num) (by norm_num) (by decide) ?_
+    | refine sampleFromOffsets 3 (47/100) (48/100) 1 0 (fun _ => 1)
+        (by norm_num) (by norm_num) (by norm_num) (by decide) ?_
+    | refine sampleFromOffsets 4 (1/100) (2/100) 2 0 (fun j => if j = 1 then 0 else 1)
+        (by norm_num) (by norm_num) (by norm_num) (by decide) ?_
+    | refine sampleFromOffsets 5 (78/100) (79/100) 2 1 (fun j => if j = 1 then 1 else 2)
+        (by norm_num) (by norm_num) (by norm_num) (by decide) ?_
+    | refine sampleFromOffsets 6 (5/100) (6/100) 3 0 (fun j => if j = 1 then 0 else 1)
+        (by norm_num) (by norm_num) (by norm_num) (by decide) ?_
+  all_goals
+    intro t hlo hhi
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · unfold Arc
+      first
+      | exact Or.inl (by linarith)
+      | exact Or.inr (Or.inl ⟨by linarith, by linarith⟩)
+      | exact Or.inr (Or.inr (by linarith))
+    · constructor <;> norm_num <;> linarith
+    · constructor <;> norm_num <;> linarith
+    · intro j hj hjd
+      interval_cases j
+      all_goals
+        refine ⟨?_, ?_, ?_⟩
+        · norm_num
+          linarith
+        · norm_num
+          linarith
+        · norm_num
+          unfold Arc
+          first
+          | exact Or.inl (by linarith)
+          | exact Or.inr (Or.inl ⟨by linarith, by linarith⟩)
+          | exact Or.inr (Or.inr (by linarith))
+          | rintro (h | ⟨hm, hm'⟩ | h) <;> linarith
 
 private theorem consecutive_from_index {k d : ℕ} (hk : 0 < k) (hd : 0 < d)
     (hx : Arc (phase k)) (hy : Arc (phase (k+d)))

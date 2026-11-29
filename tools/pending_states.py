@@ -22,6 +22,33 @@ def matching_checks(path, heads):
     return matched
 
 
+def write_reasons(root, heads, current):
+    reasons = {}
+    # Rows recovered at cold start precede this runner's decisions. A new decision wins.
+    for name in ("reasons.recovered.jsonl", "reasons.jsonl"):
+        try:
+            with (root / name).open("rb") as journal:
+                for line in journal:
+                    try:
+                        row = json.loads(line)
+                    except (ValueError, UnicodeError):
+                        continue  # A worker may still be appending the last line.
+                    if not isinstance(row, dict) or type(row.get("pr")) is not int:
+                        continue
+                    number = str(row["pr"])
+                    reason, head = row.get("reason"), row.get("head")
+                    if number not in heads or not isinstance(reason, str) or not reason:
+                        continue
+                    if head and head == heads[number] and number in current:
+                        reasons[number] = {"reason": reason, "reasonHead": head}
+                    elif name == "reasons.jsonl" and head is None and heads[number] is None:
+                        # Both came from the legacy format. Display the text without persisting a binding.
+                        reasons[number] = {"reason": reason}
+        except OSError:
+            continue  # Feedback is optional. The live queue and desk still publish.
+    Path("st_reasons.json").write_text(json.dumps(reasons))
+
+
 def publish_flags(root, listing):
     heads = {}
     for line in listing.open():
@@ -46,6 +73,7 @@ def publish_flags(root, listing):
     # A historical refusal accompanied by a receipt only for an older revision
     # cannot free the current target or tell the contributor to fix it again.
     write_flags("st_rejected.json", rejected - (previous - current))
+    write_reasons(root, heads, current)
     write_flags("st_checking.json", matching_checks(root / "prev_inprog.tsv", heads))
     write_flags("st_verdict.json", matching_checks(root / "queue.tsv", heads))
 

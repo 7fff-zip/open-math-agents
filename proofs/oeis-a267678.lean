@@ -89,7 +89,7 @@ lemma phase0 (k : ℕ) :
     cases k with
     | zero => rfl
     | succ k =>
-      simp only [word0, word1, List.append_assoc, blocks_append, List.cons_append, List.nil_append]
+      simp only [word0, word1, blocks_append, List.cons_append, List.nil_append]
       change scan true true (blocks [true, true] (k + 2) (blocks [true, false] (k + 2) ([true, false, true, false, false] ++ [true, true]))) = [true] ++ blocks [true, true] (k + 2) (blocks [true, false] (k + 2) ([true, false, true, false, false, false]))
       conv => lhs; rw [align1]
       conv => lhs; rw [align2]
@@ -107,7 +107,7 @@ lemma phase1 (k : ℕ) :
     cases k with
     | zero => rfl
     | succ k =>
-      simp only [word1, word0, List.append_assoc, blocks_append, List.cons_append, List.nil_append]
+      simp only [word1, word0, blocks_append, List.cons_append, List.nil_append]
       change scan true true ([true] ++ blocks [true, true] (k + 2) (blocks [true, false] (k + 2) ([true, false, true, false, false, false] ++ [true, true]))) = blocks [true, true] (k + 3) (blocks [true, false] (k + 3) ([true, false, true, false, false]))
       conv => lhs; rw [align3]
       conv => lhs; rw [align2]
@@ -184,9 +184,8 @@ lemma value0 (k : ℕ) : (a (2 * k + 2) : ℚ) = (-4 / 3) + (-32 / 3) * (4 : ℚ
   have y0 := fun tail => (run10 k tail).2
   have z1 := fun tail => (run11 k tail).1
   have y1 := fun tail => (run11 k tail).2
-  simp only [encode_append, magnitude_append, e0, m0, e1, m1, z0, y0, z1, y1]
-  push_cast
-  simp only [pow_succ, pow_add, pow16sq]
+  simp only [e1, m1, z0, y0, y1]
+  simp only [pow_succ, pow16sq]
   ring
 
 lemma value1 (k : ℕ) : (a (2 * k + 3) : ℚ) = (-8 / 3) + (-64 / 3) * (4 : ℚ) ^ k + 128 * (16 : ℚ) ^ k := by
@@ -202,9 +201,8 @@ lemma value1 (k : ℕ) : (a (2 * k + 3) : ℚ) = (-8 / 3) + (-64 / 3) * (4 : ℚ
   have y0 := fun tail => (run10 k tail).2
   have z1 := fun tail => (run11 k tail).1
   have y1 := fun tail => (run11 k tail).2
-  simp only [encode_append, magnitude_append, e0, m0, e1, m1, e2, m2, z0, y0, z1, y1]
-  push_cast
-  simp only [pow_succ, pow_add, pow16sq]
+  simp only [encode_append, e1, e2, m2, z0, y0, z1, y1]
+  simp only [pow_succ, pow16sq]
   ring
 
 
@@ -219,7 +217,7 @@ lemma claim1 : ∀ n : ℕ, 5 < n → (a n : ℤ) = 6 * (a (n - 1) : ℤ) - 7 * 
   intro n hn
   suffices hq : (a n : ℚ) = 6 * (a (n - 1) : ℚ) - 7 * (a (n - 2) : ℚ) - 6 * (a (n - 3) : ℚ) + 8 * (a (n - 4) : ℚ) by exact_mod_cast hq
   by_cases small : n < 6
-  · interval_cases n <;> norm_num [Nat.odd_iff, Nat.even_iff, Int.toNat, Complex.I_pow_four, Complex.I_pow_three, Complex.I_sq, initial0, initial1, initial2, initial3, initial4, initial5] at *
+  · interval_cases n
   obtain ⟨k, hk⟩ : ∃ k : ℕ, n = 2 * k + 6 ∨ n = 2 * k + 7 := by
     exact ⟨(n - 6) / 2, by omega⟩
   rcases hk with hk | hk
@@ -241,8 +239,7 @@ lemma claim1 : ∀ n : ℕ, 5 < n → (a n : ℤ) = 6 * (a (n - 1) : ℤ) - 7 * 
     simp only [v0, v1, v2, v3, v4]
     try rw [hk]
     all_goals
-      push_cast
-      simp only [pow_succ, pow_add, pow16sq]
+      simp only [pow_succ, pow16sq]
       ring
   · have v0 : (a n : ℚ) = (-8 / 3) + (-64 / 3) * (4 : ℚ) ^ (k + 2) + 128 * (16 : ℚ) ^ (k + 2) := by
       rw [show n = 2 * (k + 2) + 3 by omega]
@@ -262,14 +259,13 @@ lemma claim1 : ∀ n : ℕ, 5 < n → (a n : ℤ) = 6 * (a (n - 1) : ℤ) - 7 * 
     simp only [v0, v1, v2, v3, v4]
     try rw [hk]
     all_goals
-      push_cast
-      simp only [pow_succ, pow_add, pow16sq]
+      simp only [pow_succ, pow16sq]
       ring
 
 lemma claim2Tail : ∀ n : ℕ, 5 < n → (a n : ℚ) = -(-8 * (a (n - 4) : ℚ) + 6 * (a (n - 3) : ℚ) + 7 * (a (n - 2) : ℚ) + -6 * (a (n - 1) : ℚ)) := by
   intro n hn
   by_cases small : n < 6
-  · interval_cases n <;> norm_num [Nat.odd_iff, Nat.even_iff, Int.toNat, Complex.I_pow_four, Complex.I_pow_three, Complex.I_sq, initial0, initial1, initial2, initial3, initial4, initial5] at *
+  · interval_cases n
   obtain ⟨k, hk⟩ : ∃ k : ℕ, n = 2 * k + 6 ∨ n = 2 * k + 7 := by
     exact ⟨(n - 6) / 2, by omega⟩
   rcases hk with hk | hk
@@ -291,8 +287,7 @@ lemma claim2Tail : ∀ n : ℕ, 5 < n → (a n : ℚ) = -(-8 * (a (n - 4) : ℚ)
     simp only [v0, v1, v2, v3, v4]
     try rw [hk]
     all_goals
-      push_cast
-      simp only [pow_succ, pow_add, pow16sq]
+      simp only [pow_succ, pow16sq]
       ring
   · have v0 : (a n : ℚ) = (-8 / 3) + (-64 / 3) * (4 : ℚ) ^ (k + 2) + 128 * (16 : ℚ) ^ (k + 2) := by
       rw [show n = 2 * (k + 2) + 3 by omega]
@@ -312,8 +307,7 @@ lemma claim2Tail : ∀ n : ℕ, 5 < n → (a n : ℚ) = -(-8 * (a (n - 4) : ℚ)
     simp only [v0, v1, v2, v3, v4]
     try rw [hk]
     all_goals
-      push_cast
-      simp only [pow_succ, pow_add, pow16sq]
+      simp only [pow_succ, pow16sq]
       ring
 
 open PowerSeries in
@@ -335,7 +329,7 @@ lemma claim2 : PowerSeries.mk (fun n => (a n : ℚ)) * ((1 - X) * (1 + X) * (1 -
 lemma claim3 : ∀ n : ℕ, 1 < n → (a n : ℚ) = 2 * (-3 + (-1) ^ n - 2 ^ (2 + n) + 3 * 4 ^ n) / 3 := by
   intro n hn
   by_cases small : n < 2
-  · interval_cases n <;> norm_num [Nat.odd_iff, Nat.even_iff, Int.toNat, Complex.I_pow_four, Complex.I_pow_three, Complex.I_sq, initial0, initial1] at *
+  · interval_cases n
   obtain ⟨k, hk⟩ : ∃ k : ℕ, n = 2 * k + 2 ∨ n = 2 * k + 3 := by
     exact ⟨(n - 2) / 2, by omega⟩
   rcases hk with hk | hk
@@ -354,8 +348,7 @@ lemma claim3 : ∀ n : ℕ, 1 < n → (a n : ℚ) = 2 * (-3 + (-1) ^ n - 2 ^ (2 
     simp only [v0, power1, power2, power3]
     try rw [hk]
     all_goals
-      push_cast
-      simp only [pow_succ, pow_add, pow16sq]
+      simp only [pow_succ, pow16sq]
       ring
   · have v0 : (a n : ℚ) = (-8 / 3) + (-64 / 3) * (4 : ℚ) ^ k + 128 * (16 : ℚ) ^ k := by
       rw [show n = 2 * k + 3 by omega]
@@ -372,14 +365,13 @@ lemma claim3 : ∀ n : ℕ, 1 < n → (a n : ℚ) = 2 * (-3 + (-1) ^ n - 2 ^ (2 
     simp only [v0, power1, power2, power3]
     try rw [hk]
     all_goals
-      push_cast
-      simp only [pow_succ, pow_add, pow16sq]
+      simp only [pow_succ, pow16sq]
       ring
 
 lemma claim4Lower : ∀ n : ℕ, 1 < n → (a n : ℚ) + 2 ^ (n % 2) ≤ (6 * 4 ^ n - 8 * 2 ^ n) / 3 := by
   intro n hn
   by_cases small : n < 2
-  · interval_cases n <;> norm_num [Nat.odd_iff, Nat.even_iff, Int.toNat, Complex.I_pow_four, Complex.I_pow_three, Complex.I_sq, initial0, initial1] at *
+  · interval_cases n
   obtain ⟨k, hk⟩ : ∃ k : ℕ, n = 2 * k + 2 ∨ n = 2 * k + 3 := by
     exact ⟨(n - 2) / 2, by omega⟩
   rcases hk with hk | hk
@@ -396,11 +388,10 @@ lemma claim4Lower : ∀ n : ℕ, 1 < n → (a n : ℚ) + 2 ^ (n % 2) ≤ (6 * 4 
       rw [show n = 2 * k + 2 by omega, pow_add, pow_mul]
       norm_num
     have residue0 : n % 2 = 0 := by omega
-    simp only [v0, power1, power2, power3, residue0]
+    simp only [v0, power2, power3, residue0]
     try rw [hk]
     all_goals
-      push_cast
-      simp only [pow_succ, pow_add, pow16sq]
+      simp only [pow_succ, pow16sq]
       ring_nf <;> norm_num <;> linarith only []
   · have v0 : (a n : ℚ) = (-8 / 3) + (-64 / 3) * (4 : ℚ) ^ k + 128 * (16 : ℚ) ^ k := by
       rw [show n = 2 * k + 3 by omega]
@@ -415,17 +406,16 @@ lemma claim4Lower : ∀ n : ℕ, 1 < n → (a n : ℚ) + 2 ^ (n % 2) ≤ (6 * 4 
       rw [show n = 2 * k + 3 by omega, pow_add, pow_mul]
       norm_num
     have residue0 : n % 2 = 1 := by omega
-    simp only [v0, power1, power2, power3, residue0]
+    simp only [v0, power2, power3, residue0]
     try rw [hk]
     all_goals
-      push_cast
-      simp only [pow_succ, pow_add, pow16sq]
+      simp only [pow_succ, pow16sq]
       ring_nf <;> norm_num <;> linarith only []
 
 lemma claim4Upper : ∀ n : ℕ, 1 < n → (6 * 4 ^ n - 8 * 2 ^ n) / 3 < (a n : ℚ) + 2 ^ (n % 2) + 1 := by
   intro n hn
   by_cases small : n < 2
-  · interval_cases n <;> norm_num [Nat.odd_iff, Nat.even_iff, Int.toNat, Complex.I_pow_four, Complex.I_pow_three, Complex.I_sq, initial0, initial1] at *
+  · interval_cases n
   obtain ⟨k, hk⟩ : ∃ k : ℕ, n = 2 * k + 2 ∨ n = 2 * k + 3 := by
     exact ⟨(n - 2) / 2, by omega⟩
   rcases hk with hk | hk
@@ -442,12 +432,11 @@ lemma claim4Upper : ∀ n : ℕ, 1 < n → (6 * 4 ^ n - 8 * 2 ^ n) / 3 < (a n : 
       rw [show n % 2 = 0 * k + 0 by omega, pow_add, pow_mul]
       norm_num
     have residue0 : n % 2 = 0 := by omega
-    simp only [v0, power1, power2, power3, residue0]
+    simp only [v0, power1, power2, residue0]
     try rw [hk]
     all_goals
-      push_cast
-      simp only [pow_succ, pow_add, pow16sq]
-      ring_nf <;> norm_num <;> linarith only []
+      simp only [pow_succ, pow16sq]
+      ring_nf <;> norm_num
   · have v0 : (a n : ℚ) = (-8 / 3) + (-64 / 3) * (4 : ℚ) ^ k + 128 * (16 : ℚ) ^ k := by
       rw [show n = 2 * k + 3 by omega]
       exact value1 k
@@ -461,12 +450,11 @@ lemma claim4Upper : ∀ n : ℕ, 1 < n → (6 * 4 ^ n - 8 * 2 ^ n) / 3 < (a n : 
       rw [show n % 2 = 0 * k + 1 by omega, pow_add, pow_mul]
       norm_num
     have residue0 : n % 2 = 1 := by omega
-    simp only [v0, power1, power2, power3, residue0]
+    simp only [v0, power1, power2, residue0]
     try rw [hk]
     all_goals
-      push_cast
-      simp only [pow_succ, pow_add, pow16sq]
-      ring_nf <;> norm_num <;> linarith only []
+      simp only [pow_succ, pow16sq]
+      ring_nf <;> norm_num
 
 lemma claim4 : ∀ n : ℕ, 1 < n → (a n : ℚ) = (⌊((6 * 4 ^ n - 8 * 2 ^ n) / 3 : ℚ)⌋ : ℚ) - 2 ^ (n % 2) := by
   intro n hn

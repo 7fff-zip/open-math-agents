@@ -115,76 +115,68 @@ theorem step2 (t d : ℕ) (hd : 2 ≤ d) :
       rfl
     · cases ha : g t (d - 1) <;> cases hb : g t (d + 1) <;> rfl
 
-/-- Stage t of Rule 790 is the profile `g` of the distance |x| + |y|. -/
-theorem state790_pattern (t : ℕ) : ∀ x y, state 790 t x y = g t (x.natAbs + y.natAbs) := by
+-- Along one axis there is one nearer and one farther neighbor, except at
+-- coordinate zero, where both neighbors are farther.
+private theorem neighborPair (v : ℕ → Bool) (x : ℤ) (k : ℕ) :
+    (v ((x - 1).natAbs + k)).toNat + (v ((x + 1).natAbs + k)).toNat =
+      if x = 0 then 2 * (v (x.natAbs + k + 1)).toNat
+      else (v (x.natAbs + k - 1)).toNat + (v (x.natAbs + k + 1)).toNat := by
+  rcases lt_trichotomy x 0 with h | rfl | h
+  · rw [if_neg (ne_of_lt h), show (x - 1).natAbs + k = x.natAbs + k + 1 by omega,
+      show (x + 1).natAbs + k = x.natAbs + k - 1 by omega, Nat.add_comm]
+  · simp [Nat.add_comm 1 k, two_mul]
+  · rw [if_neg (ne_of_gt h), show (x - 1).natAbs + k = x.natAbs + k - 1 by omega,
+      show (x + 1).natAbs + k = x.natAbs + k + 1 by omega]
+
+private theorem state_radial (rule : ℕ) (v : ℕ → ℕ → Bool)
+    (init : ∀ d, v 0 d = decide (d = 0))
+    (origin : ∀ t, Nat.testBit rule ((v t 0).toNat + 2 * (4 * (v t 1).toNat)) = v (t + 1) 0)
+    (axis : ∀ t d, 1 ≤ d →
+      Nat.testBit rule ((v t d).toNat + 2 * ((v t (d - 1)).toNat + 3 * (v t (d + 1)).toNat)) =
+        v (t + 1) d)
+    (interior : ∀ t d, 2 ≤ d →
+      Nat.testBit rule ((v t d).toNat + 2 * (2 * (v t (d - 1)).toNat + 2 * (v t (d + 1)).toNat)) =
+        v (t + 1) d) :
+    ∀ t x y, state rule t x y = v t (x.natAbs + y.natAbs) := by
+  intro t
   induction t with
   | zero =>
     intro x y
-    by_cases h : x = 0 ∧ y = 0
-    · rw [show state 790 0 x y = decide (x = 0 ∧ y = 0) from rfl, decide_eq_true h,
-        show x.natAbs + y.natAbs = 0 by omega]
-      rfl
-    · rw [show state 790 0 x y = decide (x = 0 ∧ y = 0) from rfl, decide_eq_false h,
-        g_out 0 _ (by omega)]
+    rw [init]
+    change decide (x = 0 ∧ y = 0) = decide (x.natAbs + y.natAbs = 0)
+    simp
   | succ t ih =>
     intro x y
-    show Nat.testBit 790 _ = _
+    show Nat.testBit rule _ = _
     rw [ih, ih, ih, ih, ih]
-    rcases lt_trichotomy x 0 with hx | hx | hx <;> rcases lt_trichotomy y 0 with hy | hy | hy
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        ← step2 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step1 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step2 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        ← step1 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = 1 by omega,
-        show (x + 1).natAbs + y.natAbs = 1 by omega,
-        show x.natAbs + (y - 1).natAbs = 1 by omega,
-        show x.natAbs + (y + 1).natAbs = 1 by omega,
-        show x.natAbs + y.natAbs = 0 by omega, ← step0 t]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step1 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        ← step2 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step1 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step2 t _ (by omega)]
-      congr 1; ring
+    have xPair := neighborPair (v t) x y.natAbs
+    have yPair := neighborPair (v t) y x.natAbs
+    rw [Nat.add_comm (y - 1).natAbs x.natAbs, Nat.add_comm (y + 1).natAbs x.natAbs,
+      Nat.add_comm y.natAbs x.natAbs] at yPair
+    by_cases hx : x = 0 <;> by_cases hy : y = 0
+    · simp only [if_pos hx, if_pos hy] at xPair yPair
+      have hd : x.natAbs + y.natAbs = 0 := by omega
+      rw [hd] at xPair yPair ⊢
+      simp only [Nat.zero_add] at xPair yPair
+      rw [← origin t]
+      congr 1
+      omega
+    · simp only [if_pos hx, if_neg hy] at xPair yPair
+      rw [← axis t _ (by omega)]
+      congr 1
+      omega
+    · simp only [if_neg hx, if_pos hy] at xPair yPair
+      rw [← axis t _ (by omega)]
+      congr 1
+      omega
+    · simp only [if_neg hx, if_neg hy] at xPair yPair
+      rw [← interior t _ (by omega)]
+      congr 1
+      omega
+
+/-- Stage t of Rule 790 depends only on the distance from the origin. -/
+theorem state790_pattern (t : ℕ) : ∀ x y, state 790 t x y = g t (x.natAbs + y.natAbs) :=
+  state_radial 790 g (fun d => by simp only [g, Bool.beq_eq_decide_eq]) step0 step1 step2 t
 
 /-- The Rule 771 state at stage t of a cell at distance d: stage t + 1 is g t inside the cone of
 stage t, OFF at distance t + 1 and ON beyond. -/
@@ -287,76 +279,9 @@ theorem step2' (t d : ℕ) (hd : 2 ≤ d) :
         f_out (s + 1) d (by omega)]
       rfl
 
-/-- Stage t of Rule 771 is the profile `f` of the distance |x| + |y|. -/
-theorem state771_pattern (t : ℕ) : ∀ x y, state 771 t x y = f t (x.natAbs + y.natAbs) := by
-  induction t with
-  | zero =>
-    intro x y
-    by_cases h : x = 0 ∧ y = 0
-    · rw [show state 771 0 x y = decide (x = 0 ∧ y = 0) from rfl, decide_eq_true h,
-        show x.natAbs + y.natAbs = 0 by omega]
-      rfl
-    · rw [show state 771 0 x y = decide (x = 0 ∧ y = 0) from rfl, decide_eq_false h,
-        f_zero_pos (by omega)]
-  | succ t ih =>
-    intro x y
-    show Nat.testBit 771 _ = _
-    rw [ih, ih, ih, ih, ih]
-    rcases lt_trichotomy x 0 with hx | hx | hx <;> rcases lt_trichotomy y 0 with hy | hy | hy
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        ← step2' t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step1' t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step2' t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        ← step1' t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = 1 by omega,
-        show (x + 1).natAbs + y.natAbs = 1 by omega,
-        show x.natAbs + (y - 1).natAbs = 1 by omega,
-        show x.natAbs + (y + 1).natAbs = 1 by omega,
-        show x.natAbs + y.natAbs = 0 by omega, ← step0' t]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step1' t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        ← step2' t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step1' t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step2' t _ (by omega)]
-      congr 1; ring
+/-- Stage t of Rule 771 depends only on the distance from the origin. -/
+theorem state771_pattern (t : ℕ) : ∀ x y, state 771 t x y = f t (x.natAbs + y.natAbs) :=
+  state_radial 771 f (fun d => by simp only [f, Bool.beq_eq_decide_eq]) step0' step1' step2' t
 
 theorem a_eq (n : ℕ) : a n = ∑ k ∈ Finset.range (n + 1), if g n k then 10 ^ k else 0 := by
   unfold a

@@ -111,7 +111,7 @@ lemma phase0 (k : ℕ) :
     cases k with
     | zero => rfl
     | succ k =>
-      simp only [word0, word1, List.append_assoc, blocks_append, List.cons_append, List.nil_append]
+      simp only [word0, word1, blocks_append, List.cons_append, List.nil_append]
       change scan false false (blocks [false, false] (k + 2) ([false, false, true, false, true] ++ blocks [false, true] (k + 2) ([false, false]))) = blocks [true, true] (k + 2) ([true, true, false, true, false, true, false] ++ blocks [true, false] (k + 2) [])
       conv => lhs; rw [align1]
       conv => lhs; rw [align2]
@@ -126,7 +126,7 @@ lemma phase1 (k : ℕ) :
   cases k with
   | zero => rfl
   | succ k =>
-    simp only [word1, word0, List.append_assoc, blocks_append, List.cons_append, List.nil_append]
+    simp only [word1, word0, blocks_append, List.cons_append, List.nil_append]
     change scan true true (blocks [true, true] (k + 1) ([true, true, false, true, false, true, false] ++ blocks [true, false] (k + 1) ([true, true]))) = blocks [false, false] (k + 2) ([false, false, true, false, true] ++ blocks [false, true] (k + 2) [])
     conv => lhs; rw [align5]
     conv => lhs; rw [align6]
@@ -157,7 +157,7 @@ lemma block_count (c : Bool) (w : List Bool) (k : ℕ) (tail : List Bool) :
 
 lemma rowCount0 (k : ℕ) : (row (2 * k + 2)).count true = 1 * k + 2 := by
   rw [(cycle k).1.1]
-  simp [word0, List.count_append, block_count, List.count_cons] <;> omega
+  simp [word0, block_count]
 
 lemma value0 (k : ℕ) : (a (2 * k + 2) : ℚ) = 2 + ((k : ℕ) : ℚ) := by
   change ((row (2 * k + 2)).count true : ℚ) = _
@@ -167,7 +167,7 @@ lemma value0 (k : ℕ) : (a (2 * k + 2) : ℚ) = 2 + ((k : ℕ) : ℚ) := by
 
 lemma rowCount1 (k : ℕ) : (row (2 * k + 3)).count true = 3 * k + 4 := by
   rw [(cycle k).2.1]
-  simp [word1, List.count_append, block_count, List.count_cons] <;> omega
+  simp [word1, block_count] <;> omega
 
 lemma value1 (k : ℕ) : (a (2 * k + 3) : ℚ) = 4 + 3 * ((k : ℕ) : ℚ) := by
   change ((row (2 * k + 3)).count true : ℚ) = _
@@ -200,7 +200,6 @@ lemma claim1 : ∀ n : ℕ, (a n : ℚ) = ((-1) ^ n * (3 - 2 * (n : ℚ)) + 4 * 
     try rw [hk]
     push_cast
     norm_num [pow_succ, pow_add, pow_mul]
-    all_goals try simp only [one_pow]
     all_goals ring
   · have v0 : (a n : ℚ) = 4 + 3 * ((k : ℕ) : ℚ) := by
       rw [show n = 2 * k + 3 by omega]
@@ -212,7 +211,6 @@ lemma claim1 : ∀ n : ℕ, (a n : ℚ) = ((-1) ^ n * (3 - 2 * (n : ℚ)) + 4 * 
     try rw [hk]
     push_cast
     norm_num [pow_succ, pow_add, pow_mul]
-    all_goals try simp only [one_pow]
     all_goals ring
 
 lemma claim2 : ∀ n : ℕ, 3 < n → (a n : ℤ) = 2 * (a (n - 2) : ℤ) - (a (n - 4) : ℤ) := by
@@ -235,8 +233,6 @@ lemma claim2 : ∀ n : ℕ, 3 < n → (a n : ℤ) = 2 * (a (n - 2) : ℤ) - (a (
     simp only [v0, v1, v2]
     try rw [hk]
     push_cast
-    norm_num [pow_succ, pow_add, pow_mul]
-    all_goals try simp only [one_pow]
     all_goals ring
   · have v0 : (a n : ℚ) = 4 + 3 * ((k + 2 : ℕ) : ℚ) := by
       rw [show n = 2 * (k + 2) + 3 by omega]
@@ -250,8 +246,6 @@ lemma claim2 : ∀ n : ℕ, 3 < n → (a n : ℤ) = 2 * (a (n - 2) : ℤ) - (a (
     simp only [v0, v1, v2]
     try rw [hk]
     push_cast
-    norm_num [pow_succ, pow_add, pow_mul]
-    all_goals try simp only [one_pow]
     all_goals ring
 
 lemma claim3Tail : ∀ n : ℕ, 3 < n → (a n : ℚ) = -(1 * (a (n - 4) : ℚ) + -2 * (a (n - 2) : ℚ)) := by
@@ -274,7 +268,6 @@ lemma claim3Tail : ∀ n : ℕ, 3 < n → (a n : ℚ) = -(1 * (a (n - 4) : ℚ) 
     try rw [hk]
     push_cast
     norm_num [pow_succ, pow_add, pow_mul]
-    all_goals try simp only [one_pow]
     all_goals ring
   · have v0 : (a n : ℚ) = 4 + 3 * ((k + 2 : ℕ) : ℚ) := by
       rw [show n = 2 * (k + 2) + 3 by omega]
@@ -289,7 +282,6 @@ lemma claim3Tail : ∀ n : ℕ, 3 < n → (a n : ℚ) = -(1 * (a (n - 4) : ℚ) 
     try rw [hk]
     push_cast
     norm_num [pow_succ, pow_add, pow_mul]
-    all_goals try simp only [one_pow]
     all_goals ring
 
 open PowerSeries in
@@ -297,7 +289,7 @@ lemma claim3 : PowerSeries.mk (fun n => (a n : ℚ)) * ((1 - X) ^ 2 * (1 + X) ^ 
   let s := PowerSeries.mk (fun n => (a n : ℚ))
   change s * _ = _
   have hd : s * ((1 - X) ^ 2 * (1 + X) ^ 2) = PowerSeries.C (1 : ℚ) * (s * X ^ 0) + PowerSeries.C (-2 : ℚ) * (s * X ^ 2) + PowerSeries.C (1 : ℚ) * (s * X ^ 4) := by norm_num [map_ofNat] <;> ring
-  have hn : 1 + X + 2 * X ^ 3 = PowerSeries.C (1 : ℚ) * (X ^ 0 : PowerSeries ℚ) + PowerSeries.C (1 : ℚ) * (X ^ 1 : PowerSeries ℚ) + PowerSeries.C (2 : ℚ) * (X ^ 3 : PowerSeries ℚ) := by norm_num [map_ofNat] <;> ring
+  have hn : 1 + X + 2 * X ^ 3 = PowerSeries.C (1 : ℚ) * (X ^ 0 : PowerSeries ℚ) + PowerSeries.C (1 : ℚ) * (X ^ 1 : PowerSeries ℚ) + PowerSeries.C (2 : ℚ) * (X ^ 3 : PowerSeries ℚ) := by norm_num [map_ofNat]
   rw [hd, hn]
   ext n
   simp only [map_add, coeff_C_mul]
@@ -322,8 +314,6 @@ lemma claim4 : ∀ n : ℕ, (a (2 * n) : ℤ) = (n : ℤ) + 1 := by
     simp only [v0]
     try rw [hk]
     push_cast
-    norm_num [pow_succ, pow_add, pow_mul]
-    all_goals try simp only [one_pow]
     all_goals ring
   · have v0 : (a (2 * n) : ℚ) = 2 + ((2 * k + 2 : ℕ) : ℚ) := by
       rw [show 2 * n = 2 * (2 * k + 2) + 2 by omega]
@@ -331,8 +321,6 @@ lemma claim4 : ∀ n : ℕ, (a (2 * n) : ℤ) = (n : ℤ) + 1 := by
     simp only [v0]
     try rw [hk]
     push_cast
-    norm_num [pow_succ, pow_add, pow_mul]
-    all_goals try simp only [one_pow]
     all_goals ring
 
 lemma claim5 : ∀ n : ℕ, (a (2 * n + 1) : ℤ) = 3 * (n : ℤ) + 1 := by
@@ -349,8 +337,6 @@ lemma claim5 : ∀ n : ℕ, (a (2 * n + 1) : ℤ) = 3 * (n : ℤ) + 1 := by
     simp only [v0]
     try rw [hk]
     push_cast
-    norm_num [pow_succ, pow_add, pow_mul]
-    all_goals try simp only [one_pow]
     all_goals ring
   · have v0 : (a (2 * n + 1) : ℚ) = 4 + 3 * ((2 * k + 2 : ℕ) : ℚ) := by
       rw [show 2 * n + 1 = 2 * (2 * k + 2) + 3 by omega]
@@ -358,8 +344,6 @@ lemma claim5 : ∀ n : ℕ, (a (2 * n + 1) : ℤ) = 3 * (n : ℤ) + 1 := by
     simp only [v0]
     try rw [hk]
     push_cast
-    norm_num [pow_succ, pow_add, pow_mul]
-    all_goals try simp only [one_pow]
     all_goals ring
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a266285.main := by

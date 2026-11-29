@@ -49,7 +49,9 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
     echo '{"verdict":"rejected","reason":"the one change must be a new file proofs/<id>.lean, reductions/<id>.R<n>.lean or statements/<id>.lean (letters, digits, _ . - only), or a shorter version of a proofs/<id>.lean already on main"}' > "$W/verdict.json"; return 0
   fi
   # The tree the check sees: main as it is now (hard links, read-only in the sandbox) plus the submitted file.
-  cp -al "$WS/tools" "$WS/data" "$WS/reductions" "$WS/statements" "$W/root/"
+  if ! cp -al "$WS/tools" "$WS/data" "$WS/reductions" "$WS/statements" "$W/root/"; then
+    echo '{"verdict":"fault","reason":"could not prepare the trusted checker tree"}' > "$W/verdict.json"; return 0
+  fi
   mkdir -p "$W/root/$(dirname "$F")"; rm -f "$W/root/$F"
   git -C "$WS" show "$M:$F" > "$W/root/$F" 2>/dev/null || { echo '{"verdict":"fault","reason":"could not read the submitted file"}' > "$W/verdict.json"; return 0; }
   # Already on main? (shortest-proof rule for a proof; anything else is turned away)
@@ -136,6 +138,36 @@ PY
 )
   [ -n "$OUT" ] || return 0
   V=$(printf '%s' "$OUT" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["verdict"])')
+  # A worker may have copied main just before a prerequisite landed. Its presence
+  # in the merge's first parent is a reason to refresh main. Only a complete
+  # new check can decide the submission.
+  if [[ $V == rejected && -s "$W/file" ]] && grep -q '"missingPrerequisite"' "$W/verdict.json"; then
+    local dependency entry proof problem
+    dependency=$(jq -er '.missingPrerequisite | strings' "$W/verdict.json") || dependency=""
+    proof=$(<"$W/file")
+    problem=${proof#proofs/}
+    local pattern="^proofs/[A-Za-z0-9_.'-]+\.lean$"
+    if [[ $proof =~ $pattern ]] &&
+       { [[ $dependency == "statements/$problem" ]] ||
+         [[ $problem =~ ^(.+\.R[0-9]{1,2})\.H[1-4]\.lean$ && $dependency == "reductions/${BASH_REMATCH[1]}.lean" ]]; } &&
+       [[ ! -e "$W/root/$dependency" ]]; then
+      if [[ ! -f "$WS/$dependency" ]]; then
+        if entry=$(git -C "$WS" ls-tree "$M^1" -- "$dependency" 2>/dev/null); then
+          case "$entry" in
+            "100644 blob "*|"100755 blob "*) refresh_worker_main || V=fault ;;
+          esac
+        else
+          V=fault
+        fi
+      fi
+      if [[ $V == fault ]]; then
+        OUT=$(jq -c '.verdict = "fault" | .reason = "could not verify the prerequisite against main"' <<< "$OUT") || return 0
+      elif [[ -f "$WS/$dependency" ]]; then
+        log "#$PR: main now has the prerequisite; keeping this head eligible for a full check"
+        return 0
+      fi
+    fi
+  fi
   if [ "$V" = fault ]; then
     local T; T=$(( $(cat "$BC/tries.$PR.$H" 2>/dev/null || echo 0) + 1 )); echo "$T" > "$BC/tries.$PR.$H"
     if [ "$T" -lt 3 ]; then log "#$PR ${H:0:10}: fault (attempt $T), retried later: $(printf '%s' "$OUT" | head -c 300)"; return 0; fi
@@ -182,6 +214,23 @@ fetch_batch_refs() {
   done
 }
 
+# A failed diff-tree can emit part of a merge's file list. Retry in at most
+# eight local groups so one unreadable tree need not hold all the others.
+retry_batch_diffs() {
+  local count size
+  local -a parents=()
+  : > "$BC/new_diffs.txt" || return 1
+  count=$(wc -l < "$BC/new_parents.txt") || return 1
+  size=$(( (count + 7) / 8 ))
+  (( size > 0 )) || return 0
+  while mapfile -t -n "$size" parents && (( ${#parents[@]} )); do
+    if printf '%s\n' "${parents[@]}" | awk 'NF == 3 {print $1, $2}' |
+        git --no-lazy-fetch -C "$WS" diff-tree --stdin -r --name-status --no-renames > "$BC/diff_group.tmp" 2>/dev/null; then
+      cat "$BC/diff_group.tmp" >> "$BC/new_diffs.txt" || return 1
+    fi
+  done < "$BC/new_parents.txt"
+}
+
 # describe(): for each open pull request's merge commit not described yet, one line of meta.tsv:
 # merge, head, head commit time, number of changed paths, the path (when there is one), touches proofs/reductions/statements
 describe() {
@@ -207,7 +256,7 @@ describe() {
   # merge commits not held yet (refs are compared, not objects: asking a partial clone for a missing object fetches it)
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
   awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3' "$BC/fetched.txt" "$BC/new.txt" > "$BC/missing.txt"
-  if (( (SHARDS >= 8 && SHARD < 8) || (SHARDS == 64 && SHARD < 16) )); then
+  if (( (SHARDS >= 8 && SHARD < 8) || (SHARDS == 64 && SHARD < 24) )); then
     fetch_batch_refs
   else
     awk '{print "+refs/pull/" $1 "/merge:refs/oma/m/" $1}' "$BC/missing.txt" \
@@ -218,7 +267,9 @@ describe() {
   [ -s "$BC/new_m.txt" ] || return 0
   git -C "$WS" log --no-walk=unsorted --stdin --format='%H %P' < "$BC/new_m.txt" > "$BC/new_parents.txt" 2>/dev/null
   awk 'NF == 3 {print $3}' "$BC/new_parents.txt" | git -C "$WS" log --no-walk=unsorted --stdin --format='%H %ct' > "$BC/new_times.txt" 2>/dev/null
-  awk 'NF == 3 {print $1, $2}' "$BC/new_parents.txt" | git -C "$WS" diff-tree --stdin -r --name-status --no-renames > "$BC/new_diffs.txt" 2>/dev/null
+  awk 'NF == 3 {print $1, $2}' "$BC/new_parents.txt" | git -C "$WS" diff-tree --stdin -r --name-status --no-renames > "$BC/new_diffs.txt" 2>/dev/null || {
+    retry_batch_diffs || return 0
+  }
   python3 -I - "$BC" <<'PY' >> "$BC/meta.tsv"
 import os, re, sys
 bc = sys.argv[1]
@@ -311,6 +362,13 @@ read_extra_lane() {
   fi
 }
 
+refresh_worker_main() {
+  EXTRA_UNTIL=0
+  git -C "$WS" fetch -q --depth 1 origin main 2>/dev/null && git -C "$WS" checkout -q -f FETCH_HEAD 2>/dev/null || return 1
+  LAST_MAIN=$(date -u +%s)
+  read_extra_lane
+}
+
 extra_lane_ready() {
   local now=$1 lane
   (( now < EXTRA_UNTIL && now >= LAST_MAIN && now - LAST_MAIN < 150 )) || return 1
@@ -368,10 +426,7 @@ worker() {
     fi
     # main as it is now, at most every 2 minutes, only while no check is being prepared (they read it)
     if [ $(( NOW - LAST_MAIN )) -ge 120 ]; then
-      EXTRA_UNTIL=0
-      if git -C "$WS" fetch -q --depth 1 origin main 2>/dev/null && git -C "$WS" checkout -q -f FETCH_HEAD 2>/dev/null; then
-        LAST_MAIN=$NOW; read_extra_lane
-      fi
+      refresh_worker_main || true
     fi
     # open pull requests (GitHub keeps refs/pull/<n>/merge only while a pull request is open and mergeable), at most
     # every 15 seconds

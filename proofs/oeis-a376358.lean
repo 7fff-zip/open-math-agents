@@ -114,7 +114,8 @@ theorem E_shift (k r : ℕ) (hk : 3 ≤ k) (hr : r ≤ 2 * k) : E (k ^ 2 + r) = 
     rw [show k - 2 + (r - (k - 2)) = r by omega] at h
     exact h.symm
 
-theorem E_step_eq (n k r : ℕ) (hk : 3 ≤ k) (hr : r ≤ 2 * k) (hn : n = k ^ 2 + r) :
+theorem E_step_eq (n k r : ℕ) (hk : 3 ≤ k := by norm_num) (hr : r ≤ 2 * k := by norm_num)
+    (hn : n = k ^ 2 + r := by norm_num) :
     E n = E r := by
   rw [hn]
   exact E_shift k r hk hr
@@ -182,16 +183,16 @@ theorem consec (m m' : ℕ) (hm : P m) (hm' : P m') (hlt : m < m')
 
 theorem p_lo : P 7789633076174397 := by
   apply pval 7789633076174397 (by norm_num)
-  rw [E_step_eq _ 88258897 176517788 (by norm_num) (by norm_num) (by norm_num),
-      E_step_eq _ 13285 26563 (by norm_num) (by norm_num) (by norm_num),
-      E_step_eq _ 162 319 (by norm_num) (by norm_num) (by norm_num),
-      E_step_eq _ 17 30 (by norm_num) (by norm_num) (by norm_num),
-      E_step_eq _ 5 5 (by norm_num) (by norm_num) (by norm_num)]
+  rw [E_step_eq _ 88258897 176517788,
+      E_step_eq _ 13285 26563,
+      E_step_eq _ 162 319,
+      E_step_eq _ 17 30,
+      E_step_eq _ 5 5]
   exact e5
 
 theorem p_hi : P 7789633076174405 := by
   apply pval 7789633076174405 (by norm_num)
-  rw [E_step_eq _ 88258898 1 (by norm_num) (by norm_num) (by norm_num)]
+  rw [E_step_eq _ 88258898 1]
   exact e1
 
 theorem gap_inner : ∀ j, 7789633076174397 < j → j < 7789633076174405 → ¬ P j := by
@@ -200,47 +201,47 @@ theorem gap_inner : ∀ j, 7789633076174397 < j → j < 7789633076174405 → ¬ 
     ⟨j - 7789633076174397, by omega, by omega, by omega⟩
   interval_cases d
   · apply npval
-    rw [E_step_eq _ 88258897 176517789 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 13285 26564 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 162 320 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 17 31 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 5 6 (by norm_num) (by norm_num) (by norm_num), e6]
+    rw [E_step_eq _ 88258897 176517789,
+        E_step_eq _ 13285 26564,
+        E_step_eq _ 162 320,
+        E_step_eq _ 17 31,
+        E_step_eq _ 5 6, e6]
     decide
   · apply npval
-    rw [E_step_eq _ 88258897 176517790 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 13285 26565 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 162 321 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 17 32 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 5 7 (by norm_num) (by norm_num) (by norm_num), e7]
+    rw [E_step_eq _ 88258897 176517790,
+        E_step_eq _ 13285 26565,
+        E_step_eq _ 162 321,
+        E_step_eq _ 17 32,
+        E_step_eq _ 5 7, e7]
     decide
   · apply npval
-    rw [E_step_eq _ 88258897 176517791 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 13285 26566 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 162 322 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 17 33 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 5 8 (by norm_num) (by norm_num) (by norm_num), e8]
+    rw [E_step_eq _ 88258897 176517791,
+        E_step_eq _ 13285 26566,
+        E_step_eq _ 162 322,
+        E_step_eq _ 17 33,
+        E_step_eq _ 5 8, e8]
     decide
   · apply npval
-    rw [E_step_eq _ 88258897 176517792 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 13285 26567 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 162 323 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 17 34 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 5 9 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 3 0 (by norm_num) (by norm_num) (by norm_num), e0]
+    rw [E_step_eq _ 88258897 176517792,
+        E_step_eq _ 13285 26567,
+        E_step_eq _ 162 323,
+        E_step_eq _ 17 34,
+        E_step_eq _ 5 9,
+        E_step_eq _ 3 0, e0]
     decide
   · apply npval
-    rw [E_step_eq _ 88258897 176517793 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 13285 26568 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 162 324 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 18 0 (by norm_num) (by norm_num) (by norm_num), e0]
+    rw [E_step_eq _ 88258897 176517793,
+        E_step_eq _ 13285 26568,
+        E_step_eq _ 162 324,
+        E_step_eq _ 18 0, e0]
     decide
   · apply npval
-    rw [E_step_eq _ 88258897 176517794 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 13285 26569 (by norm_num) (by norm_num) (by norm_num),
-        E_step_eq _ 163 0 (by norm_num) (by norm_num) (by norm_num), e0]
+    rw [E_step_eq _ 88258897 176517794,
+        E_step_eq _ 13285 26569,
+        E_step_eq _ 163 0, e0]
     decide
   · apply npval
-    rw [E_step_eq _ 88258898 0 (by norm_num) (by norm_num) (by norm_num), e0]
+    rw [E_step_eq _ 88258898 0, e0]
     decide
 
 theorem main_disproof :

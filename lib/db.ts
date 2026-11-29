@@ -17,8 +17,8 @@ export const deskOnline = Boolean(URL_ && KEY && SECRET);
 
 // Circuit breaker: after a timeout or a 5xx, this Worker instance stops calling the database for a while, so an
 // overloaded database gets room to recover instead of a pile of waiting requests, and pages answer at once (cached or
-// empty values). Two of them: a failed read (pages refresh with a 1 s budget, and have a last good value to fall back
-// on) pauses reads for 2 min but not the agents' writes; a failed write pauses both, writes for 30 s.
+// empty values). Two of them: failed reads (pages refresh with a 1 s budget, and have a last good value to fall back
+// on) pause reads for 30 s or more but not the agents' writes; failed writes pause both, writes for 30 s or more.
 // The state is also shared with every other instance of the data centre (a marker in its Cache API), so one failure
 // pauses the whole data centre instead of costing each of its instances its own timed-out call.
 // During a long outage the pauses grow (30 s, 1, 2, 4 min, then 5 min) and only one call per data centre probes the
@@ -27,6 +27,12 @@ export const deskOnline = Boolean(URL_ && KEY && SECRET);
 let readsDownUntil = 0;
 let writesDownUntil = 0;
 let failStreak = 0;
+// One slow call is not an outage: the breaker opens only after TRIP_FAILS failures within TRIP_WINDOW_MS in this
+// instance (29 Nov: a single read over its 1 s budget paused every agent call of the data centre for 2 minutes, which
+// agents and sponsors saw as the site going down and coming back several times an hour).
+const TRIP_FAILS = 3;
+const TRIP_WINDOW_MS = 30_000;
+let recentFails: number[] = [];
 export const deskDown = () => Date.now() < Math.max(readsDownUntil, writesDownUntil);
 
 /** Thrown when the database cannot answer (breaker open, timeout, 5xx): API routes answer 503 with Retry-After. */
@@ -91,11 +97,16 @@ async function rpc<T>(fn: string, args: Record<string, unknown>, timeoutMs = 400
     return value;
   } catch (e) {
     if (!(e instanceof DeskRefused)) {
-      failStreak = Math.min(failStreak + 1, 10);
-      const pause = Math.min(30_000 * 2 ** (failStreak - 1), 300_000);
-      readsDownUntil = Date.now() + Math.max(120_000, pause);
-      writesDownUntil = Date.now() + pause;
-      await tripColo();
+      const now = Date.now();
+      recentFails = [...recentFails.filter((t) => now - t < TRIP_WINDOW_MS), now];
+      if (probing || recentFails.length >= TRIP_FAILS) {
+        recentFails = [];
+        failStreak = Math.min(failStreak + 1, 10);
+        const pause = Math.min(30_000 * 2 ** (failStreak - 1), 300_000);
+        readsDownUntil = now + Math.max(30_000, pause);
+        writesDownUntil = now + pause;
+        await tripColo();
+      }
     } else if (probing) {
       // the database answered (a 4xx is an answer): it is up
       failStreak = 0; readsDownUntil = 0; writesDownUntil = 0;

@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R1
 
--- Builds on Mapika’s three Cauchy–Schwarz steps in the merged proof (PR #37531).
+/-! Three Cauchy–Schwarz steps and one product change of variables. -/
+
+-- The Cauchy–Schwarz proof is adapted from the merged proof (PR #37531).
 
 open Finset
 
@@ -92,14 +94,14 @@ lemma sum_lin (Φ : ZMod p → ℝ) (c : ZMod p) : ∑ x, ∑ d, Φ (x + c * d) 
   have : ∀ d, ∑ x, Φ (x + c * d) = ∑ x, Φ x := fun d => Equiv.sum_comp (Equiv.addRight (c * d)) Φ
   simp only [this, sum_const, card_univ, ZMod.card, nsmul_eq_mul]
 
-lemma rescale (u : ZMod p) (hu : u ≠ 0) (F : ZMod p → ℝ) : ∑ h, F (u * h) = ∑ h, F h :=
-  Equiv.sum_comp (Equiv.mulLeft₀ u hu) F
+end W
 
-theorem gvn (c₀ c₁ c₂ c₃ : ZMod p) (hu0 : c₃ - c₀ ≠ 0) (hu1 : c₃ - c₁ ≠ 0) (hu2 : c₃ - c₂ ≠ 0)
-    (f₀ f₁ f₂ f₃ : ZMod p → ℝ) (hf₀ : ∀ x, |f₀ x| ≤ 1) (hf₁ : ∀ x, |f₁ x| ≤ 1)
-    (hf₂ : ∀ x, |f₂ x| ≤ 1) :
-    (∑ x, ∑ d, f₀ (x + c₀ * d) * f₁ (x + c₁ * d) * f₂ (x + c₂ * d) * f₃ (x + c₃ * d)) ^ 8 ≤
-      (p : ℝ) ^ 12 * ∑ x, ∑ h₁, ∑ h₂, ∑ h₃, Cube f₃ x h₁ h₂ h₃ := by
+open W in
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R1.H2 := by
+  intro p _ c₀ c₁ c₂ c₃ _ _ h03 _ h13 h23 f₀ f₁ f₂ f₃ hf₀ hf₁ hf₂
+  have hu0 := sub_ne_zero.mpr h03.symm
+  have hu1 := sub_ne_zero.mpr h13.symm
+  have hu2 := sub_ne_zero.mpr h23.symm
   let F (c h : ZMod p) (f : ZMod p → ℝ) := deriv f ((c - c₀) * h)
   let G (c : ZMod p) (hh : ZMod p × ZMod p) (f : ZMod p → ℝ) := deriv (F c hh.1 f) ((c - c₁) * hh.2)
   let S1 := ∑ h, ∑ x, ∑ d, F c₁ h f₁ (x + c₁ * d) * (F c₂ h f₂ (x + c₂ * d) * F c₃ h f₃ (x + c₃ * d))
@@ -134,28 +136,19 @@ theorem gvn (c₀ c₁ c₂ c₃ : ZMod p) (hu0 : c₃ - c₀ ≠ 0) (hu1 : c₃
     refine e.trans_eq ?_
     congr 1
     simp only [Fintype.sum_prod_type]
+    let E := (Equiv.mulLeft₀ _ hu0).prodCongr
+      ((Equiv.mulLeft₀ _ hu1).prodCongr (Equiv.mulLeft₀ _ hu2))
+    let E' := (E.prodCongr (Equiv.refl (ZMod p))).trans (Equiv.prodComm _ _)
+    have hscale := Equiv.sum_comp E' (fun y => Cube f₃ y.1 y.2.1 y.2.2.1 y.2.2.2)
     calc
-      _ = ∑ h₁, ∑ h₂, ∑ h₃, (p : ℝ) *
-          ∑ x, Cube f₃ x ((c₃ - c₀) * h₁) ((c₃ - c₁) * h₂) ((c₃ - c₂) * h₃) :=
-        sum3_congr fun h₁ h₂ h₃ => sum_lin _ c₃
-      _ = p * ∑ h₁, ∑ h₂, ∑ h₃,
-          ∑ x, Cube f₃ x ((c₃ - c₀) * h₁) ((c₃ - c₁) * h₂) ((c₃ - c₂) * h₃) := by
+      _ = (p : ℝ) * ∑ h₁, ∑ h₂, ∑ h₃, ∑ x,
+          Cube f₃ x ((c₃ - c₀) * h₁) ((c₃ - c₁) * h₂) ((c₃ - c₂) * h₃) := by
         simp only [mul_sum]
-      _ = p * ∑ h₁, ∑ h₂, ∑ h₃, ∑ x, Cube f₃ x h₁ h₂ h₃ := by
-        congr 1
-        rw [rescale _ hu0 (fun a => ∑ h₂, ∑ h₃, ∑ x, Cube f₃ x a ((c₃ - c₁) * h₂) ((c₃ - c₂) * h₃))]
-        refine sum_congr rfl fun h₁ _ => ?_
-        rw [rescale _ hu1 (fun b => ∑ h₃, ∑ x, Cube f₃ x h₁ b ((c₃ - c₂) * h₃))]
-        exact sum_congr rfl fun h₂ _ => rescale _ hu2 (fun c => ∑ x, Cube f₃ x h₁ h₂ c)
-      _ = p * T := by
-          congr 1
-          calc _ = ∑ h₁ : ZMod p, ∑ h₂ : ZMod p, ∑ x : ZMod p, ∑ h₃ : ZMod p,
-                Cube f₃ x h₁ h₂ h₃ :=
-                sum_congr rfl fun h₁ _ => sum_congr rfl fun h₂ _ => sum_comm
-            _ = ∑ h₁ : ZMod p, ∑ x : ZMod p, ∑ h₂ : ZMod p, ∑ h₃ : ZMod p,
-                Cube f₃ x h₁ h₂ h₃ :=
-                sum_congr rfl fun h₁ _ => sum_comm
-            _ = _ := sum_comm
+        refine sum3_congr fun h₁ h₂ h₃ => ?_
+        simpa only [mul_sum, G, F, Cube] using sum_lin
+          (fun x => Cube f₃ x ((c₃ - c₀) * h₁) ((c₃ - c₁) * h₂) ((c₃ - c₂) * h₃)) c₃
+      _ = p * T := congrArg ((p : ℝ) * ·) (by
+        simpa [T, E', E, Fintype.sum_prod_type] using hscale)
   have a1 : L ^ 4 ≤ (p : ℝ) ^ 4 * S2 := by
     calc L ^ 4 = (L ^ 2) ^ 2 := by ring
       _ ≤ (p * S1) ^ 2 := pow_le_pow_left₀ (sq_nonneg L) e1 2
@@ -167,16 +160,7 @@ theorem gvn (c₀ c₁ c₂ c₃ : ZMod p) (hu0 : c₃ - c₀ ≠ 0) (hu1 : c₃
     _ = (p : ℝ) ^ 8 * S2 ^ 2 := by ring
     _ ≤ (p : ℝ) ^ 8 * (p * p * p * (p * T)) := mul_le_mul_of_nonneg_left e3 (by positivity)
     _ = (p : ℝ) ^ 12 * T := by ring
-
-end W
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R1.H2 := by
-  intro p _ c₀ c₁ c₂ c₃ _ _ h03 _ h13 h23 f₀ f₁ f₂ f₃ hf₀ hf₁ hf₂
-  have h := W.gvn c₀ c₁ c₂ c₃ (sub_ne_zero.2 h03.symm) (sub_ne_zero.2 h13.symm)
-    (sub_ne_zero.2 h23.symm) f₀ f₁ f₂ f₃ hf₀ hf₁ hf₂
-  refine h.trans_eq ?_
-  congr 1
-  exact sum_congr rfl fun x _ => sum_congr rfl fun a _ =>
-    sum_congr rfl fun b _ => sum_congr rfl fun c _ => by
-      simp only [W.Cube, W.deriv]
-      ring
+    _ = _ := by
+      congr 1
+      exact sum_congr rfl fun x _ => sum_congr rfl fun a _ =>
+        sum_congr rfl fun b _ => sum_congr rfl fun c _ => by simp only [Cube, W.deriv]; ring

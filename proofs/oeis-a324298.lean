@@ -3,13 +3,10 @@ import OMAStatements.S_oeis_a324298
 -- Credit: @oh-meh
 open OMA.S_oeis_a324298 Filter Topology
 
-private theorem progression (t : ℕ) : IsTerm (6*t+3) := by
-  exact ⟨0,t,by ring⟩
+private theorem progression (t : ℕ) : IsTerm (6*t+3) := ⟨0,t,by ring⟩
 
-private theorem infinitely_many : (Set.ofPred IsTerm).Infinite := by
-  apply Set.infinite_of_forall_exists_gt
-  intro n
-  exact ⟨6*n+3, progression n, by omega⟩
+private theorem infinitely_many : (Set.ofPred IsTerm).Infinite :=
+  Set.infinite_of_forall_exists_gt fun n => ⟨6*n+3, progression n, by omega⟩
 
 private theorem bounded_gap (i : ℕ) :
     Nat.nth IsTerm (i+1) ≤ Nat.nth IsTerm i + 6 := by
@@ -23,12 +20,8 @@ private theorem bounded_gap (i : ℕ) :
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a324298.main := by
   have hb (n : ℕ) : n-1 ≤ a n := (Nat.nth_strictMono infinitely_many).id_le _
-  have ha : Tendsto (fun n : ℕ => (a n:ℝ)) atTop atTop := by
-    apply tendsto_natCast_atTop_atTop.comp
-    apply tendsto_atTop.mpr
-    intro m
-    filter_upwards [eventually_ge_atTop (m+1)] with n hn
-    exact le_trans (by omega : m≤n-1) (hb n)
+  have ha : Tendsto (fun n : ℕ => (a n:ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp (tendsto_atTop_mono hb (tendsto_sub_atTop_nat 1))
   have hlow : Tendsto (fun _ : ℕ => (1:ℝ)) atTop (𝓝 1) := tendsto_const_nhds
   have hup : Tendsto (fun n : ℕ => (1:ℝ)+6*(a n:ℝ)⁻¹) atTop (𝓝 1) := by
     simpa using hlow.add ((tendsto_inv_atTop_zero.comp ha).const_mul 6)

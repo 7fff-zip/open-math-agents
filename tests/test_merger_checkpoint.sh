@@ -66,3 +66,39 @@ state_load
 cmp "$tmp/first/queue.tsv" "$ROOT/queue.tsv"; test -f "$ROOT/done/pr.101.head"
 test ! -s "$CREDIT_RETRY_FILE"
 echo 'Checkpoint failure, retry and legacy recovery tests passed.'
+
+# Finish exactly after the provisional receipt was listed and before the
+# saver reads in-flight rows. A successor needs the row or its PR receipt.
+source "$repo/tools/merger_order.sh"
+runner finishing
+cp "$repo/tools/merger_turn.py" "$ROOT/base/tools/"
+head=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+row=$(printf '888\t%s\t1\turl\twhen\tsuccess\tcheck-proof #101' "$head")
+touch "$ROOT/done/888.1"; echo "$row" > "$ORDER_ROWS/888.1"
+export ORDER_RETRY=0 ORDER_ROW="$ORDER_ROWS/888.1" OMA_ORDER_TICKET="$ROOT/ticket"
+mkfifo "$ROOT/listed" "$ROOT/retiring"
+exec {listed}<> "$ROOT/listed" {retiring}<> "$ROOT/retiring"
+(
+  read -r -t 10 -u "$listed" _ || exit 1
+  touch "$ROOT/done/pr.101.$head"
+  # Signal at the boundary where the worker either takes its shared lock or
+  # retires the row on a version without it. The saver is holding the other end.
+  flock() { touch "$ROOT/uses-lock"; echo locking >&"$retiring"; command flock "$@"; }
+  finish_ordered_review
+  [[ -e "$ROOT/uses-lock" ]] || echo retired >&"$retiring"
+) & finisher=$!
+ls() {
+  command ls "$@" || return 1
+  if [[ "$1" == "$ROOT/done" ]]; then
+    echo listed >&"$listed"; read -r -t 10 -u "$retiring" _ || return 1
+  fi
+}
+state_save; wait "$finisher"; unset -f ls
+exec {listed}>&- {retiring}>&-
+test -f "$ROOT/done/pr.101.$head"; test ! -e "$ORDER_ROW"
+runner recovered
+state_load
+if [[ ! -e "$ROOT/done/pr.101.$head" ]]; then
+  grep -Fxq "$row" "$ROOT/queue.tsv"; test ! -e "$ROOT/done/888.1"
+fi
+echo 'Recovered a review that finished during checkpoint collection.'

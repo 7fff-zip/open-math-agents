@@ -29,31 +29,23 @@ private theorem incidence {P L : Type} [Membership P L] [Fintype P] [Fintype L]
       have heq (l : L) : (p ∈ l ∧ q ∈ l) ↔ l = l₀ :=
         ⟨huniq l, fun h => h ▸ hl₀⟩
       simp [heq, hpq]
-  have hpair (p q : P) :
-      (∑ l : L, (if p ∈ l then x p else 0) * (if q ∈ l then x q else 0)) =
+  have splitWeight (p q : P) :
+      (if p = q then (pp.order : ℚ) + 1 else 1) * (x p * x q) =
         (if p = q then (pp.order : ℚ) * x p * x q else 0) + x p * x q := by
-    calc
-      _ = (∑ l : L, if p ∈ l ∧ q ∈ l then (1 : ℚ) else 0) * (x p * x q) := by
-        rw [Finset.sum_mul]
-        apply Finset.sum_congr rfl
-        intro l _
-        by_cases hp : p ∈ l <;> by_cases hq : q ∈ l <;> simp [hp, hq]
-      _ = _ := by
-        rw [hcount]
-        split_ifs <;> ring
+    split_ifs <;> ring
   calc
-    _ = ∑ p : P, ∑ q : P, ∑ l : L,
-        (if p ∈ l then x p else 0) * (if q ∈ l then x q else 0) := by
+    _ = ∑ p : P, ∑ q : P,
+        (∑ l : L, if p ∈ l ∧ q ∈ l then (1 : ℚ) else 0) * (x p * x q) := by
       simp_rw [pow_two, Finset.sum_mul_sum]
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
       intro p _
       rw [Finset.sum_comm]
-    _ = ∑ p : P, ∑ q : P,
-        ((if p = q then (pp.order : ℚ) * x p * x q else 0) + x p * x q) := by
-      simp_rw [hpair]
+      simp_rw [Finset.sum_mul]
+      simp [ite_mul, mul_ite, ← ite_and, and_comm]
     _ = _ := by
       rw [pow_two (∑ p, x p), Finset.sum_mul_sum]
+      simp_rw [hcount, splitWeight]
       simp [Finset.sum_add_distrib, Finset.mul_sum, pow_two, mul_assoc]
 
 /-- Left multiplication by a fixed quaternion on each block of four coordinates. -/
@@ -104,14 +96,10 @@ private theorem fourBlocks {ι : Type} [Fintype ι] (n : ℕ) (hn : 0 < n)
   let F := LinearEquiv.ofInjectiveEndo f hinj
   let e : Fin k × Fin 4 ≃ ι := Fintype.equivOfCardEq (by simpa [mul_comm] using hk.symm)
   let E := LinearEquiv.funCongrLeft ℚ ℚ e
-  refine ⟨E.trans (F.trans E.symm), ?_⟩
-  intro x
+  refine ⟨E.trans (F.trans E.symm), fun x ↦ ?_⟩
   have he (y : ι → ℚ) : (∑ i, (E y i) ^ 2) = ∑ i, (y i) ^ 2 := e.sum_comp (fun i ↦ (y i) ^ 2)
-  calc
-    (∑ i, ((E.trans (F.trans E.symm)) x i) ^ 2) = ∑ i, (F (E x) i) ^ 2 := by
-      simpa using (he (E.symm (F (E x)))).symm
-    _ = (n : ℚ) * ∑ i, (E x i) ^ 2 := hf (E x)
-    _ = (n : ℚ) * ∑ i, (x i) ^ 2 := by rw [he]
+  rw [← he]
+  simpa [F, he x] using hf (E x)
 
 /-- Choose a sign at each pivot, preserving the extra coordinate throughout. -/
 private theorem eliminate {ι : Type} [Fintype ι]
@@ -198,8 +186,6 @@ theorem OMA.solution :
   rw [show B x = z from B.apply_symm_apply z, Fintype.sum_option, Fintype.sum_option, hz] at hnorm
   have hinc := incidence pp (fun p ↦ x (some p))
   rw [hpp, ← e.sum_comp] at hinc
-  have hcancel : (∑ p, (Y x p) ^ 2) = ∑ p, (z (some p)) ^ 2 :=
-    Finset.sum_congr rfl fun i _ ↦ he i
   change (∑ p, (Y x p) ^ 2) = _ at hinc
-  rw [hcancel] at hinc
+  simp only [show ∀ p, (Y x p) ^ 2 = (z (some p)) ^ 2 from he] at hinc
   exact descend hn (∑ p, x (some p)) (x none) (by linear_combination hnorm - hinc)

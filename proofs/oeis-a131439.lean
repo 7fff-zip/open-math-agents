@@ -10,8 +10,7 @@ theorem seq_eq (n : ℕ) : OMA.S_oeis_a131439.sequence n = (fwdDiff 1)^[n] input
   unfold OMA.S_oeis_a131439.sequence
   apply Finset.sum_congr rfl
   intro k _
-  simp only [zsmul_eq_mul, smul_eq_mul, zero_add, Nat.smul_one_eq_cast, Nat.cast_id]
-  push_cast
+  simp only [smul_eq_mul, zero_add]
   ring
 
 theorem itm (m : ℕ) : (fwdDiff 1)^[m + 2] input = fun k : ℕ => ((k : ℤ) + 7 + 2 * m) * 2 ^ (k + 1) := by

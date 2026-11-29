@@ -1,75 +1,61 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R3_H2_R3
-import Mathlib
 
 /-!
 # Proof of Erdos1052.erdos_1052.R1.H2.R1.H1.R3.H2.R3.H2
 
-1. `¬ Squarefree (n / 2 ^ a)` supplies an odd repeated prime in `S`.
-2. Every prime of `2 ^ a + 1` is odd and divides `2 * n`, giving `(2 ^ a + 1).primeFactors ⊆ n.primeFactors.erase 2`.
-3. Since `1 < 1 + 2 ^ (-a)`, the rational abundancy equation forces the odd abundancy product `< 2`.
-
-Credit: @DPS0340
+Non-squarefreeness of `n / 2 ^ a` produces an odd prime `p` with `p ^ 2 ∣ n` (`S.Nonempty`);
+every prime dividing `2 ^ a + 1` is odd and divides `2 * n`, hence lies in `n.primeFactors.erase 2`;
+and positivity of `(2 ^ a)⁻¹` times the odd abundancy product forces that product below `2`.
+Credit: @Cameron-Lyons (adapting `prod_eq_two_mul` by @adammcarter, over R3 by @DPS0340 and @Narden91).
 -/
 
-namespace ProofR1H2R1H1R3H2R3H2
+section
 
-open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
+open scoped BigOperators
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 hiding H1 H2 main
 
-theorem h2 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R3_H2_R3.H2 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R3_H2_R3.H2 := by
   intro n hn hnsq ha1 S hS hrat
-  have hn0 : n ≠ 0 := hn.2.ne'
-  have h2pow : 2 ^ padicValNat 2 n ∣ n := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact pow_padicValNat_dvd
-  have hnot2_div : ¬ 2 ∣ n / 2 ^ padicValNat 2 n := by
-    intro hd
-    have hpow1 : 2 ^ (padicValNat 2 n + 1) ∣ n := by
-      rw [pow_succ]
-      have hmul : 2 ^ padicValNat 2 n * (n / 2 ^ padicValNat 2 n) = n := Nat.mul_div_cancel' h2pow
-      conv_rhs => rw [← hmul]
-      exact Nat.mul_dvd_mul_left _ hd
-    have hle := (Nat.prime_two.pow_dvd_iff_le_factorization hn0).mp hpow1
-    rw [Nat.factorization_def n Nat.prime_two] at hle
-    omega
+  let a := padicValNat 2 n
+  have hpos : 0 < n := hn.2
+  have hfac2 : n.factorization 2 = a := Nat.factorization_def n Nat.prime_two
   have hSne : S.Nonempty := by
-    by_contra hnot
+    by_contra h0
     apply hnsq
     rw [Nat.squarefree_iff_prime_squarefree]
-    intro p hp hsq
+    intro p hp hpp
+    have h2_ndvd_odd : ¬ 2 ∣ n / 2 ^ a := Nat.not_dvd_ordCompl Nat.prime_two hpos.ne'
+    have hp_dvd_odd : p ∣ n / 2 ^ a := (dvd_mul_right p p).trans hpp
+    have hp2 : p ≠ 2 := fun h2 => h2_ndvd_odd (h2 ▸ hp_dvd_odd)
+    have hsq_n : p ^ 2 ∣ n := by
+      rw [sq]
+      exact hpp.trans (Nat.div_dvd_of_dvd (Nat.ordProj_dvd n 2))
+    exact h0 ⟨p, (hS p).mpr ⟨hp, hp2, hsq_n⟩⟩
+  have hsub : (2 ^ a + 1).primeFactors ⊆ n.primeFactors.erase 2 := by
+    intro p hp_pf
+    obtain ⟨hp, hp_dvd, _⟩ := Nat.mem_primeFactors.mp hp_pf
     have hp2 : p ≠ 2 := by
       rintro rfl
-      exact hnot2_div ((dvd_mul_right 2 2).trans hsq)
-    have hpsq_n : p ^ 2 ∣ n := by
-      have hsq' : p ^ 2 ∣ n / 2 ^ padicValNat 2 n := by simpa [pow_two] using hsq
-      exact hsq'.trans (Nat.div_dvd_of_dvd h2pow)
-    exact hnot ⟨p, (hS p).mpr ⟨hp, hp2, hpsq_n⟩⟩
-  have haeq : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
-  have h2mem : 2 ∈ n.primeFactors := by
-    rw [← Nat.support_factorization, Finsupp.mem_support_iff]; omega
-  have hdvd : 2 ^ padicValNat 2 n + 1 ∣ 2 * n := by
-    rw [← prod_eq_two_mul hn, add_comm, ← haeq]
-    exact Finset.dvd_prod_of_mem (fun p => 1 + p ^ n.factorization p) h2mem
-  have hsub : (2 ^ padicValNat 2 n + 1).primeFactors ⊆ n.primeFactors.erase 2 := by
-    intro q hq
-    have hqpr := Nat.prime_of_mem_primeFactors hq
-    have hqdvd := Nat.dvd_of_mem_primeFactors hq
-    have hq2 : q ≠ 2 := by
-      rintro rfl
-      have h2p : 2 ∣ 2 ^ padicValNat 2 n := dvd_pow_self 2 (by omega)
-      have h1 : 2 ∣ 1 := (Nat.dvd_add_right h2p).mp hqdvd
+      have h2pow : 2 ∣ 2 ^ a := dvd_pow_self 2 (by omega)
+      exact Nat.prime_two.not_dvd_one ((Nat.dvd_add_iff_right h2pow).mpr hp_dvd)
+    have h2_in : 2 ∈ n.primeFactors := by
+      rw [← Nat.support_factorization, Finsupp.mem_support_iff]
       omega
-    have hqn : q ∣ n := (hqpr.coprime_iff_not_dvd.mpr (by
-      intro h; have := Nat.le_of_dvd (by decide) h; have := hqpr.two_le; omega)).dvd_of_dvd_mul_left
-      (hqdvd.trans hdvd)
-    exact Finset.mem_erase.mpr ⟨hq2, Nat.mem_primeFactors.mpr ⟨hqpr, hqn, hn0⟩⟩
-  have hpos_inv : (0 : ℚ) < ((2 : ℚ) ^ padicValNat 2 n)⁻¹ := by positivity
-  have hrest_pos : (0 : ℚ) < ∏ p ∈ n.primeFactors.erase 2, (1 + ((p : ℚ) ^ n.factorization p)⁻¹) :=
-    Finset.prod_pos fun _ _ => by positivity
+    have hbal : ∏ q ∈ n.primeFactors, (1 + q ^ n.factorization q) = 2 * n := prod_eq_two_mul hn
+    have h12_dvd : 2 ^ a + 1 ∣ 2 * n := by
+      rw [← hbal, add_comm, ← hfac2]
+      exact Finset.dvd_prod_of_mem (fun q => 1 + q ^ n.factorization q) h2_in
+    have hp_dvd_2n : p ∣ 2 * n := hp_dvd.trans h12_dvd
+    have hp_dvd_n : p ∣ n := (hp.dvd_mul.mp hp_dvd_2n).resolve_left fun hd2 =>
+      hp2 (((Nat.dvd_prime Nat.prime_two).mp hd2).resolve_left hp.ne_one)
+    exact Finset.mem_erase.mpr ⟨hp2, Nat.mem_primeFactors.mpr ⟨hp, hp_dvd_n, hpos.ne'⟩⟩
   have hlt2 : ∏ p ∈ n.primeFactors.erase 2, (1 + ((p : ℚ) ^ n.factorization p)⁻¹) < 2 := by
-    nlinarith only [hrat, hpos_inv, hrest_pos]
+    set X : ℚ := ∏ p ∈ n.primeFactors.erase 2, (1 + ((p : ℚ) ^ n.factorization p)⁻¹)
+    have hXpos : 0 < X := Finset.prod_pos fun p _ => by positivity
+    have hinv_pos : (0 : ℚ) < ((2 : ℚ) ^ a)⁻¹ := by positivity
+    have hmul_pos : 0 < ((2 : ℚ) ^ a)⁻¹ * X := mul_pos hinv_pos hXpos
+    have hexp : X + ((2 : ℚ) ^ a)⁻¹ * X = 2 := by linear_combination hrat
+    linarith
   exact ⟨hSne, hsub, hlt2⟩
 
-end ProofR1H2R1H1R3H2R3H2
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R3_H2_R3.H2 :=
-  ProofR1H2R1H1R3H2R3H2.h2
+end

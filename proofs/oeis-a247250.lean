@@ -708,66 +708,34 @@ lemma odd_le_totient_sq : ∀ m : ℕ, Odd m → m ≤ (Nat.totient m) ^ 2 := by
   | one => intro _; norm_num
   | prime_pow p k hp hk =>
     intro hodd
-    have hp_odd : Odd p := Odd.of_dvd_nat hodd (dvd_pow_self p hk.ne')
-    have hp_ne2 : p ≠ 2 := by
-      rintro rfl
-      rcases hp_odd with ⟨r, hr⟩
-      omega
-    have hp3 : 3 ≤ p := by
-      have h2 := hp.two_le
-      omega
-    rw [Nat.totient_prime_pow hp hk]
-    have hpk : p ^ k = p ^ (k - 1) * p := by
-      conv_lhs => rw [← Nat.sub_add_cancel hk, pow_succ]
-    rw [hpk]
-    have hp_sq : p ≤ (p - 1) ^ 2 := by
-      rcases p with _ | _ | _ | p'
-      · omega
-      · omega
-      · omega
-      · change p' + 3 ≤ (p' + 2) ^ 2
-        nlinarith
-    have hpk1_pos : 1 ≤ p ^ (k - 1) := Nat.one_le_pow _ _ hp.pos
-    have hrhs : (p ^ (k - 1) * (p - 1)) ^ 2 = p ^ (k - 1) * (p ^ (k - 1) * (p - 1) ^ 2) := by ring
-    rw [hrhs]
-    refine Nat.mul_le_mul_left (p ^ (k - 1)) ?_
-    calc p = 1 * p := (one_mul p).symm
-      _ ≤ p ^ (k - 1) * (p - 1) ^ 2 := Nat.mul_le_mul hpk1_pos hp_sq
+    obtain ⟨j, hj⟩ := Odd.of_dvd_nat hodd (dvd_pow_self p hk.ne')
+    have hp3 : 3 ≤ p := by have := hp.two_le; omega
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
+    rw [Nat.totient_prime_pow_succ hp, pow_succ]
+    have hpk : 1 ≤ p ^ k := Nat.one_le_pow _ _ hp.pos
+    have hpsq : p ≤ (p - 1) ^ 2 := by
+      rw [pow_two]
+      exact (show p ≤ (p - 1) * 2 by omega).trans (Nat.mul_le_mul_left _ (by omega))
+    calc
+      p ^ k * p ≤ p ^ k * (p ^ k * (p - 1) ^ 2) :=
+        Nat.mul_le_mul_left _ (by simpa using Nat.mul_le_mul hpk hpsq)
+      _ = _ := by ring
   | coprime a b _ _ hcop iha ihb =>
     intro hodd
     obtain ⟨hodda, hoddb⟩ := Nat.odd_mul.mp hodd
     rw [Nat.totient_mul hcop, mul_pow]
     exact Nat.mul_le_mul (iha hodda) (ihb hoddb)
 
-lemma exists_two_pow_mul_odd : ∀ n : ℕ, 0 < n → ∃ k m : ℕ, Odd m ∧ n = 2 ^ k * m := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    intro hn
-    by_cases h2 : 2 ∣ n
-    · obtain ⟨n', rfl⟩ := h2
-      have hn' : 0 < n' := by omega
-      have hlt : n' < 2 * n' := by omega
-      obtain ⟨k, m, hm, rfl⟩ := ih n' hlt hn'
-      exact ⟨k + 1, m, hm, by ring⟩
-    · refine ⟨0, n, ?_, by simp⟩
-      rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
-      exact h2
-
 lemma two_pow_le_two_totient_sq : ∀ k : ℕ, 2 ^ k ≤ 2 * (Nat.totient (2 ^ k)) ^ 2
-  | 0 => by norm_num
-  | 1 => by norm_num
-  | k + 2 => by
-    rw [Nat.totient_prime_pow Nat.prime_two (by omega : 0 < k + 2)]
-    change 2 ^ (k + 2) ≤ 2 * (2 ^ (k + 1) * 1) ^ 2
-    have hpos : 1 ≤ 2 ^ (k + 1) := Nat.one_le_pow _ _ (by decide)
-    calc 2 ^ (k + 2) = 2 * (2 ^ (k + 1) * 1) := by ring
-      _ ≤ 2 * (2 ^ (k + 1) * 2 ^ (k + 1)) :=
-        Nat.mul_le_mul_left 2 (Nat.mul_le_mul_left _ hpos)
-      _ = 2 * (2 ^ (k + 1) * 1) ^ 2 := by ring
+  | 0 => by decide
+  | k + 1 => by
+    rw [Nat.totient_prime_pow_succ Nat.prime_two, pow_succ']
+    simp only [Nat.reduceSub, mul_one, pow_two]
+    apply Nat.mul_le_mul_left 2
+    simpa using Nat.mul_le_mul_left (2 ^ k) (Nat.one_le_pow k 2 (by decide))
 
 lemma le_two_mul_totient_sq {n : ℕ} (hn : 0 < n) : n ≤ 2 * (Nat.totient n) ^ 2 := by
-  obtain ⟨k, m, hm_odd, rfl⟩ := exists_two_pow_mul_odd n hn
+  obtain ⟨k, m, hm_odd, rfl⟩ := Nat.exists_eq_two_pow_mul_odd hn.ne'
   have hcop : Nat.Coprime (2 ^ k) m := by
     apply Nat.Coprime.pow_left k
     rw [Nat.prime_two.coprime_iff_not_dvd, ← even_iff_two_dvd, Nat.not_even_iff_odd]
@@ -790,26 +758,13 @@ lemma totient_ge_six {n : ℕ} (hn : 13 ≤ n) : 6 ≤ Nat.totient n := by
 lemma two_mul_sq_lt_exp : ∀ k : ℕ, 6 ≤ k →
     (2 * (k : ℝ) ^ 2) < (9 / 16 : ℝ) * ((12 : ℝ) / 5) ^ k := by
   intro k hk
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
-  induction j with
-  | zero => norm_num
-  | succ j ih =>
-    let m : ℝ := (6 + j : ℕ)
-    have hm6 : 6 ≤ m := by
-      dsimp [m]
-      exact_mod_cast (by omega : 6 ≤ 6 + j)
-    have hstep : 2 * (m + 1) ^ 2 < (12 / 5 : ℝ) * (2 * m ^ 2) := by nlinarith
-    have hexp : (9 / 16 : ℝ) * ((12 : ℝ) / 5) ^ (6 + (j + 1)) =
-        (12 / 5 : ℝ) * ((9 / 16 : ℝ) * ((12 : ℝ) / 5) ^ (6 + j)) := by
-      have hadd : 6 + (j + 1) = (6 + j) + 1 := by omega
-      rw [hadd, pow_succ]
-      ring
-    have hcast : (2 * ((6 + (j + 1) : ℕ) : ℝ) ^ 2) = 2 * (m + 1) ^ 2 := by
-      dsimp [m]
-      push_cast
-      ring
-    rw [hcast, hexp]
-    have ih' : 2 * m ^ 2 < (9 / 16 : ℝ) * ((12 : ℝ) / 5) ^ (6 + j) := ih (by omega)
+  induction k, hk using Nat.le_induction with
+  | base => norm_num
+  | succ k hk ih =>
+    have h : (6 : ℝ) ≤ k := by exact_mod_cast hk
+    have hs : 2 * ((k : ℝ) + 1) ^ 2 < (12 / 5) * (2 * (k : ℝ) ^ 2) := by nlinarith
+    push_cast
+    rw [pow_succ (12 / 5 : ℝ) k]
     linarith
 
 lemma prim_prime_ge_13 {n : ℕ} (hn : 13 ≤ n) :
@@ -842,40 +797,17 @@ lemma prim_prime_ge_13 {n : ℕ} (hn : 13 ≤ n) :
   have hlt_nat : B n * n < A n := Nat.cast_lt.mp hlt_real
   omega
 
-lemma pell_small_vals :
-    P 1 = 1 ∧ P 2 = 2 ∧ P 3 = 5 ∧ P 4 = 12 ∧ P 5 = 29 ∧ P 6 = 70 ∧
-    P 7 = 169 ∧ P 8 = 408 ∧ P 9 = 985 ∧ P 10 = 2378 ∧ P 11 = 5741 ∧ P 12 = 13860 := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-
+set_option maxRecDepth 10000 in
 lemma prim_prime_small {n : ℕ} (hn1 : 1 < n) (hn12 : n ≤ 12) :
     ∃ p : ℕ, p.Prime ∧ p ∣ P n ∧ ∀ m : ℕ, 0 < m → m < n → ¬ p ∣ P m := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := pell_small_vals
-  interval_cases n
-  · refine ⟨2, by norm_num, by rw [h2], ?_⟩
-    intro m hm1 hm2
-    have hm : m = 1 := by omega
-    subst hm
-    omega
-  · refine ⟨5, by norm_num, by rw [h3], ?_⟩
-    intro m hm1 hm2; interval_cases m <;> omega
-  · refine ⟨3, by norm_num, by rw [h4]; norm_num, ?_⟩
-    intro m hm1 hm2; interval_cases m <;> omega
-  · refine ⟨29, by norm_num, by rw [h5], ?_⟩
-    intro m hm1 hm2; interval_cases m <;> omega
-  · refine ⟨7, by norm_num, by rw [h6]; norm_num, ?_⟩
-    intro m hm1 hm2; interval_cases m <;> omega
-  · refine ⟨13, by norm_num, by rw [h7]; norm_num, ?_⟩
-    intro m hm1 hm2; interval_cases m <;> omega
-  · refine ⟨17, by norm_num, by rw [h8]; norm_num, ?_⟩
-    intro m hm1 hm2; interval_cases m <;> omega
-  · refine ⟨197, by norm_num, by rw [h9]; norm_num, ?_⟩
-    intro m hm1 hm2; interval_cases m <;> omega
-  · refine ⟨41, by norm_num, by rw [h10]; norm_num, ?_⟩
-    intro m hm1 hm2; interval_cases m <;> omega
-  · refine ⟨5741, by norm_num, by rw [h11], ?_⟩
-    intro m hm1 hm2; interval_cases m <;> omega
-  · refine ⟨11, by norm_num, by rw [h12]; norm_num, ?_⟩
-    intro m hm1 hm2; interval_cases m <;> omega
+  let witness : Fin 11 → ℕ := ![2, 5, 3, 29, 7, 13, 17, 197, 41, 5741, 11]
+  have certificate : ∀ k : Fin 11, (witness k).Prime ∧ witness k ∣ P (k.val + 2) ∧
+      ∀ i : Fin (k.val + 1), ¬ witness k ∣ P (i.val + 1) := by decide +kernel
+  let k : Fin 11 := ⟨n - 2, by omega⟩
+  obtain ⟨hp, hdvd, hfirst⟩ := certificate k
+  rw [show k.val + 2 = n by dsimp [k]; omega] at hdvd
+  refine ⟨witness k, hp, hdvd, fun m hm hmn => ?_⟩
+  simpa only [Nat.sub_add_cancel hm] using hfirst ⟨m - 1, by dsimp [k]; omega⟩
 
 end PellPrimDiv
 

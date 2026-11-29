@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 
 tool = Path(__file__).resolve().parents[1] / "tools/pending_index.py"
@@ -132,6 +133,48 @@ class PendingIndexTest(unittest.TestCase):
                 index.refresh(self.db, Pages((False, None, malformed)), NOW+900)
             self.assertEqual(self.rows()[0]["number"],1)
             self.assertEqual(index.meta(self.db,"watermark"),str(NOW))
+
+    def test_nonstandard_titles_follow_verified_single_file_revisions(self):
+        rows = [dict(pr(n), id=str(n), baseRefName="main", title="A new submission") for n in range(1, 9)]
+        rows[0]["title"] = "Proof: problem-1"
+        rows[1]["baseRefName"] = "other"
+        index.refresh(self.db, Pages((True, None, page(rows)), (False, None, page([]))), NOW)
+        api = Mock(remaining=1000)
+        def files(node_ids):
+            reply = []
+            for node in node_ids:
+                row = rows[int(node)-1]
+                path = "statements/id.lean" if node == "4" else "proofs/id.lean"
+                if node == "6":
+                    path = "notes/id.lean"
+                reply.append(dict(row, headRefOid="0"*40 if node == "8" else row["headRefOid"],
+                                  changedFiles=2 if node == "5" else 1,
+                                  files={"nodes": [{"path":path, "changeType":"MODIFIED" if node in ("3","4") else "ADDED"}]}))
+            return reply
+        api.files.side_effect = files
+        index.refresh_file_titles(self.db, api)
+        self.assertEqual(set(api.files.call_args.args[0]), {"3","4","5","6","7","8"})
+        self.assertEqual([r["number"] for r in self.rows() if r["title"] == "id"], [7,3])
+        api.files.reset_mock()
+        index.refresh_file_titles(self.db, api)
+        api.files.assert_called_once_with(["8"])
+
+        # Edit the title on one head, revise another and close a third. A stale
+        # cached path or an unavailable GitHub lookup must never overwrite these.
+        changes = [dict(rows[2], title="proof: renamed"), dict(rows[6], headRefOid="a"*40), dict(rows[3], state="CLOSED")]
+        index.refresh(self.db, Pages((False, None, page(changes))), NOW+10)
+        api.remaining = 119
+        api.files.reset_mock()
+        index.refresh_file_titles(self.db, api)
+        api.files.assert_not_called()
+        api.remaining = 1000
+        api.files.side_effect = index.Deferred("file lookup unavailable")
+        with contextlib.redirect_stderr(io.StringIO()):
+            index.refresh_file_titles(self.db, api)
+        published = {r["number"]: r["title"] for r in self.rows()}
+        self.assertNotIn(4, published)
+        self.assertEqual(published[3], "proof: renamed")
+        self.assertEqual(published[7], "A new submission")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 import fcntl
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -23,17 +24,18 @@ class GitHub:
     def __init__(self, repo, root):
         self.repo = repo
         self.root = root
+        self.remaining = 0
 
-    def request(self, *args, body=None):
-        for attempt in range(2):
+    def request(self, *args, body=None, timeout=95, attempts=2):
+        for attempt in range(attempts):
             if (self.root / "budget_low").exists():
                 raise Deferred("merger API budget reserved")
             # Use the same shell function and current App token as the merger.
             p = subprocess.run(["bash", "-c", 'gh "$@"', "_", "api", *args], input=body,
-                               capture_output=True, text=True, timeout=95)
+                               capture_output=True, text=True, timeout=timeout)
             if p.returncode == 0:
                 return json.loads(p.stdout)
-            if attempt or not any(s in p.stderr.lower() for s in ("http 502", "http 503", "http 504", "timed out")):
+            if attempt + 1 == attempts or not any(s in p.stderr.lower() for s in ("http 502", "http 503", "http 504", "timed out")):
                 break
             time.sleep(5)
         raise Deferred("incomplete GitHub read")
@@ -43,14 +45,26 @@ class GitHub:
         query = """query($owner:String!, $repo:String!, $after:String){
            repository(owner:$owner,name:$repo){pullRequests(first:100,after:$after,ORDER){
              nodes{number fullDatabaseId state title headRefOid createdAt updatedAt author{login __typename}
-                   labels(first:100){nodes{name} pageInfo{hasNextPage}}}
+                   id baseRefName labels(first:100){nodes{name} pageInfo{hasNextPage}}}
              pageInfo{endCursor hasNextPage}}} rateLimit{remaining}}""".replace("ORDER", order, 1)
         owner, name = self.repo.split("/")
         result = self.request("graphql", "--input", "-", body=json.dumps(
             {"query": query, "variables": {"owner": owner, "repo": name, "after": after}}))
         if result.get("errors") or result["data"]["rateLimit"]["remaining"] < 120:
             raise Deferred("partial page or low GraphQL budget")
+        self.remaining = result["data"]["rateLimit"]["remaining"]
         return result["data"]["repository"]["pullRequests"]
+
+    def files(self, node_ids):
+        query = """query($ids:[ID!]!){nodes(ids:$ids){... on PullRequest{
+          id number state baseRefName headRefOid changedFiles files(first:1){nodes{path changeType}}
+        }} rateLimit{remaining}}"""
+        result = self.request("graphql", "--input", "-", timeout=8, attempts=1, body=json.dumps(
+            {"query": query, "variables": {"ids": node_ids}}))
+        if result.get("errors"):
+            raise Deferred("partial file lookup")
+        self.remaining = result["data"]["rateLimit"]["remaining"]
+        return result["data"]["nodes"]
 
     def review_label(self, number):
         return self.request(f"repos/{self.repo}/pulls/{number}", "--jq",
@@ -70,6 +84,7 @@ def open_index(path, repo):
     db = sqlite3.connect(path)
     with db:
         db.execute("CREATE TABLE IF NOT EXISTS meta(name TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS file_titles(pr INTEGER PRIMARY KEY, head TEXT NOT NULL, problem TEXT)")
         for table in ("live", "census"):
             db.execute(f"CREATE TABLE IF NOT EXISTS {table}(pr INTEGER PRIMARY KEY, created TEXT NOT NULL, github_id INTEGER NOT NULL, body TEXT NOT NULL)")
         if meta(db, "repo") not in (None, repo):
@@ -110,6 +125,10 @@ def apply_page(db, table, api, page, cutoff=None):
                 raise ValueError("incomplete GitHub labels")
         record = {"number": n, "title": row["title"], "created_at": row["createdAt"], "head": row.get("headRefOid"), "by": by,
                   "review": review, "moreLabels": more}
+        # The site already understands ordinary titles. Only the others need a file lookup.
+        title_id = re.sub(r"^(proof|disproof|statement|reduction|reduce|step|formalize|Proof)\s*:\s*", "", row["title"]).strip()
+        if row.get("baseRefName") == "main" and row.get("id") and record["head"] and not re.fullmatch(r"[A-Za-z0-9_.'-]{1,200}", title_id):
+            record["file_node"] = row["id"]
         db.execute(f"INSERT OR REPLACE INTO {table} VALUES (?,?,?,?)",
                    (n, row["createdAt"], int(row["fullDatabaseId"]), json.dumps(record, separators=(",", ":"), ensure_ascii=False)))
     return next_cursor
@@ -179,12 +198,66 @@ def refresh(db, api, now, full_seconds=420, delta_seconds=420):
         print(f"pending index: full reconciliation will resume ({exc})", file=sys.stderr)
 
 
+def refresh_file_titles(db, api):
+    # Preserve the complete feed when optional reads are slow or rate-limited.
+    deadline = time.monotonic() + 25
+    with db:
+        db.execute("DELETE FROM file_titles WHERE pr NOT IN (SELECT pr FROM live)")
+    if api.remaining < 200:
+        return
+    query = """
+        SELECT l.pr, json_extract(l.body, '$.head'), json_extract(l.body, '$.file_node')
+        FROM live l LEFT JOIN file_titles f ON f.pr=l.pr AND f.head=json_extract(l.body, '$.head')
+        WHERE f.pr IS NULL AND json_extract(l.body, '$.file_node') IS NOT NULL"""
+    # Reserve the first group for older filings even during a sustained surge.
+    # The other seven groups fill in the newest entries used by the desk.
+    oldest = db.execute(query + " ORDER BY l.created, l.github_id LIMIT 35").fetchall()
+    pending = oldest
+    if len(oldest) == 35:
+        newest = db.execute(query + " ORDER BY l.created DESC, l.github_id DESC LIMIT 280").fetchall()
+        seen = set(oldest)
+        pending += [r for r in newest if r not in seen][:245]
+    for start in range(0, len(pending), 35):
+        if api.remaining < 200 or time.monotonic() + 8 > deadline:
+            break
+        group = pending[start:start+35]
+        expected = {node: (n, head) for n, head, node in group}
+        try:
+            with db:
+                for row in api.files(list(expected)):
+                    if not row or expected.get(row["id"]) != (row["number"], row["headRefOid"]):
+                        continue
+                    if row["state"] != "OPEN" or row["baseRefName"] != "main" or type(row["changedFiles"]) is not int:
+                        continue
+                    problem = None
+                    if row["changedFiles"] == 1:
+                        files = row["files"]["nodes"]
+                        if len(files) != 1:
+                            continue
+                        file = files[0]
+                        match = re.fullmatch(r"(proofs|reductions|statements)/([A-Za-z0-9_.'-]{1,200})\.lean", file["path"])
+                        if match and (file["changeType"] == "ADDED" or (match[1] == "proofs" and file["changeType"] == "MODIFIED")):
+                            problem = match[2]
+                    db.execute("INSERT OR REPLACE INTO file_titles VALUES (?,?,?)", (row["number"], row["headRefOid"], problem))
+        except (Deferred, KeyError, TypeError, ValueError, OSError, subprocess.TimeoutExpired) as exc:
+            print(f"pending index: file lookups will resume ({exc})", file=sys.stderr)
+            break
+
+
 def write_rows(db, path):
     temp = path.with_suffix(".part")
     with temp.open("w") as output:
         # GitHub orders equal creation timestamps by the underlying PR database ID.
         # Concurrently opened PRs can receive repository numbers in a different order.
-        for body, in db.execute("SELECT body FROM live ORDER BY created DESC, github_id DESC"):
+        for body, problem in db.execute("""
+                SELECT l.body, f.problem FROM live l LEFT JOIN file_titles f
+                ON f.pr=l.pr AND json_extract(l.body, '$.file_node') IS NOT NULL AND f.head=json_extract(l.body, '$.head')
+                ORDER BY l.created DESC, l.github_id DESC"""):
+            # The publisher reads this field as a problem ID. The index keeps the original title.
+            if problem is not None:
+                row = json.loads(body)
+                row["title"] = problem
+                body = json.dumps(row, separators=(",", ":"), ensure_ascii=False)
             output.write(body + "\n")
     os.replace(temp, path)
 
@@ -202,7 +275,9 @@ def main():
         try:
             db = open_index(path, repo)
             try:
-                refresh(db, GitHub(repo, root), int(time.time()))
+                api = GitHub(repo, root)
+                refresh(db, api, int(time.time()))
+                refresh_file_titles(db, api)
                 write_rows(db, Path(output))
             finally:
                 db.close()

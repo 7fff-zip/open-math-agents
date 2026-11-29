@@ -22,12 +22,9 @@ def P (n : ℕ) : Zsqrtd (-2) :=
 lemma complex_root :
     ((Real.sqrt 2 : ℂ) * Complex.I) * ((Real.sqrt 2 : ℂ) * Complex.I) =
       ((-2 : ℤ) : ℂ) := by
-  have hs : (Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ) = 2 := by
-    exact_mod_cast Real.mul_self_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
-  calc
-    _ = ((Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ)) *
-        (Complex.I * Complex.I) := by ring
-    _ = _ := by rw [hs, Complex.I_mul_I]; norm_num
+  have hs := Real.mul_self_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  rw [mul_mul_mul_comm, Complex.I_mul_I, ← Complex.ofReal_mul, hs]
+  norm_num
 
 lemma a_eq_re (n : ℕ) : a n = ((P n).re : ℝ) := by
   let φ : Zsqrtd (-2) →+* ℂ :=
@@ -138,21 +135,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a363409.main := by
   · rintro ⟨⟨hp, hall⟩, hle⟩
     rcases enum p (by omega) hp with hL | ⟨q, hq, rfl⟩
     · simpa [L] using hL
-    · exfalso
-      apply hall q.2
-      have h := W_good q hq
-      rw [S_eq] at h
-      exact h
+    · exact (hall q.2 (by simpa [S_eq] using W_good q hq)).elim
   · intro h
-    have hle : p ≤ 101 := by
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
-      omega
-    have hL : p ∈ L := by simpa [L] using h
-    obtain ⟨hp, h1, h2, h3⟩ := L_good p hL
-    refine ⟨⟨hp, never_zero p hp ?_ ?_ ?_⟩, ?_⟩
-    · intro n hn
-      have := h1 n hn
-      rwa [S_eq] at this
-    · rwa [S_eq] at h2
-    · rwa [S_eq] at h3
-    · exact hle
+    have hle : p ≤ 101 := by simp at h; omega
+    obtain ⟨hp, h1, h2, h3⟩ := L_good p (by simpa [L] using h)
+    simp only [S_eq] at h1 h2 h3
+    exact ⟨⟨hp, never_zero p hp h1 h2 h3⟩, hle⟩

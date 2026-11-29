@@ -7,9 +7,8 @@ import Mathlib
 -- Status: proved here (the conjectured recurrence holds for the series as defined).
 -- Proof idea: S = sqrt(R) satisfies S^2 = R, so 2 R S' = R' S (rel2). The series F = (A + B S) / C
 -- satisfies C F = A + B S (rel1). Writing M(n) for the left side of the conjectured recurrence, an
--- explicit operator Q gives sum_i q_i(n) M(n + i) as a polynomial combination of shifted instances
--- of rel1 and rel2 (certQ, found by exact linear algebra), so M(n) = 0 follows by induction from the
--- first values, which are computed exactly from rel1 and rel2 (the leading q is nonzero there).
+-- exact linear combination of shifted instances of rel1 and rel2 gives a nonzero multiple
+-- of M(n) for n ≥ 7. The two smaller indices follow by evaluating the square-root coefficients.
 
 namespace OMA.P_oeis_a026027
 
@@ -93,14 +92,6 @@ theorem rel1 (m : ℕ) : (2 : ℚ) * coeff (m + 10) F - ((-1 : ℚ) * coeff (m +
   rw [show m + 10 - 5 = m + 5 from by omega, show m + 10 - 6 = m + 4 from by omega, show m + 10 - 7 = m + 3 from by omega, show m + 10 - 8 = m + 2 from by omega, show m + 10 - 9 = m + 1 from by omega] at h
   linear_combination h
 
-theorem cz (c : ℚ) (j n : ℕ) (f : ℚ⟦X⟧) (h : n < j) : coeff n (C c * X ^ j * f) = 0 := by
-  rw [mul_assoc, coeff_C_mul, coeff_X_pow_mul', if_neg (by omega), mul_zero]
-
-theorem ccj (c : ℚ) (j n : ℕ) (h : n = j) : coeff n (C c * X ^ j) = c := by
-  rw [coeff_C_mul_X_pow, if_pos h]
-
-theorem cc0' (c : ℚ) : coeff 0 (C c : ℚ⟦X⟧) = c := by rw [coeff_C, if_pos rfl]
-
 theorem S_const : constantCoeff S = 1 := by
   have h0 : constantCoeff (PowerSeries.binomialSeries ℚ (1 / 2 : ℚ) - 1) = 0 := by simp
   have hc : constantCoeff (R - 1) = 0 := by simp [R]
@@ -113,254 +104,32 @@ theorem S_const : constantCoeff S = 1 := by
   rw [map_sub, map_one, sub_eq_zero] at h3
   exact h3
 
-theorem hs0 : coeff 0 S = 1 := by rw [coeff_zero_eq_constantCoeff_apply, S_const]
+-- Compute the coefficients of the square root using its differential equation.
+private def sqrtCoeff : ℕ → ℚ
+  | 0 => 1
+  | n + 1 => ((4 * (n : ℚ) - 2) * sqrtCoeff n) / ((n : ℚ) + 1)
 
-theorem hs1 : coeff 1 S = (-2 : ℚ) := by
-  have h := congrArg (coeff 0) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0] at h ⊢ <;> linarith
+private theorem coeff_S (n : ℕ) : coeff n S = sqrtCoeff n := by
+  induction n with
+  | zero => simpa [sqrtCoeff, coeff_zero_eq_constantCoeff_apply] using S_const
+  | succ n ih =>
+    have hx : coeff n (X * d⁄dX ℚ S) = coeff n S * (n : ℚ) := by
+      cases n with
+      | zero => simp
+      | succ k => rw [coeff_succ_X_mul, coeff_derivative]; push_cast; ring
+    have h := congrArg (coeff n) E2
+    simp only [map_add, map_sub, map_zero, pow_one, mul_assoc, coeff_C_mul,
+      coeff_derivative, hx] at h
+    rw [sqrtCoeff, ← ih]
+    apply (eq_div_iff (by positivity : (n : ℚ) + 1 ≠ 0)).mpr
+    linear_combination h / 2
 
-theorem hs2 : coeff 2 S = (-2 : ℚ) := by
-  have h := congrArg (coeff 1) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1] at h ⊢ <;> linarith
-
-theorem hs3 : coeff 3 S = (-4 : ℚ) := by
-  have h := congrArg (coeff 2) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2] at h ⊢ <;> linarith
-
-theorem hs4 : coeff 4 S = (-10 : ℚ) := by
-  have h := congrArg (coeff 3) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3] at h ⊢ <;> linarith
-
-theorem hs5 : coeff 5 S = (-28 : ℚ) := by
-  have h := congrArg (coeff 4) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4] at h ⊢ <;> linarith
-
-theorem hs6 : coeff 6 S = (-84 : ℚ) := by
-  have h := congrArg (coeff 5) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5] at h ⊢ <;> linarith
-
-theorem hs7 : coeff 7 S = (-264 : ℚ) := by
-  have h := congrArg (coeff 6) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6] at h ⊢ <;> linarith
-
-theorem hs8 : coeff 8 S = (-858 : ℚ) := by
-  have h := congrArg (coeff 7) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7] at h ⊢ <;> linarith
-
-theorem hs9 : coeff 9 S = (-2860 : ℚ) := by
-  have h := congrArg (coeff 8) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8] at h ⊢ <;> linarith
-
-theorem hs10 : coeff 10 S = (-9724 : ℚ) := by
-  have h := congrArg (coeff 9) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9] at h ⊢ <;> linarith
-
-theorem hs11 : coeff 11 S = (-33592 : ℚ) := by
-  have h := congrArg (coeff 10) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10] at h ⊢ <;> linarith
-
-theorem hs12 : coeff 12 S = (-117572 : ℚ) := by
-  have h := congrArg (coeff 11) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11] at h ⊢ <;> linarith
-
-theorem hs13 : coeff 13 S = (-416024 : ℚ) := by
-  have h := congrArg (coeff 12) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12] at h ⊢ <;> linarith
-
-theorem hs14 : coeff 14 S = (-1485800 : ℚ) := by
-  have h := congrArg (coeff 13) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13] at h ⊢ <;> linarith
-
-theorem hs15 : coeff 15 S = (-5348880 : ℚ) := by
-  have h := congrArg (coeff 14) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14] at h ⊢ <;> linarith
-
-theorem hs16 : coeff 16 S = (-19389690 : ℚ) := by
-  have h := congrArg (coeff 15) E2
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz] at h
-  try simp only [cx0, coeff_derivative] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15] at h ⊢ <;> linarith
-
-theorem hf0 : coeff 0 F = (0 : ℚ) := by
-  have h := congrArg (coeff 0) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16] at h ⊢ <;> linarith
-
-theorem hf0c : constantCoeff F = (0 : ℚ) := by rw [← coeff_zero_eq_constantCoeff_apply]; exact hf0
-
-theorem hf1 : coeff 1 F = (0 : ℚ) := by
-  have h := congrArg (coeff 1) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf0c] at h ⊢ <;> linarith
-
-theorem hf2 : coeff 2 F = (0 : ℚ) := by
-  have h := congrArg (coeff 2) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf0c] at h ⊢ <;> linarith
-
-theorem hf3 : coeff 3 F = (0 : ℚ) := by
-  have h := congrArg (coeff 3) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf0c] at h ⊢ <;> linarith
-
-theorem hf4 : coeff 4 F = (0 : ℚ) := by
-  have h := congrArg (coeff 4) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf0c] at h ⊢ <;> linarith
-
-theorem hf5 : coeff 5 F = (0 : ℚ) := by
-  have h := congrArg (coeff 5) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf0c] at h ⊢ <;> linarith
-
-theorem hf6 : coeff 6 F = (0 : ℚ) := by
-  have h := congrArg (coeff 6) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf5, hf0c] at h ⊢ <;> linarith
-
-theorem hf7 : coeff 7 F = (0 : ℚ) := by
-  have h := congrArg (coeff 7) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf5, hf6, hf0c] at h ⊢ <;> linarith
-
-theorem hf8 : coeff 8 F = (0 : ℚ) := by
-  have h := congrArg (coeff 8) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf0c] at h ⊢ <;> linarith
-
-theorem hf9 : coeff 9 F = (0 : ℚ) := by
-  have h := congrArg (coeff 9) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf0c] at h ⊢ <;> linarith
-
-theorem hf10 : coeff 10 F = (0 : ℚ) := by
-  have h := congrArg (coeff 10) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf9, hf0c] at h ⊢ <;> linarith
-
-theorem hf11 : coeff 11 F = (0 : ℚ) := by
-  have h := congrArg (coeff 11) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf9, hf10, hf0c] at h ⊢ <;> linarith
-
-theorem hf12 : coeff 12 F = (1 : ℚ) := by
-  have h := congrArg (coeff 12) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf9, hf10, hf11, hf0c] at h ⊢ <;> linarith
-
-theorem hf13 : coeff 13 F = (5 : ℚ) := by
-  have h := congrArg (coeff 13) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf9, hf10, hf11, hf12, hf0c] at h ⊢ <;> linarith
-
-theorem hf14 : coeff 14 F = (21 : ℚ) := by
-  have h := congrArg (coeff 14) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf9, hf10, hf11, hf12, hf13, hf0c] at h ⊢ <;> linarith
-
-theorem hf15 : coeff 15 F = (84 : ℚ) := by
-  have h := congrArg (coeff 15) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf9, hf10, hf11, hf12, hf13, hf14, hf0c] at h ⊢ <;> linarith
-
-theorem hf16 : coeff 16 F = (329 : ℚ) := by
-  have h := congrArg (coeff 16) E1
-  simp only [map_add, map_sub, map_zero] at h
-  try simp (disch := omega) only [cx, cz, cc, ccj, cc0, cc0'] at h
-  try simp only [cx0] at h
-  norm_num [S_const, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, hs13, hs14, hs15, hs16, hf0, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf9, hf10, hf11, hf12, hf13, hf14, hf15, hf0c] at h ⊢ <;> linarith
-
-theorem ha0 : a 0 = (0 : ℚ) := by rw [a_eq]; exact hf10
-
-theorem ha1 : a 1 = (0 : ℚ) := by rw [a_eq]; exact hf11
-
-theorem ha2 : a 2 = (1 : ℚ) := by rw [a_eq]; exact hf12
-
-theorem ha3 : a 3 = (5 : ℚ) := by rw [a_eq]; exact hf13
-
-theorem ha4 : a 4 = (21 : ℚ) := by rw [a_eq]; exact hf14
-
-theorem ha5 : a 5 = (84 : ℚ) := by rw [a_eq]; exact hf15
-
-theorem ha6 : a 6 = (329 : ℚ) := by rw [a_eq]; exact hf16
+private theorem a_coeff_formula (n : ℕ) :
+    a n = (-sqrtCoeff (n + 5) + 7 * sqrtCoeff (n + 4) - 16 * sqrtCoeff (n + 3) +
+      13 * sqrtCoeff (n + 2) - 2 * sqrtCoeff (n + 1)) / 2 := by
+  have h := rel1 n
+  simp only [← a_eq, coeff_S] at h
+  linarith
 
 noncomputable def Mv (n : ℕ) : ℚ := (13 * (n : ℚ) ^ 2 + 183 * (n : ℚ) + 590) * a n
       + (13 * (n : ℚ) ^ 2 - 969 * (n : ℚ) - 3490) * a (n - 1)
@@ -368,16 +137,15 @@ noncomputable def Mv (n : ℕ) : ℚ := (13 * (n : ℚ) ^ 2 + 183 * (n : ℚ) + 
       + (584 * (n : ℚ) ^ 2 - 2916 * (n : ℚ) + 3640) * a (n - 3)
 
 theorem base5 : Mv 5 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6]
+  norm_num [Mv, a_coeff_formula, sqrtCoeff]
 
 theorem base6 : Mv 6 = 0 := by
-  unfold Mv
-  norm_num [ha0, ha1, ha2, ha3, ha4, ha5, ha6]
+  norm_num [Mv, a_coeff_formula, sqrtCoeff]
 
-theorem certQ (k : ℕ) : (0) * Mv (k + 5) + (0) * Mv (k + 6) + ((-4 / 13 : ℚ)) * Mv (k + 7) = 0 := by
+theorem certQ (k : ℕ) : (-4 / 13 : ℚ) * Mv (k + 7) = 0 := by
   unfold Mv
-  rw [show k + 5 - 1 = k + 4 from by omega, show k + 5 - 2 = k + 3 from by omega, show k + 5 - 3 = k + 2 from by omega, show k + 6 - 1 = k + 5 from by omega, show k + 6 - 2 = k + 4 from by omega, show k + 6 - 3 = k + 3 from by omega, show k + 7 - 1 = k + 6 from by omega, show k + 7 - 2 = k + 5 from by omega, show k + 7 - 3 = k + 4 from by omega]
+  rw [show k + 7 - 1 = k + 6 by omega, show k + 7 - 2 = k + 5 by omega,
+    show k + 7 - 3 = k + 4 by omega]
   simp only [a_eq]
   have r1_49 := rel1 (k + 4)
   have r1_50 := rel1 (k + 5)
@@ -394,25 +162,13 @@ theorem certQ (k : ℕ) : (0) * Mv (k + 5) + (0) * Mv (k + 6) + ((-4 / 13 : ℚ)
   push_cast at r1_49 r1_50 r1_51 r1_52 r2_40 r2_41 r2_42 r2_43 r2_44 r2_45 r2_46 ⊢
   linear_combination ((-288 / 13 : ℚ) + (1160 / 13 : ℚ) * ((k : ℚ) + 5) ^ 1 + (-1168 / 13 : ℚ) * ((k : ℚ) + 5) ^ 2) * r1_49 + ((-648 : ℚ) + (-1072 / 13 : ℚ) * ((k : ℚ) + 5) ^ 1 + (812 / 13 : ℚ) * ((k : ℚ) + 5) ^ 2) * r1_50 + ((10752 / 13 : ℚ) + (1834 / 13 : ℚ) * ((k : ℚ) + 5) ^ 1 + (-2 : ℚ) * ((k : ℚ) + 5) ^ 2) * r1_51 + ((-2016 / 13 : ℚ) + (-470 / 13 : ℚ) * ((k : ℚ) + 5) ^ 1 + (-2 : ℚ) * ((k : ℚ) + 5) ^ 2) * r1_52 + ((144 / 13 : ℚ) + (-292 / 13 : ℚ) * ((k : ℚ) + 5) ^ 1) * r2_40 + ((-3204 / 13 : ℚ) + (156 : ℚ) * ((k : ℚ) + 5) ^ 1) * r2_41 + ((9466 / 13 : ℚ) + (-3155 / 13 : ℚ) * ((k : ℚ) + 5) ^ 1) * r2_42 + ((-10989 / 13 : ℚ) + (1893 / 13 : ℚ) * ((k : ℚ) + 5) ^ 1) * r2_43 + ((6036 / 13 : ℚ) + (-393 / 13 : ℚ) * ((k : ℚ) + 5) ^ 1) * r2_44 + ((-1544 / 13 : ℚ) + (-2 : ℚ) * ((k : ℚ) + 5) ^ 1) * r2_45 + ((144 / 13 : ℚ) + (1 : ℚ) * ((k : ℚ) + 5) ^ 1) * r2_46
 
-theorem Mv_zero : ∀ n : ℕ, 5 ≤ n → Mv n = 0 := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro hn
-    by_cases hlt : n < 7
-    · interval_cases n
-      · exact base5
-      · exact base6
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
-      have hc := certQ k
-      have h0 : Mv (k + 5) = 0 := ih _ (by omega) (by omega)
-      have h1 : Mv (k + 6) = 0 := ih _ (by omega) (by omega)
-      have hq : ((-4 / 13 : ℚ)) ≠ 0 := by
-        have e : ((-4 / 13 : ℚ)) = -((4 / 13 : ℚ)) := by ring
-        rw [e, neg_ne_zero]
-        positivity
-      have hm : ((-4 / 13 : ℚ)) * Mv (k + 7) = 0 := by linear_combination hc - (0) * h0 - (0) * h1
-      exact (mul_eq_zero.mp hm).resolve_left hq
+theorem Mv_zero (n : ℕ) (hn : 5 ≤ n) : Mv n = 0 := by
+  by_cases hlt : n < 7
+  · interval_cases n
+    · exact base5
+    · exact base6
+  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
+    exact (mul_eq_zero.mp (certQ k)).resolve_left (by norm_num)
 
 theorem main' : ∀ n : ℕ, 5 ≤ n → (13 * (n : ℚ) ^ 2 + 183 * (n : ℚ) + 590) * a n
       + (13 * (n : ℚ) ^ 2 - 969 * (n : ℚ) - 3490) * a (n - 1)

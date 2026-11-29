@@ -23,18 +23,14 @@ theorem zeros_ones (t : ℕ) : zeros (2 ^ t - 1) = 0 := by
   | zero => simp [zeros]
   | succ t ih =>
     have h1 : 1 ≤ 2 ^ t := Nat.one_le_two_pow
-    have e : 2 ^ (t + 1) - 1 = 2 * (2 ^ t - 1) + 1 := by
-      rw [pow_succ]
-      omega
+    have e : 2 ^ (t + 1) - 1 = 2 * (2 ^ t - 1) + 1 := by omega
     rw [e, zeros_bit1, ih]
 
 theorem zeros_shift (c : ℕ) (hc : 0 < c) (z : ℕ) : zeros (c * 2 ^ z) = zeros c + z := by
   induction z with
   | zero => simp
   | succ z ih =>
-    have e : c * 2 ^ (z + 1) = 2 * (c * 2 ^ z) := by
-      rw [pow_succ]
-      ring
+    have e : c * 2 ^ (z + 1) = 2 * (c * 2 ^ z) := by grind
     rw [e, zeros_bit0 _ (by positivity), ih]
     ring
 
@@ -66,12 +62,7 @@ theorem fam_lt (h z k : ℕ) (hh : 0 < h) : fam h z k < fam h z (k + 1) := by
 theorem fam_mono (h z : ℕ) (hh : 0 < h) : StrictMono (fam h z) :=
   strictMono_nat_of_lt_succ (fun k => fam_lt h z k hh)
 
-theorem cop_succ_mul (u c : ℕ) : Nat.Coprime (u * c + 1) u := by
-  have hd : Nat.gcd (u * c + 1) u ∣ 1 := by
-    have h1 : Nat.gcd (u * c + 1) u ∣ u * c + 1 := Nat.gcd_dvd_left _ _
-    have h2 : Nat.gcd (u * c + 1) u ∣ u * c := Dvd.dvd.mul_right (Nat.gcd_dvd_right _ _) c
-    exact (Nat.dvd_add_right h2).1 h1
-  exact Nat.eq_one_of_dvd_one hd
+theorem cop_succ_mul (u c : ℕ) : Nat.Coprime (u * c + 1) u := by simp
 
 /-- For every positive `m` there is a strictly increasing family of numbers coprime to `m` with
 the same number of binary zeros. -/
@@ -167,10 +158,7 @@ theorem surj (m : ℕ) (hm : 0 < m) : ∃ n, 0 < n ∧ a n = m := by
     intro k k' hkk
     have h1 := a_inj (f k) (f k') (hprop k).1 (hprop k').1 hkk
     exact hf.injective h1
-  have hsub : (Finset.range (m + 1)).image (fun k => a (f k)) ⊆ Finset.range m := by
-    intro y hy
-    obtain ⟨k, _, rfl⟩ := Finset.mem_image.1 hy
-    exact Finset.mem_range.2 (hlt k)
+  have hsub : (Finset.range (m + 1)).image (fun k => a (f k)) ⊆ Finset.range m := by grind
   have h1 := Finset.card_le_card hsub
   rw [Finset.card_image_of_injective _ hinj, Finset.card_range, Finset.card_range] at h1
   omega

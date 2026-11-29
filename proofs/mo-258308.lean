@@ -6,44 +6,28 @@ open scoped Topology
 
 namespace TwoLevelGraph
 
-noncomputable def f (x : ℝ) : ℝ := by
-  classical
-  exact if Irrational x then 1 else 0
+noncomputable def f : ℝ → ℝ := {x | Irrational x}.indicator 1
 
 lemma f_range (x : ℝ) : f x = 0 ∨ f x = 1 := by
-  classical
-  unfold f
-  split <;> simp
+  by_cases h : Irrational x <;> simp [f, h]
 
 lemma not_continuous (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) :
     ¬ ContinuousWithinAt f (Icc 0 1) x := by
-  classical
   intro h
-  obtain ⟨δ,hδ,hd⟩ := Metric.continuousWithinAt_iff.mp h (1/2) (by norm_num)
-  let a := max 0 (x-δ/2)
-  let b := min 1 (x+δ/2)
-  have hab : a < b := by
-    apply max_lt <;> apply lt_min <;> linarith [hx.1, hx.2]
-  have near {y : ℝ} (hya : a < y) (hyb : y < b) : y ∈ Icc (0 : ℝ) 1 ∧ dist y x < δ := by
-    have ha := (le_max_left 0 (x-δ/2)).trans hya.le
-    have hb := hyb.le.trans (min_le_left 1 (x+δ/2))
-    have hl := (le_max_right 0 (x-δ/2)).trans_lt hya
-    have hr := hyb.trans_le (min_le_right 1 (x+δ/2))
-    refine ⟨⟨ha,hb⟩,?_⟩
-    rw [Real.dist_eq]
-    exact abs_lt.mpr ⟨by linarith, by linarith⟩
-  rcases f_range x with h0 | h1
-  · obtain ⟨y,hy,hya,hyb⟩ := exists_irrational_btwn hab
-    have hh := near hya hyb
-    have hc := hd hh.1 hh.2
-    have hf : f y = 1 := by simp [f,hy]
-    norm_num [hf,h0,Real.dist_eq] at hc
-  · obtain ⟨y,hya,hyb⟩ := exists_rat_btwn hab
-    have hh := near hya hyb
-    have hc := hd hh.1 hh.2
-    have hrat : ¬ Irrational (y : ℝ) := fun hy => hy.ne_rat y rfl
-    have hf : f y = 0 := by simp [f,hrat]
-    norm_num [hf,h1,Real.dist_eq] at hc
+  have key {D : Set ℝ} (hD : Dense D) {c : ℝ} (hc : ∀ y ∈ D, f y = c) : f x = c := by
+    have hx' : x ∈ closure (Ioo (0 : ℝ) 1 ∩ D) :=
+      closure_minimal (hD.open_subset_closure_inter isOpen_Ioo) isClosed_closure
+        (by rw [closure_Ioo zero_ne_one]; exact hx)
+    have := (h.mono (inter_subset_left.trans Ioo_subset_Icc_self)).mem_closure_image hx'
+    have h2 : f '' (Ioo (0 : ℝ) 1 ∩ D) ⊆ {c} := by
+      rintro _ ⟨y, hy, rfl⟩
+      exact hc y hy.2
+    exact closure_minimal h2 isClosed_singleton this
+  have h1 := key dense_irrational (c := 1) fun y hy => by simp [f, hy]
+  have h0 := key (c := 0) Rat.denseRange_cast fun y ⟨q, hq⟩ => by
+    simp [f, ← hq, Rat.not_irrational]
+  rw [h0] at h1
+  norm_num at h1
 
 lemma cover_bound (ε : ℝ) (hε : 0 < ε) (hε' : ε < 1) :
     (coverNum (OMA.S_mo_258308.graphOn f) ε : ℝ) ≤ 6/ε := by

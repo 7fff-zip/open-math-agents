@@ -171,111 +171,55 @@ open OMA.S_oeis_a113598
 
 namespace PrimePerm
 
-private lemma written_digits (p : ℕ) (ds : List ℕ)
-    (hv : Nat.ofDigits 10 ds = p) (hb : ∀ d ∈ ds, d < 10)
-    (hz : ∀ h : ds ≠ [], ds.getLast h ≠ 0) : Nat.digits 10 p = ds := by
-  rw [← hv]
-  exact Nat.digits_ofDigits 10 (by decide) ds hb hz
-
-private lemma with_lists (n p : ℕ) (ds : List ℕ) (qs : List ℕ)
-    (hp : p.Prime) (hds : Nat.digits 10 p = ds) (hlen : ds.length = n)
-    (hnum : n ≤ qs.length) (hn : qs.Nodup)
-    (hqs : ∀ q ∈ qs, Nat.Prime q ∧ ∃ l, l.Perm ds ∧ q = Nat.ofDigits 10 l) :
+-- A witness list records the permuted digits, including any leading zeros.
+private theorem with_digit_lists (n p : ℕ) (ws : List (List ℕ))
+    (hp : p.Prime) (hlen : (Nat.digits 10 p).length = n) (hnum : n ≤ ws.length)
+    (hn : (ws.map (Nat.ofDigits 10)).Nodup)
+    (hws : ∀ w ∈ ws, (Nat.ofDigits 10 w).Prime ∧ w.Perm (Nat.digits 10 p)) :
     ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = n ∧ n ≤ Nat.card (permPrimes p) := by
-  refine ⟨p, hp, hds ▸ hlen, ?_⟩
-  have fin : (permPrimes p).Finite := by
-    refine (Set.finite_Iio (10 ^ n)).subset ?_
-    rintro m ⟨_, w, hw, rfl⟩
-    have h := Nat.ofDigits_lt_base_pow_length (by decide : 1<10)
-      (fun d (hd : d ∈ w) => Nat.digits_lt_base (by decide) (hw.mem_iff.mp hd))
-    simpa [hw.length_eq, hds, hlen] using h
-  have sub : (↑qs.toFinset : Set ℕ) ⊆ permPrimes p := by
+  let qs := (ws.map (Nat.ofDigits 10)).toFinset
+  have sub : (↑qs : Set ℕ) ⊆ permPrimes p := by
     intro q hq
-    simpa [permPrimes, hds] using hqs q (by simpa using hq)
-  have hc := Set.ncard_le_ncard sub fin
-  rw [Set.ncard_coe_finset, List.toFinset_card_of_nodup hn] at hc
-  exact hnum.trans hc
+    obtain ⟨w, hw, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hq)
+    exact ⟨(hws w hw).1, w, (hws w hw).2, rfl⟩
+  have hc := Set.ncard_le_ncard sub (permPrimes_finite p)
+  rw [Set.ncard_coe_finset, List.toFinset_card_of_nodup hn, List.length_map] at hc
+  exact ⟨p, hp, hlen, hnum.trans hc⟩
 
-private theorem row_1 : ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = 1 ∧ 1 ≤ Nat.card (permPrimes p) := by
-  apply with_lists 1 2 [2] [2] (by norm_num)
-    (written_digits _ _ (by decide) (by decide) (by intro h; norm_num)) rfl (by decide) (by decide)
-  intro q h
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl
-  · exact ⟨by norm_num, [2], by decide, by decide⟩
-private theorem row_2 : ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = 2 ∧ 2 ≤ Nat.card (permPrimes p) := by
-  apply with_lists 2 13 [3, 1] [13, 31] (by norm_num)
-    (written_digits _ _ (by decide) (by decide) (by intro h; norm_num)) rfl (by decide) (by decide)
-  intro q h
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl
-  · exact ⟨by norm_num, [3, 1], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 3], by decide, by decide⟩
-private theorem row_3 : ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = 3 ∧ 3 ≤ Nat.card (permPrimes p) := by
-  apply with_lists 3 103 [3, 0, 1] [13, 31, 103] (by norm_num)
-    (written_digits _ _ (by decide) (by decide) (by intro h; norm_num)) rfl (by decide) (by decide)
-  intro q h
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl
-  · exact ⟨by norm_num, [3, 1, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 3, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [3, 0, 1], by decide, by decide⟩
-private theorem row_4 : ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = 4 ∧ 4 ≤ Nat.card (permPrimes p) := by
-  apply with_lists 4 1009 [9, 0, 0, 1] [19, 109, 1009, 9001] (by norm_num)
-    (written_digits _ _ (by decide) (by decide) (by intro h; norm_num)) rfl (by decide) (by decide)
-  intro q h
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl
-  · exact ⟨by norm_num, [9, 1, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [9, 0, 1, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [9, 0, 0, 1], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 0, 0, 9], by decide, by decide⟩
-private theorem row_5 : ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = 5 ∧ 5 ≤ Nat.card (permPrimes p) := by
-  apply with_lists 5 10007 [7, 0, 0, 0, 1] [17, 71, 107, 701, 7001] (by norm_num)
-    (written_digits _ _ (by decide) (by decide) (by intro h; norm_num)) rfl (by decide) (by decide)
-  intro q h
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl
-  · exact ⟨by norm_num, [7, 1, 0, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 7, 0, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [7, 0, 1, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 0, 7, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 0, 0, 7, 0], by decide, by decide⟩
-private theorem row_6 : ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = 6 ∧ 6 ≤ Nat.card (permPrimes p) := by
-  apply with_lists 6 100019 [9, 1, 0, 0, 0, 1] [191, 911, 1019, 1091, 1109, 1901] (by norm_num)
-    (written_digits _ _ (by decide) (by decide) (by intro h; norm_num)) rfl (by decide) (by decide)
-  intro q h
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨by norm_num, [1, 9, 1, 0, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 1, 9, 0, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [9, 1, 0, 1, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 9, 0, 1, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [9, 0, 1, 1, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 0, 9, 1, 0, 0], by decide, by decide⟩
-private theorem row_7 : ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = 7 ∧ 7 ≤ Nat.card (permPrimes p) := by
-  apply with_lists 7 2100001 [1, 0, 0, 0, 0, 1, 2] [211, 1021, 1201, 2011, 20011, 20101, 21001] (by norm_num)
-    (written_digits _ _ (by decide) (by decide) (by intro h; norm_num)) rfl (by decide) (by decide)
-  intro q h
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨by norm_num, [1, 1, 2, 0, 0, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 2, 0, 1, 0, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 0, 2, 1, 0, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 1, 0, 2, 0, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 1, 0, 0, 2, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 0, 1, 0, 2, 0, 0], by decide, by decide⟩
-  · exact ⟨by norm_num, [1, 0, 0, 1, 2, 0, 0], by decide, by decide⟩
-
-theorem finite_n (n : ℕ) (hn : 1≤n) (ht : n<8) : ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = n ∧ n ≤ Nat.card (permPrimes p) := by
+theorem finite_n (n : ℕ) (hn : 1 ≤ n) (ht : n < 8) :
+    ∃ p : ℕ, p.Prime ∧ (Nat.digits 10 p).length = n ∧ n ≤ Nat.card (permPrimes p) := by
   interval_cases n
-  · exact row_1
-  · exact row_2
-  · exact row_3
-  · exact row_4
-  · exact row_5
-  · exact row_6
-  · exact row_7
+  case' «1» =>
+    refine with_digit_lists _ 2
+      [[2]] (by norm_num) (by decide) (by decide) (by decide) ?_
+  case' «2» =>
+    refine with_digit_lists _ 13
+      [[3, 1], [1, 3]] (by norm_num) (by decide) (by decide) (by decide) ?_
+  case' «3» =>
+    refine with_digit_lists _ 103
+      [[3, 1, 0], [1, 3, 0], [3, 0, 1]] (by norm_num) (by decide) (by decide) (by decide) ?_
+  case' «4» =>
+    refine with_digit_lists _ 1009
+      [[9, 1, 0, 0], [9, 0, 1, 0], [9, 0, 0, 1],
+       [1, 0, 0, 9]] (by norm_num) (by decide) (by decide) (by decide) ?_
+  case' «5» =>
+    refine with_digit_lists _ 10007
+      [[7, 1, 0, 0, 0], [1, 7, 0, 0, 0], [7, 0, 1, 0, 0],
+       [1, 0, 7, 0, 0], [1, 0, 0, 7, 0]] (by norm_num) (by decide) (by decide) (by decide) ?_
+  case' «6» =>
+    refine with_digit_lists _ 100019
+      [[1, 9, 1, 0, 0, 0], [1, 1, 9, 0, 0, 0], [9, 1, 0, 1, 0, 0],
+       [1, 9, 0, 1, 0, 0], [9, 0, 1, 1, 0, 0], [1, 0, 9, 1, 0, 0]] (by norm_num) (by decide) (by decide) (by decide) ?_
+  case' «7» =>
+    refine with_digit_lists _ 2100001
+      [[1, 1, 2, 0, 0, 0, 0], [1, 2, 0, 1, 0, 0, 0], [1, 0, 2, 1, 0, 0, 0],
+       [1, 1, 0, 2, 0, 0, 0], [1, 1, 0, 0, 2, 0, 0], [1, 0, 1, 0, 2, 0, 0],
+       [1, 0, 0, 1, 2, 0, 0]] (by norm_num) (by decide) (by decide) (by decide) ?_
+  all_goals
+    intro w hw
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+    repeat' first | subst w | rcases hw with hw | hw
+  all_goals exact ⟨by norm_num [Nat.ofDigits], by decide⟩
 
 end PrimePerm
 

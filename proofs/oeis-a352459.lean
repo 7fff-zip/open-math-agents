@@ -54,28 +54,16 @@ private theorem family_admissible (p : ℕ) (hp : p.Prime) :
     exact hp.ne_one (Nat.dvd_one.mp h)
   · exact ⟨0, witness 0 h0⟩
 
-private theorem not_prime_of_proper_dvd {d m : ℕ}
-    (hd : 1 < d) (hm : d < m) (hdiv : d ∣ m) : ¬ m.Prime := by
-  intro hp
-  rcases (Nat.dvd_prime hp).mp hdiv with h | h <;> omega
-
 private theorem no_extra_prime (t m : ℕ)
     (hlo : 2730 * t + 2183 < m) (hhi : m < 2730 * t + 2203)
     (hq : m ≠ 2730 * t + 2189) (hr : m ≠ 2730 * t + 2201) : ¬ m.Prime := by
-  let k := m - (2730 * t + 2183)
-  have hm : m = 2730 * t + 2183 + k := by
-    dsimp [k]
-    omega
-  have hk₁ : 1 ≤ k := by omega
-  have hk₂ : k < 20 := by omega
-  rw [hm] at hq hr
-  -- Each intervening offset has a divisor of at most 13 that divides the step and the base.
-  have hfactor : ∃ d : Fin 14, 1 < d.val ∧ d.val ∣ 2730 ∧ d.val ∣ 2183 + k := by
+  obtain ⟨k, rfl⟩ : ∃ k, m = 2730 * t + 2183 + k := ⟨m - (2730 * t + 2183), by omega⟩
+  have hk : 1 < Nat.gcd 2730 (2183 + k) ∧ Nat.gcd 2730 (2183 + k) < 2183 + k := by
+    obtain ⟨hk₁, hk₂⟩ : 1 ≤ k ∧ k < 20 := by omega
     interval_cases k <;> first | omega | decide
-  obtain ⟨d, hd, hstep, hbase⟩ := hfactor
-  have hdiv := Nat.dvd_add (dvd_mul_of_dvd_left hstep t) hbase
-  apply not_prime_of_proper_dvd hd (by omega)
-  simpa only [hm, Nat.add_assoc] using hdiv
+  refine Nat.not_prime_of_dvd_of_lt (m := Nat.gcd 2730 (2183 + k)) ?_ hk.1 (by omega)
+  simpa only [Nat.add_assoc] using Nat.dvd_add (dvd_mul_of_dvd_left (Nat.gcd_dvd_left _ _) t)
+    (Nat.gcd_dvd_right 2730 (2183 + k))
 
 private theorem family_mem (t : ℕ) (ht : ∀ i : Fin 5, (familyValue t i).Prime) :
     2730 * t + 2183 ∈ terms := by
@@ -97,16 +85,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a352459.main := by
   · intro x y z p s hx _ _ _ hp hs h
     exact pattern_mem hx hp hs h
   · intro dickson
-    have hpos : ∀ i : Fin 5, 0 < (familySlope i : ℤ) := by
-      intro i
-      fin_cases i <;> decide
+    have hpos : ∀ i : Fin 5, 0 < (familySlope i : ℤ) := by decide
     have hsol := dickson 5 (fun i => (familySlope i : ℤ)) (fun i => (familyIntercept i : ℤ))
       hpos family_admissible
     have ht : Set.Infinite {t : ℕ | ∀ i : Fin 5, (familyValue t i).Prime} := by
       simpa only [familyValue, ← Int.natCast_mul, ← Int.natCast_add, Int.toNat_natCast] using hsol
-    have hinj : Function.Injective (fun t : ℕ => 2730 * t + 2183) := by
-      intro u v h
-      change 2730 * u + 2183 = 2730 * v + 2183 at h
+    have hinj : Function.Injective (fun t : ℕ => 2730 * t + 2183) := fun u v h => by
+      dsimp at h
       omega
     refine (ht.image hinj.injOn).mono ?_
     rintro _ ⟨t, ht, rfl⟩

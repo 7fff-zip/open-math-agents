@@ -15,48 +15,18 @@ open OMA.S_oeis_a172487
 
 /-- A term larger than 3 is congruent to 5 modulo 6. -/
 lemma mod_six {p : ℕ} (hp : InA172487 p) (h3 : 3 < p) : p % 6 = 5 := by
-  obtain ⟨_, hpp, hp2⟩ := hp
-  have h2 : p % 2 ≠ 0 := by
-    intro h
-    have := Nat.Prime.eq_one_or_self_of_dvd hpp 2 (Nat.dvd_of_mod_eq_zero h)
-    omega
-  have h3' : p % 3 ≠ 0 := by
-    intro h
-    have := Nat.Prime.eq_one_or_self_of_dvd hpp 3 (Nat.dvd_of_mod_eq_zero h)
-    omega
-  have h3'' : (p + 2) % 3 ≠ 0 := by
-    intro h
-    have := Nat.Prime.eq_one_or_self_of_dvd hp2 3 (Nat.dvd_of_mod_eq_zero h)
-    omega
-  have key : p % 6 = 0 ∨ p % 6 = 1 ∨ p % 6 = 2 ∨ p % 6 = 3 ∨ p % 6 = 4 ∨ p % 6 = 5 := by
-    omega
-  rcases key with h | h | h | h | h | h <;> omega
-
-/-- Terms are never the junk value 0 (0 is not prime). -/
-lemma ne_zero_of_mem {p : ℕ} (hp : InA172487 p) : p ≠ 0 := by
-  intro h
-  subst h
-  exact Nat.not_prime_zero hp.2.1
+  have : ¬ 2 ∣ p := fun d => by have := hp.2.1.eq_one_or_self_of_dvd 2 d; omega
+  have : ¬ 3 ∣ p := fun d => by have := hp.2.1.eq_one_or_self_of_dvd 3 d; omega
+  have : ¬ 3 ∣ p + 2 := fun d => by have := hp.2.2.eq_one_or_self_of_dvd 3 d; omega
+  obtain ⟨r, hr⟩ : ∃ r, p % 6 = r := ⟨_, rfl⟩
+  have : r < 6 := by omega
+  interval_cases r <;> omega
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a172487.main := by
   intro n hn h3 hnext
-  have ha : a n = Nat.nth InA172487 (n - 1) := rfl
-  have hb : a (n + 1) = Nat.nth InA172487 n := by
-    show Nat.nth InA172487 (n + 1 - 1) = Nat.nth InA172487 n
-    rfl
-  have hne : Nat.nth InA172487 (n - 1) ≠ 0 := by
-    rw [← ha]
-    omega
-  have hmem : InA172487 (a n) := by
-    rw [ha]
-    exact Nat.nth_mem_of_ne_zero hne
-  have hne' : Nat.nth InA172487 n ≠ 0 := by
-    rw [← hb]
-    exact ne_zero_of_mem hnext
-  have hlt : a n < a (n + 1) := by
-    rw [ha, hb]
-    exact Nat.nth_lt_nth' (by omega) (fun hf => Nat.lt_card_toFinset_of_nth_ne_zero hne' hf)
-  have h5 := mod_six hmem h3
-  have h5' := mod_six hnext (by omega)
+  have hne : Nat.nth InA172487 n ≠ 0 := fun h => Nat.not_prime_zero (by rw [← h]; exact hnext.2.1)
+  have hlt : a n < a (n + 1) :=
+    Nat.nth_lt_nth' (by omega) fun hf => Nat.lt_card_toFinset_of_nth_ne_zero hne hf
+  have := mod_six (p := a n) (Nat.nth_mem_of_ne_zero (show a n ≠ 0 by omega)) h3
+  have := mod_six hnext (by omega)
   omega
-

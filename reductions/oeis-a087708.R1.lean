@@ -1,0 +1,265 @@
+import OMAStatements.S_oeis_a087708
+
+/-!
+Reduction oeis-a087708.R1 (iterate x -> (5/3) * ceiling(x) from n).
+
+On integers the orbit is c -> ceiling(5c/3), and the next iterate is an integer exactly after
+a multiple of 3.  Writing n = 81b + s, the first three ceiling values are uniform in b (the
+coefficient of b stays divisible by 3).  This settles 65 of the 81 classes of n mod 81 within
+one to four steps, and the integer reached exceeds n.  The sixteen classes
+s = 1, 10, 13, 17, 22, 26, 29, 38, 40, 49, 55, 56, 64, 65, 71, 80 are left, four per hypothesis.
+-/
+
+namespace OMA.R_oeis_a087708_R1
+
+open OMA.S_oeis_a087708
+
+/-- The classes n = 1, 10, 13, 17 (mod 81). -/
+def H1 : Prop := ∀ n : ℕ, 1 ≤ n → (n % 81 = 1 ∨ n % 81 = 10 ∨ n % 81 = 13 ∨ n % 81 = 17) →
+  ∃ k : ℕ, (iter n k).den = 1 ∧ (n : ℚ) < iter n k
+
+/-- The classes n = 22, 26, 29, 38 (mod 81). -/
+def H2 : Prop := ∀ n : ℕ, 1 ≤ n → (n % 81 = 22 ∨ n % 81 = 26 ∨ n % 81 = 29 ∨ n % 81 = 38) →
+  ∃ k : ℕ, (iter n k).den = 1 ∧ (n : ℚ) < iter n k
+
+/-- The classes n = 40, 49, 55, 56 (mod 81). -/
+def H3 : Prop := ∀ n : ℕ, 1 ≤ n → (n % 81 = 40 ∨ n % 81 = 49 ∨ n % 81 = 55 ∨ n % 81 = 56) →
+  ∃ k : ℕ, (iter n k).den = 1 ∧ (n : ℚ) < iter n k
+
+/-- The classes n = 64, 65, 71, 80 (mod 81). -/
+def H4 : Prop := ∀ n : ℕ, 1 ≤ n → (n % 81 = 64 ∨ n % 81 = 65 ∨ n % 81 = 71 ∨ n % 81 = 80) →
+  ∃ k : ℕ, (iter n k).den = 1 ∧ (n : ℚ) < iter n k
+
+lemma it1 (n : ℕ) : iter n 1 = 5 / 3 * (n : ℚ) := by
+  show 5 / 3 * (⌈(n : ℚ)⌉ : ℚ) = _
+  rw [Int.ceil_natCast, Int.cast_natCast]
+
+lemma it_next (n k : ℕ) (q : ℚ) (c : ℤ) (hk : iter n k = q) (h1 : (c : ℚ) - 1 < q)
+    (h2 : q ≤ (c : ℚ)) : iter n (k + 1) = 5 / 3 * (c : ℚ) := by
+  show 5 / 3 * (⌈iter n k⌉ : ℚ) = _
+  rw [hk, Int.ceil_eq_iff.mpr ⟨h1, h2⟩]
+
+lemma fin_int (n k : ℕ) (m : ℤ) (hx : iter n k = (m : ℚ)) (hm : (n : ℤ) < m) :
+    ∃ k : ℕ, (iter n k).den = 1 ∧ (n : ℚ) < iter n k :=
+  ⟨k, by rw [hx]; exact Rat.den_intCast m, by rw [hx]; exact_mod_cast hm⟩
+
+theorem main : H1 → H2 → H3 → H4 → type_of% @OMA.S_oeis_a087708.main := by
+  intro h1 h2 h3 h4 n hn
+  obtain ⟨b, s, hs, rfl⟩ : ∃ b s, s < 81 ∧ n = 81 * b + s :=
+    ⟨n / 81, n % 81, Nat.mod_lt _ (by norm_num), (Nat.div_add_mod n 81).symm⟩
+  interval_cases s
+  · have e1 := it1 (81 * b + 0)
+    exact fin_int _ 1 (135 * b + 0) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · exact h1 _ hn (by omega)
+  · have e1 := it1 (81 * b + 2)
+    have e2 := it_next _ 1 _ (135 * b + 4) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 7) e2 (by push_cast; linarith) (by push_cast; linarith)
+    have e4 := it_next _ 3 _ (375 * b + 12) e3 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 4 (625 * b + 20) (by rw [e4]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 3)
+    exact fin_int _ 1 (135 * b + 5) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 4)
+    have e2 := it_next _ 1 _ (135 * b + 7) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 12) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 20) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 5)
+    have e2 := it_next _ 1 _ (135 * b + 9) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 15) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 6)
+    exact fin_int _ 1 (135 * b + 10) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 7)
+    have e2 := it_next _ 1 _ (135 * b + 12) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 20) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 8)
+    have e2 := it_next _ 1 _ (135 * b + 14) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 24) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 40) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 9)
+    exact fin_int _ 1 (135 * b + 15) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · exact h1 _ hn (by omega)
+  · have e1 := it1 (81 * b + 11)
+    have e2 := it_next _ 1 _ (135 * b + 19) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 32) e2 (by push_cast; linarith) (by push_cast; linarith)
+    have e4 := it_next _ 3 _ (375 * b + 54) e3 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 4 (625 * b + 90) (by rw [e4]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 12)
+    exact fin_int _ 1 (135 * b + 20) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · exact h1 _ hn (by omega)
+  · have e1 := it1 (81 * b + 14)
+    have e2 := it_next _ 1 _ (135 * b + 24) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 40) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 15)
+    exact fin_int _ 1 (135 * b + 25) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 16)
+    have e2 := it_next _ 1 _ (135 * b + 27) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 45) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · exact h1 _ hn (by omega)
+  · have e1 := it1 (81 * b + 18)
+    exact fin_int _ 1 (135 * b + 30) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 19)
+    have e2 := it_next _ 1 _ (135 * b + 32) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 54) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 90) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 20)
+    have e2 := it_next _ 1 _ (135 * b + 34) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 57) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 95) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 21)
+    exact fin_int _ 1 (135 * b + 35) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · exact h2 _ hn (by omega)
+  · have e1 := it1 (81 * b + 23)
+    have e2 := it_next _ 1 _ (135 * b + 39) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 65) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 24)
+    exact fin_int _ 1 (135 * b + 40) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 25)
+    have e2 := it_next _ 1 _ (135 * b + 42) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 70) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · exact h2 _ hn (by omega)
+  · have e1 := it1 (81 * b + 27)
+    exact fin_int _ 1 (135 * b + 45) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 28)
+    have e2 := it_next _ 1 _ (135 * b + 47) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 79) e2 (by push_cast; linarith) (by push_cast; linarith)
+    have e4 := it_next _ 3 _ (375 * b + 132) e3 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 4 (625 * b + 220) (by rw [e4]; push_cast; ring) (by push_cast; omega)
+  · exact h2 _ hn (by omega)
+  · have e1 := it1 (81 * b + 30)
+    exact fin_int _ 1 (135 * b + 50) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 31)
+    have e2 := it_next _ 1 _ (135 * b + 52) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 87) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 145) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 32)
+    have e2 := it_next _ 1 _ (135 * b + 54) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 90) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 33)
+    exact fin_int _ 1 (135 * b + 55) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 34)
+    have e2 := it_next _ 1 _ (135 * b + 57) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 95) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 35)
+    have e2 := it_next _ 1 _ (135 * b + 59) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 99) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 165) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 36)
+    exact fin_int _ 1 (135 * b + 60) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 37)
+    have e2 := it_next _ 1 _ (135 * b + 62) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 104) e2 (by push_cast; linarith) (by push_cast; linarith)
+    have e4 := it_next _ 3 _ (375 * b + 174) e3 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 4 (625 * b + 290) (by rw [e4]; push_cast; ring) (by push_cast; omega)
+  · exact h2 _ hn (by omega)
+  · have e1 := it1 (81 * b + 39)
+    exact fin_int _ 1 (135 * b + 65) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · exact h3 _ hn (by omega)
+  · have e1 := it1 (81 * b + 41)
+    have e2 := it_next _ 1 _ (135 * b + 69) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 115) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 42)
+    exact fin_int _ 1 (135 * b + 70) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 43)
+    have e2 := it_next _ 1 _ (135 * b + 72) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 120) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 44)
+    have e2 := it_next _ 1 _ (135 * b + 74) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 124) e2 (by push_cast; linarith) (by push_cast; linarith)
+    have e4 := it_next _ 3 _ (375 * b + 207) e3 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 4 (625 * b + 345) (by rw [e4]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 45)
+    exact fin_int _ 1 (135 * b + 75) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 46)
+    have e2 := it_next _ 1 _ (135 * b + 77) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 129) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 215) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 47)
+    have e2 := it_next _ 1 _ (135 * b + 79) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 132) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 220) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 48)
+    exact fin_int _ 1 (135 * b + 80) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · exact h3 _ hn (by omega)
+  · have e1 := it1 (81 * b + 50)
+    have e2 := it_next _ 1 _ (135 * b + 84) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 140) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 51)
+    exact fin_int _ 1 (135 * b + 85) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 52)
+    have e2 := it_next _ 1 _ (135 * b + 87) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 145) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 53)
+    have e2 := it_next _ 1 _ (135 * b + 89) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 149) e2 (by push_cast; linarith) (by push_cast; linarith)
+    have e4 := it_next _ 3 _ (375 * b + 249) e3 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 4 (625 * b + 415) (by rw [e4]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 54)
+    exact fin_int _ 1 (135 * b + 90) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · exact h3 _ hn (by omega)
+  · exact h3 _ hn (by omega)
+  · have e1 := it1 (81 * b + 57)
+    exact fin_int _ 1 (135 * b + 95) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 58)
+    have e2 := it_next _ 1 _ (135 * b + 97) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 162) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 270) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 59)
+    have e2 := it_next _ 1 _ (135 * b + 99) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 165) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 60)
+    exact fin_int _ 1 (135 * b + 100) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 61)
+    have e2 := it_next _ 1 _ (135 * b + 102) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 170) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 62)
+    have e2 := it_next _ 1 _ (135 * b + 104) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 174) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 290) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 63)
+    exact fin_int _ 1 (135 * b + 105) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · exact h4 _ hn (by omega)
+  · exact h4 _ hn (by omega)
+  · have e1 := it1 (81 * b + 66)
+    exact fin_int _ 1 (135 * b + 110) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 67)
+    have e2 := it_next _ 1 _ (135 * b + 112) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 187) e2 (by push_cast; linarith) (by push_cast; linarith)
+    have e4 := it_next _ 3 _ (375 * b + 312) e3 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 4 (625 * b + 520) (by rw [e4]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 68)
+    have e2 := it_next _ 1 _ (135 * b + 114) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 190) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 69)
+    exact fin_int _ 1 (135 * b + 115) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 70)
+    have e2 := it_next _ 1 _ (135 * b + 117) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 195) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · exact h4 _ hn (by omega)
+  · have e1 := it1 (81 * b + 72)
+    exact fin_int _ 1 (135 * b + 120) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 73)
+    have e2 := it_next _ 1 _ (135 * b + 122) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 204) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 340) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 74)
+    have e2 := it_next _ 1 _ (135 * b + 124) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 207) e2 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 3 (375 * b + 345) (by rw [e3]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 75)
+    exact fin_int _ 1 (135 * b + 125) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 76)
+    have e2 := it_next _ 1 _ (135 * b + 127) e1 (by push_cast; linarith) (by push_cast; linarith)
+    have e3 := it_next _ 2 _ (225 * b + 212) e2 (by push_cast; linarith) (by push_cast; linarith)
+    have e4 := it_next _ 3 _ (375 * b + 354) e3 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 4 (625 * b + 590) (by rw [e4]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 77)
+    have e2 := it_next _ 1 _ (135 * b + 129) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 215) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 78)
+    exact fin_int _ 1 (135 * b + 130) (by rw [e1]; push_cast; ring) (by push_cast; omega)
+  · have e1 := it1 (81 * b + 79)
+    have e2 := it_next _ 1 _ (135 * b + 132) e1 (by push_cast; linarith) (by push_cast; linarith)
+    exact fin_int _ 2 (225 * b + 220) (by rw [e2]; push_cast; ring) (by push_cast; omega)
+  · exact h4 _ hn (by omega)
+
+end OMA.R_oeis_a087708_R1
+

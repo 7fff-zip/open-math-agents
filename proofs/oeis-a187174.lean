@@ -4,7 +4,7 @@ import OMAStatements.S_oeis_a187174
 # OEIS A187174
 
 Source: https://oeis.org/A187174 (OEIS Foundation, CC BY-SA 4.0).
-Sequence and empirical quadratic: R. H. Hardin.
+Sequence and empirical bc: R. H. Hardin.
 Generating function conjecture: Colin Barker.
 The formal statement and grid conventions are from the submission by @jleguina.
 Proof: @grp06.
@@ -16,126 +16,126 @@ open OMA.S_oeis_a187174
 open Finset
 open scoped BigOperators
 
-private abbrev Word := Fin 4 × Fin 4 × Fin 4
+private abbrev ca := Fin 4 × Fin 4 × Fin 4
 
-private def move (j : Fin 4) : ℤ × ℤ := moves.get (show Fin moves.length from j)
+private def cd (j : Fin 4) : ℤ × ℤ := moves.get (show Fin moves.length from j)
 
-private theorem move_mem (j : Fin 4) : move j ∈ moves := List.get_mem _ _
+private theorem bi (j : Fin 4) : cd j ∈ moves := List.get_mem _ _
 
-private theorem move_injective : Function.Injective move := by decide
+private theorem ag : Function.Injective cd := by decide
 
-private noncomputable def moveIndex (d : ℤ × ℤ) (h : d ∈ moves) : Fin 4 :=
+private noncomputable def bb (d : ℤ × ℤ) (h : d ∈ moves) : Fin 4 :=
   Classical.choose (List.mem_iff_get.mp h)
 
-private theorem moveIndex_spec (d : ℤ × ℤ) (h : d ∈ moves) :
-    move (moveIndex d h) = d :=
+private theorem af (d : ℤ × ℤ) (h : d ∈ moves) :
+    cd (bb d h) = d :=
   Classical.choose_spec (List.mem_iff_get.mp h)
 
-private def offset (w : Word) : Fin 4 → ℤ × ℤ :=
-  ![0, move w.1, move w.1 + move w.2.1, move w.1 + move w.2.1 + move w.2.2]
+private def bp (w : ca) : Fin 4 → ℤ × ℤ :=
+  ![0, cd w.1, cd w.1 + cd w.2.1, cd w.1 + cd w.2.1 + cd w.2.2]
 
-private def good (w : Word) : Prop := Function.Injective (offset w)
+private def cc (w : ca) : Prop := Function.Injective (bp w)
 
-private instance : DecidablePred good := fun w =>
-  inferInstanceAs (Decidable (Function.Injective (offset w)))
+private instance : DecidablePred cc := fun w =>
+  inferInstanceAs (Decidable (Function.Injective (bp w)))
 
-private abbrev GoodWord := {w : Word // good w}
+private abbrev bf := {w : ca // cc w}
 
-private def lower (f : Fin 4 → ℤ) : ℤ := min (min (min (f 0) (f 1)) (f 2)) (f 3)
-private def upper (f : Fin 4 → ℤ) : ℤ := max (max (max (f 0) (f 1)) (f 2)) (f 3)
-private def span (f : Fin 4 → ℤ) : ℕ := (upper f - lower f).toNat
+private def bv (f : Fin 4 → ℤ) : ℤ := min (min (min (f 0) (f 1)) (f 2)) (f 3)
+private def bx (f : Fin 4 → ℤ) : ℤ := max (max (max (f 0) (f 1)) (f 2)) (f 3)
+private def ce (f : Fin 4 → ℤ) : ℕ := (bx f - bv f).toNat
 
-private theorem lower_le (f : Fin 4 → ℤ) (i : Fin 4) : lower f ≤ f i := by
+private theorem bh (f : Fin 4 → ℤ) (i : Fin 4) : bv f ≤ f i := by
   fin_cases i
   · exact (min_le_left _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
   · exact (min_le_left _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
   · exact (min_le_left _ _).trans (min_le_right _ _)
   · exact min_le_right _ _
 
-private theorem le_upper (f : Fin 4 → ℤ) (i : Fin 4) : f i ≤ upper f := by
+private theorem bg (f : Fin 4 → ℤ) (i : Fin 4) : f i ≤ bx f := by
   fin_cases i
   · exact (le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _))
   · exact (le_max_right _ _).trans ((le_max_left _ _).trans (le_max_left _ _))
   · exact (le_max_right _ _).trans (le_max_left _ _)
   · exact le_max_right _ _
 
-private theorem span_cast (f : Fin 4 → ℤ) : (span f : ℤ) = upper f - lower f := by
-  have h := (lower_le f 0).trans (le_upper f 0)
+private theorem bd (f : Fin 4 → ℤ) : (ce f : ℤ) = bx f - bv f := by
+  have h := (bh f 0).trans (bg f 0)
   exact Int.toNat_of_nonneg (by omega)
 
-private def xCoords (w : Word) (i : Fin 4) : ℤ := (offset w i).1
-private def yCoords (w : Word) (i : Fin 4) : ℤ := (offset w i).2
-private def width (w : Word) : ℕ := span (xCoords w)
-private def height (w : Word) : ℕ := span (yCoords w)
+private def bl (w : ca) (i : Fin 4) : ℤ := (bp w i).1
+private def bm (w : ca) (i : Fin 4) : ℤ := (bp w i).2
+private def bz (w : ca) : ℕ := ce (bl w)
+private def bo (w : ca) : ℕ := ce (bm w)
 
-private theorem translatedBounds {n : ℕ} (f : Fin 4 → ℤ)
-    (t : Fin (n - span f)) (i : Fin 4) :
-    0 ≤ (t.val : ℤ) + f i - lower f ∧ (t.val : ℤ) + f i - lower f < n := by
+private theorem ad {n : ℕ} (f : Fin 4 → ℤ)
+    (t : Fin (n - ce f)) (i : Fin 4) :
+    0 ≤ (t.val : ℤ) + f i - bv f ∧ (t.val : ℤ) + f i - bv f < n := by
   have ht := t.isLt
-  have hlo := lower_le f i
-  have hhi := le_upper f i
-  have hs := span_cast f
+  have hlo := bh f i
+  have hhi := bg f i
+  have hs := bd f
   omega
 
-private def translatedCoord {n : ℕ} (f : Fin 4 → ℤ)
-    (t : Fin (n - span f)) (i : Fin 4) : Fin n :=
-  ⟨((t.val : ℤ) + f i - lower f).toNat, by
-    have h := translatedBounds f t i
+private def ae {n : ℕ} (f : Fin 4 → ℤ)
+    (t : Fin (n - ce f)) (i : Fin 4) : Fin n :=
+  ⟨((t.val : ℤ) + f i - bv f).toNat, by
+    have h := ad f t i
     omega⟩
 
-private theorem translatedCoord_cast {n : ℕ} (f : Fin 4 → ℤ)
-    (t : Fin (n - span f)) (i : Fin 4) :
-    ((translatedCoord f t i).val : ℤ) = (t.val : ℤ) + f i - lower f :=
-  Int.toNat_of_nonneg (translatedBounds f t i).1
+private theorem aa {n : ℕ} (f : Fin 4 → ℤ)
+    (t : Fin (n - ce f)) (i : Fin 4) :
+    ((ae f t i).val : ℤ) = (t.val : ℤ) + f i - bv f :=
+  Int.toNat_of_nonneg (ad f t i).1
 
-private theorem originBounds {n : ℕ} (f : Fin 4 → ℤ) (b : ℤ)
+private theorem am {n : ℕ} (f : Fin 4 → ℤ) (b : ℤ)
     (h : ∀ i, 0 ≤ b + f i ∧ b + f i < n) :
-    0 ≤ b + lower f ∧ (b + lower f).toNat < n - span f := by
+    0 ≤ b + bv f ∧ (b + bv f).toNat < n - ce f := by
   have hlo (i : Fin 4) : -b ≤ f i := by have hi := (h i).1; omega
   have hhi (i : Fin 4) : f i ≤ (n : ℤ) - b - 1 := by have hi := (h i).2; omega
-  have hl : -b ≤ lower f := le_min (le_min (le_min (hlo 0) (hlo 1)) (hlo 2)) (hlo 3)
-  have hu : upper f ≤ (n : ℤ) - b - 1 :=
+  have hl : -b ≤ bv f := le_min (le_min (le_min (hlo 0) (hlo 1)) (hlo 2)) (hlo 3)
+  have hu : bx f ≤ (n : ℤ) - b - 1 :=
     max_le (max_le (max_le (hhi 0) (hhi 1)) (hhi 2)) (hhi 3)
-  have hs := span_cast f
+  have hs := bd f
   omega
 
-private def origin {n : ℕ} (f : Fin 4 → ℤ) (b : ℤ)
-    (h : ∀ i, 0 ≤ b + f i ∧ b + f i < n) : Fin (n - span f) :=
-  ⟨(b + lower f).toNat, (originBounds f b h).2⟩
+private def bq {n : ℕ} (f : Fin 4 → ℤ) (b : ℤ)
+    (h : ∀ i, 0 ≤ b + f i ∧ b + f i < n) : Fin (n - ce f) :=
+  ⟨(b + bv f).toNat, (am f b h).2⟩
 
-private theorem origin_cast {n : ℕ} (f : Fin 4 → ℤ) (b : ℤ)
+private theorem ar {n : ℕ} (f : Fin 4 → ℤ) (b : ℤ)
     (h : ∀ i, 0 ≤ b + f i ∧ b + f i < n) :
-    ((origin f b h).val : ℤ) = b + lower f :=
-  Int.toNat_of_nonneg (originBounds f b h).1
+    ((bq f b h).val : ℤ) = b + bv f :=
+  Int.toNat_of_nonneg (am f b h).1
 
-private abbrev Placements (n : ℕ) :=
-  Σ w : GoodWord, Fin (n - width w.val) × Fin (n - height w.val)
+private abbrev av (n : ℕ) :=
+  Σ w : bf, Fin (n - bz w.val) × Fin (n - bo w.val)
 
-private abbrev Tours (n : ℕ) := {p : Fin 4 → Fin n × Fin n // IsTour n 4 p}
+private abbrev bt (n : ℕ) := {p : Fin 4 → Fin n × Fin n // IsTour n 4 p}
 
-private def draw {n : ℕ} (s : Placements n) (i : Fin 4) : Fin n × Fin n :=
-  (translatedCoord (xCoords s.1.val) s.2.1 i, translatedCoord (yCoords s.1.val) s.2.2 i)
+private def cb {n : ℕ} (s : av n) (i : Fin 4) : Fin n × Fin n :=
+  (ae (bl s.1.val) s.2.1 i, ae (bm s.1.val) s.2.2 i)
 
-private def shift {n : ℕ} (s : Placements n) : ℤ × ℤ :=
-  ((s.2.1.val : ℤ) - lower (xCoords s.1.val), (s.2.2.val : ℤ) - lower (yCoords s.1.val))
+private def bw {n : ℕ} (s : av n) : ℤ × ℤ :=
+  ((s.2.1.val : ℤ) - bv (bl s.1.val), (s.2.2.val : ℤ) - bv (bm s.1.val))
 
-private theorem draw_coord {n : ℕ} (s : Placements n) (i : Fin 4) :
-    toZ (draw s i) = shift s + offset s.1.val i := by
+private theorem aw {n : ℕ} (s : av n) (i : Fin 4) :
+    toZ (cb s i) = bw s + bp s.1.val i := by
   apply Prod.ext
-  · change ((translatedCoord (xCoords s.1.val) s.2.1 i).val : ℤ) =
-      (s.2.1.val : ℤ) - lower (xCoords s.1.val) + xCoords s.1.val i
+  · change ((ae (bl s.1.val) s.2.1 i).val : ℤ) =
+      (s.2.1.val : ℤ) - bv (bl s.1.val) + bl s.1.val i
     calc
-      _ = (s.2.1.val : ℤ) + xCoords s.1.val i - lower (xCoords s.1.val) :=
-        translatedCoord_cast (xCoords s.1.val) s.2.1 i
+      _ = (s.2.1.val : ℤ) + bl s.1.val i - bv (bl s.1.val) :=
+        aa (bl s.1.val) s.2.1 i
       _ = _ := by ring
-  · change ((translatedCoord (yCoords s.1.val) s.2.2 i).val : ℤ) =
-      (s.2.2.val : ℤ) - lower (yCoords s.1.val) + yCoords s.1.val i
+  · change ((ae (bm s.1.val) s.2.2 i).val : ℤ) =
+      (s.2.2.val : ℤ) - bv (bm s.1.val) + bm s.1.val i
     calc
-      _ = (s.2.2.val : ℤ) + yCoords s.1.val i - lower (yCoords s.1.val) :=
-        translatedCoord_cast (yCoords s.1.val) s.2.2 i
+      _ = (s.2.2.val : ℤ) + bm s.1.val i - bv (bm s.1.val) :=
+        aa (bm s.1.val) s.2.2 i
       _ = _ := by ring
 
-private theorem toZ_injective {n : ℕ} : Function.Injective (@toZ n) := by
+private theorem ak {n : ℕ} : Function.Injective (@toZ n) := by
   intro q r h
   apply Prod.ext
   · apply Fin.ext
@@ -145,57 +145,57 @@ private theorem toZ_injective {n : ℕ} : Function.Injective (@toZ n) := by
     have hy : (q.2.val : ℤ) = r.2.val := congrArg Prod.snd h
     omega
 
-private theorem next_cases (i j : Fin 4) :
+private theorem ay (i j : Fin 4) :
     j.val = i.val + 1 →
       (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 3) := by
   fin_cases i <;> fin_cases j <;> decide
 
-private theorem draw_step₁ {n : ℕ} (s : Placements n) :
-    toZ (draw s 1) - toZ (draw s 0) = move s.1.val.1 := by
-  rw [draw_coord, draw_coord]
-  change (shift s + move s.1.val.1) - (shift s + 0) = move s.1.val.1
+private theorem ba₁ {n : ℕ} (s : av n) :
+    toZ (cb s 1) - toZ (cb s 0) = cd s.1.val.1 := by
+  rw [aw, aw]
+  change (bw s + cd s.1.val.1) - (bw s + 0) = cd s.1.val.1
   abel
 
-private theorem draw_step₂ {n : ℕ} (s : Placements n) :
-    toZ (draw s 2) - toZ (draw s 1) = move s.1.val.2.1 := by
-  rw [draw_coord, draw_coord]
-  change (shift s + (move s.1.val.1 + move s.1.val.2.1)) -
-    (shift s + move s.1.val.1) = move s.1.val.2.1
+private theorem ba₂ {n : ℕ} (s : av n) :
+    toZ (cb s 2) - toZ (cb s 1) = cd s.1.val.2.1 := by
+  rw [aw, aw]
+  change (bw s + (cd s.1.val.1 + cd s.1.val.2.1)) -
+    (bw s + cd s.1.val.1) = cd s.1.val.2.1
   abel
 
-private theorem draw_step₃ {n : ℕ} (s : Placements n) :
-    toZ (draw s 3) - toZ (draw s 2) = move s.1.val.2.2 := by
-  rw [draw_coord, draw_coord]
-  change (shift s + (move s.1.val.1 + move s.1.val.2.1 + move s.1.val.2.2)) -
-    (shift s + (move s.1.val.1 + move s.1.val.2.1)) = move s.1.val.2.2
+private theorem ba₃ {n : ℕ} (s : av n) :
+    toZ (cb s 3) - toZ (cb s 2) = cd s.1.val.2.2 := by
+  rw [aw, aw]
+  change (bw s + (cd s.1.val.1 + cd s.1.val.2.1 + cd s.1.val.2.2)) -
+    (bw s + (cd s.1.val.1 + cd s.1.val.2.1)) = cd s.1.val.2.2
   abel
 
-private def tourOf {n : ℕ} (s : Placements n) : Tours n := ⟨draw s, by
+private def br {n : ℕ} (s : av n) : bt n := ⟨cb s, by
   constructor
   · intro i j h
     have hz := congrArg toZ h
-    rw [draw_coord, draw_coord] at hz
+    rw [aw, aw] at hz
     exact s.1.property (add_left_cancel hz)
   · intro i j h
-    rcases next_cases i j h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · rw [draw_step₁]; exact move_mem _
-    · rw [draw_step₂]; exact move_mem _
-    · rw [draw_step₃]; exact move_mem _⟩
+    rcases ay i j h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [ba₁]; exact bi _
+    · rw [ba₂]; exact bi _
+    · rw [ba₃]; exact bi _⟩
 
-private theorem tourOf_injective {n : ℕ} : Function.Injective (@tourOf n) := by
+private theorem ac {n : ℕ} : Function.Injective (@br n) := by
   intro s t h
-  have he (i : Fin 4) : toZ (draw s i) = toZ (draw t i) :=
-    congrArg (fun p : Tours n => toZ (p.val i)) h
-  have h₁ : s.1.val.1 = t.1.val.1 := move_injective (by
-    rw [← draw_step₁ s, ← draw_step₁ t, he 0, he 1])
-  have h₂ : s.1.val.2.1 = t.1.val.2.1 := move_injective (by
-    rw [← draw_step₂ s, ← draw_step₂ t, he 1, he 2])
-  have h₃ : s.1.val.2.2 = t.1.val.2.2 := move_injective (by
-    rw [← draw_step₃ s, ← draw_step₃ t, he 2, he 3])
+  have he (i : Fin 4) : toZ (cb s i) = toZ (cb t i) :=
+    congrArg (fun p : bt n => toZ (p.val i)) h
+  have h₁ : s.1.val.1 = t.1.val.1 := ag (by
+    rw [← ba₁ s, ← ba₁ t, he 0, he 1])
+  have h₂ : s.1.val.2.1 = t.1.val.2.1 := ag (by
+    rw [← ba₂ s, ← ba₂ t, he 1, he 2])
+  have h₃ : s.1.val.2.2 = t.1.val.2.2 := ag (by
+    rw [← ba₃ s, ← ba₃ t, he 2, he 3])
   have hw : s.1 = t.1 := Subtype.ext (Prod.ext h₁ (Prod.ext h₂ h₃))
   have hb := he 0
-  rw [draw_coord, draw_coord] at hb
-  have hs (u : Placements n) : offset u.1.val 0 = 0 := rfl
+  rw [aw, aw] at hb
+  have hs (u : av n) : bp u.1.val 0 = 0 := rfl
   simp only [hs, add_zero] at hb
   clear h he h₁ h₂ h₃
   obtain ⟨w, u⟩ := s
@@ -204,137 +204,137 @@ private theorem tourOf_injective {n : ℕ} : Function.Injective (@tourOf n) := b
   subst v
   have hx := congrArg Prod.fst hb
   have hy := congrArg Prod.snd hb
-  change (u.1.val : ℤ) - lower (xCoords w.val) =
-    (z.1.val : ℤ) - lower (xCoords w.val) at hx
-  change (u.2.val : ℤ) - lower (yCoords w.val) =
-    (z.2.val : ℤ) - lower (yCoords w.val) at hy
+  change (u.1.val : ℤ) - bv (bl w.val) =
+    (z.1.val : ℤ) - bv (bl w.val) at hx
+  change (u.2.val : ℤ) - bv (bm w.val) =
+    (z.2.val : ℤ) - bv (bm w.val) at hy
   have hu : u = z := Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega))
   subst z
   rfl
 
-private noncomputable def wordOf {n : ℕ} (p : Tours n) : Word :=
-  (moveIndex _ (p.property.2 0 1 rfl), moveIndex _ (p.property.2 1 2 rfl),
-    moveIndex _ (p.property.2 2 3 rfl))
+private noncomputable def bs {n : ℕ} (p : bt n) : ca :=
+  (bb _ (p.property.2 0 1 rfl), bb _ (p.property.2 1 2 rfl),
+    bb _ (p.property.2 2 3 rfl))
 
-private theorem wordOf_coord {n : ℕ} (p : Tours n) (i : Fin 4) :
-    toZ (p.val i) = toZ (p.val 0) + offset (wordOf p) i := by
-  have h₁ : toZ (p.val 1) = toZ (p.val 0) + move (wordOf p).1 := by
-    change _ = _ + move (moveIndex _ (p.property.2 0 1 rfl))
-    rw [moveIndex_spec]
+private theorem ap {n : ℕ} (p : bt n) (i : Fin 4) :
+    toZ (p.val i) = toZ (p.val 0) + bp (bs p) i := by
+  have h₁ : toZ (p.val 1) = toZ (p.val 0) + cd (bs p).1 := by
+    change _ = _ + cd (bb _ (p.property.2 0 1 rfl))
+    rw [af]
     abel
-  have h₂ : toZ (p.val 2) = toZ (p.val 1) + move (wordOf p).2.1 := by
-    change _ = _ + move (moveIndex _ (p.property.2 1 2 rfl))
-    rw [moveIndex_spec]
+  have h₂ : toZ (p.val 2) = toZ (p.val 1) + cd (bs p).2.1 := by
+    change _ = _ + cd (bb _ (p.property.2 1 2 rfl))
+    rw [af]
     abel
-  have h₃ : toZ (p.val 3) = toZ (p.val 2) + move (wordOf p).2.2 := by
-    change _ = _ + move (moveIndex _ (p.property.2 2 3 rfl))
-    rw [moveIndex_spec]
+  have h₃ : toZ (p.val 3) = toZ (p.val 2) + cd (bs p).2.2 := by
+    change _ = _ + cd (bb _ (p.property.2 2 3 rfl))
+    rw [af]
     abel
   fin_cases i
   · change toZ (p.val 0) = toZ (p.val 0) + 0
     exact (add_zero _).symm
   · exact h₁
-  · change toZ (p.val 2) = toZ (p.val 0) + (move (wordOf p).1 + move (wordOf p).2.1)
+  · change toZ (p.val 2) = toZ (p.val 0) + (cd (bs p).1 + cd (bs p).2.1)
     rw [h₂, h₁]
     abel
   · change toZ (p.val 3) = toZ (p.val 0) +
-      (move (wordOf p).1 + move (wordOf p).2.1 + move (wordOf p).2.2)
+      (cd (bs p).1 + cd (bs p).2.1 + cd (bs p).2.2)
     rw [h₃, h₂, h₁]
     abel
 
-private theorem wordOf_good {n : ℕ} (p : Tours n) : good (wordOf p) := by
+private theorem au {n : ℕ} (p : bt n) : cc (bs p) := by
   intro i j h
   apply p.property.1
-  apply toZ_injective
-  rw [wordOf_coord p i, wordOf_coord p j, h]
+  apply ak
+  rw [ap p i, ap p j, h]
 
-private theorem coordBounds {n : ℕ} (q : Fin n) : 0 ≤ (q.val : ℤ) ∧ (q.val : ℤ) < n := by
+private theorem aq {n : ℕ} (q : Fin n) : 0 ≤ (q.val : ℤ) ∧ (q.val : ℤ) < n := by
   have h := q.isLt
   omega
 
-private theorem wordOf_xBounds {n : ℕ} (p : Tours n) (i : Fin 4) :
-    0 ≤ (toZ (p.val 0)).1 + xCoords (wordOf p) i ∧
-      (toZ (p.val 0)).1 + xCoords (wordOf p) i < n := by
-  have h : ((p.val i).1.val : ℤ) = (toZ (p.val 0)).1 + xCoords (wordOf p) i :=
-    congrArg Prod.fst (wordOf_coord p i)
+private theorem ah {n : ℕ} (p : bt n) (i : Fin 4) :
+    0 ≤ (toZ (p.val 0)).1 + bl (bs p) i ∧
+      (toZ (p.val 0)).1 + bl (bs p) i < n := by
+  have h : ((p.val i).1.val : ℤ) = (toZ (p.val 0)).1 + bl (bs p) i :=
+    congrArg Prod.fst (ap p i)
   rw [← h]
-  exact coordBounds (p.val i).1
+  exact aq (p.val i).1
 
-private theorem wordOf_yBounds {n : ℕ} (p : Tours n) (i : Fin 4) :
-    0 ≤ (toZ (p.val 0)).2 + yCoords (wordOf p) i ∧
-      (toZ (p.val 0)).2 + yCoords (wordOf p) i < n := by
-  have h : ((p.val i).2.val : ℤ) = (toZ (p.val 0)).2 + yCoords (wordOf p) i :=
-    congrArg Prod.snd (wordOf_coord p i)
+private theorem ai {n : ℕ} (p : bt n) (i : Fin 4) :
+    0 ≤ (toZ (p.val 0)).2 + bm (bs p) i ∧
+      (toZ (p.val 0)).2 + bm (bs p) i < n := by
+  have h : ((p.val i).2.val : ℤ) = (toZ (p.val 0)).2 + bm (bs p) i :=
+    congrArg Prod.snd (ap p i)
   rw [← h]
-  exact coordBounds (p.val i).2
+  exact aq (p.val i).2
 
-private noncomputable def encode {n : ℕ} (p : Tours n) : Placements n :=
-  ⟨⟨wordOf p, wordOf_good p⟩,
-    origin (xCoords (wordOf p)) (toZ (p.val 0)).1 (wordOf_xBounds p),
-    origin (yCoords (wordOf p)) (toZ (p.val 0)).2 (wordOf_yBounds p)⟩
+private noncomputable def bn {n : ℕ} (p : bt n) : av n :=
+  ⟨⟨bs p, au p⟩,
+    bq (bl (bs p)) (toZ (p.val 0)).1 (ah p),
+    bq (bm (bs p)) (toZ (p.val 0)).2 (ai p)⟩
 
-private theorem shift_encode {n : ℕ} (p : Tours n) : shift (encode p) = toZ (p.val 0) := by
+private theorem ao {n : ℕ} (p : bt n) : bw (bn p) = toZ (p.val 0) := by
   apply Prod.ext
-  · change ((origin (xCoords (wordOf p)) (toZ (p.val 0)).1 (wordOf_xBounds p)).val : ℤ) -
-      lower (xCoords (wordOf p)) = (toZ (p.val 0)).1
-    rw [origin_cast, add_sub_cancel_right]
-  · change ((origin (yCoords (wordOf p)) (toZ (p.val 0)).2 (wordOf_yBounds p)).val : ℤ) -
-      lower (yCoords (wordOf p)) = (toZ (p.val 0)).2
-    rw [origin_cast, add_sub_cancel_right]
+  · change ((bq (bl (bs p)) (toZ (p.val 0)).1 (ah p)).val : ℤ) -
+      bv (bl (bs p)) = (toZ (p.val 0)).1
+    rw [ar, add_sub_cancel_right]
+  · change ((bq (bm (bs p)) (toZ (p.val 0)).2 (ai p)).val : ℤ) -
+      bv (bm (bs p)) = (toZ (p.val 0)).2
+    rw [ar, add_sub_cancel_right]
 
-private theorem tourOf_encode {n : ℕ} (p : Tours n) : tourOf (encode p) = p := by
+private theorem al {n : ℕ} (p : bt n) : br (bn p) = p := by
   apply Subtype.ext
   funext i
-  apply toZ_injective
-  change toZ (draw (encode p) i) = toZ (p.val i)
-  rw [draw_coord, shift_encode, wordOf_coord p i]
+  apply ak
+  change toZ (cb (bn p) i) = toZ (p.val i)
+  rw [aw, ao, ap p i]
   rfl
 
-private noncomputable def tourEquiv (n : ℕ) : Tours n ≃ Placements n where
-  toFun := encode
-  invFun := tourOf
-  left_inv := tourOf_encode
-  right_inv s := tourOf_injective (tourOf_encode (tourOf s))
+private noncomputable def be (n : ℕ) : bt n ≃ av n where
+  toFun := bn
+  invFun := br
+  left_inv := al
+  right_inv s := ac (al (br s))
 
-private def placementSum (n : ℕ) : ℕ :=
-  ∑ w : GoodWord, (n - width w.val) * (n - height w.val)
+private def an (n : ℕ) : ℕ :=
+  ∑ w : bf, (n - bz w.val) * (n - bo w.val)
 
-private theorem count (n : ℕ) : a n = placementSum n := by
+private theorem bu (n : ℕ) : a n = an n := by
   calc
-    a n = Fintype.card (Tours n) := (Fintype.card_subtype (IsTour n 4)).symm
-    _ = Fintype.card (Placements n) := Fintype.card_congr (tourEquiv n)
-    _ = placementSum n := by simp only [placementSum, Fintype.card_sigma,
+    a n = Fintype.card (bt n) := (Fintype.card_subtype (IsTour n 4)).symm
+    _ = Fintype.card (av n) := Fintype.card_congr (be n)
+    _ = an n := by simp only [an, Fintype.card_sigma,
       Fintype.card_prod, Fintype.card_fin]
 
-/- The only finite computation enumerates triples of move indices. -/
+/- The only finite computation enumerates triples of cd indices. -/
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 6000000 in
-private theorem spanBounds : ∀ w : GoodWord, width w.val ≤ 6 ∧ height w.val ≤ 6 := by
+private theorem az : ∀ w : bf, bz w.val ≤ 6 ∧ bo w.val ≤ 6 := by
   decide
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 6000000 in
-private theorem moments :
-    Fintype.card GoodWord = 36 ∧
-    (∑ w : GoodWord, (width w.val + height w.val)) = 260 ∧
-    (∑ w : GoodWord, width w.val * height w.val) = 440 := by
+private theorem bk :
+    Fintype.card bf = 36 ∧
+    (∑ w : bf, (bz w.val + bo w.val)) = 260 ∧
+    (∑ w : bf, bz w.val * bo w.val) = 440 := by
   decide
 
-private theorem quadratic (n : ℕ) (hn : 5 < n) :
+private theorem bc (n : ℕ) (hn : 5 < n) :
     (a n : ℤ) = 36 * n ^ 2 - 260 * n + 440 := by
-  obtain ⟨hc, hl, hk⟩ := moments
-  have hl' : (∑ w : GoodWord, ((width w.val : ℤ) + height w.val)) = 260 := by
+  obtain ⟨hc, hl, hk⟩ := bk
+  have hl' : (∑ w : bf, ((bz w.val : ℤ) + bo w.val)) = 260 := by
     simpa only [Nat.cast_sum, Nat.cast_add, Nat.cast_ofNat] using congrArg (fun k : ℕ => (k : ℤ)) hl
-  have hk' : (∑ w : GoodWord, (width w.val : ℤ) * height w.val) = 440 := by
+  have hk' : (∑ w : bf, (bz w.val : ℤ) * bo w.val) = 440 := by
     simpa only [Nat.cast_sum, Nat.cast_mul, Nat.cast_ofNat] using congrArg (fun k : ℕ => (k : ℤ)) hk
-  rw [count, placementSum, Nat.cast_sum]
+  rw [bu, an, Nat.cast_sum]
   calc
-    _ = ∑ w : GoodWord, ((n : ℤ) ^ 2 -
-          ((width w.val : ℤ) + height w.val) * n + (width w.val : ℤ) * height w.val) := by
+    _ = ∑ w : bf, ((n : ℤ) ^ 2 -
+          ((bz w.val : ℤ) + bo w.val) * n + (bz w.val : ℤ) * bo w.val) := by
       apply Finset.sum_congr rfl
       intro w _
-      have hw : width w.val ≤ n := (spanBounds w).1.trans (by omega)
-      have hh : height w.val ≤ n := (spanBounds w).2.trans (by omega)
+      have hw : bz w.val ≤ n := (az w).1.trans (by omega)
+      have hh : bo w.val ≤ n := (az w).2.trans (by omega)
       rw [Nat.cast_mul, Nat.cast_sub hw, Nat.cast_sub hh]
       ring
     _ = _ := by
@@ -342,17 +342,17 @@ private theorem quadratic (n : ℕ) (hn : 5 < n) :
         Finset.sum_const, Finset.card_univ, hc, hl', hk']
       norm_num [nsmul_eq_mul]
 
-private def initialValues : Fin 9 → ℕ := ![0, 0, 0, 0, 8, 48, 176, 384, 664]
+private def aj : Fin 9 → ℕ := ![0, 0, 0, 0, 8, 48, 176, 384, 664]
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 12000000 in
-private theorem initialSum (n : Fin 9) : placementSum n.val = initialValues n := by
+private theorem ax (n : Fin 9) : an n.val = aj n := by
   fin_cases n <;> decide
 
-private theorem initial (n : Fin 9) : a n.val = initialValues n :=
-  (count n.val).trans (initialSum n)
+private theorem bj (n : Fin 9) : a n.val = aj n :=
+  (bu n.val).trans (ax n)
 
-private theorem generatingFunction :
+private theorem ab :
     PowerSeries.mk (fun n => (a n : ℤ)) * (1 - PowerSeries.X) ^ 3 =
       8 * PowerSeries.X ^ 4 *
         (1 + 3 * PowerSeries.X + 7 * PowerSeries.X ^ 2 -
@@ -378,15 +378,15 @@ private theorem generatingFunction :
   simp only [map_add, map_sub, PowerSeries.coeff_C_mul_X_pow]
   simp only [PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk]
   by_cases hd : d ≤ 8
-  · have h0 : a 0 = 0 := initial 0
-    have h1 : a 1 = 0 := initial 1
-    have h2 : a 2 = 0 := initial 2
-    have h3 : a 3 = 0 := initial 3
-    have h4 : a 4 = 8 := initial 4
-    have h5 : a 5 = 48 := initial 5
-    have h6 : a 6 = 176 := initial 6
-    have h7 : a 7 = 384 := initial 7
-    have h8 : a 8 = 664 := initial 8
+  · have h0 : a 0 = 0 := bj 0
+    have h1 : a 1 = 0 := bj 1
+    have h2 : a 2 = 0 := bj 2
+    have h3 : a 3 = 0 := bj 3
+    have h4 : a 4 = 8 := bj 4
+    have h5 : a 5 = 48 := bj 5
+    have h6 : a 6 = 176 := bj 6
+    have h7 : a 7 = 384 := bj 7
+    have h8 : a 8 = 664 := bj 8
     interval_cases d <;> norm_num [h0, h1, h2, h3, h4, h5, h6, h7, h8]
   · have h1 : 1 ≤ d := by omega
     have h2 : 2 ≤ d := by omega
@@ -398,12 +398,12 @@ private theorem generatingFunction :
     have h8 : d ≠ 8 := by omega
     simp only [if_pos h1, if_pos h2, if_pos h3, if_neg h4, if_neg h5,
       if_neg h6, if_neg h7, if_neg h8, add_zero, sub_zero]
-    rw [quadratic d (by omega), quadratic (d - 1) (by omega),
-      quadratic (d - 2) (by omega), quadratic (d - 3) (by omega),
+    rw [bc d (by omega), bc (d - 1) (by omega),
+      bc (d - 2) (by omega), bc (d - 3) (by omega),
       Nat.cast_sub h1, Nat.cast_sub h2, Nat.cast_sub h3]
     ring
 
 end A187174Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a187174.main :=
-  ⟨A187174Proof.quadratic, A187174Proof.generatingFunction⟩
+  ⟨A187174Proof.bc, A187174Proof.ab⟩

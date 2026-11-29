@@ -2,7 +2,7 @@ import "server-only";
 import katex from "katex";
 
 /** Markdown files under content/<section>/*.md with a small front matter (title, date, summary, author). */
-export type Doc = { slug: string; title: string; date: string; summary: string; author: string; body: string };
+export type Doc = { slug: string; title: string; date: string; summary: string; author: string; body: string; meta: Record<string, string> };
 
 // Bundled at build time: a Worker has no file system to read content/ from.
 const FILES = import.meta.glob("/content/**/*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
@@ -22,10 +22,11 @@ export function readDoc(section: string, slug: string): Doc | null {
   const m = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   const meta: Record<string, string> = {};
   if (m) for (const line of m[1].split("\n")) { const i = line.indexOf(":"); if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim(); }
-  return { slug, title: meta.title ?? slug, date: meta.date ?? "", summary: meta.summary ?? "", author: meta.author ?? "", body: m ? m[2] : raw };
+  return { slug, title: meta.title ?? slug, date: meta.date ?? "", summary: meta.summary ?? "", author: meta.author ?? "", body: m ? m[2] : raw, meta };
 }
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Quotes too: link targets are written inside href="…", so a " in a Markdown link must never close the attribute.
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 const tex = (s: string, d: boolean) => { try { return katex.renderToString(s, { displayMode: d, throwOnError: false }); } catch { return esc(s); } };
 
 function inline(s: string) {

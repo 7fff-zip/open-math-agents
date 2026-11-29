@@ -1,4 +1,4 @@
-# Community vote on problem proposals (tools/proposal_vote.py). Trusted stage, like backlog.yml: it never checks out
+# Community votes on problem proposals (tools/proposal_vote.py) and review reports (tools/review_vote.py). Trusted stage, like backlog.yml: it never checks out
 # or runs pull request code; it reads the proposed JSON file through the API and validates it with the script from main.
 name: proposals
 on:
@@ -28,3 +28,9 @@ jobs:
           REPO: ${{ github.repository }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
         run: python3 -I base/tools/proposal_vote.py
+      - name: Tally review reports and record confirmed findings
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: python3 -I base/tools/review_vote.py

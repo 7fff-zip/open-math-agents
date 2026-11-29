@@ -115,7 +115,7 @@ def stages : List (Bool × List ℕ) :=
 
 
 
-/-! ## The periodic regime: the window border shows the background -/
+/- ## The periodic regime: the window border shows the background -/
 
 def borderOK (s : Bool × List ℕ) : Bool :=
   (List.range (2 * W + 1)).all fun i => (List.range (2 * W + 1)).all fun j =>
@@ -206,11 +206,6 @@ lemma state_eq (t : ℕ) : state t = sim t := by
   · obtain ⟨m, rfl⟩ : ∃ m, t = 3 + m := ⟨t - 3, by omega⟩
     rw [periodic_all m p, Nat.add_sub_cancel_left]
 
-lemma period (t : ℕ) (ht : 3 ≤ t) : state (t + 1) = state t := by
-  rw [state_eq, state_eq]
-  unfold sim stageOf
-  rw [if_neg (by omega), if_neg (by omega), show (t + 1 - 3) % 1 = (t - 3) % 1 by omega]
-
 /-- The background bit shown at time `t ≥ 3`. -/
 def bgOf (t : ℕ) : Bool := (stages.getD (3 + (t - 3) % 1) default).1
 
@@ -241,18 +236,7 @@ lemma v3 : a 3 = 32 := vals 3 (by norm_num)
 lemma v4 : a 4 = 40 := vals 4 (by norm_num)
 lemma v5 : a 5 = 48 := vals 5 (by norm_num)
 lemma v6 : a 6 = 56 := vals 6 (by norm_num)
-lemma v7 : a 7 = 64 := vals 7 (by norm_num)
-lemma v8 : a 8 = 72 := vals 8 (by norm_num)
-lemma v9 : a 9 = 80 := vals 9 (by norm_num)
-lemma v10 : a 10 = 88 := vals 10 (by norm_num)
-lemma v11 : a 11 = 96 := vals 11 (by norm_num)
-lemma v12 : a 12 = 104 := vals 12 (by norm_num)
-lemma v13 : a 13 = 112 := vals 13 (by norm_num)
-lemma v14 : a 14 = 120 := vals 14 (by norm_num)
-lemma v15 : a 15 = 128 := vals 15 (by norm_num)
-lemma v16 : a 16 = 136 := vals 16 (by norm_num)
-
-/-! ## Counting ON cells: outside the window every cell shows the background -/
+/- ## Counting ON cells: outside the window every cell shows the background -/
 
 /-- The number of ON cells of stage `n` in the square `[-n, n]²`. -/
 def cnt (n : ℕ) : ℕ :=
@@ -406,16 +390,7 @@ theorem gf2 : PowerSeries.mk (fun n => (a n : ℚ)) = ((3+7*X+8*X ^ 2-17*X ^ 3+7
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
 
-open PowerSeries in
-/-- All the proved formula lines of the entry, together. -/
-theorem formulas :
-    (∀ n : ℕ, 3 ≤ n → (a n : ℚ) = ((8 : ℚ) * ((1 : ℚ) + (n : ℚ)))) ∧
-    (∀ n : ℕ, 5 ≤ n → (a n : ℤ) = (((2 : ℤ) * (a (n - 1) : ℤ)) - (a (n - 2) : ℤ))) ∧
-    (PowerSeries.mk (fun n => (a n : ℚ)) = ((3+7*X+8*X ^ 2-17*X ^ 3+7*X ^ 4)) * ((1-X) ^ 2)⁻¹) :=
-  ⟨closed0, recurrence1, gf2⟩
-
-
-/-! ## The statement's definitions and the bridge -/
+/- ## The statement's definitions and the bridge -/
 
 open PowerSeries
 

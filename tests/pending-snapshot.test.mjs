@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readSnapshot, writeSnapshot } from "../lib/pending-snapshot.ts";
+import { readSnapshot, snapshotPages, writeSnapshot } from "../lib/pending-snapshot.ts";
 
 function memoryKv() {
   const values = new Map();
@@ -95,4 +95,23 @@ test("a missing page cannot resurrect an expired desk snapshot", async () => {
   const root = await kv.get("desk");
   kv.values.delete(`desk:${root.overflow.generation}:0`);
   await assert.rejects(readSnapshot(kv, "desk", "items"), /Missing pending page/);
+});
+
+
+test("a cold publisher reads immutable pages and can detect incomplete recovery", async () => {
+  const kv = memoryKv();
+  const prs = Array.from({ length: 29_000 }, (_, i) => ({ pr: i + 1 }));
+  await writeSnapshot(kv, "status", "prs", { at }, prs);
+  const root = await kv.get("status");
+  const iterator = snapshotPages(kv, "status", "prs");
+  assert.deepEqual((await iterator.next()).value, prs.slice(0, 20_000));
+  await writeSnapshot(kv, "status", "prs", { at }, [{ pr: 100_001 }]);
+  const rest = [];
+  for await (const page of iterator) rest.push(...page);
+  assert.deepEqual(rest, prs.slice(20_000));
+  kv.values.set("status", { value: JSON.stringify(root) });
+  kv.values.delete(`status:${root.overflow.generation}:1`);
+  await assert.rejects(async () => {
+    for await (const page of snapshotPages(kv, "status", "prs")) assert.ok(page.length);
+  }, /Missing pending page/);
 });

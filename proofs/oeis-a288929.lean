@@ -113,29 +113,20 @@ theorem len_flat (bs : List Blk) :
   | cons b bs ih => cases b <;> simp only [bflat, cntP, cntQ, cntO, List.length_cons, ih] <;> omega
 
 
-theorem cntP_mu (bs : List Blk) : cntP (bmu bs) = cntP bs + cntQ bs := by
+theorem cnt_mu (bs : List Blk) : cntP (bmu bs) = cntP bs + cntQ bs ∧ cntQ (bmu bs) = cntP bs + 1 ∧
+    cntO (bmu bs) = cntO bs + cntP bs + 2 * cntQ bs := by
   induction bs with
-  | nil => rfl
-  | cons b bs ih => cases b <;> simp only [bmu, cntP, cntQ, cntO, ih] <;> omega
-
-
-theorem cntQ_mu (bs : List Blk) : cntQ (bmu bs) = cntP bs + 1 := by
-  induction bs with
-  | nil => rfl
-  | cons b bs ih => cases b <;> simp only [bmu, cntP, cntQ, cntO, ih] <;> omega
-
-
-theorem cntO_mu (bs : List Blk) : cntO (bmu bs) = cntO bs + cntP bs + 2 * cntQ bs := by
-  induction bs with
-  | nil => rfl
-  | cons b bs ih => cases b <;> simp only [bmu, cntP, cntQ, cntO, ih] <;> omega
-
+  | nil => exact ⟨rfl, rfl, rfl⟩
+  | cons b bs ih =>
+    obtain ⟨h1, h2, h3⟩ := ih
+    cases b <;> simp only [bmu, cntP, cntQ, cntO] <;> omega
 
 theorem cnt_inv (k : ℕ) : 3 * cntP (bmu^[k] []) + cntQ (bmu^[k] []) = cntO (bmu^[k] []) + k := by
   induction k with
   | zero => rfl
   | succ k ih =>
-    rw [Function.iterate_succ_apply', cntP_mu, cntQ_mu, cntO_mu]
+    obtain ⟨a, b, c⟩ := cnt_mu (bmu^[k] [])
+    rw [Function.iterate_succ_apply', a, b, c]
     omega
 
 theorem A_rec (m : ℕ) : A192967 (m + 2) = A192967 (m + 1) + A192967 m + (m + 1) := rfl
@@ -149,12 +140,11 @@ theorem main_aux : ∀ k : ℕ,
     have l0 := len_flat (bmu^[k] [])
     rw [← iter_flat k] at l0
     have i1 := iter_flat (k + 1)
-    rw [Function.iterate_succ_apply'] at i1
     have i2 := iter_flat (k + 1 + 1)
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply'] at i2
+    simp only [Function.iterate_succ_apply'] at i1 i2
     have l1 := len_flat (bmu (bmu^[k] []))
     have l2 := len_flat (bmu (bmu (bmu^[k] [])))
-    simp only [cntP_mu, cntQ_mu, cntO_mu] at l1 l2
+    simp only [(cnt_mu _).1, (cnt_mu _).2.1, (cnt_mu _).2.2] at l1 l2
     rw [← i1] at l1
     rw [← i2] at l2
     have iv := cnt_inv k

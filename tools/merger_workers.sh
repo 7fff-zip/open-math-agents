@@ -111,6 +111,28 @@ copy_review_checkout() {
   rsync -a --delete "$source/" "$dest/"
 }
 
+# These three programs run on batch-check runners. A maintainer can pin the
+# complete tools tree whose review dependencies they inspected. Any other
+# change, even a new tool, keeps the ordinary full-tree refresh. Each slot
+# still uses its own creation time for the 15-minute refresh.
+use_reviewed_checkout_revision() {
+  local base="$ROOT/base" control="$ROOT/base/.github/merger-checkout-revision"
+  local mode pinned expiry extra
+  [[ -r $control ]] && read -r mode pinned expiry extra < "$control" || return 0
+  [[ $mode == batch-only && -z $extra && $pinned =~ ^[0-9a-f]{40}$ &&
+      $TOOLS_REV =~ ^[0-9a-f]{40}$ && $expiry =~ ^[1-9][0-9]{9}$ ]] || return 0
+  (( ${EPOCHSECONDS:-$(date -u +%s)} < expiry )) || return 0
+  [[ $pinned != "$TOOLS_REV" ]] || return 0
+  # A shallow checkout may lack the pinned tree. Never fetch it for this hint.
+  if [[ $(git --no-lazy-fetch -C "$base" cat-file -t "$pinned" 2>/dev/null) == tree &&
+        $(git --no-lazy-fetch -C "$base" cat-file -t "$TOOLS_REV" 2>/dev/null) == tree ]] &&
+      git --no-lazy-fetch -C "$base" diff-tree --quiet --no-renames --ignore-submodules=none \
+        "$pinned" "$TOOLS_REV" -- . ':(top,exclude,literal)batch_census.sh' \
+        ':(top,exclude,literal)batch_check.sh' ':(top,exclude,literal)batch_check_yml.py'; then
+    TOOLS_REV=$pinned
+  fi
+}
+
 # Allocate at most one new checkout per pass. A long series of full copies in
 # the dispatcher would prevent workers that already have a checkout getting work.
 can_prepare_review_slot() {

@@ -69,20 +69,27 @@ private lemma ep_min {n T P : ℕ} (hn : n ≠ 0) (hp : 0 < P)
     _ = state 25 n (T + U * P) := hU _ (by nlinarith)
     _ = state 25 n T := by simpa using per.nat_mul U 0
 
-private lemma ep_tab {n P : ℕ} (hn : n ≠ 0) (hp : 0 < P) (T : ℕ) (tb : List ℕ)
-    (h0 : ∀ i : Fin n, decide (i.1 = 0) = (tb.getD 0 0).testBit i.1)
-    (hs : ∀ j : Fin (T + P), ∀ i : Fin n,
-      step 25 n (fun k => (tb.getD j.1 0).testBit k.1) i = (tb.getD (j.1 + 1) 0).testBit i.1)
-    (hc : tb.getD (T + P) 0 = tb.getD T 0)
-    (hm : ∀ r : Fin P, 0 < r.1 → ∃ i : Fin n,
-      (tb.getD (T + r.1) 0).testBit i.1 ≠ (tb.getD T 0).testBit i.1) : a n = P := by
-  have tab (t : ℕ) (ht : t ≤ T + P) : state 25 n t = fun i => (tb.getD t 0).testBit i.1 := by
-    induction t with
-    | zero => exact funext h0
-    | succ t ih => change step 25 n (state 25 n t) = _; rw [ih (by omega)]; exact funext (hs ⟨t, by omega⟩)
-  refine ep_min hn hp (by rw [tab (T + P) le_rfl, tab T (by omega), hc]) fun r hr hlt h => ?_
-  obtain ⟨i, hi⟩ := hm ⟨r, hlt⟩ hr
-  exact hi (by simpa [tab (T + r) (by omega), tab T (by omega)] using congrFun h i)
+-- Construct each configuration once, then read its cells in the next step.
+private def stateVector (n : ℕ) : ℕ → Vector Bool n
+  | 0 => Vector.ofFn (fun i => decide (i.val = 0))
+  | t + 1 =>
+    let prev := stateVector n t
+    Vector.ofFn (step 25 n (fun i => prev[i.val]))
+
+private lemma stateVector_eq (n t : ℕ) :
+    (fun i : Fin n => (stateVector n t)[i.val]) = state 25 n t := by
+  induction t with
+  | zero => funext i; simp [stateVector, state]
+  | succ t ih => funext i; simp only [stateVector, Vector.getElem_ofFn, state, ih]
+
+private lemma stateVector_eq_iff {n t u : ℕ} :
+    stateVector n t = stateVector n u ↔ state 25 n t = state 25 n u := by
+  rw [← stateVector_eq n t, ← stateVector_eq n u]
+  constructor
+  · intro h
+    simp only [h]
+  · intro h
+    exact Vector.ext fun i hi => congrFun h ⟨i, hi⟩
 
 private lemma step_shift {n : ℕ} [NeZero n] (hn : 10 ≤ n) (x : Fin n → Bool) (s i : Fin n) :
     step 25 n (fun j => x (j + s)) i = step 25 n x (i + s) := by
@@ -161,18 +168,28 @@ private lemma tail_law (n : ℕ) (hn : 10 ≤ n) : a n = 2 * n := by
       dsimp only at e3 e4 e5 e6 e7
       split_ifs at e3 e4 e5 e6 e7 <;> omega
 
-private lemma sm (n : ℕ) (hn : n < 10) : a n = ([0, 2, 2, 3, 2, 15, 15, 21, 16, 9] : List ℕ).getD n 0 := by
-  interval_cases n
-  · rfl
-  · exact ep_tab (by decide) (by decide) 0 [1, 0, 1] (by decide) (by decide) rfl (by decide)
-  · exact ep_tab (by decide) (by decide) 1 [1, 0, 3, 0] (by decide) (by decide) rfl (by decide)
-  · exact ep_tab (by decide) (by decide) 0 [1, 2, 4, 1] (by decide) (by decide) rfl (by decide)
-  · exact ep_tab (by decide) (by decide) 3 [1, 6, 10, 0, 15, 0] (by decide) (by decide) rfl (by decide)
-  · exact ep_tab (by decide) (by decide) 0 [1, 14, 18, 4, 25, 10, 16, 7, 9, 2, 28, 5, 8, 19, 20, 1] (by decide) (by decide) rfl (by decide)
-  · exact ep_tab (by decide) (by decide) 0 [1, 30, 34, 12, 53, 16, 39, 40, 3, 29, 4, 57, 10, 48, 23, 1] (by decide) (by decide) rfl (by decide)
-  · exact ep_tab (by decide) (by decide) 2 [1, 62, 66, 28, 101, 40, 67, 92, 5, 56, 75, 80, 7, 57, 10, 112, 23, 33, 14, 114, 20, 97, 46, 66] (by decide) (by decide) rfl (by decide)
-  · exact ep_tab (by decide) (by decide) 4 [1, 126, 130, 60, 197, 88, 139, 176, 23, 97, 46, 194, 92, 133, 184, 11, 113, 22, 226, 44, 197] (by decide) (by decide) rfl (by decide)
-  · exact ep_tab (by decide) (by decide) 4 [1, 254, 258, 124, 389, 184, 267, 368, 23, 225, 46, 450, 92, 389] (by decide) (by decide) rfl (by decide)
+private def smallPeriod (n : ℕ) : ℕ :=
+  ([0, 2, 2, 3, 2, 15, 15, 21, 16, 9] : List ℕ).getD n 0
+
+private def smallTransient (n : ℕ) : ℕ :=
+  ([0, 0, 1, 0, 3, 0, 0, 2, 4, 4] : List ℕ).getD n 0
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+private lemma smallCases :
+    ∀ n : Fin 10, n.val ≠ 0 →
+      let p := smallPeriod n.val
+      let t := smallTransient n.val
+      0 < p ∧ stateVector n.val (t + p) = stateVector n.val t ∧
+        ∀ r : Fin p, 0 < r.val → stateVector n.val (t + r.val) ≠ stateVector n.val t := by
+  decide +kernel
+
+private lemma sm (n : ℕ) (hn : n < 10) : a n = smallPeriod n := by
+  by_cases h0 : n = 0
+  · subst n; rfl
+  obtain ⟨hp, hper, hmin⟩ := smallCases ⟨n, hn⟩ h0
+  refine ep_min (T := smallTransient n) h0 hp (stateVector_eq_iff.mp hper) ?_
+  exact fun r hr hlt h => hmin ⟨r, hlt⟩ hr (stateVector_eq_iff.mpr h)
 
 end OMA.S_oeis_a334513
 
@@ -196,6 +213,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a334513.main := by
   simp only [map_sub, map_add, coeff_mul_X_pow', coeff_mk, coeff_X_pow, coeff_C]
   rcases Nat.lt_or_ge 11 n with big | small
   · simp (disch := omega) only [if_neg, if_pos]; linarith [rec_law n big]
-  · have val (k : ℕ) : a k = if k < 10 then ([0, 2, 2, 3, 2, 15, 15, 21, 16, 9] : List ℕ).getD k 0 else 2 * k := by
+  · have val (k : ℕ) : a k = if k < 10 then smallPeriod k else 2 * k := by
       split_ifs with h <;> [exact sm _ h; exact tail_law _ (by omega)]
-    interval_cases n <;> norm_num [val, List.getD]
+    interval_cases n <;> norm_num [val, smallPeriod, List.getD]

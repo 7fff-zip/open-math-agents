@@ -1,75 +1,27 @@
 import OMAStatements.S_oeis_a269018
 
--- Problem: A269018: Primes p of the form 2^k + 2*(-1)^k - 1.
--- Upstream: formal-conjectures statements/oeis-a269018.lean:0 (declaration OMA.S_oeis_a269018.main)
--- Credit: @agchua (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
--- Proof idea: for even k = 2j the form is 2^(2j) + 1; j = 0 gives p = 2, and for j >= 1 primality
--- forces 2j = 2^m (Nat.pow_of_pow_add_prime), so p is a Fermat prime, and p >= 5. For odd
--- k = 2j+1 the form is 2^(2j+1) - 3, which is == 2 (mod 3) because 4^j == 1 (mod 3). Conversely
--- 2 comes from k = 0, a Fermat prime 2^(2^m) + 1 with m >= 1 from the even k = 2^m, and a prime
--- p = 2^n - 3 with p == 2 (mod 3) has n odd (for even n, p + 3 = 4^(n/2) == 1 mod 3), so it
--- comes from k = n.
-
+-- Parity of k: k = 2j gives 4^j + 1 (j = 0: p = 2; else a Fermat prime above 3), k = 2j+1 gives 2*4^j - 3,
+-- which is 2 mod 3 since 3 | 4^j - 1. Conversely an A176680 term with even n would be 1 mod 3.
 open OMA.S_oeis_a269018 in
-theorem OMA.solution : type_of% @OMA.S_oeis_a269018.main := by
-  intro p
+theorem OMA.solution : type_of% @OMA.S_oeis_a269018.main := fun p => by
+  have h4 (j : ℕ) : (3:ℤ) ∣ 2 ^ (2 * j) - 1 := by simpa [pow_mul] using sub_dvd_pow_sub_pow (4:ℤ) 1 j
   constructor
   · rintro ⟨hp, k, hk⟩
-    obtain ⟨j, rfl | rfl⟩ : ∃ j, k = 2 * j ∨ k = 2 * j + 1 := ⟨k / 2, by omega⟩
+    rcases Nat.even_or_odd' k with ⟨j, rfl | rfl⟩
     · rw [Even.neg_one_pow (even_two_mul j)] at hk
-      have hpz : (p : ℤ) = 2 ^ (2 * j) + 1 := by linarith
-      have hpn : p = 2 ^ (2 * j) + 1 := by exact_mod_cast hpz
-      rcases Nat.eq_zero_or_pos j with hj | hj
-      · left
-        subst hj
-        norm_num [hpn]
-      · right
-        left
-        have hP : (2 ^ (2 * j) + 1).Prime := by
-          rw [← hpn]
-          exact hp
-        obtain ⟨m, hm⟩ :=
-          Nat.pow_of_pow_add_prime (by norm_num : 1 < 2) (by omega : 2 * j ≠ 0) hP
-        refine ⟨⟨hp, m, by rw [hpn, hm]⟩, ?_⟩
-        intro h3
-        have h4 : 4 ≤ 2 ^ (2 * j) := by
-          calc (4 : ℕ) = 2 ^ 2 := by norm_num
-            _ ≤ 2 ^ (2 * j) := Nat.pow_le_pow_right (by norm_num) (by omega)
-        omega
+      have e : p = 2 ^ (2 * j) + 1 := by zify; linarith
+      rcases j with _ | j
+      · exact .inl (by simpa using e)
+      obtain ⟨m, hm⟩ := Nat.pow_of_pow_add_prime one_lt_two (by omega) (e ▸ hp)
+      have := (2 * (j + 1)).lt_two_pow_self
+      exact .inr (.inl ⟨⟨hp, m, hm ▸ e⟩, by omega⟩)
     · rw [Odd.neg_one_pow (odd_two_mul_add_one j)] at hk
-      have hk2 : (p : ℤ) = 2 ^ (2 * j + 1) - 3 := by linarith
-      have hpc : ((p + 3 : ℕ) : ℤ) = ((2 ^ (2 * j + 1) : ℕ) : ℤ) := by
-        push_cast
-        linarith
-      have hpn : p + 3 = 2 ^ (2 * j + 1) := by exact_mod_cast hpc
-      have h2 : 2 ^ (2 * j + 1) % 3 = 2 := by
-        rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-        norm_num
-      right
-      right
-      exact ⟨hp, by omega, 2 * j + 1, hk2⟩
-  · rintro (rfl | ⟨⟨hp, m, hm⟩, hne⟩ | ⟨hp, hmod, n, hn⟩)
+      have := h4 j
+      exact .inr (.inr ⟨hp, by rw [pow_succ] at hk; omega, _, by linarith⟩)
+  · rintro (rfl | ⟨⟨hp, _ | m, rfl⟩, hne⟩ | ⟨hp, hmod, n, hn⟩)
     · exact ⟨Nat.prime_two, 0, by norm_num⟩
-    · refine ⟨hp, 2 ^ m, ?_⟩
-      have hm0 : m ≠ 0 := by
-        rintro rfl
-        apply hne
-        norm_num [hm]
-      have hev : Even (2 ^ m) := (Nat.even_pow' hm0).mpr even_two
-      rw [Even.neg_one_pow hev]
-      have hpz : (p : ℤ) = 2 ^ 2 ^ m + 1 := by exact_mod_cast hm
-      linarith
-    · refine ⟨hp, n, ?_⟩
-      obtain ⟨i, rfl | rfl⟩ : ∃ i, n = 2 * i ∨ n = 2 * i + 1 := ⟨n / 2, by omega⟩
-      · exfalso
-        have hpc : ((p + 3 : ℕ) : ℤ) = ((2 ^ (2 * i) : ℕ) : ℤ) := by
-          push_cast
-          linarith
-        have hpn : p + 3 = 2 ^ (2 * i) := by exact_mod_cast hpc
-        have h1 : 2 ^ (2 * i) % 3 = 1 := by
-          rw [pow_mul, Nat.pow_mod]
-          norm_num
-        omega
-      · rw [Odd.neg_one_pow (odd_two_mul_add_one i)]
-        linarith
+    · cases hne rfl
+    · exact ⟨hp, 2 ^ (m+1), by simp [Nat.even_pow]; ring⟩
+    · rcases Nat.even_or_odd' n with ⟨i, rfl | rfl⟩
+      · have := h4 i; omega
+      · exact ⟨hp, _, by rw [Odd.neg_one_pow (odd_two_mul_add_one i)]; linarith⟩

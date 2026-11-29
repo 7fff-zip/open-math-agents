@@ -1,29 +1,20 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1
 
 -- Step Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1.H2: hypothesis H2 of reduction Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H2.R1
--- Credit: @Lexovian
-
-private lemma pow_mod_four_of_one (x k : ℕ) (hx : x % 4 = 1) : x ^ k % 4 = 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, Nat.mul_mod, ih, hx]
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- p is odd, so p^e = 1 mod 4 (p = 1 mod 4, or e = 2 r and p^2 = 1 mod 4); hence 2 divides 1 + p^e but 4 does not, so its 2-adic exponent is 1 (Nat.Prime.pow_dvd_iff_le_factorization).
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H2_R1.H2 := by
-  intro p e hp hp2 hcase
-  have hpodd : p % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two hp2)
-  have hmod1 : p ^ e % 4 = 1 := by
-    rcases hcase with ⟨k, hk⟩ | h4
-    · have hsq : (p ^ 2) % 4 = 1 := by
-        have h13 : p % 4 = 1 ∨ p % 4 = 3 := by omega
-        rcases h13 with h | h <;> rw [pow_two, Nat.mul_mod, h]
-      rw [hk, ← two_mul, pow_mul]
-      exact pow_mod_four_of_one _ _ hsq
-    · exact pow_mod_four_of_one _ _ h4
-  have hne : 1 + p ^ e ≠ 0 := by positivity
-  have h2dvd : 2 ^ 1 ∣ 1 + p ^ e := by omega
-  have h4ndvd : ¬ 2 ^ 2 ∣ 1 + p ^ e := by omega
-  have hge : 1 ≤ (1 + p ^ e).factorization 2 :=
-    (Nat.prime_two.pow_dvd_iff_le_factorization hne).mp h2dvd
-  have hlt : ¬ 2 ≤ (1 + p ^ e).factorization 2 := fun hle =>
-    h4ndvd ((Nat.prime_two.pow_dvd_iff_le_factorization hne).mpr hle)
+  intro p e hp h2 h
+  have h4 : p ^ e % 4 = 1 := by
+    have := Nat.odd_iff.1 (hp.odd_of_ne_two h2)
+    rcases h with ⟨r, rfl⟩ | h1
+    · rw [← two_mul, pow_mul, Nat.pow_mod, Nat.pow_mod p]
+      rcases (by omega : p % 4 = 1 ∨ p % 4 = 3) with h | h <;> simp [h]
+    · rw [Nat.pow_mod, h1]; simp
+  have z : 1 + p ^ e ≠ 0 := by omega
+  have e1 := Nat.prime_two.pow_dvd_iff_le_factorization (k := 1) z
+  have e2 := Nat.prime_two.pow_dvd_iff_le_factorization (k := 2) z
+  simp only [pow_one] at e1
+  norm_num at e2
   omega

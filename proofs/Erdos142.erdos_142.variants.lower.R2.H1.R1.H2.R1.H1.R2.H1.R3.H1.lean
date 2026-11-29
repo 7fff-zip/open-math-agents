@@ -1,74 +1,53 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R1_H1_R2_H1_R3
-open Finset
 
-namespace W
+/-!
+The original window argument in this reduction averages over translations.
+It still applies when a window crosses the end of a period several times:
+a positive step in a progression in [1,M] satisfies (k-1)d < M.
+The two interval lemmas below come from the previously merged R2 reductions.
+-/
 
-open Erdos142
+open Finset Erdos142
+open OMA.R_Erdos142_erdos_142_variants_lower_R2 (card_le_maxCard)
+open OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1 (free_of_noAP)
 
-lemma cl {k M : ℕ} (hk : 1 < k) {S : Finset ℕ}
-    (hS : S ⊆ Icc 1 M)
-    (hno : ¬ ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i * d ∈ S) :
-    S.card ≤ r k M := by
-  have hk' : (1 : ℕ∞) < (k : ℕ∞) := by exact_mod_cast hk
-  have hf : (S : Set ℕ).IsAPOfLengthFree k := by
-    intro T hsub ⟨a, d, hcard, hterms⟩
-    have hmem (i : ℕ) (hi : i < k) : a + i * d ∈ T := by
-      rw [hterms]
-      exact ⟨i, by exact_mod_cast hi, by simp⟩
-    have hd : 0 < d := by
-      by_contra! h
-      have he : d = 0 := Nat.eq_zero_of_le_zero h
-      have hs : T = {a} := by
-        apply Set.Subset.antisymm
-        · rw [hterms, he]
-          rintro _ ⟨i, -, rfl⟩
-          simp
-        · exact Set.singleton_subset_iff.2 (by simpa using hmem 0 (by omega))
-      rw [hs] at hcard
-      exact hk'.ne (by simpa using hcard)
-    exact (hno ⟨a, d, hd, fun i hi => hsub (hmem i hi)⟩).elim
-  unfold r Set.IsAPOfLengthFree.maxCard
-  refine le_csSup ?_ ⟨S, hS, hf, rfl⟩
-  refine ⟨M, ?_⟩
-  rintro _ ⟨U, hU, -, rfl⟩
-  simpa using card_le_card hU
+namespace CyclicWindow
 
-end W
+/-- A cyclic set with no nonzero-step k-AP bounds the density in windows
+of length at most (k-1)p. The modulus can be any positive integer. -/
+theorem density {k p M : ℕ} [NeZero p] (hk : 2 ≤ k) (width : M ≤ (k-1)*p)
+    (E : Finset (ZMod p))
+    (free : ¬ ∃ a d : ZMod p, d ≠ 0 ∧ ∀ i : ℕ, i < k → a + i*d ∈ E) :
+    M * E.card ≤ p * r k M := by
+  classical
+  let window (t : ZMod p) := (Icc 1 M).filter (fun i : ℕ => t+i ∈ E)
+  have bound (t : ZMod p) : (window t).card ≤ r k M := by
+    apply card_le_maxCard (filter_subset _ _) (free_of_noAP hk _)
+    rintro ⟨a,d,hd,run⟩
+    have left := (mem_Icc.mp (mem_filter.mp (run 0 (by omega))).1).1
+    have right := (mem_Icc.mp (mem_filter.mp (run (k-1) (by omega))).1).2
+    have small : d < p := by
+      by_contra! large
+      have := Nat.mul_le_mul_left (k-1) large
+      omega
+    apply free
+    refine ⟨t+a,d,mt (ZMod.natCast_eq_zero_iff d p).mp
+      (Nat.not_dvd_of_pos_of_lt hd small),?_⟩
+    intro i hi
+    simpa [Nat.cast_add,Nat.cast_mul,add_assoc] using (mem_filter.mp (run i hi)).2
+  have incidence : ∑ t : ZMod p, (window t).card = M * E.card := by
+    simp only [window,card_filter]
+    rw [sum_comm]
+    have per (i : ℕ) : (∑ t : ZMod p, if t+i ∈ E then 1 else 0) = E.card :=
+      (Equiv.sum_comp (Equiv.addRight (i : ZMod p))
+        (fun x => if x ∈ E then (1 : ℕ) else 0)).trans (by simp)
+    simp [per]
+  rw [←incidence]
+  simpa [ZMod.card] using sum_le_sum (s := (univ : Finset (ZMod p))) (fun t _ => bound t)
+
+end CyclicWindow
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R1_H1_R2_H1_R3.H1 := by
-  classical
-  intro k p M hk hp hM1 hMp E hno
-  have _hp0 : NeZero p := ⟨hp.ne_zero⟩
-  let B : ZMod p → Finset ℕ := fun t => (Icc 1 M).filter (fun j : ℕ => t + (j : ZMod p) ∈ E)
-  have hB_le : ∀ t : ZMod p, (B t).card ≤ Erdos142.r k M := by
-    intro t
-    refine W.cl (by omega) (filter_subset _ _) ?_
-    rintro ⟨a, d, hd, hmem⟩
-    have ha0 := (mem_Icc.1 (mem_filter.1 (hmem 0 (by omega))).1).1
-    have ha1 := (mem_Icc.1 (mem_filter.1 (hmem 1 (by omega))).1).2
-    have hdp : d < p := by omega
-    have hd_ne : (d : ZMod p) ≠ 0 := by
-      intro h0
-      have hv := congrArg ZMod.val h0
-      rw [ZMod.val_natCast_of_lt hdp, ZMod.val_zero] at hv
-      omega
-    refine hno ⟨t + (a : ZMod p), (d : ZMod p), hd_ne, fun i hi => ?_⟩
-    have him := (mem_filter.1 (hmem i hi)).2
-    have heq : t + ((a + i * d : ℕ) : ZMod p) = t + (a : ZMod p) + (i : ZMod p) * (d : ZMod p) := by
-      push_cast
-      ring
-    rwa [← heq]
-  have hsum : ∑ t : ZMod p, (B t).card = M * E.card := by
-    simp only [B, card_filter]
-    rw [sum_comm]
-    have hinner : ∀ j ∈ Icc 1 M,
-        (∑ t : ZMod p, if t + (j : ZMod p) ∈ E then 1 else 0) = E.card := by
-      intro j _
-      exact (Equiv.sum_comp (Equiv.addRight (j : ZMod p))
-        (fun x : ZMod p => if x ∈ E then (1 : ℕ) else 0)).trans (by simp)
-    rw [sum_congr rfl hinner, sum_const, Nat.card_Icc]
-    simp [smul_eq_mul]
-  calc
-    M * E.card = ∑ t : ZMod p, (B t).card := hsum.symm
-    _ ≤ ∑ _t : ZMod p, Erdos142.r k M := sum_le_sum fun t _ => hB_le t
-    _ = p * Erdos142.r k M := by simp [ZMod.card]
+  intro k p M hk hp _ hM E free
+  let : NeZero p := ⟨hp.ne_zero⟩
+  exact CyclicWindow.density (by omega) (hM.trans (Nat.le_mul_of_pos_left p (by omega))) E free

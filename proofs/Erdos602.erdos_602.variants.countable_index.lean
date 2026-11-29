@@ -1,5 +1,7 @@
 import FormalConjectures.ErdosProblems.«602»
 
+/-! Removing the finite overlap leaves a distinct pair for every indexed set. -/
+
 open Set Finset
 -- Problem: Countable index set case.
 -- Upstream: formal-conjectures FormalConjectures/ErdosProblems/602.lean:156 (declaration Erdos602.erdos_602.variants.countable_index)
@@ -11,11 +13,10 @@ theorem OMA.solution : type_of% @Erdos602.erdos_602.variants.countable_index := 
   -- the part of `A i` outside all earlier sets is infinite
   have hinf : ∀ i, (A i \ ⋃ j ∈ range i, A j).Infinite := by
     intro i
-    have overlap : (A i ∩ ⋃ j ∈ range i, A j).Finite := by
+    rw [← sdiff_self_inter]
+    exact (hA i).2.sdiff (by
       simp only [inter_iUnion]
-      exact Finite.biUnion (finite_toSet _) fun j hj =>
-        hfin i j (mem_range.mp hj).ne'
-    exact ((hA i).2.sdiff overlap).mono fun _ hx => ⟨hx.1, fun h => hx.2 ⟨hx.1, h⟩⟩
+      exact Finite.biUnion (finite_toSet _) fun j hj => hfin i j (mem_range.mp hj).ne')
   choose a ha b hb hab using fun i => (hinf i).nontrivial
   have key : ∀ i j, a i ≠ b j := by
     intro i j h

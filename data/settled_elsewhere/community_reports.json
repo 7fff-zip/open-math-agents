@@ -1,0 +1,11 @@
+{
+ "about": "Problems reported as already settled in GitHub issues and checked by a maintainer before being recorded here. One entry per problem: reason, source, issue, date.",
+ "entries": {
+  "wp-williamson-conjecture": {
+   "reason": "Disproved: no Williamson matrices of order 35 exist (Đoković 1993, exhaustive search; also none of orders 47, 53, 59, Holzmann–Kharaghani–Tayfeh-Rezaie 2008). The statement main (Williamson matrices for every n > 0) is false at n = 35. Reported by @ellisjr.",
+   "source": "https://en.wikipedia.org/wiki/Williamson_conjecture",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/65470",
+   "date": "2026-11-29"
+  }
+ }
+}

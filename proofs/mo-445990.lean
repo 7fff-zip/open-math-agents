@@ -23,27 +23,26 @@ Credit: @Mapika
 -/
 
 open Finset Polynomial
-open scoped BigOperators
 noncomputable section
 namespace Kurkov
 
-abbrev P := Polynomial ℤ
+abbrev P := ℤ[X]
 
 def line (v : ℤ) : P := 1 + C v * X
 
-@[simp] theorem dline (v : ℤ) : derivative (line v) = C v := by simp [line]
+@[simp] lemma dline (v : ℤ) : derivative (line v) = C v := by simp [line]
 
 def op (m k : ℤ) (f : P) : P := line m * f + line m * line k * derivative f
 
-theorem op_sum {ι : Type} (s : Finset ι) (f : ι → P) (m k : ℤ) :
+lemma op_sum {ι : Type} (s : Finset ι) (f : ι → P) (m k : ℤ) :
     op m k (∑ j ∈ s, f j) = ∑ j ∈ s, op m k (f j) := by
   simp [op, Finset.mul_sum, Finset.sum_add_distrib]
 
-theorem op_scalar (v m k : ℤ) (f : P) : op m k (C v * f) = C v * op m k f := by
+lemma op_scalar (v m k : ℤ) (f : P) : op m k (C v * f) = C v * op m k f := by
   simp only [op, derivative_C_mul]
   ring
 
-theorem dpow (p : P) (n : ℕ) : p * derivative (p^n) = (n : P) * derivative p * p^n := by
+lemma dpow (p : P) (n : ℕ) : p * derivative (p^n) = (n : P) * derivative p * p^n := by
   cases n with
   | zero => simp
   | succ n =>
@@ -51,7 +50,7 @@ theorem dpow (p : P) (n : ℕ) : p * derivative (p^n) = (n : P) * derivative p *
     simp only [map_add, map_one, map_natCast, Nat.cast_succ]
     ring
 
-theorem op_prod (m k : ℤ) (u v : ℕ) :
+lemma op_prod (m k : ℤ) (u v : ℕ) :
     op m k (line m ^ u * line k ^ v) =
       (line m + C m * (u : P) * line k + C k * (v : P) * line m) *
         (line m ^ u * line k ^ v) := by
@@ -62,7 +61,7 @@ theorem op_prod (m k : ℤ) (u v : ℕ) :
   rw [derivative_mul]
   linear_combination (line k * line k ^ v) * h + (line m * line m ^ u) * j
 
-theorem op_mono (m k : ℤ) (i : ℕ) : op m k (line m ^ i) =
+lemma op_mono (m k : ℤ) (i : ℕ) : op m k (line m ^ i) =
     C (1 + k*i) * line m ^ (i+1) + C ((i:ℤ)*(m-k)) * line m ^ i := by
   have h := op_prod m k i 0
   simp only [pow_zero, mul_one, Nat.cast_zero, mul_zero, zero_mul, add_zero] at h
@@ -70,7 +69,7 @@ theorem op_mono (m k : ℤ) (i : ℕ) : op m k (line m ^ i) =
   simp only [line, map_add, map_sub, map_mul, map_one, map_natCast]
   ring
 
-theorem incidence {A : Type} [AddCommMonoid A] (s : Finset ℕ) (f : Finset ℕ → A) :
+lemma incidence {A : Type} [AddCommMonoid A] (s : Finset ℕ) (f : Finset ℕ → A) :
     (∑ t ∈ s.powerset, ∑ j ∈ s \ t, f (insert j t)) =
        ∑ t ∈ s.powerset, t.card • f t := by
   conv_rhs => enter [2,t]; rw [← Finset.sum_const]
@@ -89,27 +88,21 @@ theorem incidence {A : Type} [AddCommMonoid A] (s : Finset ℕ) (f : Finset ℕ 
     simp only [Finset.mem_sigma] at h
     simp [Finset.insert_erase h.2]
   · intros; rfl
-end Kurkov
-
-open Finset Polynomial
-open scoped BigOperators
-noncomputable section
-namespace Kurkov
 
 def wt (m k : ℤ) (n : ℕ) (s : Finset ℕ) : P :=
   line m ^ (n+1-s.card) * line k ^ s.card
 
-theorem wt_keep (m k : ℤ) (n : ℕ) (s : Finset ℕ) (hs : s.card ≤ n) :
+lemma wt_keep (m k : ℤ) (n : ℕ) (s : Finset ℕ) (hs : s.card ≤ n) :
     wt m k (n+1) s = line m * wt m k n s := by
   simp only [wt, show n+1+1-s.card = (n+1-s.card)+1 by omega, pow_succ]
   ring
 
-theorem wt_insert (m k : ℤ) (n j : ℕ) (s : Finset ℕ) (hj : j ∉ s) :
+lemma wt_insert (m k : ℤ) (n j : ℕ) (s : Finset ℕ) (hj : j ∉ s) :
     wt m k (n+1) (insert j s) = line k * wt m k n s := by
   simp only [wt, card_insert_of_notMem hj, Nat.add_sub_add_right, pow_succ (line k)]
   ring
 
-theorem wt_trade (m k : ℤ) (n j : ℕ) (s : Finset ℕ) (hs : s.card ≤ n) (hj : j ∉ s) :
+lemma wt_trade (m k : ℤ) (n j : ℕ) (s : Finset ℕ) (hs : s.card ≤ n) (hj : j ∉ s) :
     line k * wt m k n s = line m * wt m k n (insert j s) := by
   simp only [wt, card_insert_of_notMem hj, Nat.add_sub_add_right,
     show n+1-s.card = (n-s.card)+1 by omega, pow_succ]
@@ -118,7 +111,7 @@ theorem wt_trade (m k : ℤ) (n j : ℕ) (s : Finset ℕ) (hs : s.card ≤ n) (h
 def maskSum (m k : ℤ) (b : Finset ℕ → ℤ) (n : ℕ) : P :=
   ∑ s ∈ (range n).powerset, C (b s) * wt m k n s
 
-theorem mask_step (m k : ℤ) (b : Finset ℕ → ℤ)
+lemma mask_step (m k : ℤ) (b : Finset ℕ → ℤ)
     (hb : ∀ (d : ℕ) (s : Finset ℕ), s ⊆ range d →
       b (insert d s) = m * ((d+1-s.card : ℕ) : ℤ) * b s +
         ∑ j ∈ range d \ s, k * b (insert j s)) (n : ℕ) :
@@ -161,21 +154,14 @@ theorem mask_step (m k : ℤ) (b : Finset ℕ → ℤ)
       rw [op_scalar]
       simp only [left, addBit, wt, op_prod, nsmul_eq_mul]
       ring
-end Kurkov
 
-open Finset Polynomial
-open scoped BigOperators
-noncomputable section
-namespace Kurkov
-
-private def coeff (m k : ℤ) (n i : ℕ) : ℤ :=
+def coeff (m k : ℤ) (n i : ℕ) : ℤ :=
   (Nat.stirlingSecond n i : ℤ) * (m-k)^(n-i) * ∏ j ∈ range i, (k*(j:ℤ)+1)
 
 def basisSum (m k : ℤ) (n : ℕ) : P :=
-  ∑ i ∈ range (n+1), C ((Nat.stirlingSecond n i : ℤ) * (m-k)^(n-i) *
-    ∏ j ∈ range i, (k*(j:ℤ)+1)) * line m ^ i
+  ∑ i ∈ range (n+1), C (coeff m k n i) * line m ^ i
 
-private theorem coeff_step (m k : ℤ) (n i : ℕ) (hi : i ≤ n) :
+lemma coeff_step (m k : ℤ) (n i : ℕ) (hi : i ≤ n) :
     coeff m k (n+1) (i+1) =
       coeff m k n i * (1+k*i) + coeff m k n (i+1) * ((i+1:ℕ):ℤ) * (m-k) := by
   unfold coeff
@@ -189,10 +175,9 @@ private theorem coeff_step (m k : ℤ) (n i : ℕ) (hi : i ≤ n) :
     rw [he, pow_succ]
     ring
 
-theorem basis_step (m k : ℤ) (n : ℕ) :
+lemma basis_step (m k : ℤ) (n : ℕ) :
     op m k (basisSum m k n) = basisSum m k (n+1) := by
-  change op m k (∑ i ∈ range (n+1), C (coeff m k n i) * line m ^ i) =
-    ∑ i ∈ range (n+1+1), C (coeff m k (n+1) i) * line m ^ i
+  unfold basisSum
   rw [op_sum]
   simp_rw [op_scalar, op_mono, mul_add]
   rw [sum_add_distrib]
@@ -211,20 +196,14 @@ theorem basis_step (m k : ℤ) (n : ℕ) :
   rw [coeff_step m k n i (Nat.le_of_lt_succ (mem_range.mp hi))]
   simp only [stay, map_add, map_mul]
   ring
-end Kurkov
 
-open Finset Polynomial
-open scoped BigOperators
-noncomputable section
-namespace Kurkov
-
-theorem mask_eval (m k : ℤ) (b : Finset ℕ → ℤ) (n : ℕ) :
+lemma mask_eval (m k : ℤ) (b : Finset ℕ → ℤ) (n : ℕ) :
     (maskSum m k b n).eval 0 = ∑ s ∈ (range n).powerset, b s := by
   simp [maskSum, wt, line, eval_finsetSum]
 
-theorem basis_eval (m k : ℤ) (n : ℕ) :
+lemma basis_eval (m k : ℤ) (n : ℕ) :
     (basisSum m k n).eval 0 = OMA.S_mo_445990.closedForm n m k := by
-  simp [basisSum, line, OMA.S_mo_445990.closedForm, eval_prod, eval_finsetSum]
+  simp [basisSum, coeff, line, OMA.S_mo_445990.closedForm, eval_prod, eval_finsetSum]
 
 end Kurkov
 open Kurkov
@@ -234,6 +213,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_445990.main := by
   have identity (d : ℕ) : maskSum m k b d = basisSum m k (d+1) := by
     induction d with
     | zero =>
-      simp [maskSum, hz, wt, basisSum, Finset.sum_range_succ, Nat.stirlingSecond]
+      simp [maskSum, hz, wt, basisSum, Kurkov.coeff, Finset.sum_range_succ, Nat.stirlingSecond]
     | succ d ih => rw [mask_step m k b hb, ih, basis_step]
   simpa only [mask_eval, basis_eval] using congrArg (Polynomial.eval 0) (identity n)

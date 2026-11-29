@@ -1,0 +1,2236 @@
+import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R4_H1_R1_H1_R1_H1_R1_H1_R1
+import Mathlib
+
+/- Published progression mathematics by OpenAI. Registry port and source extraction
+by Thomas Fredrickson with Codex. Registry reduction R3 by @mucoucah. -/
+
+section
+namespace OAI
+
+section
+
+open scoped BigOperators ComplexConjugate ENNReal Real
+
+open Finset Function MeasureTheory Set
+
+namespace Erdos3.CircleFourier
+
+noncomputable section
+
+abbrev Circle := UnitAddCircle
+
+abbrev circleHaar : Measure Circle := AddCircle.haarAddCircle
+
+def integerDistance (x : Circle) : ℝ := ‖x‖
+
+theorem integerDistance_nonneg (x : Circle) : 0 ≤ integerDistance x := norm_nonneg x
+
+theorem integerDistance_le_half (x : Circle) : integerDistance x ≤ 1 / 2 := by
+  simpa [integerDistance] using AddCircle.norm_le_half_period (1 : ℝ) one_ne_zero (x := x)
+
+@[simp]
+theorem integerDistance_coe (x : ℝ) :
+    integerDistance (x : Circle) = |x - round x| := by
+  simp [integerDistance, UnitAddCircle.norm_eq]
+
+def character (x : Circle) : ℂ := AddCircle.toCircle x
+
+@[simp]
+theorem character_zero : character 0 = 1 := by
+  simp [character]
+
+@[simp]
+theorem character_add (x y : Circle) : character (x + y) = character x * character y := by
+  unfold character
+  rw [AddCircle.toCircle_add]
+  rfl
+
+@[simp]
+theorem character_neg (x : Circle) : character (-x) = star (character x) := by
+  unfold character
+  rw [AddCircle.toCircle_neg, _root_.Circle.coe_inv, Complex.inv_def,
+    _root_.Circle.normSq_coe]
+  simp
+
+@[simp]
+theorem character_nsmul (n : ℕ) (x : Circle) : character (n • x) = character x ^ n := by
+  unfold character
+  rw [AddCircle.toCircle_nsmul]
+  rfl
+
+@[simp]
+theorem character_zsmul (n : ℤ) (x : Circle) : character (n • x) = character x ^ n := by
+  unfold character
+  rw [AddCircle.toCircle_zsmul]
+  rfl
+
+@[simp]
+theorem norm_character (x : Circle) : ‖character x‖ = 1 := by
+  exact Circle.norm_coe _
+
+def geometricCharacterSum (N : ℕ) (x : Circle) : ℂ :=
+  ∑ n ∈ range N, character (n • x)
+
+theorem geometricCharacterSum_mul (N : ℕ) (x : Circle) :
+    geometricCharacterSum N x * (character x - 1) = character (N • x) - 1 := by
+  simp only [geometricCharacterSum, character_nsmul]
+  exact geom_sum_mul (character x) N
+
+theorem norm_character_sub_one_le_two (x : Circle) : ‖character x - 1‖ ≤ 2 := by
+  calc
+    ‖character x - 1‖ ≤ ‖character x‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
+    _ = 2 := by norm_num
+
+theorem four_mul_integerDistance_le_norm_character_sub_one (x : Circle) :
+    4 * integerDistance x ≤ ‖character x - 1‖ := by
+  obtain ⟨r, rfl⟩ := QuotientAddGroup.mk_surjective x
+  let y : ℝ := r - round r
+  have hyabs : |y| ≤ 1 / 2 := by
+    simpa [y] using abs_sub_round r
+  have hypi_abs : |π * y| ≤ π / 2 := by
+    rw [abs_mul, abs_of_pos Real.pi_pos]
+    nlinarith [Real.pi_pos]
+  have hsin : 2 * |y| ≤ |Real.sin (π * y)| := by
+    have h := Real.mul_abs_le_abs_sin hypi_abs
+    calc
+      2 * |y| = (2 / π) * |π * y| := by
+        rw [abs_mul, abs_of_pos Real.pi_pos]
+        field_simp [Real.pi_ne_zero]
+      _ ≤ |Real.sin (π * y)| := h
+  have hry : (r : Circle) = (y : Circle) := by
+    simp [y, sub_eq_add_neg]
+  have hcharacter :
+      character (y : Circle) = Complex.exp (Complex.I * (2 * π * y : ℝ)) := by
+    unfold character
+    rw [AddCircle.toCircle, Function.Periodic.lift_coe, Circle.coe_exp]
+    congr 1
+    push_cast
+    ring
+  rw [integerDistance_coe]
+  change 4 * |y| ≤ _
+  rw [hry, hcharacter, Complex.norm_exp_I_mul_ofReal_sub_one]
+  change 4 * |y| ≤ |2 * Real.sin ((2 * π * y) / 2)|
+  rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+  calc
+    4 * |y| = 2 * (2 * |y|) := by ring
+    _ ≤ 2 * |Real.sin (π * y)| :=
+      mul_le_mul_of_nonneg_left hsin (by norm_num)
+    _ = 2 * |Real.sin ((2 * π * y) / 2)| := by ring_nf
+
+theorem two_mul_integerDistance_mul_norm_geometricCharacterSum_le_one
+    (N : ℕ) (x : Circle) :
+    2 * integerDistance x * ‖geometricCharacterSum N x‖ ≤ 1 := by
+  have hprod :
+      ‖geometricCharacterSum N x‖ * ‖character x - 1‖ ≤ 2 := by
+    rw [← norm_mul, geometricCharacterSum_mul]
+    exact norm_character_sub_one_le_two _
+  have hden := four_mul_integerDistance_le_norm_character_sub_one x
+  have hnorm : 0 ≤ ‖geometricCharacterSum N x‖ := norm_nonneg _
+  nlinarith [mul_le_mul_of_nonneg_left hden hnorm]
+
+theorem geometricCharacterSum_eq_sum_fin (N : ℕ) (x : Circle) :
+    geometricCharacterSum N x = ∑ n : Fin N, character ((n : ℕ) • x) := by
+  rw [Finset.sum_fin_eq_sum_range]
+  rw [geometricCharacterSum]
+  apply Finset.sum_congr rfl
+  intro n hn
+  simp [Finset.mem_range.mp hn]
+
+end
+end Erdos3.CircleFourier
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3
+
+open scoped BigOperators
+
+theorem complex_ofReal_expect {X : Type*} [Fintype X] (f : X → ℝ) :
+    (((𝔼 x, f x) : ℝ) : ℂ) = 𝔼 x, (f x : ℂ) := by
+  simp only [Fintype.expect_eq_sum_div_card, Complex.ofReal_div, Complex.ofReal_sum,
+    Complex.ofReal_natCast]
+
+theorem real_mean_le_of_complex_mean_close {X : Type*} [Fintype X]
+    (f : X → ℝ) {epsilon : ℝ} (h : ‖(𝔼 x, (f x : ℂ)) - 1‖ ≤ epsilon) :
+    (𝔼 x, f x) ≤ 1 + epsilon := by
+  rw [← complex_ofReal_expect, ← Complex.ofReal_one, ← Complex.ofReal_sub,
+    Complex.norm_real, Real.norm_eq_abs] at h
+  linarith [(abs_le.mp h).2]
+
+end Erdos3
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+open scoped BigOperators ComplexConjugate ENNReal Real
+open Finset Function MeasureTheory Set
+
+namespace Erdos3.CircleFourier
+
+noncomputable section
+
+def fejerPairFrequency {N : ℕ} (p : Fin N × Fin N) : ℤ :=
+  (p.1.val : ℤ) - p.2.val
+
+def fejerFrequencies (N : ℕ) : Finset ℤ := by
+  classical
+  exact (Finset.univ : Finset (Fin N × Fin N)).image fejerPairFrequency
+
+def fejerCoefficient (N : ℕ) (h : ℤ) : ℝ := by
+  classical
+  exact ((Finset.univ.filter fun p : Fin N × Fin N =>
+    fejerPairFrequency p = h).card : ℝ) / N
+
+def fejerPolynomial (N : ℕ) (x : Circle) : ℝ :=
+  (∑ h ∈ fejerFrequencies N,
+    (fejerCoefficient N h : ℂ) * character (h • x)).re
+
+private lemma fejer_grouped (N : ℕ) (x : Circle) :
+    ∑ h ∈ fejerFrequencies N,
+        (∑ p ∈ (Finset.univ.filter fun p : Fin N × Fin N =>
+          fejerPairFrequency p = h), character (fejerPairFrequency p • x)) =
+      ∑ p : Fin N × Fin N, character (fejerPairFrequency p • x) := by
+  classical
+  rw [Finset.sum_fiberwise_eq_sum_filter]
+  rw [Finset.filter_eq_self.2]
+  intro p hp
+  simp only [fejerFrequencies, Finset.mem_image]
+  exact ⟨p, Finset.mem_univ _, rfl⟩
+
+private lemma fejer_pair_sum_eq (N : ℕ) (x : Circle) :
+    ∑ p : Fin N × Fin N, character (fejerPairFrequency p • x) =
+      (∑ j : Fin N, character ((j.val : ℤ) • x)) *
+        (∑ k : Fin N, character ((-(k.val : ℤ)) • x)) := by
+  calc
+    _ = ∑ j : Fin N, ∑ k : Fin N,
+        character (fejerPairFrequency (j, k) • x) := by
+      exact Fintype.sum_prod_type (γ := ℂ)
+        (fun p : Fin N × Fin N => character (fejerPairFrequency p • x))
+    _ = _ := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro j hj
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro k hk
+      rw [← character_add]
+      congr 2
+      simp only [fejerPairFrequency, sub_eq_add_neg, add_smul]
+
+private lemma fejer_neg_sum_eq_conj (N : ℕ) (x : Circle) :
+    (∑ k : Fin N, character ((-(k.val : ℤ)) • x)) =
+      star (∑ k : Fin N, character ((k.val : ℤ) • x)) := by
+  change (∑ k : Fin N, character ((-(k.val : ℤ)) • x)) =
+    (starRingEnd ℂ) (∑ k : Fin N, character ((k.val : ℤ) • x))
+  rw [map_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  change AddCircle.toCircle ((-(k.val : ℤ)) • x) =
+    (starRingEnd ℂ) (AddCircle.toCircle ((k.val : ℤ) • x))
+  rw [neg_smul, AddCircle.toCircle_neg]
+  exact _root_.Circle.coe_inv_eq_conj _
+
+private lemma fejer_fin_sum_eq_geo (N : ℕ) (x : Circle) :
+    (∑ k : Fin N, character ((k.val : ℤ) • x)) =
+      geometricCharacterSum N x := by
+  rw [geometricCharacterSum_eq_sum_fin]
+  apply Finset.sum_congr rfl
+  intro k hk
+  rw [natCast_zsmul]
+
+private lemma fejer_pair_sum_eq_norm_sq (N : ℕ) (x : Circle) :
+    ∑ p : Fin N × Fin N, character (fejerPairFrequency p • x) =
+      (‖geometricCharacterSum N x‖ ^ 2 : ℝ) := by
+  rw [fejer_pair_sum_eq, fejer_neg_sum_eq_conj, fejer_fin_sum_eq_geo]
+  change geometricCharacterSum N x *
+    (starRingEnd ℂ) (geometricCharacterSum N x) = _
+  rw [Complex.mul_conj]
+  norm_cast
+  exact Complex.sq_norm _ |>.symm
+
+lemma complex_fejerPolynomial_eq (N : ℕ) (x : Circle) :
+    ∑ h ∈ fejerFrequencies N,
+        (fejerCoefficient N h : ℂ) * character (h • x) =
+      ((‖geometricCharacterSum N x‖ ^ 2 / N : ℝ) : ℂ) := by
+  classical
+  rw [Complex.ofReal_div]
+  push_cast
+  have hpair := fejer_pair_sum_eq_norm_sq N x
+  rw [← Complex.ofReal_pow, ← hpair, ← fejer_grouped N x, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro h hh
+  rw [fejerCoefficient, Complex.ofReal_div]
+  push_cast
+  rw [div_mul_eq_mul_div]
+  congr 1
+  calc
+    (#{p : Fin N × Fin N | fejerPairFrequency p = h} : ℂ) *
+        character (h • x) =
+        ∑ p with fejerPairFrequency p = h, character (h • x) := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+    _ = ∑ p with fejerPairFrequency p = h,
+        character (fejerPairFrequency p • x) := by
+      apply Finset.sum_congr rfl
+      intro p hp
+      rw [(Finset.mem_filter.mp hp).2]
+
+lemma fejerPolynomial_eq (N : ℕ) (x : Circle) :
+    fejerPolynomial N x = ‖geometricCharacterSum N x‖ ^ 2 / N := by
+  have h := congrArg Complex.re (complex_fejerPolynomial_eq N x)
+  simpa only [fejerPolynomial, Complex.ofReal_re] using h
+
+lemma fejerPolynomial_nonneg (N : ℕ) (x : Circle) :
+    0 ≤ fejerPolynomial N x := by
+  rw [fejerPolynomial_eq]
+  positivity
+
+lemma fejerPolynomial_le_of_distance {N : ℕ} (hN : 0 < N)
+    {η : ℝ} (hη : 0 < η) {x : Circle} (hx : η ≤ integerDistance x) :
+    fejerPolynomial N x ≤ 1 / (4 * N * η ^ 2) := by
+  rw [fejerPolynomial_eq]
+  have hgeom :=
+    two_mul_integerDistance_mul_norm_geometricCharacterSum_le_one N x
+  have hnorm := norm_nonneg (geometricCharacterSum N x)
+  have hdist := integerDistance_nonneg x
+  have hbound : 2 * η * ‖geometricCharacterSum N x‖ ≤ 1 := by nlinarith
+  have hsquare : 4 * η ^ 2 * ‖geometricCharacterSum N x‖ ^ 2 ≤ 1 := by
+    have hs := mul_self_le_mul_self (mul_nonneg (by positivity) hnorm) hbound
+    nlinarith
+  have hn2 : ‖geometricCharacterSum N x‖ ^ 2 ≤ 1 / (4 * η ^ 2) := by
+    rw [le_div_iff₀ (by positivity : (0 : ℝ) < 4 * η ^ 2)]
+    nlinarith
+  calc
+    ‖geometricCharacterSum N x‖ ^ 2 / (N : ℝ) ≤
+        (1 / (4 * η ^ 2)) / N := by gcongr
+    _ = 1 / (4 * N * η ^ 2) := by field_simp
+
+private lemma integral_character (h : ℤ) :
+    ∫ x : Circle, character (h • x) ∂circleHaar = if h = 0 then 1 else 0 := by
+  by_cases hh : h = 0
+  · subst h
+    simp
+  · simp only [hh, ↓reduceIte]
+    exact integral_eq_zero_of_add_right_eq_neg (μ := circleHaar)
+      (fourier_add_half_inv_index hh (by norm_num))
+
+lemma integral_fejerPolynomial {N : ℕ} (hN : 0 < N) :
+    ∫ x : Circle, fejerPolynomial N x ∂circleHaar = 1 := by
+  simp_rw [fejerPolynomial]
+  have hterm : ∀ h ∈ fejerFrequencies N,
+      Integrable (fun x : Circle =>
+        (fejerCoefficient N h : ℂ) * character (h • x)) circleHaar := by
+    intro h hh
+    apply Integrable.const_mul
+    apply Integrable.of_bound (fourier h).continuous.aestronglyMeasurable 1
+    exact ae_of_all _ fun x => (norm_character (h • x)).le
+  have hint : Integrable (fun x : Circle =>
+      ∑ h ∈ fejerFrequencies N,
+        (fejerCoefficient N h : ℂ) * character (h • x)) circleHaar := by
+    have hi := integrable_finsetSum' (fejerFrequencies N) hterm
+    have heq : (∑ h ∈ fejerFrequencies N,
+        fun x : Circle => (fejerCoefficient N h : ℂ) * character (h • x)) =
+        fun x : Circle => ∑ h ∈ fejerFrequencies N,
+          (fejerCoefficient N h : ℂ) * character (h • x) := by
+      funext x
+      exact Finset.sum_apply x (fejerFrequencies N) _
+    rw [← heq]
+    exact hi
+  calc
+    (∫ x : Circle, (∑ h ∈ fejerFrequencies N,
+        (fejerCoefficient N h : ℂ) * character (h • x)).re ∂circleHaar) =
+        (∫ x : Circle, ∑ h ∈ fejerFrequencies N,
+          (fejerCoefficient N h : ℂ) * character (h • x) ∂circleHaar).re :=
+      integral_re hint
+    _ = 1 := by
+      rw [integral_finsetSum (fejerFrequencies N) hterm]
+      simp_rw [integral_const_mul, integral_character]
+      rw [Finset.sum_eq_single 0]
+      · rw [if_pos rfl, mul_one]
+        unfold fejerCoefficient fejerPairFrequency
+        have hdiag : (Finset.univ.filter fun p : Fin N × Fin N =>
+            (p.1.val : ℤ) - p.2.val = 0).card = N := by
+          rw [show (Finset.univ.filter fun p : Fin N × Fin N =>
+              (p.1.val : ℤ) - p.2.val = 0) =
+              Finset.univ.image (fun j : Fin N => (j, j)) by
+            ext p
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and,
+              Finset.mem_image]
+            constructor
+            · intro hp
+              have : p.1 = p.2 := by
+                apply Fin.ext
+                omega
+              exact ⟨p.1, by ext <;> simp [this]⟩
+            · rintro ⟨j, -, rfl⟩
+              simp]
+          calc
+            (Finset.univ.image (fun j : Fin N => (j, j))).card =
+                (Finset.univ : Finset (Fin N)).card :=
+              Finset.card_image_of_injective _ fun i j h => by
+                simpa using congrArg Prod.fst h
+            _ = N := by simp
+        rw [hdiag, div_self (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hN))]
+        norm_num
+      · intro h hh hne
+        rw [if_neg hne, mul_zero]
+      · intro hz
+        exfalso
+        apply hz
+        unfold fejerFrequencies
+        apply Finset.mem_image.2
+        exact ⟨(⟨0, hN⟩, ⟨0, hN⟩), Finset.mem_univ _,
+          by simp [fejerPairFrequency]⟩
+
+private lemma fejer_fiber_card_le (N : ℕ) (h : ℤ) :
+    (Finset.univ.filter fun p : Fin N × Fin N =>
+      fejerPairFrequency p = h).card ≤ N := by
+  let s := Finset.univ.filter fun p : Fin N × Fin N => fejerPairFrequency p = h
+  calc
+    s.card ≤ (Finset.univ : Finset (Fin N)).card := by
+      apply Finset.card_le_card_of_injOn Prod.fst
+      · intro p hp
+        exact Finset.mem_univ _
+      · intro p hp q hq hpq
+        apply Prod.ext hpq
+        apply Fin.ext
+        have hpf := (Finset.mem_filter.mp hp).2
+        have hqf := (Finset.mem_filter.mp hq).2
+        unfold fejerPairFrequency at hpf hqf
+        omega
+    _ = N := by simp
+
+lemma fejerCoefficient_nonneg (N : ℕ) (h : ℤ) :
+    0 ≤ fejerCoefficient N h := by
+  unfold fejerCoefficient
+  positivity
+
+lemma fejerCoefficient_le_one {N : ℕ} (hN : 0 < N) (h : ℤ) :
+    fejerCoefficient N h ≤ 1 := by
+  unfold fejerCoefficient
+  rw [div_le_one (Nat.cast_pos.mpr hN)]
+  exact_mod_cast fejer_fiber_card_le N h
+
+lemma continuous_fejerPolynomial (N : ℕ) : Continuous (fejerPolynomial N) := by
+  rw [show fejerPolynomial N = fun x =>
+      ‖geometricCharacterSum N x‖ ^ 2 / N by
+    funext x
+    exact fejerPolynomial_eq N x]
+  apply Continuous.div_const
+  apply Continuous.pow
+  apply Continuous.norm
+  unfold geometricCharacterSum
+  apply continuous_finsetSum
+  intro n hn
+  unfold character
+  exact continuous_subtype_val.comp
+    (AddCircle.continuous_toCircle.comp (continuous_nsmul n))
+
+end
+end Erdos3.CircleFourier
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3.CircleFourier
+
+open MeasureTheory
+open scoped BigOperators
+
+theorem abs_lt_of_mem_fejerFrequencies {N : ℕ} {h : ℤ} (hh : h ∈ fejerFrequencies N) :
+    |h| < (N : ℤ) := by
+  classical
+  obtain ⟨⟨i, j⟩, _, rfl⟩ := Finset.mem_image.mp hh
+  unfold fejerPairFrequency
+  rw [abs_lt]
+  constructor <;> omega
+
+theorem card_fejerFrequencies_le (N : ℕ) : (fejerFrequencies N).card ≤ N ^ 2 := by
+  classical
+  exact (Finset.card_image_le).trans_eq (by simp [pow_two])
+
+theorem circle_integrable_of_continuous {E : Type*} [NormedAddCommGroup E]
+    {f : Circle → E} (hf : Continuous f) : Integrable f circleHaar :=
+  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)
+
+noncomputable def fejerFirstMoment (N : ℕ) : ℝ :=
+  ∫ x : Circle, ‖x‖ * fejerPolynomial N x ∂circleHaar
+
+theorem fejerFirstMoment_le {N : ℕ} (hN : 0 < N) {η : ℝ} (hη : 0 < η) :
+    fejerFirstMoment N ≤ η + 1 / (8 * N * η ^ 2) := by
+  have hpoint (x : Circle) : ‖x‖ * fejerPolynomial N x ≤
+      η * fejerPolynomial N x + 1 / (8 * N * η ^ 2) := by
+    by_cases hx : ‖x‖ < η
+    · have h := mul_le_mul_of_nonneg_right hx.le (fejerPolynomial_nonneg N x)
+      exact h.trans (le_add_of_nonneg_right (by positivity))
+    · have htail := fejerPolynomial_le_of_distance hN hη (le_of_not_gt hx)
+      have hnorm : ‖x‖ ≤ 1 / 2 := integerDistance_le_half x
+      have hprod := mul_le_mul hnorm htail (fejerPolynomial_nonneg N x) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      have heq : (1 / 2 : ℝ) * (1 / (4 * N * η ^ 2)) = 1 / (8 * N * η ^ 2) := by ring
+      rw [heq] at hprod
+      exact hprod.trans (le_add_of_nonneg_left (mul_nonneg hη.le (fejerPolynomial_nonneg N x)))
+  have hi : Integrable (fun x : Circle => ‖x‖ * fejerPolynomial N x) circleHaar :=
+    circle_integrable_of_continuous (continuous_norm.mul (continuous_fejerPolynomial N))
+  have hj : Integrable (fun x : Circle => η * fejerPolynomial N x + 1 / (8 * N * η ^ 2)) circleHaar :=
+    circle_integrable_of_continuous ((continuous_const.mul (continuous_fejerPolynomial N)).add continuous_const)
+  calc
+    fejerFirstMoment N ≤ ∫ x : Circle,
+        η * fejerPolynomial N x + 1 / (8 * N * η ^ 2) ∂circleHaar := integral_mono hi hj hpoint
+    _ = η + 1 / (8 * N * η ^ 2) := by
+      have hk : Integrable (fun x : Circle => η * fejerPolynomial N x) circleHaar :=
+        circle_integrable_of_continuous (continuous_const.mul (continuous_fejerPolynomial N))
+      rw [integral_add hk (integrable_const _),
+        integral_const_mul, integral_fejerPolynomial hN]
+      simp
+
+end Erdos3.CircleFourier
+
+end
+
+section
+
+namespace Erdos3.CircleFourier
+
+open MeasureTheory
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+
+noncomputable def fejerAverage (N : ℕ) (f : Circle → E) : E :=
+  ∫ t : Circle, fejerPolynomial N t • f t ∂circleHaar
+
+theorem fejerAverage_sub_const {N : ℕ} (hN : 0 < N) {f : Circle → E}
+    (hf : Continuous f) (c : E) :
+    fejerAverage N f - c = fejerAverage N (fun t => f t - c) := by
+  unfold fejerAverage
+  simp only [smul_sub]
+  have hi : Integrable (fun t : Circle => fejerPolynomial N t • f t) circleHaar :=
+    circle_integrable_of_continuous ((continuous_fejerPolynomial N).smul hf)
+  have hc : Integrable (fun t : Circle => fejerPolynomial N t • c) circleHaar :=
+    circle_integrable_of_continuous ((continuous_fejerPolynomial N).smul continuous_const)
+  rw [integral_sub hi hc,
+    integral_smul_const, integral_fejerPolynomial hN, one_smul]
+
+theorem norm_fejerAverage_sub_le {N : ℕ} (hN : 0 < N) {f : Circle → E}
+    (hf : Continuous f) {L : ℝ} (_hL : 0 ≤ L)
+    (hbound : ∀ t, ‖f t - f 0‖ ≤ L * ‖t‖) :
+    ‖fejerAverage N f - f 0‖ ≤ L * fejerFirstMoment N := by
+  rw [fejerAverage_sub_const hN hf (f 0)]
+  calc
+    ‖fejerAverage N (fun t => f t - f 0)‖ ≤
+        ∫ t : Circle, ‖fejerPolynomial N t • (f t - f 0)‖ ∂circleHaar :=
+      norm_integral_le_integral_norm _
+    _ ≤ ∫ t : Circle, L * (‖t‖ * fejerPolynomial N t) ∂circleHaar := by
+      apply integral_mono
+      · exact circle_integrable_of_continuous
+          (((continuous_fejerPolynomial N).smul (hf.sub continuous_const)).norm)
+      · exact circle_integrable_of_continuous
+          (continuous_const.mul (continuous_norm.mul (continuous_fejerPolynomial N)))
+      · intro t
+        dsimp only
+        rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (fejerPolynomial_nonneg N t)]
+        nlinarith [mul_le_mul_of_nonneg_left (hbound t) (fejerPolynomial_nonneg N t)]
+    _ = L * fejerFirstMoment N := integral_const_mul L _
+
+theorem norm_fejerAverage_sub_le_explicit {N : ℕ} (hN : 0 < N) {f : Circle → E}
+    (hf : Continuous f) {L η : ℝ} (hL : 0 ≤ L) (hη : 0 < η)
+    (hbound : ∀ t, ‖f t - f 0‖ ≤ L * ‖t‖) :
+    ‖fejerAverage N f - f 0‖ ≤ L * (η + 1 / (8 * N * η ^ 2)) :=
+  (norm_fejerAverage_sub_le hN hf hL hbound).trans
+    (mul_le_mul_of_nonneg_left (fejerFirstMoment_le hN hη) hL)
+
+end Erdos3.CircleFourier
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3.CircleFourier
+
+open MeasureTheory
+open scoped NNReal
+
+variable {X : Type*} [AddAction Circle X]
+
+noncomputable def circleFourierComponent (n : ℤ) (f : X → ℂ) (x : X) : ℂ :=
+  ∫ t : Circle, character ((-n) • t) * f (t +ᵥ x) ∂circleHaar
+
+theorem circleFourierComponent_vadd (n : ℤ) (f : X → ℂ) (a : Circle) (x : X) :
+    circleFourierComponent n f (a +ᵥ x) = character (n • a) * circleFourierComponent n f x := by
+  unfold circleFourierComponent
+  calc
+    _ = ∫ t : Circle, character (n • a) *
+        (character ((-n) • (t + a)) * f ((t + a) +ᵥ x)) ∂circleHaar := by
+      apply integral_congr_ae
+      filter_upwards [] with t
+      rw [← add_vadd]
+      have hchar : character ((-n) • t) = character (n • a) * character ((-n) • (t + a)) := by
+        rw [← character_add]
+        congr 1
+        simp only [smul_add, neg_smul]
+        abel
+      rw [hchar, mul_assoc]
+    _ = character (n • a) * ∫ t : Circle,
+        character ((-n) • (t + a)) * f ((t + a) +ᵥ x) ∂circleHaar := integral_const_mul _ _
+    _ = _ := by rw [integral_add_right_eq_self
+      (fun t : Circle => character ((-n) • t) * f (t +ᵥ x)) a]
+
+theorem norm_circleFourierComponent_le (n : ℤ) (f : X → ℂ) {B : ℝ}
+    (hB : ∀ x, ‖f x‖ ≤ B) (x : X) : ‖circleFourierComponent n f x‖ ≤ B := by
+  apply (norm_integral_le_integral_norm _).trans
+  have h := integral_mono_of_nonneg
+    (ae_of_all circleHaar (fun t : Circle => norm_nonneg (character ((-n) • t) * f (t +ᵥ x))))
+    (integrable_const B) (ae_of_all circleHaar (fun t : Circle => by
+      simpa only [norm_mul, norm_character, one_mul] using hB (t +ᵥ x)))
+  simpa using h
+
+variable [TopologicalSpace X] [ContinuousVAdd Circle X]
+
+theorem integrable_circleFourierComponent (n : ℤ) {f : X → ℂ} (hf : Continuous f) (x : X) :
+    Integrable (fun t : Circle => character ((-n) • t) * f (t +ᵥ x)) circleHaar := by
+  exact circle_integrable_of_continuous
+    ((fourier (-n)).continuous.mul (hf.comp (continuous_id.vadd continuous_const)))
+
+end Erdos3.CircleFourier
+
+end
+
+section
+
+namespace Erdos3.CircleFourier
+
+open MeasureTheory
+open scoped NNReal
+
+variable {X : Type*} [PseudoMetricSpace X] [AddAction Circle X] [ContinuousVAdd Circle X]
+
+theorem lipschitz_circleFourierComponent (n : ℤ) {f : X → ℂ} {L : ℝ≥0}
+    (hf : LipschitzWith L f) (hact : ∀ t : Circle, Isometry (fun x : X => t +ᵥ x)) :
+    LipschitzWith L (circleFourierComponent n f) := by
+  apply LipschitzWith.of_dist_le_mul
+  intro x y
+  rw [dist_eq_norm]
+  unfold circleFourierComponent
+  rw [← integral_sub (integrable_circleFourierComponent n hf.continuous x)
+    (integrable_circleFourierComponent n hf.continuous y)]
+  apply (norm_integral_le_integral_norm _).trans
+  have hpoint (t : Circle) :
+      ‖character ((-n) • t) * f (t +ᵥ x) - character ((-n) • t) * f (t +ᵥ y)‖ ≤
+        (L : ℝ) * dist x y := by
+    rw [← mul_sub, norm_mul, norm_character, one_mul, ← dist_eq_norm]
+    exact (hf.dist_le_mul _ _).trans_eq (by rw [(hact t).dist_eq])
+  have h := integral_mono_of_nonneg
+    (ae_of_all circleHaar (fun t : Circle => norm_nonneg
+      (character ((-n) • t) * f (t +ᵥ x) - character ((-n) • t) * f (t +ᵥ y))))
+    (integrable_const ((L : ℝ) * dist x y)) (ae_of_all circleHaar hpoint)
+  simpa using h
+
+end Erdos3.CircleFourier
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3.CircleFourier
+
+open MeasureTheory
+open scoped BigOperators NNReal
+
+theorem ofReal_fejerPolynomial_eq (N : ℕ) (t : Circle) :
+    (fejerPolynomial N t : ℂ) =
+      ∑ h ∈ fejerFrequencies N, (fejerCoefficient N h : ℂ) * character (h • t) := by
+  rw [fejerPolynomial_eq, complex_fejerPolynomial_eq]
+
+theorem fejerAverage_eq_sum (N : ℕ) {f : Circle → ℂ} (hf : Continuous f) :
+    fejerAverage N f = ∑ h ∈ fejerFrequencies N,
+      (fejerCoefficient N h : ℂ) * ∫ t : Circle, character (h • t) * f t ∂circleHaar := by
+  classical
+  unfold fejerAverage
+  simp_rw [Complex.real_smul, ofReal_fejerPolynomial_eq, Finset.sum_mul, mul_assoc]
+  rw [integral_finsetSum]
+  · simp_rw [integral_const_mul]
+  · intro h _
+    exact circle_integrable_of_continuous
+      (continuous_const.mul ((fourier h).continuous.mul hf))
+
+variable {X : Type*} [TopologicalSpace X] [AddAction Circle X] [ContinuousVAdd Circle X]
+
+noncomputable def circleFejerSum (N : ℕ) (f : X → ℂ) (x : X) : ℂ :=
+  ∑ h ∈ fejerFrequencies N, (fejerCoefficient N h : ℂ) * circleFourierComponent (-h) f x
+
+theorem circleFejerSum_eq_average (N : ℕ) {f : X → ℂ} (hf : Continuous f) (x : X) :
+    circleFejerSum N f x = fejerAverage N (fun t : Circle => f (t +ᵥ x)) := by
+  have hc : Continuous (fun t : Circle => f (t +ᵥ x)) :=
+    hf.comp (continuous_id.vadd continuous_const)
+  rw [fejerAverage_eq_sum N hc]
+  simp only [circleFejerSum, circleFourierComponent, neg_neg]
+
+theorem circleFejerSum_approximation {N : ℕ} (hN : 0 < N) {f : X → ℂ} (hf : Continuous f)
+    {L η : ℝ} (hL : 0 ≤ L) (hη : 0 < η)
+    (horbit : ∀ (t : Circle) x, ‖f (t +ᵥ x) - f x‖ ≤ L * ‖t‖) (x : X) :
+    ‖circleFejerSum N f x - f x‖ ≤ L * (η + 1 / (8 * N * η ^ 2)) := by
+  rw [circleFejerSum_eq_average N hf]
+  have hc : Continuous (fun t : Circle => f (t +ᵥ x)) :=
+    hf.comp (continuous_id.vadd continuous_const)
+  have h := norm_fejerAverage_sub_le_explicit hN hc hL hη
+    (fun t : Circle => by simpa only [zero_vadd] using horbit t x)
+  simpa only [zero_vadd] using h
+
+end Erdos3.CircleFourier
+
+end
+
+section
+
+namespace Erdos3.CircleFourier
+
+theorem fejer_error_le_of_cutoff {L δ : ℝ} (hL : 0 ≤ L) (hδ : 0 < δ)
+    {N : ℕ} (hN : 0 < N) (hcut : (L + 1) ^ 3 / δ ^ 3 ≤ (N : ℝ)) :
+    L * (δ / (2 * (L + 1)) + 1 / (8 * N * (δ / (2 * (L + 1))) ^ 2)) ≤ δ := by
+  have hS : 0 < L + 1 := by linarith
+  have hNr : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  have hpow : (L + 1) ^ 3 ≤ (N : ℝ) * δ ^ 3 :=
+    (div_le_iff₀ (pow_pos hδ 3)).mp hcut
+  have hfirst : L * δ / (2 * (L + 1)) ≤ δ / 2 := by
+    apply (div_le_iff₀ (by positivity)).mpr
+    nlinarith
+  have hsecond : L * (L + 1) ^ 2 / (2 * N * δ ^ 2) ≤ δ / 2 := by
+    apply (div_le_iff₀ (by positivity)).mpr
+    calc
+      L * (L + 1) ^ 2 ≤ (L + 1) ^ 3 := by nlinarith [sq_nonneg (L + 1)]
+      _ ≤ (N : ℝ) * δ ^ 3 := hpow
+      _ = δ / 2 * (2 * N * δ ^ 2) := by ring
+  have heq : L * (δ / (2 * (L + 1)) + 1 / (8 * N * (δ / (2 * (L + 1))) ^ 2)) =
+      L * δ / (2 * (L + 1)) + L * (L + 1) ^ 2 / (2 * N * δ ^ 2) := by
+    field_simp [ne_of_gt hS, ne_of_gt hδ, ne_of_gt hNr]
+    ring
+  rw [heq]
+  linarith
+
+theorem exists_fejer_cutoff {L δ : ℝ} (hL : 0 ≤ L) (hδ : 0 < δ) :
+    ∃ N : ℕ, 0 < N ∧ (L + 1) ^ 3 / δ ^ 3 ≤ (N : ℝ) ∧
+      (N : ℝ) ≤ (L + 1) ^ 3 / δ ^ 3 + 2 := by
+  let R := (L + 1) ^ 3 / δ ^ 3
+  refine ⟨⌈R⌉₊ + 1, by omega, ?_, ?_⟩
+  · have h := Nat.le_ceil R
+    push_cast
+    linarith
+  · have h := Nat.ceil_lt_add_one (show 0 ≤ R by dsimp [R]; positivity)
+    push_cast
+    linarith
+
+theorem fejer_cutoff_bound {L δ p : ℝ} (hp : 0 ≤ p) (hL : 0 ≤ L)
+    (hδ : 0 < δ) (hLp : L ≤ Real.exp p) (hδp : δ⁻¹ ≤ Real.exp p) :
+    (L + 1) ^ 3 / δ ^ 3 + 2 ≤ Real.exp ((p + 2) ^ 4) := by
+  have hexp : 1 ≤ Real.exp p := Real.one_le_exp hp
+  have h2 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have h3 : (3 : ℝ) ≤ Real.exp 2 := by linarith [Real.add_one_le_exp (2 : ℝ)]
+  have hS : L + 1 ≤ Real.exp (p + 1) := by
+    rw [Real.exp_add]
+    nlinarith
+  have hR : (L + 1) ^ 3 / δ ^ 3 ≤ Real.exp (6 * p + 3) := by
+    calc
+      _ = (L + 1) ^ 3 * (δ⁻¹) ^ 3 := by rw [div_eq_mul_inv, inv_pow]
+      _ ≤ (Real.exp (p + 1)) ^ 3 * (Real.exp p) ^ 3 := by gcongr
+      _ = Real.exp (6 * p + 3) := by rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_add]; congr 1; ring
+  have hbase : 1 ≤ Real.exp (6 * p + 3) := Real.one_le_exp (by linarith)
+  calc
+    _ ≤ Real.exp (6 * p + 3) * Real.exp 2 := by nlinarith
+    _ = Real.exp (6 * p + 5) := by rw [← Real.exp_add]; congr 1; ring
+    _ ≤ Real.exp ((p + 2) ^ 4) := by
+      apply Real.exp_le_exp.mpr
+      have hsq : 4 ≤ (p + 2) ^ 2 := by nlinarith
+      nlinarith [sq_nonneg p, mul_nonneg (sub_nonneg.mpr hsq) (sq_nonneg (p + 2))]
+
+end Erdos3.CircleFourier
+
+end
+
+section
+
+namespace Erdos3.CircleFourier
+
+open scoped BigOperators NNReal
+
+variable {X : Type*} [AddAction Circle X]
+
+noncomputable def fejerComponent (N : ℕ) (h : ℤ) (f : X → ℂ) (x : X) : ℂ :=
+  (fejerCoefficient N h : ℂ) * circleFourierComponent (-h) f x
+
+theorem fejerComponent_vadd (N : ℕ) (h : ℤ) (f : X → ℂ) (a : Circle) (x : X) :
+    fejerComponent N h f (a +ᵥ x) = character ((-h) • a) * fejerComponent N h f x := by
+  unfold fejerComponent
+  rw [circleFourierComponent_vadd]
+  ring
+
+theorem norm_fejerComponent_le {N : ℕ} (hN : 0 < N) (h : ℤ) {f : X → ℂ} {B : ℝ≥0}
+    (hf : ∀ x, ‖f x‖ ≤ B) (x : X) : ‖fejerComponent N h f x‖ ≤ B := by
+  unfold fejerComponent
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (fejerCoefficient_nonneg N h)]
+  exact (mul_le_mul (fejerCoefficient_le_one hN h) (norm_circleFourierComponent_le (-h) f hf x)
+    (norm_nonneg _) zero_le_one).trans_eq (one_mul _)
+
+variable [PseudoMetricSpace X] [ContinuousVAdd Circle X]
+
+theorem lipschitz_fejerComponent {N : ℕ} (hN : 0 < N) (h : ℤ) {f : X → ℂ} {L : ℝ≥0}
+    (hf : LipschitzWith L f) (hact : ∀ t : Circle, Isometry (fun x : X => t +ᵥ x)) :
+    LipschitzWith L (fejerComponent N h f) := by
+  have hc := lipschitz_circleFourierComponent (-h) hf hact
+  apply LipschitzWith.of_dist_le_mul
+  intro x y
+  unfold fejerComponent
+  rw [dist_eq_norm, ← mul_sub, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (fejerCoefficient_nonneg N h), ← dist_eq_norm]
+  exact (mul_le_mul (fejerCoefficient_le_one hN h) (hc.dist_le_mul x y)
+    dist_nonneg zero_le_one).trans_eq (one_mul _)
+
+end Erdos3.CircleFourier
+
+end
+
+section
+
+namespace Erdos3.CircleFourier
+
+open MeasureTheory
+open scoped NNReal
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+theorem norm_fejerAverage_le {N : ℕ} (hN : 0 < N) (f : Circle → E) {B : ℝ}
+    (hf : ∀ t, ‖f t‖ ≤ B) : ‖fejerAverage N f‖ ≤ B := by
+  apply (norm_integral_le_integral_norm _).trans
+  have hi : Integrable (fun t : Circle => fejerPolynomial N t * B) circleHaar :=
+    circle_integrable_of_continuous ((continuous_fejerPolynomial N).mul continuous_const)
+  have h := integral_mono_of_nonneg
+    (ae_of_all circleHaar (fun t : Circle => norm_nonneg (fejerPolynomial N t • f t))) hi
+    (ae_of_all circleHaar (fun t : Circle => by
+      dsimp only
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (fejerPolynomial_nonneg N t)]
+      exact mul_le_mul_of_nonneg_left (hf t) (fejerPolynomial_nonneg N t)))
+  simpa only [integral_mul_const, integral_fejerPolynomial hN, one_mul] using h
+
+theorem fejerAverage_sub (N : ℕ) {f g : Circle → E} (hf : Continuous f) (hg : Continuous g) :
+    fejerAverage N (fun t => f t - g t) = fejerAverage N f - fejerAverage N g := by
+  unfold fejerAverage
+  simp only [smul_sub]
+  have hi : Integrable (fun t : Circle => fejerPolynomial N t • f t) circleHaar :=
+    circle_integrable_of_continuous ((continuous_fejerPolynomial N).smul hf)
+  have hj : Integrable (fun t : Circle => fejerPolynomial N t • g t) circleHaar :=
+    circle_integrable_of_continuous ((continuous_fejerPolynomial N).smul hg)
+  exact integral_sub hi hj
+
+theorem norm_fejerAverage_sub_average_le {N : ℕ} (hN : 0 < N) {f g : Circle → E}
+    (hf : Continuous f) (hg : Continuous g) {B : ℝ} (hfg : ∀ t, ‖f t - g t‖ ≤ B) :
+    ‖fejerAverage N f - fejerAverage N g‖ ≤ B := by
+  rw [← fejerAverage_sub N hf hg]
+  exact norm_fejerAverage_le hN _ hfg
+
+variable {X : Type*} [PseudoMetricSpace X] [AddAction Circle X] [ContinuousVAdd Circle X]
+
+theorem lipschitz_circleFejerSum {N : ℕ} (hN : 0 < N) {f : X → ℂ} {L : ℝ≥0}
+    (hf : LipschitzWith L f) (hact : ∀ t : Circle, Isometry (fun x : X => t +ᵥ x)) :
+    LipschitzWith L (circleFejerSum N f) := by
+  apply LipschitzWith.of_dist_le_mul
+  intro x y
+  rw [dist_eq_norm, circleFejerSum_eq_average N hf.continuous, circleFejerSum_eq_average N hf.continuous]
+  have hx : Continuous (fun t : Circle => f (t +ᵥ x)) :=
+    hf.continuous.comp (continuous_id.vadd continuous_const)
+  have hy : Continuous (fun t : Circle => f (t +ᵥ y)) :=
+    hf.continuous.comp (continuous_id.vadd continuous_const)
+  apply norm_fejerAverage_sub_average_le hN hx hy
+  intro t
+  rw [← dist_eq_norm]
+  exact (hf.dist_le_mul _ _).trans_eq (by rw [(hact t).dist_eq])
+
+end Erdos3.CircleFourier
+
+end
+
+section
+
+namespace Erdos3.CircleFourier
+
+open MeasureTheory
+open scoped NNReal BigOperators
+
+structure IsometricCircleAction (X : Type*) [PseudoMetricSpace X] where
+  act : Circle → X → X
+  zero_act : ∀ x, act 0 x = x
+  add_act : ∀ t u x, act (t + u) x = act t (act u x)
+  continuous_act : Continuous (fun p : Circle × X => act p.1 p.2)
+  isometry_act : ∀ t, Isometry (act t)
+
+namespace IsometricCircleAction
+
+variable {X : Type*} [PseudoMetricSpace X]
+
+abbrev toAddAction (A : IsometricCircleAction X) : AddAction Circle X where
+  vadd := A.act
+  zero_vadd := A.zero_act
+  add_vadd := A.add_act
+
+theorem toContinuousVAdd (A : IsometricCircleAction X) :
+    letI := A.toAddAction
+    ContinuousVAdd Circle X := by
+  let := A.toAddAction
+  exact ⟨A.continuous_act⟩
+
+noncomputable def component (A : IsometricCircleAction X) (N : ℕ) (h : ℤ) (f : X → ℂ) : X → ℂ :=
+  let := A.toAddAction
+  fejerComponent N h f
+
+noncomputable def smooth (A : IsometricCircleAction X) (N : ℕ) (f : X → ℂ) : X → ℂ :=
+  let := A.toAddAction
+  circleFejerSum N f
+
+theorem smooth_eq_sum (A : IsometricCircleAction X) (N : ℕ) (f : X → ℂ) (x : X) :
+    A.smooth N f x = ∑ h ∈ fejerFrequencies N, A.component N h f x := rfl
+
+theorem component_character (A : IsometricCircleAction X) (N : ℕ) (h : ℤ) (f : X → ℂ)
+    (t : Circle) (x : X) :
+    A.component N h f (A.act t x) = character ((-h) • t) * A.component N h f x := by
+  let := A.toAddAction
+  exact fejerComponent_vadd N h f t x
+
+theorem component_lipschitz (A : IsometricCircleAction X) {N : ℕ} (hN : 0 < N)
+    (h : ℤ) {f : X → ℂ} {L : ℝ≥0} (hf : LipschitzWith L f) :
+    LipschitzWith L (A.component N h f) := by
+  let := A.toAddAction
+  let := A.toContinuousVAdd
+  exact lipschitz_fejerComponent hN h hf A.isometry_act
+
+theorem component_norm_le (A : IsometricCircleAction X) {N : ℕ} (hN : 0 < N)
+    (h : ℤ) {f : X → ℂ} {B : ℝ≥0} (hf : ∀ x, ‖f x‖ ≤ B) (x : X) :
+    ‖A.component N h f x‖ ≤ B := by
+  let := A.toAddAction
+  exact norm_fejerComponent_le hN h hf x
+
+theorem smooth_lipschitz (A : IsometricCircleAction X) {N : ℕ} (hN : 0 < N)
+    {f : X → ℂ} {L : ℝ≥0} (hf : LipschitzWith L f) : LipschitzWith L (A.smooth N f) := by
+  let := A.toAddAction
+  let := A.toContinuousVAdd
+  exact lipschitz_circleFejerSum hN hf A.isometry_act
+
+theorem smooth_error (A : IsometricCircleAction X) {N : ℕ} (hN : 0 < N)
+    {f : X → ℂ} (hf : Continuous f) {O η : ℝ} (hO : 0 ≤ O) (hη : 0 < η)
+    (ho : ∀ t x, ‖f (A.act t x) - f x‖ ≤ O * ‖t‖) (x : X) :
+    ‖A.smooth N f x - f x‖ ≤ O * (η + 1 / (8 * N * η ^ 2)) := by
+  let := A.toAddAction
+  let := A.toContinuousVAdd
+  exact circleFejerSum_approximation hN hf hO hη ho x
+
+end IsometricCircleAction
+end Erdos3.CircleFourier
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3.CircleFourier.IsometricCircleAction
+
+open MeasureTheory
+open scoped BigOperators
+
+variable {X : Type*} [PseudoMetricSpace X]
+
+def Commutes (A B : IsometricCircleAction X) : Prop :=
+  ∀ t u x, A.act t (B.act u x) = B.act u (A.act t x)
+
+theorem component_equivariant (A : IsometricCircleAction X) (N : ℕ) (h : ℤ)
+    {f : X → ℂ} (g : X → X) (z : ℂ)
+    (hg : ∀ t x, A.act t (g x) = g (A.act t x))
+    (hf : ∀ x, f (g x) = z * f x) (x : X) :
+    A.component N h f (g x) = z * A.component N h f x := by
+  unfold component fejerComponent circleFourierComponent
+  change (fejerCoefficient N h : ℂ) *
+      (∫ t : Circle, character ((-(-h)) • t) * f (A.act t (g x)) ∂circleHaar) =
+    z * ((fejerCoefficient N h : ℂ) *
+      (∫ t : Circle, character ((-(-h)) • t) * f (A.act t x) ∂circleHaar))
+  have heq : (∫ t : Circle, character ((-(-h)) • t) * f (A.act t (g x)) ∂circleHaar) =
+      z * (∫ t : Circle, character ((-(-h)) • t) * f (A.act t x) ∂circleHaar) := by
+    rw [← integral_const_mul]
+    apply integral_congr_ae
+    filter_upwards [] with t
+    rw [hg, hf]
+    ring
+  rw [heq]
+  ring
+
+theorem component_preserves_character (A B : IsometricCircleAction X) (hAB : A.Commutes B)
+    (N : ℕ) (h n : ℤ) {f : X → ℂ}
+    (hf : ∀ t x, f (B.act t x) = character (n • t) * f x) (t : Circle) (x : X) :
+    A.component N h f (B.act t x) = character (n • t) * A.component N h f x :=
+  A.component_equivariant N h (B.act t) (character (n • t)) (fun u x => hAB u t x) (hf t) x
+
+theorem component_sum {ι : Type*} (A : IsometricCircleAction X) (N : ℕ) (h : ℤ)
+    (s : Finset ι) (f : ι → X → ℂ) (hf : ∀ i ∈ s, Continuous (f i)) (x : X) :
+    A.component N h (fun y => ∑ i ∈ s, f i y) x = ∑ i ∈ s, A.component N h (f i) x := by
+  let := A.toAddAction
+  let := A.toContinuousVAdd
+  unfold component fejerComponent circleFourierComponent
+  simp_rw [Finset.mul_sum]
+  rw [integral_finsetSum]
+  · exact Finset.mul_sum s _ _
+  · intro i hi
+    exact integrable_circleFourierComponent (-h) (hf i hi) x
+
+end Erdos3.CircleFourier.IsometricCircleAction
+
+end
+
+section
+
+namespace Erdos3.CircleFourier
+
+open scoped BigOperators
+
+variable {ι X : Type*} [Fintype ι] [DecidableEq ι] [PseudoMetricSpace X]
+  [AddAction (ι → Circle) X] [ContinuousVAdd (ι → Circle) X]
+
+def torusCoordinateAction (hact : ∀ t : ι → Circle, Isometry (fun x : X => t +ᵥ x))
+    (i : ι) : IsometricCircleAction X where
+  act t x := (Pi.single i t : ι → Circle) +ᵥ x
+  zero_act x := by simp
+  add_act t u x := by simp only [Pi.single_add, add_vadd]
+  continuous_act := by
+    have hs : Continuous (fun p : Circle × X => (Pi.single i p.1 : ι → Circle)) := by
+      apply continuous_pi
+      intro j
+      by_cases h : j = i
+      · subst j
+        simpa only [Pi.single_eq_same] using (continuous_fst : Continuous (fun p : Circle × X => p.1))
+      · simpa only [Pi.single_eq_of_ne h] using
+          (continuous_const : Continuous (fun _p : Circle × X => (0 : Circle)))
+    exact hs.vadd continuous_snd
+  isometry_act t := hact (Pi.single i t)
+
+omit [Fintype ι] in
+theorem torusCoordinateAction_commutes
+    (hact : ∀ t : ι → Circle, Isometry (fun x : X => t +ᵥ x)) (i j : ι) :
+    (torusCoordinateAction hact i).Commutes (torusCoordinateAction hact j) := by
+  intro t u x
+  change (Pi.single i t : ι → Circle) +ᵥ ((Pi.single j u : ι → Circle) +ᵥ x) =
+    (Pi.single j u : ι → Circle) +ᵥ ((Pi.single i t : ι → Circle) +ᵥ x)
+  rw [← add_vadd, ← add_vadd, add_comm]
+
+omit [PseudoMetricSpace X] [ContinuousVAdd (ι → Circle) X] in
+
+theorem torus_character_of_coordinate_characters (f : X → ℂ) (n : ι → ℤ)
+    (hf : ∀ (i : ι) (t : Circle) x,
+      f ((Pi.single i t : ι → Circle) +ᵥ x) = character (n i • t) * f x)
+    (t : ι → Circle) (x : X) :
+    f (t +ᵥ x) = (∏ i, character (n i • t i)) * f x := by
+  have hs (s : Finset ι) : ∀ x, f ((∑ i ∈ s, Pi.single i (t i) : ι → Circle) +ᵥ x) =
+      (∏ i ∈ s, character (n i • t i)) * f x := by
+    induction s using Finset.induction_on with
+    | empty => intro x; simp
+    | @insert i s hi ih =>
+      intro x
+      rw [Finset.sum_insert hi, add_vadd, hf, ih, Finset.prod_insert hi, mul_assoc]
+  simpa only [Finset.univ_sum_single] using hs Finset.univ x
+
+end Erdos3.CircleFourier
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3
+
+theorem abs_sub_le_of_circle_dist_from_interior_center {x c δ : ℝ}
+    (hx : 0 ≤ x ∧ x ≤ 1) (hc : δ < c ∧ c < 1 - δ)
+    (hdist : dist (x : UnitAddCircle) (c : UnitAddCircle) ≤ δ) :
+    |x - c| ≤ δ := by
+  rw [dist_eq_norm, ← QuotientAddGroup.mk_sub, UnitAddCircle.norm_eq] at hdist
+  have hxc : |x - c| < 1 - δ := abs_lt.mpr ⟨by linarith, by linarith⟩
+  have hz : |(round (x - c) : ℝ)| ≤ |x - c - (round (x - c) : ℝ)| + |x - c| := by
+    calc
+      _ = |((round (x - c) : ℝ) - (x - c)) + (x - c)| := by ring_nf
+      _ ≤ |(round (x - c) : ℝ) - (x - c)| + |x - c| := abs_add_le _ _
+      _ = _ := by rw [abs_sub_comm (round (x - c) : ℝ) (x - c)]
+  have hzlt : |(round (x - c) : ℝ)| < 1 := by linarith
+  have hzlo : (-1 : ℤ) < round (x - c) := by exact_mod_cast (abs_lt.mp hzlt).1
+  have hzhi : round (x - c) < (1 : ℤ) := by exact_mod_cast (abs_lt.mp hzlt).2
+  have hz0 : round (x - c) = 0 := by omega
+  simpa only [hz0, Int.cast_zero, sub_zero] using hdist
+
+theorem residue_fraction_mem_unit_interval {N : ℕ} [NeZero N] (x : ZMod N) :
+    0 ≤ (x.val : ℝ) / N ∧ (x.val : ℝ) / N ≤ 1 := by
+  have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
+  exact ⟨by positivity, (div_le_one hN).mpr (by exact_mod_cast x.val_lt.le)⟩
+
+theorem residue_fraction_close_to_interior_center {N : ℕ} [NeZero N]
+    (x : ZMod N) {c δ : ℝ} (hc : δ < c ∧ c < 1 - δ)
+    (hdist : dist (ZMod.toAddCircle x) (c : UnitAddCircle) ≤ δ) :
+    |(x.val : ℝ) / N - c| ≤ δ := by
+  rw [ZMod.toAddCircle_apply] at hdist
+  exact abs_sub_le_of_circle_dist_from_interior_center (residue_fraction_mem_unit_interval x) hc hdist
+
+end Erdos3
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3
+
+open scoped BigOperators
+
+noncomputable def crtConfigurationEquiv {J : Type*} [Fintype J] (N : J → ℕ)
+    (hN : Pairwise (fun i j => Nat.Coprime (N i) (N j))) :
+    (ZMod (∏ j, N j) × ZMod (∏ j, N j)) ≃+ ((t : J × Bool) → ZMod (N t.1)) where
+  toFun z t := if t.2 then ZMod.prodEquivPi N hN z.2 t.1 else ZMod.prodEquivPi N hN z.1 t.1
+  invFun w := ((ZMod.prodEquivPi N hN).symm (fun j => w (j, false)),
+    (ZMod.prodEquivPi N hN).symm (fun j => w (j, true)))
+  left_inv z := by
+    apply Prod.ext
+    · change (ZMod.prodEquivPi N hN).symm (ZMod.prodEquivPi N hN z.1) = z.1
+      exact (ZMod.prodEquivPi N hN).symm_apply_apply z.1
+    · change (ZMod.prodEquivPi N hN).symm (ZMod.prodEquivPi N hN z.2) = z.2
+      exact (ZMod.prodEquivPi N hN).symm_apply_apply z.2
+  right_inv w := by
+    funext ⟨j, b⟩
+    cases b
+    · change ZMod.prodEquivPi N hN ((ZMod.prodEquivPi N hN).symm (fun j => w (j, false))) j = _
+      exact congrFun ((ZMod.prodEquivPi N hN).apply_symm_apply _) j
+    · change ZMod.prodEquivPi N hN ((ZMod.prodEquivPi N hN).symm (fun j => w (j, true))) j = _
+      exact congrFun ((ZMod.prodEquivPi N hN).apply_symm_apply _) j
+  map_add' z v := by
+    funext ⟨j, b⟩
+    cases b
+    · change ZMod.prodEquivPi N hN (z.1 + v.1) j = _
+      exact congrFun (map_add (ZMod.prodEquivPi N hN) z.1 v.1) j
+    · change ZMod.prodEquivPi N hN (z.2 + v.2) j = _
+      exact congrFun (map_add (ZMod.prodEquivPi N hN) z.2 v.2) j
+
+noncomputable def crtConfigurationTorus {J : Type*} [Fintype J] (N : J → ℕ)
+    [∀ j, NeZero (N j)] (hN : Pairwise (fun i j => Nat.Coprime (N i) (N j))) :
+    (ZMod (∏ j, N j) × ZMod (∏ j, N j)) →+ ((J × Bool) → UnitAddCircle) where
+  toFun z t := ZMod.toAddCircle (crtConfigurationEquiv N hN z t)
+  map_zero' := by ext t; simp
+  map_add' z v := by ext t; simp
+
+theorem crt_configuration_expect {J : Type*} [Fintype J] [DecidableEq J] (N : J → ℕ)
+    [∀ j, NeZero (N j)] [NeZero (∏ j, N j)] (hN : Pairwise (fun i j => Nat.Coprime (N i) (N j)))
+    (f : ((t : J × Bool) → ZMod (N t.1)) → ℝ) :
+    (𝔼 z : ZMod (∏ j, N j) × ZMod (∏ j, N j), f (crtConfigurationEquiv N hN z)) = 𝔼 w, f w :=
+  Fintype.expect_equiv (crtConfigurationEquiv N hN).toEquiv _ _ (fun _ => rfl)
+
+noncomputable def crtConfigurationCharacter {J : Type*} [Fintype J] (N : J → ℕ)
+    [∀ j, NeZero (N j)] (hN : Pairwise (fun i j => Nat.Coprime (N i) (N j))) (frequency : J × Bool → ℤ) :
+    AddChar (ZMod (∏ j, N j) × ZMod (∏ j, N j)) ℂ where
+  toFun z := ∏ t, CircleFourier.character (frequency t • crtConfigurationTorus N hN z t)
+  map_zero_eq_one' := by simp
+  map_add_eq_mul' z v := by
+    simp only [map_add, Pi.add_apply, smul_add, CircleFourier.character_add, Finset.prod_mul_distrib]
+
+end Erdos3
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3
+
+open scoped BigOperators
+
+theorem weighted_comparison_of_uniform_approx {X : Type*} [Fintype X] [Nonempty X]
+    (W H : X → ℂ) (F : X → ℝ) {eta B error : ℝ} (heta : 0 ≤ eta)
+    (hF : ∀ x, 0 ≤ F x) (hmean : (𝔼 x, F x) ≤ B)
+    (happrox : ∀ x, ‖W x - H x‖ ≤ eta)
+    (hH : ‖(𝔼 x, H x * (F x : ℂ)) - (𝔼 x, H x)‖ ≤ error) :
+    ‖(𝔼 x, W x * (F x : ℂ)) - (𝔼 x, W x)‖ ≤ error + eta * (B + 1) := by
+  have herror : ‖𝔼 x, (W x - H x) * ((F x : ℂ) - 1)‖ ≤ eta * (B + 1) := by
+    calc
+      _ ≤ 𝔼 x, ‖(W x - H x) * ((F x : ℂ) - 1)‖ := RCLike.norm_expect_le (K := ℂ)
+      _ ≤ 𝔼 x, eta * (F x + 1) := by
+        apply Finset.expect_le_expect
+        intro x _
+        have habs : |F x - 1| ≤ F x + 1 := abs_le.mpr ⟨by linarith [hF x], by linarith⟩
+        have he : (F x : ℂ) - 1 = ((F x - 1 : ℝ) : ℂ) := by simp
+        rw [norm_mul, he, Complex.norm_real, Real.norm_eq_abs]
+        exact mul_le_mul (happrox x) habs (abs_nonneg _) heta
+      _ = eta * ((𝔼 x, F x) + 1) := by
+        rw [← Finset.mul_expect, Finset.expect_add_distrib, Fintype.expect_const]
+      _ ≤ eta * (B + 1) := mul_le_mul_of_nonneg_left (add_le_add hmean le_rfl) heta
+  have heq : (𝔼 x, W x * (F x : ℂ)) - (𝔼 x, W x) =
+      ((𝔼 x, H x * (F x : ℂ)) - (𝔼 x, H x)) +
+        (𝔼 x, (W x - H x) * ((F x : ℂ) - 1)) := by
+    calc
+      _ = 𝔼 x, (W x * (F x : ℂ) - W x) := (Finset.expect_sub_distrib ..).symm
+      _ = 𝔼 x, ((H x * (F x : ℂ) - H x) + (W x - H x) * ((F x : ℂ) - 1)) := by
+        apply Finset.expect_congr rfl
+        intro x _
+        ring
+      _ = _ := by rw [Finset.expect_add_distrib, Finset.expect_sub_distrib]
+  rw [heq]
+  exact (norm_add_le _ _).trans (add_le_add hH herror)
+
+end Erdos3
+
+end
+
+section
+
+namespace Erdos3
+
+open scoped BigOperators
+
+theorem positive_weight_counting_contradiction {X : Type*} [Fintype X] [Nonempty X]
+    (W F : X → ℝ) (H : X → ℂ) {beta eta B error : ℝ}
+    (hbeta : 0 < beta) (hW : beta ≤ 𝔼 x, W x) (hF : ∀ x, 0 ≤ F x)
+    (hmean : (𝔼 x, F x) ≤ B) (hvanish : ∀ x, W x * F x = 0)
+    (heta : 0 ≤ eta) (happrox : ∀ x, ‖(W x : ℂ) - H x‖ ≤ eta)
+    (hcount : ‖(𝔼 x, H x * (F x : ℂ)) - (𝔼 x, H x)‖ ≤ error)
+    (hsmall : error + eta * (B + 1) < beta) : False := by
+  have h := weighted_comparison_of_uniform_approx (fun x => (W x : ℂ)) H F
+    heta hF hmean happrox hcount
+  have hv (x : X) : (W x : ℂ) * (F x : ℂ) = 0 := by
+    rw [← Complex.ofReal_mul, hvanish, Complex.ofReal_zero]
+  simp only [hv, Fintype.expect_const, zero_sub, norm_neg, ← complex_ofReal_expect,
+    Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hbeta.le.trans hW)] at h
+  linarith
+
+end Erdos3
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3.CircleFourier
+
+open scoped NNReal
+
+variable {X α : Type*} [PseudoMetricSpace X]
+
+noncomputable def iteratedCircleSmooth (N : ℕ) (A : α → IsometricCircleAction X) :
+    List α → (X → ℂ) → X → ℂ
+  | [], f => f
+  | i :: is, f => (A i).smooth N (iteratedCircleSmooth N A is f)
+
+theorem iteratedCircleSmooth_lipschitz {N : ℕ} (hN : 0 < N)
+    (A : α → IsometricCircleAction X) (is : List α) {f : X → ℂ} {L : ℝ≥0}
+    (hf : LipschitzWith L f) : LipschitzWith L (iteratedCircleSmooth N A is f) := by
+  induction is with
+  | nil => exact hf
+  | cons i is ih => exact (A i).smooth_lipschitz hN ih
+
+theorem iteratedCircleSmooth_error {N : ℕ} (hN : 0 < N)
+    (A : α → IsometricCircleAction X) (is : List α) {f : X → ℂ} {L : ℝ≥0} {ε : ℝ}
+    (hf : LipschitzWith L f)
+    (hstep : ∀ i ∈ is, ∀ g : X → ℂ, LipschitzWith L g → ∀ x,
+      ‖(A i).smooth N g x - g x‖ ≤ ε) (x : X) :
+    ‖iteratedCircleSmooth N A is f x - f x‖ ≤ is.length * ε := by
+  induction is with
+  | nil => simp [iteratedCircleSmooth]
+  | cons i is ih =>
+    have ht := ih (fun j hj => hstep j (List.mem_cons_of_mem i hj))
+    have hs := hstep i (List.mem_cons_self) (iteratedCircleSmooth N A is f)
+      (iteratedCircleSmooth_lipschitz hN A is hf) x
+    change ‖(A i).smooth N (iteratedCircleSmooth N A is f) x - f x‖ ≤ _
+    calc
+      _ ≤ ‖(A i).smooth N (iteratedCircleSmooth N A is f) x - iteratedCircleSmooth N A is f x‖ +
+          ‖iteratedCircleSmooth N A is f x - f x‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ ≤ ε + is.length * ε := add_le_add hs ht
+      _ = (i :: is).length * ε := by simp only [List.length_cons, Nat.cast_add, Nat.cast_one]; ring
+
+end Erdos3.CircleFourier
+
+end
+
+section
+
+namespace Erdos3.CircleFourier
+
+open scoped NNReal
+
+variable {X α : Type*} [PseudoMetricSpace X]
+
+noncomputable def iteratedCircleComponent (N : ℕ) (A : α → IsometricCircleAction X) :
+    (is : List α) → (Fin is.length → ℤ) → (X → ℂ) → X → ℂ
+  | [], _, f => f
+  | i :: is, k, f => (A i).component N (k 0)
+      (iteratedCircleComponent N A is (fun j => k j.succ) f)
+
+theorem iteratedCircleComponent_lipschitz {N : ℕ} (hN : 0 < N)
+    (A : α → IsometricCircleAction X) (is : List α) (k : Fin is.length → ℤ)
+    {f : X → ℂ} {L : ℝ≥0} (hf : LipschitzWith L f) :
+    LipschitzWith L (iteratedCircleComponent N A is k f) := by
+  induction is with
+  | nil => exact hf
+  | cons i is ih => exact (A i).component_lipschitz hN (k 0) (ih (fun j => k j.succ))
+
+theorem iteratedCircleComponent_norm_le {N : ℕ} (hN : 0 < N)
+    (A : α → IsometricCircleAction X) (is : List α) (k : Fin is.length → ℤ)
+    {f : X → ℂ} {B : ℝ≥0} (hf : ∀ x, ‖f x‖ ≤ B) :
+    ∀ x, ‖iteratedCircleComponent N A is k f x‖ ≤ B := by
+  induction is with
+  | nil => exact hf
+  | cons i is ih => exact (A i).component_norm_le hN (k 0) (ih (fun j => k j.succ))
+
+theorem iteratedCircleComponent_character (N : ℕ)
+    (A : α → IsometricCircleAction X) (is : List α) (k : Fin is.length → ℤ)
+    (hcomm : ∀ i ∈ is, ∀ j ∈ is, (A i).Commutes (A j)) (f : X → ℂ)
+    (j : Fin is.length) : ∀ (t : Circle) x,
+    iteratedCircleComponent N A is k f ((A (is.get j)).act t x) =
+      character ((-k j) • t) * iteratedCircleComponent N A is k f x := by
+  induction is with
+  | nil => exact Fin.elim0 j
+  | cons i is ih =>
+    have ht : ∀ a ∈ is, ∀ b ∈ is, (A a).Commutes (A b) :=
+      fun a ha b hb => hcomm a (List.mem_cons_of_mem i ha) b (List.mem_cons_of_mem i hb)
+    refine Fin.cases ?_ (fun q => ?_) j
+    · exact (A i).component_character N (k 0) (iteratedCircleComponent N A is (fun q => k q.succ) f)
+    · have hm : is.get q ∈ is := List.get_mem is q
+      exact (A i).component_preserves_character (A (is.get q))
+        (hcomm i (List.mem_cons_self) (is.get q) (List.mem_cons_of_mem i hm))
+        N (k 0) (-(k q.succ)) (ih (fun r => k r.succ) ht q)
+
+end Erdos3.CircleFourier
+
+end
+
+section
+
+namespace Erdos3.CircleFourier
+
+open scoped BigOperators NNReal
+
+abbrev FejerChoice (N : ℕ) := ↥(fejerFrequencies N)
+
+theorem sum_fin_tuple_cons {β : Type*} [Fintype β] (n : ℕ) (f : (Fin (n + 1) → β) → ℂ) :
+    ∑ k, f k = ∑ b : β, ∑ k : Fin n → β, f (Fin.cons b k) := by
+  rw [← (Fin.consEquiv (fun _ : Fin (n + 1) => β)).sum_comp f]
+  exact Fintype.sum_prod_type _
+
+variable {X α : Type*} [PseudoMetricSpace X]
+
+theorem iteratedCircleSmooth_eq_sum {N : ℕ} (hN : 0 < N)
+    (A : α → IsometricCircleAction X) (is : List α) {f : X → ℂ} {L : ℝ≥0}
+    (hf : LipschitzWith L f) (x : X) :
+    iteratedCircleSmooth N A is f x =
+      ∑ k : Fin is.length → FejerChoice N,
+        iteratedCircleComponent N A is (fun j => (k j : ℤ)) f x := by
+  classical
+  induction is generalizing x with
+  | nil => simp [iteratedCircleSmooth, iteratedCircleComponent]
+  | cons i is ih =>
+    have ht : iteratedCircleSmooth N A is f = fun y =>
+        ∑ k : Fin is.length → FejerChoice N,
+          iteratedCircleComponent N A is (fun j => (k j : ℤ)) f y := funext ih
+    change (A i).smooth N (iteratedCircleSmooth N A is f) x = _
+    rw [ht, (A i).smooth_eq_sum]
+    apply Eq.trans ?_ (sum_fin_tuple_cons is.length (fun k : Fin (is.length + 1) → FejerChoice N =>
+      iteratedCircleComponent N A (i :: is) (fun j => (k j : ℤ)) f x)).symm
+    rw [← Finset.sum_coe_sort]
+    apply Finset.sum_congr rfl
+    intro b _
+    rw [(A i).component_sum N (b : ℤ) Finset.univ
+      (fun k : Fin is.length → FejerChoice N =>
+        iteratedCircleComponent N A is (fun j => (k j : ℤ)) f)
+      (fun k _ => (iteratedCircleComponent_lipschitz hN A is (fun j => (k j : ℤ)) hf).continuous) x]
+    apply Finset.sum_congr rfl
+    intro k _
+    rfl
+
+theorem card_fejerChoices (N d : ℕ) :
+    Fintype.card (Fin d → FejerChoice N) ≤ N ^ (2 * d) := by
+  rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
+  apply (Nat.pow_le_pow_left (card_fejerFrequencies_le N) d).trans_eq
+  rw [pow_mul]
+
+end Erdos3.CircleFourier
+
+end
+
+section
+
+namespace Erdos3.CircleFourier
+
+open scoped BigOperators NNReal
+
+variable {X α : Type*} [PseudoMetricSpace X]
+
+theorem iteratedCircleComponent_equivariant (N : ℕ) (A : α → IsometricCircleAction X)
+    (is : List α) (k : Fin is.length → ℤ) (g : X → X) (z : ℂ)
+    (hg : ∀ i ∈ is, ∀ t x, (A i).act t (g x) = g ((A i).act t x))
+    {f : X → ℂ} (hf : ∀ x, f (g x) = z * f x) :
+    ∀ x, iteratedCircleComponent N A is k f (g x) = z * iteratedCircleComponent N A is k f x := by
+  induction is with
+  | nil => exact hf
+  | cons i is ih =>
+    exact (A i).component_equivariant N (k 0) g z (hg i List.mem_cons_self)
+      (ih (fun j => k j.succ) (fun a ha => hg a (List.mem_cons_of_mem i ha)))
+
+theorem exists_controlled_finite_circle_decomposition
+    (A : α → IsometricCircleAction X) (is : List α)
+    (hcomm : ∀ i ∈ is, ∀ j ∈ is, (A i).Commutes (A j))
+    (f : X → ℂ) (L B D : ℝ≥0) (hf : LipschitzWith L f) (hb : ∀ x, ‖f x‖ ≤ B)
+    (horbit : ∀ i ∈ is, ∀ (t : Circle) x, dist ((A i).act t x) x ≤ D * ‖t‖)
+    (δ p : ℝ) (hδ : 0 < δ) (hp : 0 ≤ p) (hd : (is.length : ℝ) ≤ p)
+    (hLp : (L : ℝ) ≤ Real.exp p) (hDp : (D : ℝ) ≤ Real.exp p) (hδp : δ⁻¹ ≤ Real.exp p) :
+    ∃ N : ℕ, 0 < N ∧ (N : ℝ) ≤ Real.exp ((2 * p + 2) ^ 4) ∧
+      (Fintype.card (Fin is.length → FejerChoice N) : ℝ) ≤ Real.exp (2 * p * (2 * p + 2) ^ 4) ∧
+      (∀ k : Fin is.length → FejerChoice N,
+        (∀ j, (|(k j : ℤ)| : ℝ) ≤ Real.exp ((2 * p + 2) ^ 4)) ∧
+        LipschitzWith L (iteratedCircleComponent N A is (fun j => (k j : ℤ)) f) ∧
+        (∀ x, ‖iteratedCircleComponent N A is (fun j => (k j : ℤ)) f x‖ ≤ B) ∧
+        ∀ (j : Fin is.length) (t : Circle) x,
+          iteratedCircleComponent N A is (fun r => (k r : ℤ)) f ((A (is.get j)).act t x) =
+            character ((-(k j : ℤ)) • t) *
+              iteratedCircleComponent N A is (fun r => (k r : ℤ)) f x) ∧
+      ∀ x, ‖(∑ k : Fin is.length → FejerChoice N,
+        iteratedCircleComponent N A is (fun j => (k j : ℤ)) f x) - f x‖ ≤ δ := by
+  let O : ℝ := (L : ℝ) * D
+  have hO : 0 ≤ O := mul_nonneg L.coe_nonneg D.coe_nonneg
+  let ε := δ / (is.length + 1)
+  have hε : 0 < ε := by dsimp [ε]; positivity
+  have hOp : O ≤ Real.exp (2 * p) := by
+    calc
+      O ≤ Real.exp p * Real.exp p := mul_le_mul hLp hDp D.coe_nonneg (Real.exp_nonneg _)
+      _ = _ := by rw [← Real.exp_add]; congr 1; ring
+  have hεp : ε⁻¹ ≤ Real.exp (2 * p) := by
+    have hlen : (is.length : ℝ) + 1 ≤ Real.exp p :=
+      (by linarith : (is.length : ℝ) + 1 ≤ p + 1).trans (Real.add_one_le_exp p)
+    calc
+      ε⁻¹ = ((is.length : ℝ) + 1) * δ⁻¹ := by dsimp [ε]; rw [inv_div, div_eq_mul_inv]
+      _ ≤ Real.exp p * Real.exp p := mul_le_mul hlen hδp (inv_nonneg.mpr hδ.le) (Real.exp_nonneg _)
+      _ = _ := by rw [← Real.exp_add]; congr 1; ring
+  obtain ⟨N, hN, hcut, hNb⟩ := exists_fejer_cutoff hO hε
+  have hNe : (N : ℝ) ≤ Real.exp ((2 * p + 2) ^ 4) :=
+    hNb.trans (fejer_cutoff_bound (by linarith : 0 ≤ 2 * p) hO hε hOp hεp)
+  refine ⟨N, hN, hNe, ?_, ?_, ?_⟩
+  · apply (Nat.cast_le.mpr (card_fejerChoices N is.length)).trans
+    rw [Nat.cast_pow]
+    apply (pow_le_pow_left₀ (Nat.cast_nonneg N) hNe _).trans
+    rw [← Real.exp_nat_mul, Nat.cast_mul, Nat.cast_ofNat]
+    exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hd (by norm_num)) (by positivity))
+  · intro k
+    refine ⟨?_, iteratedCircleComponent_lipschitz hN A is _ hf,
+      iteratedCircleComponent_norm_le hN A is _ hb, ?_⟩
+    · intro j
+      have hk : (|(k j : ℤ)| : ℝ) < N := by
+        exact_mod_cast abs_lt_of_mem_fejerFrequencies (k j).property
+      exact hk.le.trans hNe
+    · exact fun j => iteratedCircleComponent_character N A is _ hcomm f j
+  · intro x
+    rw [← iteratedCircleSmooth_eq_sum hN A is hf x]
+    have hstep : ∀ i ∈ is, ∀ g : X → ℂ, LipschitzWith L g → ∀ y,
+        ‖(A i).smooth N g y - g y‖ ≤ ε := by
+      intro i hi g hg y
+      have hη : 0 < ε / (2 * (O + 1)) := by positivity
+      apply ((A i).smooth_error hN hg.continuous hO hη ?_ y).trans
+        (fejer_error_le_of_cutoff hO hε hN hcut)
+      intro t z
+      rw [← dist_eq_norm]
+      exact (hg.dist_le_mul _ _).trans ((mul_le_mul_of_nonneg_left (horbit i hi t z) L.coe_nonneg).trans_eq
+        (by dsimp [O]; ring))
+    apply (iteratedCircleSmooth_error hN A is hf hstep x).trans
+    change (is.length : ℝ) * (δ / (is.length + 1)) ≤ δ
+    rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
+    nlinarith
+
+end Erdos3.CircleFourier
+
+end
+
+section
+
+namespace Erdos3.CircleFourier
+
+open scoped BigOperators NNReal
+
+variable {X ι : Type*} [PseudoMetricSpace X] [Fintype ι]
+
+theorem exists_controlled_commuting_circle_decomposition
+    (A : ι → IsometricCircleAction X) (hcomm : ∀ i j, (A i).Commutes (A j))
+    (f : X → ℂ) (L B D : ℝ≥0) (hf : LipschitzWith L f) (hb : ∀ x, ‖f x‖ ≤ B)
+    (horbit : ∀ i (t : Circle) x, dist ((A i).act t x) x ≤ D * ‖t‖)
+    (δ p : ℝ) (hδ : 0 < δ) (hp : 0 ≤ p) (hd : (Fintype.card ι : ℝ) ≤ p)
+    (hLp : (L : ℝ) ≤ Real.exp p) (hDp : (D : ℝ) ≤ Real.exp p) (hδp : δ⁻¹ ≤ Real.exp p) :
+    ∃ (J : Type) (inst : Fintype J), letI := inst
+    ∃ (ν : J → ι → ℤ) (v : J → X → ℂ),
+      (Fintype.card J : ℝ) ≤ Real.exp (2 * p * (2 * p + 2) ^ 4) ∧
+      (∀ j i, (|ν j i| : ℝ) ≤ Real.exp ((2 * p + 2) ^ 4)) ∧
+      (∀ j, LipschitzWith L (v j) ∧ (∀ x, ‖v j x‖ ≤ B)) ∧
+      (∀ j i (t : Circle) x, v j ((A i).act t x) = character (ν j i • t) * v j x) ∧
+      (∀ (g : X → X) (z : ℂ),
+        (∀ i t x, (A i).act t (g x) = g ((A i).act t x)) →
+        (∀ x, f (g x) = z * f x) → ∀ j x, v j (g x) = z * v j x) ∧
+      ∀ x, ‖(∑ j, v j x) - f x‖ ≤ δ := by
+  classical
+  let is := (Finset.univ : Finset ι).toList
+  have hd' : (is.length : ℝ) ≤ p := by simpa [is] using hd
+  obtain ⟨N, _, _, hcard, hprops, herr⟩ := exists_controlled_finite_circle_decomposition A is
+    (fun i _ j _ => hcomm i j) f L B D hf hb (fun i _ => horbit i)
+    δ p hδ hp hd' hLp hDp hδp
+  have hcover : ∀ i : ι, ∃ r : Fin is.length, is.get r = i := by
+    intro i
+    apply List.mem_iff_get.mp
+    simp [is]
+  choose index hindex using hcover
+  let J := Fin is.length → FejerChoice N
+  let ν : J → ι → ℤ := fun k i => -(k (index i) : ℤ)
+  let v : J → X → ℂ := fun k => iteratedCircleComponent N A is (fun r => (k r : ℤ)) f
+  refine ⟨J, inferInstance, ν, v, hcard, ?_, ?_, ?_, ?_, herr⟩
+  · intro k i
+    simpa only [ν, Int.cast_neg, abs_neg] using (hprops k).1 (index i)
+  · intro k
+    exact ⟨(hprops k).2.1, (hprops k).2.2.1⟩
+  · intro k i t x
+    have hi := (hprops k).2.2.2 (index i) t x
+    rw [hindex i] at hi
+    exact hi
+  · intro g z hg hf k x
+    exact iteratedCircleComponent_equivariant N A is (fun r => (k r : ℤ))
+      g z (fun i _ => hg i) hf x
+
+end Erdos3.CircleFourier
+
+end
+
+end OAI
+end
+
+section
+/- Backport of Mathlib at d13f23b723b8, Algebra/Order/BigOperators/Group/Finset.lean
+and GroupWithZero/Finset.lean. Released under the Apache License 2.0.
+The registry uses the earlier prime-suffixed names for the ordered-monoid lemmas. -/
+namespace Finset
+
+variable {ι α N : Type*}
+
+/-- The additive specialization of the port's backported finite-sum inequality. -/
+theorem sum_le_sum_of_injOn [AddCommMonoid N] [Preorder N] [DecidableEq α] [AddLeftMono N]
+    {f : ι → N} {g : α → N} {s : Finset ι} {t : Finset α} (e : ι → α)
+    (he : Set.InjOn e s) (ht : image e s ⊆ t) (h : ∀ i ∈ s, f i ≤ g (e i))
+    (hg : ∀ a ∈ t, a ∉ image e s → 0 ≤ g a) :
+    ∑ i ∈ s, f i ≤ ∑ a ∈ t, g a := by
+  refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg ht hg)
+  rw [sum_image he]
+  exact sum_le_sum h
+
+end Finset
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3
+
+noncomputable def fractionalPartBin (Q : ℕ) (hQ : 0 < Q) (x : ℝ) : Fin Q :=
+  ⟨⌊(Q : ℝ) * Int.fract x⌋₊, by
+    apply (Nat.floor_lt' hQ.ne').mpr
+    have hQR : (0 : ℝ) < Q := by exact_mod_cast hQ
+    simpa using mul_lt_mul_of_pos_left (Int.fract_lt_one x) hQR⟩
+
+end Erdos3
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3
+
+theorem fractionalPartBin_center_error {q : ℕ} (hq : 0 < q) (x : ℝ) :
+    |((fractionalPartBin q hq x).val : ℝ) / q - Int.fract x| ≤ 1 / (q : ℝ) := by
+  have hqR : (0 : ℝ) < q := by exact_mod_cast hq
+  have hlo : ((fractionalPartBin q hq x).val : ℝ) ≤ (q : ℝ) * Int.fract x :=
+    Nat.floor_le (mul_nonneg (Nat.cast_nonneg q) (Int.fract_nonneg x))
+  have hhi : (q : ℝ) * Int.fract x < ((fractionalPartBin q hq x).val : ℝ) + 1 :=
+    Nat.lt_floor_add_one _
+  have hle : ((fractionalPartBin q hq x).val : ℝ) / q ≤ Int.fract x :=
+    (div_le_iff₀ hqR).mpr (by simpa only [mul_comm] using hlo)
+  rw [abs_of_nonpos (sub_nonpos.mpr hle), neg_sub]
+  apply (le_div_iff₀ hqR).mpr
+  rw [sub_mul, div_mul_cancel₀ _ hqR.ne']
+  nlinarith
+
+end Erdos3
+
+end
+
+section
+
+namespace Erdos3
+
+open CircleFourier
+
+theorem circle_grid_cover {q : ℕ} (hq : 0 < q) (x : UnitAddCircle) :
+    ∃ a : Fin q, dist x (((a.val : ℝ) / q : ℝ) : UnitAddCircle) ≤ 1 / (q : ℝ) := by
+  obtain ⟨r, rfl⟩ := QuotientAddGroup.mk'_surjective (AddSubgroup.zmultiples (1 : ℝ)) x
+  refine ⟨fractionalPartBin q hq r, ?_⟩
+  calc
+    _ = ‖((Int.fract r - (fractionalPartBin q hq r).val / (q : ℝ) : ℝ) : UnitAddCircle)‖ := by
+      rw [dist_eq_norm, AddCircle.coe_sub, AddCircle.coe_fract]
+      rfl
+    _ ≤ |Int.fract r - (fractionalPartBin q hq r).val / (q : ℝ)| := by
+      exact QuotientAddGroup.norm_mk_le_norm
+    _ ≤ 1 / (q : ℝ) := by
+      simpa only [abs_sub_comm] using fractionalPartBin_center_error hq r
+
+end Erdos3
+
+end
+
+section
+
+namespace Erdos3
+
+open CircleFourier
+open scoped NNReal
+
+noncomputable def ambientTorusTent {J : Type*} [Fintype J] (q : ℕ) (x : J → UnitAddCircle) : ℝ :=
+  max 0 (1 - (q : ℝ) / 4 * ‖x‖)
+
+theorem ambientTorusTent_range {J : Type*} [Fintype J] (q : ℕ) (x : J → UnitAddCircle) :
+    0 ≤ ambientTorusTent q x ∧ ambientTorusTent q x ≤ 1 := by
+  refine ⟨le_max_left _ _, max_le zero_le_one ?_⟩
+  have h : 0 ≤ (q : ℝ) / 4 * ‖x‖ := by positivity
+  linarith
+
+theorem ambientTorusTent_ge_half {J : Type*} [Fintype J] {q : ℕ} (hq : 0 < q)
+    (x : J → UnitAddCircle) (hx : ‖x‖ ≤ 2 / (q : ℝ)) : 1 / 2 ≤ ambientTorusTent q x := by
+  have hq' : (0 : ℝ) < q := by exact_mod_cast hq
+  have he := (le_div_iff₀ hq').mp hx
+  apply le_trans _ (le_max_right _ _)
+  nlinarith
+
+theorem ambientTorusTent_support {J : Type*} [Fintype J] {q : ℕ} (hq : 0 < q)
+    (x : J → UnitAddCircle) (hx : ambientTorusTent q x ≠ 0) : ‖x‖ < 4 / (q : ℝ) := by
+  have hq' : (0 : ℝ) < q := by exact_mod_cast hq
+  have he : 0 < 1 - (q : ℝ) / 4 * ‖x‖ := by
+    by_contra h
+    exact hx (max_eq_left (by linarith))
+  apply (lt_div_iff₀ hq').mpr
+  nlinarith
+
+theorem ambientTorusTent_lipschitz {J : Type*} [Fintype J] (q : ℕ) :
+    LipschitzWith ((q : ℝ≥0) / 4) (ambientTorusTent (J := J) q) := by
+  apply LipschitzWith.of_dist_le_mul
+  intro x y
+  change |max 0 (1 - (q : ℝ) / 4 * ‖x‖) - max 0 (1 - (q : ℝ) / 4 * ‖y‖)| ≤ _
+  calc
+    _ ≤ |(1 - (q : ℝ) / 4 * ‖x‖) - (1 - (q : ℝ) / 4 * ‖y‖)| := by
+      rw [max_comm 0 _, max_comm 0 _]
+      exact abs_max_sub_max_le_abs _ _ _
+    _ = (q : ℝ) / 4 * |‖x‖ - ‖y‖| := by
+      rw [show (1 - (q : ℝ) / 4 * ‖x‖) - (1 - (q : ℝ) / 4 * ‖y‖) =
+        -((q : ℝ) / 4) * (‖x‖ - ‖y‖) by ring, abs_mul, abs_neg,
+        abs_of_nonneg (by positivity : 0 ≤ (q : ℝ) / 4)]
+    _ ≤ _ := by
+      simpa only [NNReal.coe_div, NNReal.coe_natCast, NNReal.coe_ofNat, dist_eq_norm] using
+        mul_le_mul_of_nonneg_left (abs_norm_sub_norm_le x y) (by positivity : 0 ≤ (q : ℝ) / 4)
+
+end Erdos3
+
+end
+
+section
+
+namespace Erdos3
+
+theorem residue_quotient_double_bound {N q : ℕ} (hq : 0 < q) (hN : q ≤ N) :
+    N ≤ 2 * q * (N / q) := by
+  have hpos : 1 ≤ N / q := Nat.le_div_iff_mul_le hq |>.mpr (by simpa using hN)
+  have hlt := Nat.lt_mul_div_succ N hq
+  nlinarith
+
+theorem exists_residue_circle_neighborhood_embedding {N q : ℕ} [NeZero N]
+    (hq : 0 < q) (hN : q ≤ N) (c : UnitAddCircle) :
+    ∃ e : Fin (N / q) ↪ ZMod N,
+      ∀ a, dist (ZMod.toAddCircle (e a)) c ≤ 2 / (q : ℝ) := by
+  obtain ⟨b, hb⟩ := circle_grid_cover (NeZero.pos N) c
+  have hqR : (0 : ℝ) < q := by exact_mod_cast hq
+  have hNR : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
+  have hqN : (q : ℝ) ≤ N := by exact_mod_cast hN
+  have hdiv : N / q ≤ N := Nat.div_le_self N q
+  let e : Fin (N / q) ↪ ZMod N :=
+    ⟨fun a => (b.val : ZMod N) + a.val, by
+      intro a a' h
+      have hh : (a.val : ZMod N) = a'.val := add_left_cancel h
+      have ha : a.val < N := a.isLt.trans_le hdiv
+      have ha' : a'.val < N := a'.isLt.trans_le hdiv
+      have hv := congrArg ZMod.val hh
+      rw [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt ha'] at hv
+      exact Fin.ext hv⟩
+  refine ⟨e, fun a => ?_⟩
+  have haq : (a.val : ℝ) * q ≤ N := by
+    exact_mod_cast (Nat.mul_le_mul_right q a.isLt.le).trans (Nat.div_mul_le_self N q)
+  have ha : (a.val : ℝ) / N ≤ 1 / q := by
+    apply (div_le_div_iff₀ hNR hqR).mpr
+    simpa only [one_mul] using haq
+  have hd : dist (ZMod.toAddCircle (e a)) (ZMod.toAddCircle (b.val : ZMod N)) ≤
+      (a.val : ℝ) / N := by
+    change dist (ZMod.toAddCircle ((b.val : ZMod N) + (a.val : ZMod N))) _ ≤ _
+    rw [map_add, dist_eq_norm, add_sub_cancel_left, ZMod.toAddCircle_natCast]
+    calc
+      _ ≤ ‖(a.val : ℝ) / N‖ := QuotientAddGroup.norm_mk_le_norm
+      _ = _ := Real.norm_of_nonneg (by positivity)
+  have hb' : dist (ZMod.toAddCircle (b.val : ZMod N)) c ≤ 1 / (N : ℝ) := by
+    simpa only [ZMod.toAddCircle_natCast, dist_comm] using hb
+  have hi : 1 / (N : ℝ) ≤ 1 / q := one_div_le_one_div_of_le hqR hqN
+  exact (dist_triangle _ _ _).trans ((add_le_add (hd.trans ha) (hb'.trans hi)).trans
+    (by ring_nf; exact le_rfl))
+
+end Erdos3
+
+end
+
+section
+
+namespace Erdos3
+
+open scoped BigOperators NNReal
+
+noncomputable def centeredTorusTent {J : Type*} [Fintype J] (q : ℕ)
+    (c x : J → UnitAddCircle) : ℝ := ambientTorusTent q (x - c)
+
+theorem centeredTorusTent_range {J : Type*} [Fintype J] (q : ℕ)
+    (c x : J → UnitAddCircle) : 0 ≤ centeredTorusTent q c x ∧ centeredTorusTent q c x ≤ 1 :=
+  ambientTorusTent_range q (x - c)
+
+theorem centeredTorusTent_lipschitz {J : Type*} [Fintype J] (q : ℕ)
+    (c : J → UnitAddCircle) : LipschitzWith ((q : ℝ≥0) / 4) (centeredTorusTent q c) := by
+  unfold centeredTorusTent
+  simpa only [mul_one, Function.comp_def, sub_eq_add_neg] using
+    (ambientTorusTent_lipschitz (J := J) q).comp (isometry_add_right (-c)).lipschitz
+
+theorem centeredTorusTent_coordinate_support {J : Type*} [Fintype J] {q : ℕ}
+    (hq : 0 < q) (c x : J → UnitAddCircle) (h : centeredTorusTent q c x ≠ 0) (j : J) :
+    dist (x j) (c j) < 4 / (q : ℝ) := by
+  have hnorm := ambientTorusTent_support hq (x - c) h
+  calc
+    dist (x j) (c j) = ‖(x - c) j‖ := dist_eq_norm _ _
+    _ ≤ ‖x - c‖ := norm_le_pi_norm (x - c) j
+    _ < _ := hnorm
+
+theorem centeredTorusTent_residue_mean {J : Type*} [Fintype J] [DecidableEq J] (N : J → ℕ)
+    [∀ j, NeZero (N j)] {q : ℕ} (hq : 0 < q) (hN : ∀ j, q ≤ N j)
+    (c : J → UnitAddCircle) :
+    1 / (2 * (2 * (q : ℝ)) ^ Fintype.card J) ≤
+      𝔼 u : (j : J) → ZMod (N j), centeredTorusTent q c (fun j => ZMod.toAddCircle (u j)) := by
+  classical
+  choose e he using fun j => exists_residue_circle_neighborhood_embedding hq (hN j) (c j)
+  let E : ((j : J) → Fin (N j / q)) → ((j : J) → ZMod (N j)) := fun a j => e j (a j)
+  have hinj : Function.Injective E := by
+    intro a b h
+    funext j
+    exact (e j).injective (congrFun h j)
+  let W : ((j : J) → ZMod (N j)) → ℝ :=
+    fun u => centeredTorusTent q c (fun j => ZMod.toAddCircle (u j))
+  have hhalf (a : (j : J) → Fin (N j / q)) : 1 / 2 ≤ W (E a) := by
+    apply ambientTorusTent_ge_half hq
+    apply (pi_norm_le_iff_of_nonneg (by positivity)).mpr
+    intro j
+    simpa only [Pi.sub_apply, ← dist_eq_norm] using he j (a j)
+  have hsum : (Fintype.card ((j : J) → Fin (N j / q)) : ℝ) / 2 ≤ ∑ u, W u := by
+    have h := Finset.sum_le_sum_of_injOn (s := Finset.univ) (t := Finset.univ)
+      (f := fun _ : (j : J) → Fin (N j / q) => (1 / 2 : ℝ)) (g := W)
+      E hinj.injOn (Finset.subset_univ _) (fun a _ => hhalf a)
+      (fun u _ _ => (centeredTorusTent_range q c _).1)
+    simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one_div] using h
+  have hcard : (Fintype.card ((j : J) → ZMod (N j)) : ℝ) ≤
+      (2 * (q : ℝ)) ^ Fintype.card J * (Fintype.card ((j : J) → Fin (N j / q)) : ℝ) := by
+    simp only [Fintype.card_pi, ZMod.card, Fintype.card_fin, Nat.cast_prod]
+    calc
+      (∏ j, (N j : ℝ)) ≤ ∏ j, 2 * (q : ℝ) * (N j / q : ℕ) := by
+        apply Finset.prod_le_prod
+        · intro j _; positivity
+        · intro j _; exact_mod_cast residue_quotient_double_bound hq (hN j)
+      _ = _ := by rw [Finset.prod_mul_distrib]; simp
+  have hd : (0 : ℝ) < Fintype.card ((j : J) → ZMod (N j)) := by
+    exact_mod_cast Fintype.card_pos
+  have hqR : (0 : ℝ) < q := by exact_mod_cast hq
+  rw [Fintype.expect_eq_sum_div_card]
+  change 1 / (2 * (2 * (q : ℝ)) ^ Fintype.card J) ≤ (∑ u, W u) / _
+  apply (le_div_iff₀ hd).mpr
+  calc
+    _ = (Fintype.card ((j : J) → ZMod (N j)) : ℝ) /
+        (2 * (2 * (q : ℝ)) ^ Fintype.card J) := by ring
+    _ ≤ _ := by
+      apply (div_le_iff₀ (by positivity : 0 < 2 * (2 * (q : ℝ)) ^ Fintype.card J)).mpr
+      nlinarith [mul_le_mul_of_nonneg_left hsum
+        (by positivity : 0 ≤ 2 * (2 * (q : ℝ)) ^ Fintype.card J)]
+
+end Erdos3
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3
+
+theorem progression_window_radius_bounds {k : ℕ} (hk : 1 ≤ k) :
+    0 < 1 / (16 * (k : ℝ)) ∧ 1 / (16 * (k : ℝ)) ≤ 1 / 16 := by
+  have hkR : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  exact ⟨by positivity, one_div_le_one_div_of_le (by norm_num) (by linarith)⟩
+
+theorem residue_base_window_bound {N k : ℕ} [NeZero N] (hk : 1 ≤ k)
+    (x : ZMod N)
+    (hx : dist (ZMod.toAddCircle x) ((1 / 4 : ℝ) : UnitAddCircle) ≤ 1 / (16 * (k : ℝ))) :
+    2 * x.val < N := by
+  obtain ⟨_, hr⟩ := progression_window_radius_bounds hk
+  have hc : 1 / (16 * (k : ℝ)) < 1 / 4 ∧ (1 / 4 : ℝ) < 1 - 1 / (16 * (k : ℝ)) := by
+    constructor <;> linarith
+  have he := residue_fraction_close_to_interior_center x hc hx
+  have hfrac : (x.val : ℝ) / N < 1 / 2 := by linarith [(abs_le.mp he).2]
+  have hNR : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
+  have hmul : 2 * (x.val : ℝ) < N := by linarith [(div_lt_iff₀ hNR).mp hfrac]
+  exact_mod_cast hmul
+
+theorem residue_step_window_bounds {N k : ℕ} [NeZero N] (hk : 1 ≤ k)
+    (d : ZMod N)
+    (hd : dist (ZMod.toAddCircle d) ((1 / (4 * (k : ℝ)) : ℝ) : UnitAddCircle) ≤
+      1 / (16 * (k : ℝ))) :
+    0 < d.val ∧ 2 * k * d.val < N := by
+  obtain ⟨hr0, hr⟩ := progression_window_radius_bounds hk
+  have hkR : (0 : ℝ) < k := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hk)
+  have heq : 1 / (4 * (k : ℝ)) = 4 * (1 / (16 * (k : ℝ))) := by ring
+  have hc : 1 / (16 * (k : ℝ)) < 1 / (4 * (k : ℝ)) ∧
+      1 / (4 * (k : ℝ)) < 1 - 1 / (16 * (k : ℝ)) := by
+    rw [heq]
+    constructor <;> linarith
+  have he := residue_fraction_close_to_interior_center d hc hd
+  have hf0 : 0 < (d.val : ℝ) / N := by rw [heq] at he; linarith [(abs_le.mp he).1]
+  have heq' : 1 / (2 * (k : ℝ)) = 8 * (1 / (16 * (k : ℝ))) := by ring
+  have hf1 : (d.val : ℝ) / N < 1 / (2 * (k : ℝ)) := by
+    rw [heq] at he
+    rw [heq']
+    linarith [(abs_le.mp he).2]
+  have hNR : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
+  constructor
+  · have h := (lt_div_iff₀ hNR).mp hf0
+    simpa only [zero_mul, Nat.cast_pos] using h
+  · have h := (div_lt_div_iff₀ hNR (by positivity : 0 < 2 * (k : ℝ))).mp hf1
+    have hh : 2 * (k : ℝ) * d.val < N := by nlinarith
+    exact_mod_cast hh
+
+theorem residue_progression_val_of_windows {N k : ℕ} [NeZero N]
+    (x d : ZMod N) (hx : 2 * x.val < N) (hd : 2 * k * d.val < N)
+    {i : ℕ} (hi : i < k) :
+    (x + (i : ZMod N) * d).val = x.val + i * d.val := by
+  have hid : i * d.val ≤ k * d.val := Nat.mul_le_mul_right _ hi.le
+  have hsum : x.val + i * d.val < N := by nlinarith
+  have he : x + (i : ZMod N) * d = ((x.val + i * d.val : ℕ) : ZMod N) := by simp
+  rw [he, ZMod.val_natCast_of_lt hsum]
+
+end Erdos3
+
+end
+
+section
+
+namespace Erdos3
+
+open scoped BigOperators NNReal
+
+noncomputable def progressionTorusCenter {J : Type*} (k : ℕ) : J × Bool → UnitAddCircle :=
+  fun t => if t.2 then ((1 / (4 * (k : ℝ)) : ℝ) : UnitAddCircle) else ((1 / 4 : ℝ) : UnitAddCircle)
+
+noncomputable def progressionTorusCutoff {J : Type*} [Fintype J] (k : ℕ)
+    (w : J × Bool → UnitAddCircle) : ℝ :=
+  centeredTorusTent (64 * k) (progressionTorusCenter k) w
+
+theorem progressionTorusCutoff_range {J : Type*} [Fintype J] (k : ℕ)
+    (w : J × Bool → UnitAddCircle) :
+    0 ≤ progressionTorusCutoff k w ∧ progressionTorusCutoff k w ≤ 1 :=
+  centeredTorusTent_range _ _ _
+
+theorem progressionTorusCutoff_lipschitz {J : Type*} [Fintype J] (k : ℕ) :
+    LipschitzWith (((64 * k : ℕ) : ℝ≥0) / 4) (progressionTorusCutoff (J := J) k) :=
+  centeredTorusTent_lipschitz _ _
+
+theorem progressionTorusCutoff_residue_support {J : Type*} [Fintype J] (N : J → ℕ)
+    [∀ j, NeZero (N j)] {k : ℕ} (hk : 1 ≤ k)
+    (u : (t : J × Bool) → ZMod (N t.1))
+    (hu : progressionTorusCutoff k (fun t => ZMod.toAddCircle (u t)) ≠ 0) (j : J) :
+    2 * (u (j, false)).val < N j ∧
+      0 < (u (j, true)).val ∧ 2 * k * (u (j, true)).val < N j := by
+  have hk0 : 0 < 64 * k := by omega
+  have hr : 4 / ((64 * k : ℕ) : ℝ) = 1 / (16 * (k : ℝ)) := by push_cast; ring
+  have hx := centeredTorusTent_coordinate_support hk0 (progressionTorusCenter k)
+    (fun t => ZMod.toAddCircle (u t)) hu (j, false)
+  have hd := centeredTorusTent_coordinate_support hk0 (progressionTorusCenter k)
+    (fun t => ZMod.toAddCircle (u t)) hu (j, true)
+  rw [hr] at hx hd
+  simp only [progressionTorusCenter, Bool.false_eq_true, ↓reduceIte] at hx
+  simp only [progressionTorusCenter, ↓reduceIte] at hd
+  exact ⟨residue_base_window_bound hk _ hx.le, residue_step_window_bounds hk _ hd.le⟩
+
+theorem progressionTorusCutoff_residue_mean {J : Type*} [Fintype J] [DecidableEq J]
+    (N : J → ℕ) [∀ j, NeZero (N j)] {k : ℕ} (hk : 1 ≤ k) (hN : ∀ j, 64 * k ≤ N j) :
+    1 / (2 * (128 * (k : ℝ)) ^ (Fintype.card J * 2)) ≤
+      𝔼 u : (t : J × Bool) → ZMod (N t.1),
+        progressionTorusCutoff k (fun t => ZMod.toAddCircle (u t)) := by
+  have h := centeredTorusTent_residue_mean (fun t : J × Bool => N t.1)
+    (show 0 < 64 * k by omega) (fun t => hN t.1) (progressionTorusCenter k)
+  simpa only [progressionTorusCutoff, Fintype.card_prod, Fintype.card_bool, Nat.cast_mul,
+    Nat.cast_ofNat, show (2 : ℝ) * (64 * (k : ℝ)) = 128 * k by ring] using h
+
+noncomputable def crtProgressionWeight {J : Type*} [Fintype J] (N : J → ℕ)
+    [∀ j, NeZero (N j)] (hN : Pairwise (fun i j => Nat.Coprime (N i) (N j))) (k : ℕ)
+    (z : ZMod (∏ j, N j) × ZMod (∏ j, N j)) : ℝ :=
+  progressionTorusCutoff k (crtConfigurationTorus N hN z)
+
+theorem crtProgressionWeight_mean {J : Type*} [Fintype J] (N : J → ℕ)
+    [∀ j, NeZero (N j)] [NeZero (∏ j, N j)] (hN : Pairwise (fun i j => Nat.Coprime (N i) (N j)))
+    {k : ℕ} (hk : 1 ≤ k) (hsize : ∀ j, 64 * k ≤ N j) :
+    1 / (2 * (128 * (k : ℝ)) ^ (Fintype.card J * 2)) ≤
+      𝔼 z, crtProgressionWeight N hN k z := by
+  classical
+  have he := crt_configuration_expect N hN
+    (fun u => progressionTorusCutoff k (fun t => ZMod.toAddCircle (u t)))
+  change (𝔼 z, crtProgressionWeight N hN k z) = _ at he
+  rw [he]
+  exact progressionTorusCutoff_residue_mean N hk hsize
+
+theorem crtProgressionWeight_support {J : Type*} [Fintype J] (N : J → ℕ)
+    [∀ j, NeZero (N j)] (hN : Pairwise (fun i j => Nat.Coprime (N i) (N j))) {k : ℕ} (hk : 1 ≤ k)
+    (x d : ZMod (∏ j, N j)) (h : crtProgressionWeight N hN k (x, d) ≠ 0) :
+    (∀ j, 0 < (ZMod.prodEquivPi N hN d j).val) ∧
+    ∀ i : ℕ, i < k → ∀ j,
+      (ZMod.prodEquivPi N hN (x + (i : ZMod (∏ j, N j)) * d) j).val =
+        (ZMod.prodEquivPi N hN x j).val + i * (ZMod.prodEquivPi N hN d j).val := by
+  have hb (j : J) := progressionTorusCutoff_residue_support N hk
+    (crtConfigurationEquiv N hN (x, d)) h j
+  change ∀ j, 2 * (ZMod.prodEquivPi N hN x j).val < N j ∧
+    0 < (ZMod.prodEquivPi N hN d j).val ∧
+      2 * k * (ZMod.prodEquivPi N hN d j).val < N j at hb
+  refine ⟨fun j => (hb j).2.1, fun i hi j => ?_⟩
+  have hv := residue_progression_val_of_windows (ZMod.prodEquivPi N hN x j)
+    (ZMod.prodEquivPi N hN d j) (hb j).1 (hb j).2.2 hi
+  simpa only [map_add, map_mul, map_natCast, Pi.add_apply, Pi.mul_apply, Pi.natCast_apply] using hv
+
+end Erdos3
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3
+
+open scoped BigOperators NNReal
+
+theorem exists_ambient_torus_fourier_approximation {J : Type*} [Fintype J]
+    (f : (J → UnitAddCircle) → ℂ) (L B : ℝ≥0) (hf : LipschitzWith L f)
+    (hB : ∀ x, ‖f x‖ ≤ B) {δ P : ℝ} (hδ : 0 < δ) (hP : 0 ≤ P)
+    (hJ : (Fintype.card J : ℝ) ≤ P) (hL : (L : ℝ) ≤ Real.exp P) (hδP : δ⁻¹ ≤ Real.exp P) :
+    ∃ (F : Type) (inst : Fintype F), letI := inst
+    ∃ (frequency : F → J → ℤ) (c : F → ℂ),
+      (Fintype.card F : ℝ) ≤ Real.exp (2 * P * (2 * P + 2) ^ 4) ∧
+      (∀ a j, |(frequency a j : ℝ)| ≤ Real.exp ((2 * P + 2) ^ 4)) ∧
+      (∑ a, ‖c a‖) ≤ Real.exp (2 * P * (2 * P + 2) ^ 4) * B ∧
+      ∀ x, ‖f x - ∑ a, c a * ∏ j, CircleFourier.character (frequency a j • x j)‖ ≤ δ := by
+  classical
+  have hact : ∀ t : J → UnitAddCircle, Isometry (fun x : J → UnitAddCircle => t +ᵥ x) :=
+    fun t => isometry_add_left t
+  let A := CircleFourier.torusCoordinateAction hact
+  have horbit : ∀ i (t : UnitAddCircle) x, dist ((A i).act t x) x ≤ (1 : ℝ≥0) * ‖t‖ := by
+    intro i t x
+    change dist ((Pi.single i t : J → UnitAddCircle) + x) x ≤ (1 : ℝ) * ‖t‖
+    rw [one_mul, dist_eq_norm, add_sub_cancel_right]
+    apply (pi_norm_le_iff_of_nonneg (norm_nonneg t)).mpr
+    intro j
+    by_cases h : j = i
+    · subst j; simp
+    · simp [Pi.single_eq_of_ne h]
+  obtain ⟨F, inst, frequency, v, hcard, hfrequency, hv, hchar, _, herr⟩ :=
+    CircleFourier.exists_controlled_commuting_circle_decomposition A
+      (CircleFourier.torusCoordinateAction_commutes hact) f L B 1 hf hB horbit δ P hδ hP hJ hL
+      (by simpa using Real.one_le_exp hP) hδP
+  let _ := inst
+  have he (a : F) (x : J → UnitAddCircle) :
+      v a x = (∏ j, CircleFourier.character (frequency a j • x j)) * v a 0 := by
+    have hc : ∀ i (t : UnitAddCircle) z,
+        v a ((Pi.single i t : J → UnitAddCircle) +ᵥ z) = CircleFourier.character (frequency a i • t) * v a z :=
+      fun i t z => hchar a i t z
+    have hh := CircleFourier.torus_character_of_coordinate_characters (v a) (frequency a) hc x 0
+    change v a (x + 0) = _ at hh
+    simpa only [add_zero] using hh
+  refine ⟨F, inst, frequency, fun a => v a 0, hcard, hfrequency, ?_, ?_⟩
+  · calc
+      _ ≤ ∑ _a : F, (B : ℝ) := Finset.sum_le_sum (fun a _ => (hv a).2 0)
+      _ = (Fintype.card F : ℝ) * B := by simp
+      _ ≤ _ := mul_le_mul_of_nonneg_right hcard B.coe_nonneg
+  · intro x
+    have hs : (∑ a, v a x) = ∑ a, v a 0 * ∏ j, CircleFourier.character (frequency a j • x j) := by
+      apply Finset.sum_congr rfl
+      intro a _
+      rw [he a x, mul_comm]
+    simpa only [hs, norm_sub_rev] using herr x
+
+end Erdos3
+
+end
+
+section
+
+namespace Erdos3
+
+open scoped BigOperators NNReal
+
+theorem exists_crtProgressionWeight_fourier {J : Type*} [Fintype J]
+    (k : ℕ) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ (F : Type) (inst : Fintype F), letI := inst
+    ∃ (frequency : F → J × Bool → ℤ) (c : F → ℂ),
+      ∀ (N : J → ℕ) [∀ j, NeZero (N j)] (hN : Pairwise (fun i j => Nat.Coprime (N i) (N j)))
+        (z : ZMod (∏ j, N j) × ZMod (∏ j, N j)),
+        ‖(crtProgressionWeight N hN k z : ℂ) -
+          ∑ a, c a * crtConfigurationCharacter N hN (frequency a) z‖ ≤ δ := by
+  let L : ℝ≥0 := ((64 * k : ℕ) : ℝ≥0) / 4
+  let f : ((J × Bool) → UnitAddCircle) → ℂ := fun w => (progressionTorusCutoff k w : ℂ)
+  have hf : LipschitzWith L f := by
+    simpa only [one_mul, Function.comp_def] using
+      Complex.isometry_ofReal.lipschitz.comp (progressionTorusCutoff_lipschitz (J := J) k)
+  have hB : ∀ w, ‖f w‖ ≤ (1 : ℝ≥0) := by
+    intro w
+    simpa only [f, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (progressionTorusCutoff_range k w).1, NNReal.coe_one] using
+      (progressionTorusCutoff_range k w).2
+  let P : ℝ := Fintype.card (J × Bool) + L + δ⁻¹
+  have hi : 0 ≤ δ⁻¹ := inv_nonneg.mpr hδ.le
+  have hc : (0 : ℝ) ≤ Fintype.card (J × Bool) := Nat.cast_nonneg _
+  have hP : 0 ≤ P := by dsimp [P]; positivity
+  have hJ : (Fintype.card (J × Bool) : ℝ) ≤ P := by dsimp [P]; linarith [L.coe_nonneg]
+  have hL : (L : ℝ) ≤ Real.exp P := by
+    have he := Real.add_one_le_exp P
+    dsimp [P] at he
+    linarith
+  have hδP : δ⁻¹ ≤ Real.exp P := by
+    have he := Real.add_one_le_exp P
+    dsimp [P] at he
+    linarith [L.coe_nonneg]
+  obtain ⟨F, inst, frequency, c, _, _, _, happ⟩ :=
+    exists_ambient_torus_fourier_approximation f L 1 hf hB hδ hP hJ hL hδP
+  refine ⟨F, inst, frequency, c, ?_⟩
+  intro N _ hN z
+  exact happ (crtConfigurationTorus N hN z)
+
+end Erdos3
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3
+
+open scoped BigOperators
+
+theorem norm_expect_finite_weighted_sum_le {J X : Type*} [Fintype J] [Fintype X]
+    (c : J → ℂ) (H : J → X → ℂ) (f : X → ℂ) {error : ℝ}
+    (h : ∀ j, ‖𝔼 x, H j x * f x‖ ≤ error) :
+    ‖𝔼 x, (∑ j, c j * H j x) * f x‖ ≤ (∑ j, ‖c j‖) * error := by
+  have he : (𝔼 x, (∑ j, c j * H j x) * f x) = ∑ j, c j * (𝔼 x, H j x * f x) := by
+    simp only [Finset.sum_mul, Finset.expect_sum_comm, mul_assoc, ← Finset.mul_expect]
+  rw [he]
+  calc
+    _ ≤ ∑ j, ‖c j * (𝔼 x, H j x * f x)‖ := norm_sum_le _ _
+    _ ≤ ∑ j, ‖c j‖ * error := by
+      apply Finset.sum_le_sum
+      intro j _
+      rw [norm_mul]
+      exact mul_le_mul_of_nonneg_left (h j) (norm_nonneg _)
+    _ = _ := (Finset.sum_mul ..).symm
+
+end Erdos3
+
+end
+
+end OAI
+end
+
+section
+namespace OAI
+
+section
+
+namespace Erdos3
+
+open scoped BigOperators
+
+noncomputable def configurationFourierWeight {R J : Type*} [AddMonoid R] [Fintype J]
+    (c : J → ℂ) (Psi : J → AddChar (R × R) ℂ) (z : R × R) : ℂ :=
+  ∑ j, c j * Psi j z
+
+end Erdos3
+
+end
+
+end OAI
+end
+
+section
+/-! A single Fourier character witnesses a prime-interval counting discrepancy.
+This is the test-separation portion of OpenAI's absolute CRT counting contradiction.
+Thomas Fredrickson with Codex adapted it to the registry. -/
+namespace Erdos142Fourier
+open OAI.Erdos3 Real
+open scoped BigOperators
+
+def Gap (k m : ℕ) [NeZero m] (μ : ℕ → ℝ) (ε : ℝ) : Prop :=
+  ∃ χ : AddChar (ZMod m × ZMod m) ℂ,
+    ε < ‖𝔼 z, χ z * ((∏ j : Fin k, ((μ (z.1+(j.val:ZMod m)*z.2).val):ℂ))-1)‖
+
+theorem detect : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R4_H1_R1_H1_R1_H1_R1_H1_R1.H1 := by
+  classical
+  intro k hk
+  let β : ℝ := min 1 (1/(2*(128*(k:ℝ))^(Fintype.card Unit*2)))
+  have hkreal : (0:ℝ)<k := by exact_mod_cast (show 0<k by omega)
+  have hβ : 0 < β := lt_min (by norm_num) (by positivity)
+  have hβ1 : β ≤ 1 := min_le_left _ _
+  let η := β/8
+  have hη : 0 < η := by dsimp [η]; positivity
+  obtain ⟨F,inst,frequency,c,approx⟩ := exists_crtProgressionWeight_fourier (J:=Unit) k hη
+  let _ := inst
+  let L : ℝ := ∑ i, ‖c i‖
+  have hL : 0 ≤ L := Finset.sum_nonneg fun i _ => norm_nonneg _
+  let ε := β/(8*(L+1))
+  have hε : 0 < ε := by dsimp [ε]; positivity
+  have hL1 : L+1 ≠ 0 := by linarith
+  have heq : (L+1)*ε = β/8 := by dsimp [ε]; field_simp [hL1]
+  have hε1 : ε ≤ 1 := by nlinarith [mul_nonneg hL hε.le]
+  have hsmall : L*ε+η*(2+1)<β := by dsimp [η]; nlinarith
+  refine ⟨ε,hε,?_⟩
+  intro N hp μ hN hμ hfree
+  letI : NeZero N := ⟨hp.ne_zero⟩
+  let sizes := fun _ : Unit => N
+  let M := ∏ j, sizes j
+  have he : M=N := by simp [M,sizes]
+  letI : NeZero M := ⟨he ▸ hp.ne_zero⟩
+  letI : NeZero (∏ j, sizes j) := ‹NeZero M›
+  have move (m : ℕ) [NeZero m] (h : m=N) : Gap k m μ ε → Gap k N μ ε := by subst m; exact id
+  apply move M he
+  have cop : Pairwise (fun i j => (sizes i).Coprime (sizes j)) := fun i j h => (h (Subsingleton.elim i j)).elim
+  let G := fun z : ZMod M × ZMod M => ∏ i : Fin k, μ (z.1+(i.val:ZMod M)*z.2).val
+  have hG (z) : 0 ≤ G z := Finset.prod_nonneg fun i _ => hμ _ ((ZMod.val_lt _).trans_le he.le)
+  let Ψ := fun j => crtConfigurationCharacter sizes cop (frequency j)
+  let H := configurationFourierWeight c Ψ
+  by_contra hnone
+  have hper (χ : AddChar (ZMod M × ZMod M) ℂ) :
+      ‖𝔼 z, χ z*((G z : ℂ)-1)‖ ≤ ε := by
+    apply le_of_not_gt
+    intro h
+    apply hnone
+    exact ⟨χ, by simpa only [G,Complex.ofReal_prod] using h⟩
+  have hclose : ‖(𝔼 z, (G z:ℂ))-1‖ ≤ ε := by
+    simpa only [AddChar.one_apply,one_mul,Finset.expect_sub_distrib,Fintype.expect_const] using hper 1
+  have hm : (𝔼 z, G z) ≤ 2 := (real_mean_le_of_complex_mean_close G hclose).trans (by linarith)
+  have hH : ‖(𝔼 z, H z*(G z:ℂ))-(𝔼 z,H z)‖ ≤ L*ε := by
+    have h := norm_expect_finite_weighted_sum_le c (fun j z => Ψ j z) (fun z => (G z:ℂ)-1) (fun j => hper (Ψ j))
+    simpa only [H,configurationFourierWeight,mul_sub,mul_one,Finset.expect_sub_distrib] using h
+  apply positive_weight_counting_contradiction (crtProgressionWeight sizes cop k) G H hβ
+    ((min_le_right _ _).trans (crtProgressionWeight_mean sizes cop (by omega) (fun _ => hN)))
+    hG hm _ hη.le (approx sizes cop) hH hsmall
+  intro z
+  have val (x : ZMod M) : ((ZMod.prodEquivPi sizes cop x) ()).val = x.val := by
+    have h : (ZMod.prodEquivPi sizes cop x) () = (x.val:ZMod N) := by
+      calc
+        _ = (ZMod.prodEquivPi sizes cop (x.val : ZMod M)) () := by rw [ZMod.natCast_zmod_val]
+        _ = _ := by rw [map_natCast]; rfl
+    change ((ZMod.prodEquivPi sizes cop x) () : ZMod N).val = _
+    rw [h,ZMod.val_natCast,Nat.mod_eq_of_lt ((ZMod.val_lt x).trans_le he.le)]
+  by_contra hn
+  obtain ⟨hw,hprod⟩ := mul_ne_zero_iff.mp hn
+  obtain ⟨hd,hprog⟩ := crtProgressionWeight_support sizes cop (by omega : 1 ≤ k) z.1 z.2 hw
+  apply hfree
+  refine ⟨z.1.val,z.2.val,by simpa only [val] using hd (),?_⟩
+  intro j hj
+  have heq' : (z.1+(j:ZMod M)*z.2).val = z.1.val+j*z.2.val := by
+    simpa only [val] using hprog j hj ()
+  rw [← heq']
+  exact ⟨(ZMod.val_lt _).trans_le he.le,(Finset.prod_ne_zero_iff.mp hprod) ⟨j,hj⟩ (Finset.mem_univ _)⟩
+end Erdos142Fourier
+end
+
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R1_H1_R4_H1_R1_H1_R1_H1_R1_H1_R1.H1 := Erdos142Fourier.detect

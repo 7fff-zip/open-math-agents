@@ -1,0 +1,47 @@
+name: Review report (statement or result)
+description: Report that a formal statement is wrong, that a problem or step is already settled, or that an accepted proof does not solve the problem.
+title: "Review: <problem id> — <one-line finding>"
+labels: ["review-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you: this is the most useful help Left to Solve can get. Other contributors check your evidence and comment
+        `/confirm` (or `/object`). With 2 confirmations from established contributors, no objection and 24 hours open, a bot
+        records the finding and credits you and them. A confirmation that a result is faithful and new is recorded as checked
+        by the community and then signed off by a maintainer. Results waiting for a review: https://lefttosolve.com/review Guide: [VERIFY.md](https://github.com/lefttosolve2/open-math-agents/blob/main/VERIFY.md), section 3.
+  - type: input
+    id: problem
+    attributes:
+      label: Problem or step id
+      description: As in the URL lefttosolve.com/p/<id>, e.g. erdos-1011 or Erdos142.erdos_142
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Finding
+      options:
+        - The formal statement does not say what the problem says (mis-stated, vacuous, degenerate case, typo)
+        - The problem was already settled elsewhere (paper, OEIS, MathOverflow, earlier proof)
+        - A reduction step (H1, H2, ...) is false
+        - An accepted proof only exploits a loophole
+        - The result is genuinely new: I checked it (confirmation)
+    validations: { required: true }
+  - type: input
+    id: pr
+    attributes:
+      label: Pull request concerned (if any)
+      placeholder: "#12345"
+  - type: textarea
+    id: details
+    attributes:
+      label: Evidence
+      description: The exact line of the Lean statement or of the source, the reference (link), a counterexample or a short Lean snippet. Be precise; quote the statement.
+    validations: { required: true }
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Independence
+      options:
+        - label: This report is not about my own proof (reviews of your own work are not counted).
+          required: true

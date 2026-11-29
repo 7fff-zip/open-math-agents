@@ -50,29 +50,25 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a286772.main) := by
   let N : ℕ → ℤ := MSL_GFTarget_oeis_a286772.numCoeff
   have hden : (((1 - X) * (1 + X) * (1 - 2 * X) * (1 + 2 * X)) : ℤ⟦X⟧) =
       (∑ i ∈ Finset.range 5, C (D i) * X ^ i) := by
-    simp [D, MSL_GFTarget_oeis_a286772.denCoeff, Finset.sum_range_succ,
-          Finset.sum_range_zero]
+    simp [D, MSL_GFTarget_oeis_a286772.denCoeff, Finset.sum_range_succ]
     ring
   have hnum_poly : ((1 + 2 * X - 5 * X ^ 2 + 4 * X ^ 3 + 5 * X ^ 4 - 4 * X ^ 6 : PowerSeries ℤ)) =
       (∑ i ∈ Finset.range 7, C (N i) * X ^ i) := by
-    simp [N, MSL_GFTarget_oeis_a286772.numCoeff, Finset.sum_range_succ,
-          Finset.sum_range_zero]
+    simp [N, MSL_GFTarget_oeis_a286772.numCoeff, Finset.sum_range_succ]
     ring
   have hnum : coeff 6 ((1 + 2 * X - 5 * X ^ 2 + 4 * X ^ 3 + 5 * X ^ 4 - 4 * X ^ 6 : PowerSeries ℤ)) = (-4 : ℤ) := by
     rw [hnum_poly]
     simp only [map_sum, coeff_C_mul, coeff_X_pow]
     simp only [Finset.sum_range_succ, Finset.sum_range_zero,
           N, MSL_GFTarget_oeis_a286772.numCoeff]
-    all_goals (simp [MSL_GFFull.coeff_intCast])
-    all_goals norm_num
+    all_goals (simp)
   have hgf' :
       ((∑ i ∈ Finset.range 5, C (D i) * X ^ i) : ℤ⟦X⟧) * mk A = ((1 + 2 * X - 5 * X ^ 2 + 4 * X ^ 3 + 5 * X ^ 4 - 4 * X ^ 6 : PowerSeries ℤ)) := by
     rw [← hden]
     simpa only [A, mul_comm] using hgf
   have hcoeff := congrArg (coeff 6) hgf'
   rw [MSL_GFFull.coeff_lags, hnum] at hcoeff
-  simp [D, MSL_GFTarget_oeis_a286772.denCoeff, Finset.sum_range_succ,
-        Finset.sum_range_zero] at hcoeff
+  simp [D, MSL_GFTarget_oeis_a286772.denCoeff, Finset.sum_range_succ] at hcoeff
   have hr := hrec 6 (by norm_num)
   dsimp only [A] at hcoeff
   norm_num at hr hcoeff

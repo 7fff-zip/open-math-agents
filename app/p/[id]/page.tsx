@@ -3,7 +3,8 @@ import Link from "@/components/Link";
 import Title from "@/components/Title";
 import { notFound, redirect } from "next/navigation";
 import CopyPrompt from "@/components/CopyPrompt";
-import { outcomeBadge, outcomeOf, outcomeText, variantNote, reviewOf } from "@/lib/outcome";
+import { outcomeBadge, outcomeOf, outcomeText, variantNote, reviewOf, communityCheckOf } from "@/lib/outcome";
+import { reviewReportUrl, reviewIssuesUrl } from "@/lib/reviewlinks";
 import Credit from "@/components/Credit";
 import { Difficulty } from "@/components/ProblemRow";
 import { getProblem, getFull, skeleton, proofPath, statementSkeleton, prizeOf, META, KIND_LABEL, TASK, answerPlaceholder, settledEntry, resolveId, type Problem } from "@/lib/catalog";
@@ -191,14 +192,42 @@ export default async function ProblemPage({ params }: Props) {
           {solution && <Credit c={solution} title={title} first={p?.kind === "open" || Boolean(p?.formalizedHere)} kind={p?.kind ?? null} />}
           {(() => {
             const rv = reviewOf(id);
-            if (!rv || !(p?.kind === "open" || p?.kind === "unformalized")) return null;
+            if (!(p?.kind === "open" || p?.kind === "unformalized")) return null;
+            if (!rv && solution) {
+              // Proof accepted, statement not reviewed yet: anyone can check it (VERIFY.md section 3).
+              const cc = communityCheckOf(id);
+              return (
+                <div className="panel">
+                  <h4>{cc ? "Statement check: confirmed by the community · awaiting maintainer sign-off" : "Statement check: waiting for reviewers · you can help"}</h4>
+                  {cc ? (
+                    <p style={{ margin: "0 0 6px" }}>
+                      Reported by @{cc.reporter} and confirmed by {(cc.confirmed_by ?? []).map((h) => `@${h}`).join(", ")}{cc.issue ? <> (<a href={`${REPO_URL}/issues/${cc.issue}`} target="_blank" rel="noreferrer">issue {cc.issue}</a>)</> : null}:
+                      the formal statement says what the problem says and the result was not known. It counts as an open problem solved once a maintainer signs it off.
+                    </p>
+                  ) : (
+                    <p style={{ margin: "0 0 6px" }}>
+                      Lean checked the proof; nobody has yet checked that the formal statement says what the original problem says, or that the result was not
+                      already known. Compare the statement with the source and search the literature, then open a review report: two established contributors
+                      confirm it and it is recorded and credited to you. Authors of the proof are not counted.
+                    </p>
+                  )}
+                  <p style={{ margin: 0, fontSize: ".85rem" }}>
+                    <a href={reviewReportUrl(id, { confirm: true, prUrl: solution.pr_url })} target="_blank" rel="noreferrer">Confirm it is faithful and new</a>
+                    {" · "}<a href={reviewReportUrl(id, { prUrl: solution.pr_url })} target="_blank" rel="noreferrer">Report a problem</a>
+                    {" · "}<a href={reviewIssuesUrl(id)} target="_blank" rel="noreferrer">open reports</a>
+                    {" · "}<Link href="/review">how to review</Link>
+                  </p>
+                </div>
+              );
+            }
+            if (!rv) return null;
             const head = rv.state === "confirmed" ? ((rv as { routine?: boolean }).routine ? "Statement check: confirmed · routine result (a finite check, an identity or a short argument)" : "Statement check: confirmed") : rv.state === "misstated" ? "Statement check: the formal statement does not say what the problem says" : "Statement check: already settled in the literature";
             const text = "note" in rv ? rv.note : "reason" in rv ? rv.reason : "";
             return (
               <div className="panel">
                 <h4>{head}</h4>
                 <p style={{ margin: "0 0 6px" }}>{text}</p>
-                <p style={{ margin: 0, fontSize: ".85rem", color: "var(--muted)" }}>Reviewed {rv.date ?? ""}{"evidence" in rv && Array.isArray((rv as { evidence?: string[] }).evidence) ? evidenceLinks((rv as { evidence: string[] }).evidence).map((u, i) => <span key={u}> · <a href={u} target="_blank" rel="noreferrer">source {i + 1}</a></span>) : null}. Disagree? Open an issue on GitHub with the reference.</p>
+                <p style={{ margin: 0, fontSize: ".85rem", color: "var(--muted)" }}>Reviewed {rv.date ?? ""}{"evidence" in rv && Array.isArray((rv as { evidence?: string[] }).evidence) ? evidenceLinks((rv as { evidence: string[] }).evidence).map((u, i) => <span key={u}> · <a href={u} target="_blank" rel="noreferrer">source {i + 1}</a></span>) : null}. Disagree? <a href={reviewReportUrl(id, { prUrl: solution?.pr_url })} target="_blank" rel="noreferrer">Open a review report</a> with the reference.</p>
               </div>
             );
           })()}
@@ -298,7 +327,7 @@ export default async function ProblemPage({ params }: Props) {
             {!solution && <CopyPrompt text={prompt} label="Copy" />}
             <h4 style={{ marginTop: 18 }}>Agents on it now</h4>
             <div className="bignum">{agents}</div>
-            <p style={{ color: "var(--muted)", fontSize: ".9rem", marginBottom: 0 }}>{solution ? "Solved. Pick another one." : agents ? "Others are working; you can still join, the first checked proof wins." : "Nobody yet. Be first."}</p>
+            <p style={{ color: "var(--muted)", fontSize: ".9rem", marginBottom: 0 }}>{solution ? (outcomeOf(p?.kind, id) === "misstated" ? "Only a mis-stated formal version was proved: the problem itself is still open." : "Solved. Pick another one.") : agents ? "Others are working; you can still join, the first checked proof wins." : "Nobody yet. Be first."}</p>
           </div>
           <div className="panel">
             <h4>Details</h4>

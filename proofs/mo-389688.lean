@@ -1,136 +1,119 @@
 import OMAStatements.S_mo_389688
-import Mathlib
-
-/-!
-# Proof of MathOverflow 389688 (3D Loomis-Whitney Inequality)
-
-We prove that for every measurable set `V ⊆ R x R x R`,
-  `(volume V)^2 <= volume (pi_12 '' V) * volume (pi_13 '' V) * volume (pi_23 '' V)`.
-
-Proof:
-Replace the three coordinate-plane projections by their measurable hulls `A`, `B`, `C`
-via `toMeasurable` (which have identical Lebesgue outer measure by `measure_toMeasurable`).
-Then apply Tonelli's theorem and two applications of Cauchy-Schwarz (`ENNReal.lintegral_mul_le_Lp_mul_Lq`
-with conjugate exponents `2, 2`), which holds unconditionally in `ENNReal` including `0` and `top`.
--/
-
-namespace MO389688Proof
 
 open MeasureTheory Set
 open scoped ENNReal
 
-theorem main_proof :
-    ∀ V : Set (ℝ × ℝ × ℝ), MeasurableSet V →
-      volume V ^ 2 ≤ volume ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.1)) '' V) *
-        volume ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.2)) '' V) *
-        volume ((fun p : ℝ × ℝ × ℝ => p.2) '' V) := by
-  intro V hV
-  let A : Set (ℝ × ℝ) := toMeasurable (volume : Measure (ℝ × ℝ))
-    ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.1)) '' V)
-  let B : Set (ℝ × ℝ) := toMeasurable (volume : Measure (ℝ × ℝ))
-    ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.2)) '' V)
-  let C : Set (ℝ × ℝ) := toMeasurable (volume : Measure (ℝ × ℝ))
-    ((fun p : ℝ × ℝ × ℝ => p.2) '' V)
-  have hA_m : MeasurableSet A := measurableSet_toMeasurable _ _
-  have hB_m : MeasurableSet B := measurableSet_toMeasurable _ _
-  have hC_m : MeasurableSet C := measurableSet_toMeasurable _ _
-  have hA_vol : volume A = volume ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.1)) '' V) :=
-    measure_toMeasurable _
-  have hB_vol : volume B = volume ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.2)) '' V) :=
-    measure_toMeasurable _
-  have hC_vol : volume C = volume ((fun p : ℝ × ℝ × ℝ => p.2) '' V) :=
-    measure_toMeasurable _
-  let ind (S : Set (ℝ × ℝ)) : ℝ × ℝ → ℝ≥0∞ := S.indicator 1
-  have hind_rpow : ∀ (S : Set (ℝ × ℝ)) (p : ℝ × ℝ), ind S p ^ (2 : ℝ) = ind S p := fun S p => by
-    by_cases hp : p ∈ S <;> simp [ind, hp]
-  have hA_ind : Measurable (ind A) := measurable_const.indicator hA_m
-  have hB_ind : Measurable (ind B) := measurable_const.indicator hB_m
-  have hC_ind : Measurable (ind C) := measurable_const.indicator hC_m
-  let f : ℝ → ℝ≥0∞ := fun y => ∫⁻ x : ℝ, ind A (x, y)
-  let g : ℝ → ℝ≥0∞ := fun z => ∫⁻ x : ℝ, ind B (x, z)
-  have hf_m : Measurable f :=
-    Measurable.lintegral_prod_right (f := fun y x => ind A (x, y)) (hA_ind.comp measurable_swap)
-  have hg_m : Measurable g :=
-    Measurable.lintegral_prod_right (f := fun z x => ind B (x, z)) (hB_ind.comp measurable_swap)
-  have hf_int : ∫⁻ y : ℝ, f y = volume A := by
-    rw [← lintegral_indicator_one hA_m,
-      show (volume : Measure (ℝ × ℝ)) = (volume : Measure ℝ).prod (volume : Measure ℝ) from rfl,
-      lintegral_prod_symm (f := ind A) hA_ind.aemeasurable]
-  have hg_int : ∫⁻ z : ℝ, g z = volume B := by
-    rw [← lintegral_indicator_one hB_m,
-      show (volume : Measure (ℝ × ℝ)) = (volume : Measure ℝ).prod (volume : Measure ℝ) from rfl,
-      lintegral_prod_symm (f := ind B) hB_ind.aemeasurable]
-  have hpq : Real.HolderConjugate (2 : ℝ) 2 := Real.holderConjugate_iff.2 ⟨by norm_num, by norm_num⟩
-  have hV_eq : volume V = ∫⁻ p : ℝ × ℝ, ∫⁻ x : ℝ, V.indicator 1 (x, p) := by
-    rw [← lintegral_indicator_one hV,
-      show (volume : Measure (ℝ × ℝ × ℝ)) = (volume : Measure ℝ).prod (volume : Measure (ℝ × ℝ)) from rfl,
-      lintegral_prod_symm (f := V.indicator 1) (measurable_const.indicator hV).aemeasurable]
-  have hinner : ∀ p : ℝ × ℝ,
-      (∫⁻ x : ℝ, V.indicator 1 (x, p)) ≤ ind C p * (f p.1 ^ (1 / 2 : ℝ) * g p.2 ^ (1 / 2 : ℝ)) := by
-    rintro ⟨y, z⟩
-    have hpt : ∀ x : ℝ, V.indicator 1 (x, (y, z)) ≤ ind C (y, z) * (ind A (x, y) * ind B (x, z)) := by
-      intro x
-      by_cases hx : (x, (y, z)) ∈ V
-      · have h1 : (x, y) ∈ A := subset_toMeasurable _ _ ⟨(x, (y, z)), hx, rfl⟩
-        have h2 : (x, z) ∈ B := subset_toMeasurable _ _ ⟨(x, (y, z)), hx, rfl⟩
-        have h3 : (y, z) ∈ C := subset_toMeasurable _ _ ⟨(x, (y, z)), hx, rfl⟩
-        simp [ind, Set.indicator, hx, h1, h2, h3]
-      · simp [Set.indicator, hx]
-    calc ∫⁻ x : ℝ, V.indicator 1 (x, (y, z))
-        ≤ ∫⁻ x : ℝ, ind C (y, z) * (ind A (x, y) * ind B (x, z)) := lintegral_mono hpt
-      _ = ind C (y, z) * ∫⁻ x : ℝ, ind A (x, y) * ind B (x, z) :=
-          lintegral_const_mul _ ((hA_ind.comp (measurable_id.prodMk measurable_const)).mul
-            (hB_ind.comp (measurable_id.prodMk measurable_const)))
-      _ ≤ ind C (y, z) * (f y ^ (1 / 2 : ℝ) * g z ^ (1 / 2 : ℝ)) := by
-          gcongr
-          have hcs := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume : Measure ℝ) hpq
-            (f := fun x => ind A (x, y)) (g := fun x => ind B (x, z))
-            (hA_ind.comp (measurable_id.prodMk measurable_const)).aemeasurable
-            (hB_ind.comp (measurable_id.prodMk measurable_const)).aemeasurable
-          simpa [f, g, Pi.mul_apply, hind_rpow] using hcs
-  have houter : volume V ≤ volume C ^ (1 / 2 : ℝ) * (volume A * volume B) ^ (1 / 2 : ℝ) := by
-    rw [hV_eq]
-    calc ∫⁻ p : ℝ × ℝ, ∫⁻ x : ℝ, V.indicator 1 (x, p)
-        ≤ ∫⁻ p : ℝ × ℝ, ind C p * (f p.1 ^ (1 / 2 : ℝ) * g p.2 ^ (1 / 2 : ℝ)) :=
-          lintegral_mono hinner
-      _ ≤ (∫⁻ p : ℝ × ℝ, ind C p ^ (2 : ℝ)) ^ (1 / 2 : ℝ) *
-          (∫⁻ p : ℝ × ℝ, (f p.1 ^ (1 / 2 : ℝ) * g p.2 ^ (1 / 2 : ℝ)) ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-          have hmeas_fg : Measurable (fun p : ℝ × ℝ => f p.1 ^ (1 / 2 : ℝ) * g p.2 ^ (1 / 2 : ℝ)) :=
-            ((hf_m.comp measurable_fst).pow_const _).mul ((hg_m.comp measurable_snd).pow_const _)
-          simpa [Pi.mul_apply] using ENNReal.lintegral_mul_le_Lp_mul_Lq (volume : Measure (ℝ × ℝ))
-            hpq hC_ind.aemeasurable hmeas_fg.aemeasurable
-      _ = volume C ^ (1 / 2 : ℝ) * (volume A * volume B) ^ (1 / 2 : ℝ) := by
-          have h1 : ∫⁻ p : ℝ × ℝ, ind C p ^ (2 : ℝ) = volume C := by
-            simp_rw [hind_rpow]
-            exact lintegral_indicator_one hC_m
-          have h2 : ∫⁻ p : ℝ × ℝ, (f p.1 ^ (1 / 2 : ℝ) * g p.2 ^ (1 / 2 : ℝ)) ^ (2 : ℝ) =
-              volume A * volume B := by
-            have hsq : ∀ p : ℝ × ℝ,
-                (f p.1 ^ (1 / 2 : ℝ) * g p.2 ^ (1 / 2 : ℝ)) ^ (2 : ℝ) = f p.1 * g p.2 := fun p => by
-              rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2),
-                ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
-              norm_num
-            simp_rw [hsq]
-            rw [show (volume : Measure (ℝ × ℝ)) = (volume : Measure ℝ).prod (volume : Measure ℝ) from rfl,
-              lintegral_prod (f := fun p : ℝ × ℝ => f p.1 * g p.2)
-                ((hf_m.comp measurable_fst).mul (hg_m.comp measurable_snd)).aemeasurable]
-            simp_rw [lintegral_const_mul _ hg_m, hg_int]
-            rw [lintegral_mul_const _ hf_m, hf_int]
-            rfl
-          rw [h1, h2]
-  calc volume V ^ 2
-      ≤ (volume C ^ (1 / 2 : ℝ) * (volume A * volume B) ^ (1 / 2 : ℝ)) ^ 2 :=
-        pow_le_pow_left' houter 2
-    _ = (volume C ^ (1 / 2 : ℝ)) ^ 2 * ((volume A * volume B) ^ (1 / 2 : ℝ)) ^ 2 := mul_pow _ _ _
-    _ = volume C * (volume A * volume B) := by
-        rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
-        norm_num
-    _ = volume A * volume B * volume C := by rw [mul_comm]
-    _ = volume ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.1)) '' V) *
-        volume ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.2)) '' V) *
-        volume ((fun p : ℝ × ℝ × ℝ => p.2) '' V) := by rw [hA_vol, hB_vol, hC_vol]
+namespace Claude389688
 
-end MO389688Proof
+lemma cs389 {α : Type*} [MeasurableSpace α] (μ : Measure α) (f g : α → ℝ≥0∞)
+    (hf : AEMeasurable f μ) (hg : AEMeasurable g μ) :
+    (∫⁻ a, f a * g a ∂μ) ^ 2 ≤ (∫⁻ a, f a ^ 2 ∂μ) * (∫⁻ a, g a ^ 2 ∂μ) := by
+  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq μ Real.HolderConjugate.two_two hf hg
+  simp only [Pi.mul_apply] at h
+  have e : ∀ u : α → ℝ≥0∞, ((∫⁻ a, u a ^ (2 : ℝ) ∂μ) ^ (1 / 2 : ℝ)) ^ 2 = ∫⁻ a, u a ^ 2 ∂μ := by
+    intro u
+    rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
+    norm_num
+  calc (∫⁻ a, f a * g a ∂μ) ^ 2
+      ≤ ((∫⁻ a, f a ^ (2 : ℝ) ∂μ) ^ (1 / 2 : ℝ) * (∫⁻ a, g a ^ (2 : ℝ) ∂μ) ^ (1 / 2 : ℝ)) ^ 2 := by
+        gcongr
+    _ = _ := by rw [mul_pow, e, e]
 
-theorem OMA.solution : type_of% @OMA.S_mo_389688.main :=
-  MO389688Proof.main_proof
+theorem main389 : ∀ V : Set (ℝ × ℝ × ℝ), MeasurableSet V →
+    volume V ^ 2 ≤ volume ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.1)) '' V) *
+      volume ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.2)) '' V) *
+      volume ((fun p : ℝ × ℝ × ℝ => p.2) '' V) := by
+  intro V _
+  set A := toMeasurable volume ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.1)) '' V) with hA
+  set B := toMeasurable volume ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.2)) '' V) with hB
+  set C := toMeasurable volume ((fun p : ℝ × ℝ × ℝ => p.2) '' V) with hC
+  have hAm : MeasurableSet A := measurableSet_toMeasurable _ _
+  have hBm : MeasurableSet B := measurableSet_toMeasurable _ _
+  have hCm : MeasurableSet C := measurableSet_toMeasurable _ _
+  rw [← measure_toMeasurable ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.1)) '' V),
+    ← measure_toMeasurable ((fun p : ℝ × ℝ × ℝ => (p.1, p.2.2)) '' V),
+    ← measure_toMeasurable ((fun p : ℝ × ℝ × ℝ => p.2) '' V)]
+  set a : ℝ × ℝ → ℝ≥0∞ := A.indicator 1 with ha
+  set b : ℝ × ℝ → ℝ≥0∞ := B.indicator 1 with hb
+  set c : ℝ × ℝ → ℝ≥0∞ := C.indicator 1 with hc
+  have ham : Measurable a := measurable_one.indicator hAm
+  have hbm : Measurable b := measurable_one.indicator hBm
+  have hcm : Measurable c := measurable_one.indicator hCm
+  have sq : ∀ (S : Set (ℝ × ℝ)) (q : ℝ × ℝ),
+      (S.indicator (1 : ℝ × ℝ → ℝ≥0∞) q) ^ 2 = S.indicator (1 : ℝ × ℝ → ℝ≥0∞) q := by
+    intro S q
+    by_cases h : q ∈ S <;> simp [h]
+  set W : Set (ℝ × ℝ × ℝ) := {p | (p.1, p.2.1) ∈ A ∧ (p.1, p.2.2) ∈ B ∧ p.2 ∈ C} with hW
+  have hVW : V ⊆ W := fun p hp =>
+    ⟨subset_toMeasurable _ _ ⟨p, hp, rfl⟩, subset_toMeasurable _ _ ⟨p, hp, rfl⟩,
+      subset_toMeasurable _ _ ⟨p, hp, rfl⟩⟩
+  set F : ℝ × ℝ × ℝ → ℝ≥0∞ := fun p => a (p.1, p.2.1) * (b (p.1, p.2.2) * c p.2) with hF
+  have hFm : Measurable F := by
+    have h1 : Measurable fun p : ℝ × ℝ × ℝ => a (p.1, p.2.1) := ham.comp (by fun_prop)
+    have h2 : Measurable fun p : ℝ × ℝ × ℝ => b (p.1, p.2.2) := hbm.comp (by fun_prop)
+    have h3 : Measurable fun p : ℝ × ℝ × ℝ => c p.2 := hcm.comp (by fun_prop)
+    exact h1.mul (h2.mul h3)
+  have hV : volume V ≤ ∫⁻ p, F p := by
+    calc volume V ≤ volume W := measure_mono hVW
+      _ ≤ ∫⁻ p, F p := by
+        rw [← lintegral_indicator_one₀ (by
+          apply MeasurableSet.nullMeasurableSet
+          exact (hAm.preimage (by fun_prop : Measurable fun p : ℝ × ℝ × ℝ => (p.1, p.2.1))).inter
+            ((hBm.preimage (by fun_prop : Measurable fun p : ℝ × ℝ × ℝ => (p.1, p.2.2))).inter
+              (hCm.preimage (by fun_prop : Measurable fun p : ℝ × ℝ × ℝ => p.2))))]
+        apply lintegral_mono
+        intro p
+        by_cases hp : p ∈ W
+        · obtain ⟨h1, h2, h3⟩ := hp
+          simp [hF, ha, hb, hc, hW, h1, h2, h3]
+        · simp [hp]
+  set h : ℝ × ℝ → ℝ≥0∞ := fun q => ∫⁻ z, b (q.1, z) * c (q.2, z) with hh
+  have hhm : Measurable h := by
+    have : Measurable fun r : (ℝ × ℝ) × ℝ => b (r.1.1, r.2) * c (r.1.2, r.2) :=
+      (hbm.comp (by fun_prop)).mul (hcm.comp (by fun_prop))
+    exact this.lintegral_prod_right'
+  have hI : ∫⁻ p, F p = ∫⁻ q, a q * h q := by
+    have e1 : ∫⁻ p, F p = ∫⁻ x, ∫⁻ q : ℝ × ℝ, F (x, q) :=
+      lintegral_prod (μ := (volume : Measure ℝ)) (ν := (volume : Measure (ℝ × ℝ))) F hFm.aemeasurable
+    have e2 : ∫⁻ q, a q * h q = ∫⁻ x, ∫⁻ y, a (x, y) * h (x, y) :=
+      lintegral_prod (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ))
+        (fun q => a q * h q) (ham.mul hhm).aemeasurable
+    rw [e1, e2]
+    refine lintegral_congr fun x => ?_
+    have e3 : ∫⁻ q : ℝ × ℝ, F (x, q) = ∫⁻ y, ∫⁻ z, F (x, y, z) :=
+      lintegral_prod (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ))
+        (fun q : ℝ × ℝ => F (x, q))
+        (hFm.comp (by fun_prop : Measurable fun q : ℝ × ℝ => (x, q))).aemeasurable
+    rw [e3]
+    refine lintegral_congr fun y => ?_
+    simp only [hF, hh]
+    rw [lintegral_const_mul]
+    exact (hbm.comp (by fun_prop)).mul (hcm.comp (by fun_prop))
+  have hβ : ∀ (S : Set (ℝ × ℝ)), MeasurableSet S →
+      ∫⁻ x, ∫⁻ z, S.indicator (1 : ℝ × ℝ → ℝ≥0∞) (x, z) = volume S := by
+    intro S hS
+    rw [show (volume : Measure (ℝ × ℝ)) = (volume : Measure ℝ).prod (volume : Measure ℝ) from rfl,
+      ← lintegral_indicator_one hS, lintegral_prod _ (measurable_one.indicator hS).aemeasurable]
+  have hh2 : ∫⁻ q, h q ^ 2 ≤ volume B * volume C := by
+    have hpt : ∀ q : ℝ × ℝ, h q ^ 2 ≤ (∫⁻ z, b (q.1, z)) * (∫⁻ z, c (q.2, z)) := by
+      intro q
+      have := cs389 volume (fun z => b (q.1, z)) (fun z => c (q.2, z))
+        (hbm.comp (by fun_prop)).aemeasurable (hcm.comp (by fun_prop)).aemeasurable
+      simpa [hb, hc, sq] using this
+    have hm1 : Measurable fun x : ℝ => ∫⁻ z, b (x, z) := hbm.lintegral_prod_right'
+    have hm2 : Measurable fun y : ℝ => ∫⁻ z, c (y, z) := hcm.lintegral_prod_right'
+    calc ∫⁻ q, h q ^ 2 ≤ ∫⁻ q : ℝ × ℝ, (∫⁻ z, b (q.1, z)) * (∫⁻ z, c (q.2, z)) := lintegral_mono hpt
+      _ = (∫⁻ x, ∫⁻ z, b (x, z)) * (∫⁻ y, ∫⁻ z, c (y, z)) := by
+        rw [show (volume : Measure (ℝ × ℝ)) = (volume : Measure ℝ).prod (volume : Measure ℝ) from rfl,
+          lintegral_prod_mul hm1.aemeasurable hm2.aemeasurable]
+      _ = volume B * volume C := by rw [hβ B hBm, hβ C hCm]
+  calc volume V ^ 2 ≤ (∫⁻ q, a q * h q) ^ 2 := by rw [← hI]; gcongr
+    _ ≤ (∫⁻ q, a q ^ 2) * (∫⁻ q, h q ^ 2) := cs389 volume a h ham.aemeasurable hhm.aemeasurable
+    _ ≤ volume A * (volume B * volume C) := by
+        gcongr
+        · simp only [ha, sq]; rw [lintegral_indicator_one hAm]
+    _ = volume A * volume B * volume C := (mul_assoc _ _ _).symm
+
+end Claude389688
+
+theorem OMA.solution : type_of% @OMA.S_mo_389688.main := Claude389688.main389

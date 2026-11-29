@@ -11,7 +11,7 @@ t m ≠ t n because t m = t (m + k).
 open OMA.S_oeis_a162311 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a162311.main := by
   intro k hk n m hnm hn hm hg
-  have L j : A010060 j < 2 := Nat.mod_lt _ (by decide)
+  have L j : A010060 j < 2 := Nat.mod_lt _ two_pos
   have P j (h : j % 2 = 0) : A010060 (j + 1) + A010060 j = 1 := by
     unfold A010060
     rcases j with _ | j
@@ -21,16 +21,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a162311.main := by
       omega
   have C : ∀ j, n + 1 ≤ j → j ≤ m → (j % 2 = 0 → A010060 (j + k) + A010060 n = 1) ∧
       (j % 2 = 1 → A010060 j + A010060 n = 1) := by
-    intro j hj
-    induction j, hj using Nat.le_induction with
-    | base =>
-      have := P n
+    refine Nat.le_induction ?_ fun j hj ih h => ?_
+    · have := P n
       have := P (n + k)
       rw [add_right_comm]
       omega
-    | succ j hj ih =>
-      intro h
-      have := ih (by omega)
+    · have := ih (by omega)
       have := hg j hj (by omega)
       have := L j
       have := L (j + k)

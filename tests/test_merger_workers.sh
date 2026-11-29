@@ -324,3 +324,33 @@ echo 'Timed worker capacity, disk limit, budget pause, expiry, and checkout retr
     [[ $(git -C "$ROOT/base_$slot" show HEAD:selected) == sample ]]
   done
 )
+
+# Replay tools changes on a real repository. Unknown or review-relevant
+# changes, absent trees and expired instructions require the newer checkout.
+(
+  ROOT=$(mktemp -d "$ROOT/revision.XXXXXXXX")
+  base="$ROOT/base"
+  git init -q "$base"
+  mkdir -p "$base/tools" "$base/.github"
+  for file in batch_census.sh batch_check.sh batch_check_yml.py verdict_one.sh merger_hold.txt; do
+    echo baseline > "$base/tools/$file"
+  done
+  tree() { git -C "$base" add -A tools; git -C "$base" write-tree --prefix=tools/; }
+  pinned=$(tree); policy="$base/.github/merger-checkout-revision"
+  expiry=$(( $(date +%s) + 600 ))
+  echo "batch-only $pinned $expiry" > "$policy"
+  for file in batch_census.sh batch_check.sh batch_check_yml.py; do echo updated >> "$base/tools/$file"; done
+  batch=$(tree); TOOLS_REV=$batch; use_reviewed_checkout_revision; [[ $TOOLS_REV == "$pinned" ]]
+  for file in merger_hold.txt verdict_one.sh new_tool.py; do
+    echo changed >> "$base/tools/$file"
+    current=$(tree); TOOLS_REV=$current; use_reviewed_checkout_revision; [[ $TOOLS_REV == "$current" ]]
+    if [[ $file == new_tool.py ]]; then rm "$base/tools/$file"; else echo baseline > "$base/tools/$file"; fi
+  done
+  for value in "batch-only $pinned 1000000000" "batch-only 0000000000000000000000000000000000000000 $expiry" \
+      "batch-only $pinned $expiry extra" ""; do
+    echo "$value" > "$policy"
+    TOOLS_REV=$batch; use_reviewed_checkout_revision; [[ $TOOLS_REV == "$batch" ]]
+  done
+)
+
+python3 -I "$repo/tests/test_rejected_diff.py"

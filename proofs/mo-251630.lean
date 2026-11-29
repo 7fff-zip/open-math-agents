@@ -1,280 +1,227 @@
 import OMAStatements.S_mo_251630
 
-namespace OMA.P251630
+namespace Sonnet251630
 
-open Matrix OMA.S_mo_251630
+open OMA.S_mo_251630
 
-abbrev M3 : Type := Matrix (Fin 3) (Fin 3) ℝ
+open Matrix in
+/-- quadratic form -/
+def qf (A : Sym3) (x : Fin 3 → ℝ) : ℝ := x ⬝ᵥ ((A : Matrix (Fin 3) (Fin 3) ℝ) *ᵥ x)
 
-abbrev V3 : Type := Fin 3 → ℝ
+lemma qf_sub (A B : Sym3) (x : Fin 3 → ℝ) : qf (A - B) x = qf A x - qf B x := by
+  simp [qf, Matrix.sub_mulVec, dotProduct_sub]
 
-/-- The quadratic form of a matrix. -/
-def r (A : M3) (z : V3) : ℝ := z ⬝ᵥ (A *ᵥ z)
+lemma qf_smul (c : ℝ) (A : Sym3) (x : Fin 3 → ℝ) : qf (c • A) x = c * qf A x := by
+  simp [qf, Matrix.smul_mulVec, dotProduct_smul]
 
-/-- The rank one symmetric matrix `v vᵀ` as an element of `Sym3`. -/
-def P (v : V3) : Sym3 := ⟨vecMulVec v v, by
-  show (vecMulVec v v).IsSymm
+lemma qf_neg (A : Sym3) (x : Fin 3 → ℝ) : qf (-A) x = - qf A x := by
+  simp [qf, Matrix.neg_mulVec]
+
+lemma psd_qf (A : Sym3) (h : (A : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef) (x : Fin 3 → ℝ) :
+    0 ≤ qf A x := by
+  simpa [qf] using h.dotProduct_mulVec_nonneg x
+
+lemma psd_of (A : Sym3) (h : ∀ x, 0 ≤ qf A x) :
+    (A : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef := by
+  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ ?_
+  · rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
+    exact A.2
+  · simpa [qf] using h
+
+def R (x : Fin 3 → ℝ) : Sym3 :=
+  ⟨Matrix.of fun i j => x i * x j, Matrix.IsSymm.ext fun i j => by simp [mul_comm]⟩
+
+lemma R_apply (x : Fin 3 → ℝ) (i j : Fin 3) : (R x : Matrix (Fin 3) (Fin 3) ℝ) i j = x i * x j := rfl
+
+lemma qf_R (x y : Fin 3 → ℝ) : qf (R x) y = (x ⬝ᵥ y) ^ 2 := by
+  simp [qf, R, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  ring
+
+lemma R_add (x y : Fin 3 → ℝ) : R (x + y) + R (x - y) = (2:ℝ) • R x + (2:ℝ) • R y := by
+  apply Subtype.ext
   ext i j
-  simp [vecMulVec_apply, mul_comm]⟩
-
-lemma P_coe (v : V3) : ((P v : Sym3) : M3) = vecMulVec v v := rfl
-
-lemma herm_of_symm {A : M3} (h : A.IsSymm) : A.IsHermitian := by
-  show Aᴴ = A
-  rw [conjTranspose_eq_transpose_of_trivial]
-  exact h
-
-lemma psd_of (A : Sym3) (h : ∀ z, 0 ≤ r (A : M3) z) : (A : M3).PosSemidef :=
-  PosSemidef.of_dotProduct_mulVec_nonneg (herm_of_symm A.2) (fun z => by
-    rw [star_trivial]
-    exact h z)
-
-lemma r_nonneg {A : M3} (h : A.PosSemidef) (z : V3) : 0 ≤ r A z := by
-  have h1 := h.dotProduct_mulVec_nonneg z
-  rw [star_trivial] at h1
-  exact h1
-
-lemma r_lin (A : M3) (c : ℝ) (v z : V3) :
-    r (vecMulVec v v + c • A) z = (v ⬝ᵥ z) ^ 2 + c * r A z := by
-  simp [r, dotProduct, mulVec, vecMulVec_apply, Fin.sum_univ_three]
+  simp [R]
   ring
 
-lemma r_smul (A : M3) (c : ℝ) (z : V3) : r A (c • z) = c ^ 2 * r A z := by
-  simp [r, dotProduct, mulVec, Fin.sum_univ_three]
+lemma R_smul (t : ℝ) (x : Fin 3 → ℝ) : R (t • x) = (t ^ 2) • R x := by
+  apply Subtype.ext
+  ext i j
+  simp [R]
   ring
 
-lemma r_neg (A : M3) (z : V3) : r (-A) z = - r A z := by
-  simp [r, dotProduct, mulVec, Fin.sum_univ_three]
-  ring
+def e0 : Fin 3 → ℝ := ![1, 0, 0]
+def e1 : Fin 3 → ℝ := ![0, 1, 0]
+def e2 : Fin 3 → ℝ := ![0, 0, 1]
 
-lemma r_P (v z : V3) : r (vecMulVec v v) z = (v ⬝ᵥ z) ^ 2 := by
-  simp [r, dotProduct, mulVec, vecMulVec_apply, Fin.sum_univ_three]
-  ring
+lemma decomp (A : Sym3) : A = A.1 0 0 • R e0 + A.1 1 1 • R e1 + A.1 2 2 • R e2
+    + A.1 0 1 • (R (e0 + e1) - R e0 - R e1) + A.1 0 2 • (R (e0 + e2) - R e0 - R e2)
+    + A.1 1 2 • (R (e1 + e2) - R e1 - R e2) := by
+  have h : ∀ i j : Fin 3, A.1 j i = A.1 i j := fun i j => congrFun (congrFun A.2 i) j
+  apply Subtype.ext
+  ext i j
+  simp only [Submodule.coe_add, Submodule.coe_smul, Submodule.coe_sub, Matrix.add_apply,
+    Matrix.smul_apply, Matrix.sub_apply, R_apply, smul_eq_mul, Pi.add_apply]
+  fin_cases i <;> fin_cases j <;>
+    simp [e0, e1, e2] <;> linarith [h 0 1, h 0 2, h 1 2]
 
-lemma P_psd (v : V3) : ((P v : Sym3) : M3).PosSemidef := by
-  apply psd_of
-  intro z
-  rw [P_coe, r_P]
-  positivity
+lemma step4 (S : Sym3 →ₗ[ℝ] Sym3)
+    (hpos : ∀ A : Sym3, (A : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef →
+      (S A : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef)
+    (N0 : Sym3) (hk : ∀ A, ∃ c : ℝ, A - S A = c • N0)
+    (x u w : Fin 3 → ℝ) (hu : x ⬝ᵥ u = 0) (hw : x ⬝ᵥ w = 0)
+    (hu' : 0 < qf N0 u) (hw' : qf N0 w < 0) : R x - S (R x) = 0 := by
+  obtain ⟨c, hc⟩ := hk (R x)
+  have hS : S (R x) = R x - c • N0 := by rw [← hc]; abel
+  have hP : (R x : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef :=
+    psd_of _ (fun y => by rw [qf_R]; positivity)
+  have h1 := psd_qf _ (hpos _ hP) u
+  have h2 := psd_qf _ (hpos _ hP) w
+  rw [hS, qf_sub, qf_smul, qf_R, hu] at h1
+  rw [hS, qf_sub, qf_smul, qf_R, hw] at h2
+  have hc1 : c ≤ 0 := by nlinarith
+  have hc2 : 0 ≤ c := by nlinarith
+  have : c = 0 := le_antisymm hc1 hc2
+  rw [hc, this, zero_smul]
 
-/-- If `R` has both signs on the orthogonal complement of `v` then `S` fixes `v vᵀ`. -/
-lemma fix_of_U (S : Sym3 →ₗ[ℝ] Sym3) (hS : S ∘ₗ S = S)
-    (hpos : ∀ A : Sym3, (A : M3).PosSemidef → (S A : M3).PosSemidef)
-    (R : Sym3) (hR : ∀ B : Sym3, S B = 0 → ∃ c : ℝ, c • R = B)
-    (v x y : V3) (hxp : 0 < r (R : M3) x) (hyn : r (R : M3) y < 0)
-    (hx : v ⬝ᵥ x = 0) (hy : v ⬝ᵥ y = 0) : S (P v) = P v := by
-  have hSS : S (S (P v)) = S (P v) := by
-    have h := congrArg (fun T : Sym3 →ₗ[ℝ] Sym3 => T (P v)) hS
-    exact h
-  have hk : S (S (P v) - P v) = 0 := by
-    rw [map_sub, hSS, sub_self]
-  obtain ⟨c, hc⟩ := hR _ hk
-  have hSP : (S (P v) : M3) = vecMulVec v v + c • (R : M3) := by
-    have h := congrArg (fun B : Sym3 => (B : M3)) hc
-    simp only [Submodule.coe_smul, Submodule.coe_sub, P_coe] at h
-    rw [h]
-    abel
-  have hpsd := hpos (P v) (P_psd v)
-  have e1 := r_nonneg hpsd x
-  have e2 := r_nonneg hpsd y
-  rw [hSP, r_lin, hx, zero_pow two_ne_zero, zero_add] at e1
-  rw [hSP, r_lin, hy, zero_pow two_ne_zero, zero_add] at e2
-  have h1 : 0 ≤ c := by
-    by_contra h
-    rw [not_le] at h
-    have h3 := mul_neg_of_neg_of_pos h hxp
-    linarith
-  have h2 : c ≤ 0 := by
-    by_contra h
-    rw [not_le] at h
-    have h3 := mul_neg_of_pos_of_neg h hyn
-    linarith
-  have hc0 : c = 0 := le_antisymm h2 h1
-  rw [hc0, zero_smul] at hc
-  exact sub_eq_zero.mp hc.symm
-
-/-- The projection (scaled) of `w` to the orthogonal complement of `v0 + δ h`. -/
-def W (v0 h w : V3) (δ : ℝ) : V3 :=
-  ((v0 + δ • h) ⬝ᵥ (v0 + δ • h)) • w - ((v0 + δ • h) ⬝ᵥ w) • (v0 + δ • h)
-
-lemma W_orth (v0 h w : V3) (δ : ℝ) : (v0 + δ • h) ⬝ᵥ W v0 h w δ = 0 := by
-  simp [W, dotProduct, Fin.sum_univ_three]
-  ring
-
-lemma W_zero (v0 h w : V3) (hw : v0 ⬝ᵥ w = 0) : W v0 h w 0 = (v0 ⬝ᵥ v0) • w := by
-  simp [W, hw]
-
-lemma cont_W (A : M3) (v0 h w : V3) : Continuous (fun δ : ℝ => r A (W v0 h w δ)) := by
-  unfold r W
+lemma qf_cont (N0 : Sym3) : Continuous (qf N0) := by
+  unfold qf
+  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
   fun_prop
 
-lemma ev_pos (A : M3) (v0 h w : V3) (hw : v0 ⬝ᵥ w = 0) (hv0 : 0 < v0 ⬝ᵥ v0)
-    (hp : 0 < r A w) : ∀ᶠ δ : ℝ in nhds 0, 0 < r A (W v0 h w δ) := by
-  have h0 : 0 < r A (W v0 h w 0) := by
-    rw [W_zero v0 h w hw, r_smul]
-    positivity
-  exact ((cont_W A v0 h w).tendsto 0).eventually (lt_mem_nhds h0)
+lemma ev_near (N0 : Sym3) (v p : Fin 3 → ℝ) (hv : 0 < v ⬝ᵥ v) (hp : p ⬝ᵥ v = 0)
+    (s : Set ℝ) (hs : IsOpen s) (hps : qf N0 p ∈ s) :
+    ∀ᶠ h in nhds (0 : Fin 3 → ℝ),
+      qf N0 (p - ((p ⬝ᵥ (v + h)) / (v ⬝ᵥ (v + h))) • v) ∈ s := by
+  have hne : v ⬝ᵥ (v + (0 : Fin 3 → ℝ)) ≠ 0 := by rw [add_zero]; exact hv.ne'
+  have hc : ContinuousAt (fun h : Fin 3 → ℝ =>
+      qf N0 (p - ((p ⬝ᵥ (v + h)) / (v ⬝ᵥ (v + h))) • v)) 0 := by
+    apply (qf_cont N0).continuousAt.comp
+    apply ContinuousAt.sub continuousAt_const
+    have hdiv : ContinuousAt (fun h : Fin 3 → ℝ => (p ⬝ᵥ (v + h)) / (v ⬝ᵥ (v + h))) 0 := by
+      have hn : ContinuousAt (fun h : Fin 3 → ℝ => p ⬝ᵥ (v + h)) 0 := by
+        simp only [dotProduct, Fin.sum_univ_three]; fun_prop
+      have hd : ContinuousAt (fun h : Fin 3 → ℝ => v ⬝ᵥ (v + h)) 0 := by
+        simp only [dotProduct, Fin.sum_univ_three]; fun_prop
+      exact hn.div hd hne
+    exact Filter.Tendsto.smul_const hdiv v
+  apply hc.eventually
+  apply hs.mem_nhds
+  simpa [hp] using hps
 
-lemma ev_neg (A : M3) (v0 h w : V3) (hw : v0 ⬝ᵥ w = 0) (hv0 : 0 < v0 ⬝ᵥ v0)
-    (hp : r A w < 0) : ∀ᶠ δ : ℝ in nhds 0, r A (W v0 h w δ) < 0 := by
-  have h0 : r A (W v0 h w 0) < 0 := by
-    rw [W_zero v0 h w hw, r_smul]
-    have h1 : 0 < (v0 ⬝ᵥ v0) ^ 2 := by positivity
-    exact mul_neg_of_pos_of_neg h1 hp
-  exact ((cont_W A v0 h w).tendsto 0).eventually (gt_mem_nhds h0)
+lemma core (S : Sym3 →ₗ[ℝ] Sym3)
+    (hpos : ∀ A : Sym3, (A : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef →
+      (S A : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef)
+    (N0 : Sym3) (hk : ∀ A, ∃ c : ℝ, A - S A = c • N0)
+    (u w : Fin 3 → ℝ) (hu : 0 < qf N0 u) (hw : qf N0 w < 0) :
+    ∀ A, A - S A = 0 := by
+  -- vector v orthogonal to u and w
+  obtain ⟨v, hv0, hv⟩ : ∃ v : Fin 3 → ℝ, v ≠ 0 ∧ u ⬝ᵥ v = 0 ∧ w ⬝ᵥ v = 0 := by
+    have hdet : (Matrix.of ![u, w, 0] : Matrix (Fin 3) (Fin 3) ℝ).det = 0 :=
+      Matrix.det_eq_zero_of_row_eq_zero 2 (fun j => by simp)
+    obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+    refine ⟨v, hv0, ?_, ?_⟩
+    · have := congrFun hv 0
+      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_three] using this
+    · have := congrFun hv 1
+      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_three] using this
+  obtain ⟨hvu, hvw⟩ := hv
+  have hvv : 0 < v ⬝ᵥ v := by
+    rcases lt_or_eq_of_le (dotProduct_self_star_nonneg v) with h | h
+    · simpa [qf] using h
+    · exfalso; apply hv0; simpa using (dotProduct_self_eq_zero.mp (by simpa using h.symm))
+  have hA := ev_near N0 v u hvv hvu (Set.Ioi 0) isOpen_Ioi hu
+  have hB := ev_near N0 v w hvv hvw (Set.Iio 0) isOpen_Iio hw
+  have hC : ∀ᶠ h in nhds (0 : Fin 3 → ℝ), v ⬝ᵥ (v + h) ≠ 0 := by
+    have hc : ContinuousAt (fun h : Fin 3 → ℝ => v ⬝ᵥ (v + h)) 0 := by
+      simp only [dotProduct, Fin.sum_univ_three]; fun_prop
+    exact hc.eventually_ne (by show v ⬝ᵥ (v + 0) ≠ 0; rw [add_zero]; exact hvv.ne')
+  have hD : ∀ᶠ h in nhds (0 : Fin 3 → ℝ), R (v + h) - S (R (v + h)) = 0 := by
+    filter_upwards [hA, hB, hC] with h h1 h2 h3
+    apply step4 S hpos N0 hk (v + h) (u - ((u ⬝ᵥ (v + h)) / (v ⬝ᵥ (v + h))) • v)
+      (w - ((w ⬝ᵥ (v + h)) / (v ⬝ᵥ (v + h))) • v)
+    · rw [dotProduct_sub, dotProduct_smul, dotProduct_comm (v + h) u, dotProduct_comm (v + h) v]
+      simp only [smul_eq_mul]
+      field_simp
+      simp
+    · rw [dotProduct_sub, dotProduct_smul, dotProduct_comm (v + h) w, dotProduct_comm (v + h) v]
+      simp only [smul_eq_mul]
+      field_simp
+      simp
+    · exact h1
+    · exact h2
+  -- D linear
+  set D : Sym3 →ₗ[ℝ] Sym3 := LinearMap.id - S with hDdef
+  have hDa : ∀ A, D A = A - S A := fun A => rfl
+  have hD' : ∀ᶠ h in nhds (0 : Fin 3 → ℝ), D (R (v + h)) = 0 := by
+    filter_upwards [hD] with h hh; rw [hDa]; exact hh
+  have hD2 : ∀ᶠ h in nhds (0 : Fin 3 → ℝ), D (R (v - h)) = 0 := by
+    have : Filter.Tendsto (fun h : Fin 3 → ℝ => -h) (nhds 0) (nhds 0) := by
+      simpa using (continuous_neg (G := Fin 3 → ℝ)).tendsto 0
+    filter_upwards [this.eventually hD'] with h hh
+    simpa [sub_eq_add_neg] using hh
+  have hDv : D (R v) = 0 := by
+    simpa using (hD'.and hD2).self_of_nhds.1
+  have hDh : ∀ᶠ h in nhds (0 : Fin 3 → ℝ), D (R h) = 0 := by
+    filter_upwards [hD', hD2] with h h1 h2
+    have e := congrArg D (R_add v h)
+    rw [map_add, h1, h2, map_add, map_smul, map_smul, hDv] at e
+    simpa using e.symm
+  have hall : ∀ x, D (R x) = 0 := by
+    intro x
+    have hc : ContinuousAt (fun t : ℝ => t • x) 0 := by fun_prop
+    have h1 := hc.eventually (by simpa using hDh)
+    obtain ⟨ε, hε, H⟩ := Metric.eventually_nhds_iff.mp h1
+    have ht := H (y := ε / 2) (by rw [Real.dist_eq, sub_zero, abs_of_pos (by positivity)]; linarith)
+    rw [R_smul, map_smul] at ht
+    have : (ε / 2) ^ 2 ≠ 0 := pow_ne_zero 2 (by positivity)
+    exact (smul_eq_zero.mp ht).resolve_left this
+  intro A
+  rw [← hDa]
+  conv_lhs => rw [decomp A]
+  simp only [map_add, map_smul, map_sub, hall, smul_zero, sub_zero, add_zero]
 
-lemma P_sum (v0 h : V3) (δ : ℝ) :
-    P (v0 + δ • h) + P (v0 + δ • (-h)) = (2 : ℝ) • P v0 + (2 * δ ^ 2) • P h := by
-  apply Subtype.ext
-  ext i j
-  simp [P_coe, vecMulVec_apply]
-  ring
-
-/-- The cross product of two vectors. -/
-def cr (x y : V3) : V3 :=
-  ![x 1 * y 2 - x 2 * y 1, x 2 * y 0 - x 0 * y 2, x 0 * y 1 - x 1 * y 0]
-
-lemma cr_x (x y : V3) : cr x y ⬝ᵥ x = 0 := by
-  simp [cr, dotProduct, Fin.sum_univ_three]
-  ring
-
-lemma cr_y (x y : V3) : cr x y ⬝ᵥ y = 0 := by
-  simp [cr, dotProduct, Fin.sum_univ_three]
-  ring
-
-lemma sq3_a (a b c : ℝ) (h : a ^ 2 + b ^ 2 + c ^ 2 ≤ 0) : a = 0 := by
-  have h2 : a ^ 2 = 0 := by nlinarith [sq_nonneg a, sq_nonneg b, sq_nonneg c]
-  exact pow_eq_zero_iff (two_ne_zero) |>.mp h2
-
-lemma sq3_b (a b c : ℝ) (h : a ^ 2 + b ^ 2 + c ^ 2 ≤ 0) : b = 0 := by
-  have h2 : b ^ 2 = 0 := by nlinarith [sq_nonneg a, sq_nonneg b, sq_nonneg c]
-  exact pow_eq_zero_iff (two_ne_zero) |>.mp h2
-
-lemma sq3_c (a b c : ℝ) (h : a ^ 2 + b ^ 2 + c ^ 2 ≤ 0) : c = 0 := by
-  have h2 : c ^ 2 = 0 := by nlinarith [sq_nonneg a, sq_nonneg b, sq_nonneg c]
-  exact pow_eq_zero_iff (two_ne_zero) |>.mp h2
-
-lemma cr_pos (A : M3) (x y : V3) (hxp : 0 < r A x) (hyn : r A y < 0) :
-    0 < cr x y ⬝ᵥ cr x y := by
-  by_contra hcon
-  rw [not_lt] at hcon
-  have hsum : cr x y ⬝ᵥ cr x y = (x 1 * y 2 - x 2 * y 1) ^ 2 + (x 2 * y 0 - x 0 * y 2) ^ 2 +
-      (x 0 * y 1 - x 1 * y 0) ^ 2 := by
-    simp [cr, dotProduct, Fin.sum_univ_three]
-    ring
-  rw [hsum] at hcon
-  have ha : x 1 * y 2 - x 2 * y 1 = 0 := sq3_a _ _ _ hcon
-  have hb : x 2 * y 0 - x 0 * y 2 = 0 := sq3_b _ _ _ hcon
-  have hc : x 0 * y 1 - x 1 * y 0 = 0 := sq3_c _ _ _ hcon
-  have hxx : x ⬝ᵥ x = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := by
-    simp [dotProduct, Fin.sum_univ_three]
-    ring
-  have hxy : x ⬝ᵥ y = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 := by
-    simp [dotProduct, Fin.sum_univ_three]
-  have hvec : (x ⬝ᵥ x) • y = (x ⬝ᵥ y) • x := by
-    rw [hxx, hxy]
-    funext i
-    fin_cases i
-    · show (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) * y 0 = (x 0 * y 0 + x 1 * y 1 + x 2 * y 2) * x 0
-      linear_combination (-x 1) * hc + (x 2) * hb
-    · show (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) * y 1 = (x 0 * y 0 + x 1 * y 1 + x 2 * y 2) * x 1
-      linear_combination (x 0) * hc - (x 2) * ha
-    · show (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2) * y 2 = (x 0 * y 0 + x 1 * y 1 + x 2 * y 2) * x 2
-      linear_combination (-x 0) * hb + (x 1) * ha
-  have hE : (x ⬝ᵥ x) ^ 2 * r A y = (x ⬝ᵥ y) ^ 2 * r A x := by
-    rw [← r_smul, ← r_smul, hvec]
-  have hxx0 : x ⬝ᵥ x ≠ 0 := by
-    intro h0
-    rw [hxx] at h0
-    have h0a : x 0 = 0 := sq3_a _ _ _ h0.le
-    have h1a : x 1 = 0 := sq3_b _ _ _ h0.le
-    have h2a : x 2 = 0 := sq3_c _ _ _ h0.le
-    have hr : r A x = 0 := by
-      simp [r, dotProduct, mulVec, Fin.sum_univ_three, h0a, h1a, h2a]
-    linarith
-  have hp1 : 0 < (x ⬝ᵥ x) ^ 2 := by positivity
-  have hl : (x ⬝ᵥ x) ^ 2 * r A y < 0 := mul_neg_of_pos_of_neg hp1 hyn
-  have hr : 0 ≤ (x ⬝ᵥ y) ^ 2 * r A x := mul_nonneg (sq_nonneg _) hxp.le
-  linarith
-
-/-- Every symmetric matrix is a combination of rank one matrices `v vᵀ`. -/
-lemma decomp (A : Sym3) :
-    A = ((A : M3) 0 0) • P ![1, 0, 0] + ((A : M3) 1 1) • P ![0, 1, 0] +
-      ((A : M3) 2 2) • P ![0, 0, 1] +
-      ((A : M3) 0 1) • (P ![1, 1, 0] - P ![1, 0, 0] - P ![0, 1, 0]) +
-      ((A : M3) 0 2) • (P ![1, 0, 1] - P ![1, 0, 0] - P ![0, 0, 1]) +
-      ((A : M3) 1 2) • (P ![0, 1, 1] - P ![0, 1, 0] - P ![0, 0, 1]) := by
-  have hs : (A : M3).IsSymm := A.2
-  have h01 : (A : M3) 1 0 = (A : M3) 0 1 := hs.apply 0 1
-  have h02 : (A : M3) 2 0 = (A : M3) 0 2 := hs.apply 0 2
-  have h12 : (A : M3) 2 1 = (A : M3) 1 2 := hs.apply 1 2
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [P_coe, h01, h02, h12]
-
-lemma caseC (S : Sym3 →ₗ[ℝ] Sym3) (hS : S ∘ₗ S = S)
-    (hpos : ∀ A : Sym3, (A : M3).PosSemidef → (S A : M3).PosSemidef)
-    (R : Sym3) (hSR : S R = 0) (hR0 : R ≠ 0) (hR : ∀ B : Sym3, S B = 0 → ∃ c : ℝ, c • R = B)
-    (x y : V3) (hxp : 0 < r (R : M3) x) (hyn : r (R : M3) y < 0) : False := by
-  have hv0 := cr_pos (R : M3) x y hxp hyn
-  have f0 : S (P (cr x y)) = P (cr x y) :=
-    fix_of_U S hS hpos R hR (cr x y) x y hxp hyn (cr_x x y) (cr_y x y)
-  have hfix : ∀ h : V3, S (P h) = P h := by
-    intro h
-    have e1 := ev_pos (R : M3) (cr x y) h x (cr_x x y) hv0 hxp
-    have e2 := ev_neg (R : M3) (cr x y) h y (cr_y x y) hv0 hyn
-    have e3 := ev_pos (R : M3) (cr x y) (-h) x (cr_x x y) hv0 hxp
-    have e4 := ev_neg (R : M3) (cr x y) (-h) y (cr_y x y) hv0 hyn
-    have hall := ((e1.and (e2.and (e3.and e4))).filter_mono
-      (nhdsWithin_le_nhds (s := {(0 : ℝ)}ᶜ))).and eventually_mem_nhdsWithin
-    obtain ⟨δ, ⟨d1, d2, d3, d4⟩, hne⟩ := hall.exists
-    have hne2 : δ ≠ 0 := hne
-    have f1 : S (P (cr x y + δ • h)) = P (cr x y + δ • h) :=
-      fix_of_U S hS hpos R hR _ _ _ d1 d2 (W_orth _ _ _ _) (W_orth _ _ _ _)
-    have f2 : S (P (cr x y + δ • (-h))) = P (cr x y + δ • (-h)) :=
-      fix_of_U S hS hpos R hR _ _ _ d3 d4 (W_orth _ _ _ _) (W_orth _ _ _ _)
-    have key := P_sum (cr x y) h δ
-    have h3 := congrArg S key
-    rw [map_add, map_add, map_smul, map_smul, f1, f2, f0, key] at h3
-    have h4 := add_left_cancel h3
-    have hd : (2 * δ ^ 2 : ℝ) ≠ 0 := by positivity
-    exact (smul_right_injective _ hd h4).symm
-  have hRR : S R = R := by
-    have hd := decomp R
-    conv_lhs => rw [hd]
-    simp only [map_add, map_sub, map_smul, hfix]
-    exact hd.symm
-  exact hR0 (hRR.symm.trans hSR)
-
-end OMA.P251630
-
-open Matrix OMA.S_mo_251630 OMA.P251630 in
-theorem OMA.solution : type_of% @OMA.S_mo_251630.main := by
+/-- main -/
+theorem sonnet_251630 : ∀ (S : Sym3 →ₗ[ℝ] Sym3) (hS : S ∘ₗ S = S)
+    (hpos : ∀ A : Sym3, (A : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef →
+      (S A : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef)
+    (hker : Module.finrank ℝ (LinearMap.ker S) = 1),
+    ∃ A : Sym3, A ≠ 0 ∧ S A = 0 ∧ (A : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef := by
   intro S hS hpos hker
-  have hne : LinearMap.ker S ≠ ⊥ := by
-    intro h
-    have h2 := hker
-    rw [h] at h2
-    simp at h2
-  obtain ⟨R, hRk, hR0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-  have hSR : S R = 0 := LinearMap.mem_ker.mp hRk
-  have hspan := eq_span_singleton_of_mem_of_finrank_eq_one hker hRk hR0
-  have hR : ∀ B : Sym3, S B = 0 → ∃ c : ℝ, c • R = B := by
-    intro B hB
-    have hB2 : B ∈ LinearMap.ker S := LinearMap.mem_ker.mpr hB
-    rw [hspan] at hB2
-    exact Submodule.mem_span_singleton.mp hB2
-  by_cases h1 : ∀ z, 0 ≤ r (R : M3) z
-  · exact ⟨R, hR0, hSR, psd_of R h1⟩
-  by_cases h2 : ∀ z, r (R : M3) z ≤ 0
-  · refine ⟨-R, neg_ne_zero.mpr hR0, by rw [map_neg, hSR, neg_zero], psd_of (-R) ?_⟩
-    intro z
-    have h3 := h2 z
-    have e : r ((-R : Sym3) : M3) z = - r (R : M3) z := by
-      rw [Submodule.coe_neg, r_neg]
-    rw [e]
-    linarith
-  rw [not_forall] at h1 h2
-  obtain ⟨y, hy⟩ := h1
-  obtain ⟨x, hx⟩ := h2
-  exact (caseC S hS hpos R hSR hR0 hR x y (not_le.mp hx) (not_le.mp hy)).elim
+  haveI : Module.Free ℝ (LinearMap.ker S) := by
+    convert Module.Free.of_divisionRing ℝ (LinearMap.ker S)
+  obtain ⟨⟨N0, hN0k⟩, hne, hall⟩ := (finrank_eq_one_iff' (K := ℝ) (V := LinearMap.ker S)).mp hker
+  have hN0 : S N0 = 0 := LinearMap.mem_ker.mp hN0k
+  have hne' : N0 ≠ 0 := fun h => hne (Subtype.ext h)
+  have hk : ∀ A, ∃ c : ℝ, A - S A = c • N0 := by
+    intro A
+    have hm : A - S A ∈ LinearMap.ker S := by
+      rw [LinearMap.mem_ker, map_sub]
+      have := LinearMap.congr_fun hS A
+      simp at this
+      rw [this]; simp
+    obtain ⟨c, hc⟩ := hall ⟨A - S A, hm⟩
+    exact ⟨c, (congrArg Subtype.val hc).symm⟩
+  by_cases h1 : (N0 : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef
+  · exact ⟨N0, hne', hN0, h1⟩
+  by_cases h2 : ((-N0 : Sym3) : Matrix (Fin 3) (Fin 3) ℝ).PosSemidef
+  · exact ⟨-N0, neg_ne_zero.mpr hne', by rw [map_neg, hN0, neg_zero], h2⟩
+  exfalso
+  have hw : ∃ w, qf N0 w < 0 := by
+    by_contra hh
+    push_neg at hh
+    exact h1 (psd_of _ hh)
+  have hu : ∃ u, 0 < qf N0 u := by
+    by_contra hh
+    push_neg at hh
+    exact h2 (psd_of _ (fun x => by rw [qf_neg]; linarith [hh x]))
+  obtain ⟨w, hw⟩ := hw
+  obtain ⟨u, hu⟩ := hu
+  have hz := core S hpos N0 hk u w hu hw
+  have : N0 - S N0 = 0 := hz N0
+  rw [hN0, sub_zero] at this
+  exact hne' this
+
+
+end Sonnet251630
+
+theorem OMA.solution : type_of% @OMA.S_mo_251630.main := Sonnet251630.sonnet_251630

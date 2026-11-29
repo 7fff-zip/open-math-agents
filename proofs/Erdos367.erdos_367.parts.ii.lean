@@ -1,5 +1,7 @@
 import FormalConjectures.ErdosProblems.«367»
 
+/-! A positive period of the Pell step modulo a square supplies the consecutive factors. -/
+
 private def pell : ℕ → ℕ × ℕ
   | 0 => (1, 1)
   | t + 1 => let p := pell t; (3 * p.1 + 4 * p.2, 2 * p.1 + 3 * p.2)
@@ -28,21 +30,13 @@ theorem OMA.solution : type_of% @Erdos367.erdos_367.parts.ii := by
     intro t; induction t with
     | zero => simp [pell]
     | succ t ih => rw [Function.iterate_succ_apply', ← ih]; ext <;> simp [pell, step]
-  rcases Finite.exists_ne_map_eq_of_infinite (fun t : ℕ => step^[t] (1, 1)) with ⟨i, j, hij, hEq⟩
-  have ⟨L, hL1, hL⟩ : ∃ L, 1 ≤ L ∧ step^[L] (1, 1) = (1, 1) := by
-    rcases lt_or_gt_of_ne hij with h | h
-    · exact ⟨j - i, by omega, hinj.iterate i (by rw [← Function.iterate_add_apply, Nat.add_sub_of_le h.le, hEq])⟩
-    · exact ⟨i - j, by omega, hinj.iterate j (by rw [← Function.iterate_add_apply, Nat.add_sub_of_le h.le, hEq.symm])⟩
+  obtain ⟨L, hL1, hL⟩ := Function.mem_periodicPts.mp (hinj.mem_periodicPts (1, 1))
   set t := (N0 + 1) * L
-  have hiter : ∀ r, step^[r * L] (1, 1) = (1, 1) := fun r => by
-    induction r with
-    | zero => simp
-    | succ r ih => rw [add_mul, one_mul, Function.iterate_add_apply, hL, ih]
   set u := (pell t).1; set v := (pell t).2
   have hge := hpge t; have hpe : u ^ 2 + 1 = 2 * v ^ 2 := hpeq t
   have hu_ge : N0 + 2 ≤ u := by have : N0 + 1 ≤ t := Nat.le_mul_of_pos_right _ hL1; omega
   have hM_dvd : M ^ 2 ∣ u - 1 := by
-    have h1 : (u : ZMod (M ^ 2)) = 1 := congr_arg Prod.fst ((hmod t).trans (hiter (N0 + 1)))
+    have h1 : (u : ZMod (M ^ 2)) = 1 := congr_arg Prod.fst ((hmod t).trans (hL.const_mul (N0 + 1)))
     exact (ZMod.natCast_eq_zero_iff (u - 1) (M ^ 2)).1 (by rw [Nat.cast_sub (by omega), Nat.cast_one, h1, sub_self])
   have hsqB : ∀ {d m : ℕ}, m ≠ 0 → d ^ 2 ∣ m → d ^ 2 ≤ B 2 m := by
     intro d m hm hd

@@ -286,7 +286,7 @@ lemma cf0 (m : ℕ) : ((2 : ℚ) - 1) * (a (4 + 1 * m) : ℚ) + 1 = (32 : ℚ) *
   | succ m ih =>
     rw [show 4 + 1 * (m + 1) = (4 + 1 * m) + 1 by ring, rel _ (by omega), hb m, if_pos rfl]
     push_cast
-    try simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.reduceSub, Nat.reduceAdd]
+    try simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.reduceSub]
     linear_combination (2 : ℚ) ^ 1 * ih
 
 lemma cfn0 (n : ℕ) (h1 : 4 ≤ n) (h2 : n % 1 = 0) : (2 : ℚ) ^ 4 * (((2 : ℚ) - 1) * (a n : ℚ) + 1) = (32 : ℚ) * (2 : ℚ) ^ n := by
@@ -305,8 +305,7 @@ lemma gfrec0 (n : ℕ) (hn : 5 ≤ n) : (a n : ℚ) = ((3 : ℚ)) * (a (n - 1) :
     have c1 := cfn0 (5 + q) (by omega) (by omega)
     rw [show 6 + q - 2 = 4 + q by omega]
     have c2 := cfn0 (4 + q) (by omega) (by omega)
-    try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, show ((-1 : ℚ)) ^ 4 = 1 by norm_num, show ((-1 : ℚ)) ^ 6 = 1 by norm_num, show ((-1 : ℚ)) ^ 12 = 1 by norm_num] at c0 c1 c2 ⊢
-    push_cast at c0 c1 c2 ⊢
+    try simp only [pow_add] at c0 c1 c2 ⊢
     linear_combination (1 / ((2 : ℚ) ^ 4 * ((2 : ℚ) - 1))) * c0 + (-((3 : ℚ)) / ((2 : ℚ) ^ 4 * ((2 : ℚ) - 1))) * c1 + (-((-2 : ℚ)) / ((2 : ℚ) ^ 4 * ((2 : ℚ) - 1))) * c2
 
 open PowerSeries in
@@ -315,16 +314,16 @@ theorem gf0 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1 - 2*X ^ 2 + 6*X ^ 3 - 
   set G : ℚ⟦X⟧ := PowerSeries.mk (fun n => (a n : ℚ))
   have hden : constantCoeff ((((1 - X)*(1 - 2*X))) : ℚ⟦X⟧) ≠ 0 := by simp
   have eQ : G * (((1 - X)*(1 - 2*X))) = C ((1 : ℚ)) * G + C ((-3 : ℚ)) * (G * X ^ 1) + C ((2 : ℚ)) * (G * X ^ 2) := by
-    (try simp only [map_neg, map_ofNat, map_one, map_div₀, map_natCast]) <;> ring
+    (try simp only [map_neg, map_ofNat, map_one]) <;> ring
   have eP : (((1 - 2*X ^ 2 + 6*X ^ 3 - 4*X ^ 4)) : ℚ⟦X⟧) = C ((1 : ℚ)) + C ((-2 : ℚ)) * X ^ 2 + C ((6 : ℚ)) * X ^ 3 + C ((-4 : ℚ)) * X ^ 4 := by
-    (try simp only [map_neg, map_ofNat, map_one, map_div₀, map_natCast]) <;> ring
+    (try simp only [map_neg, map_ofNat, map_one]) <;> ring
   have key : G * (((1 - X)*(1 - 2*X))) = (1 - 2*X ^ 2 + 6*X ^ 3 - 4*X ^ 4) := by
     rw [eQ, eP]
     ext n
-    simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_X_pow, G, coeff_mk, coeff_C]
+    simp only [map_add, coeff_C_mul, coeff_mul_X_pow', G, coeff_mk, coeff_C]
     rcases Nat.lt_or_ge n 5 with hn | hn
     · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6]
-    · simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show 4 ≤ n by omega, show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega, show n - 1 ≠ 0 by omega, show n - 2 ≠ 0 by omega, show n - 3 ≠ 0 by omega, show n - 4 ≠ 0 by omega, if_true, if_false, ↓reduceIte, ne_eq, not_false_eq_true]
+    · simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show 4 ≤ n by omega, show n ≠ 0 by omega, show n - 2 ≠ 0 by omega, show n - 3 ≠ 0 by omega, show n - 4 ≠ 0 by omega, ↓reduceIte]
       have hr := gfrec0 n hn
       linear_combination ((1 : ℚ)) * hr
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
@@ -336,8 +335,7 @@ theorem closed1 (n : ℕ) (hn : 3 ≤ n) : (a n : ℚ) = (((2 : ℚ) ^ (1 + n)) 
   · interval_cases n <;> norm_num [v0, v1, v2, v3, v4] at *
   · obtain ⟨q, rfl⟩ : ∃ q, n = 4 + q := ⟨n - 4, by omega⟩
     have c0 := cfn0 (4 + q) (by omega) (by omega)
-    try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, show ((-1 : ℚ)) ^ 4 = 1 by norm_num, show ((-1 : ℚ)) ^ 6 = 1 by norm_num, show ((-1 : ℚ)) ^ 12 = 1 by norm_num] at c0 ⊢
-    push_cast at c0 ⊢
+    try simp only [pow_add] at c0 ⊢
     linear_combination (1 / ((2 : ℚ) ^ 4 * ((2 : ℚ) - 1))) * c0
 
 
@@ -352,8 +350,7 @@ theorem recurrence2 (n : ℕ) (hn : 5 ≤ n) : (a n : ℤ) = (((3 : ℤ) * (a (n
     have c1 := cfn0 (5 + q) (by omega) (by omega)
     rw [show 6 + q - 2 = 4 + q by omega]
     have c2 := cfn0 (4 + q) (by omega) (by omega)
-    try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, show ((-1 : ℚ)) ^ 4 = 1 by norm_num, show ((-1 : ℚ)) ^ 6 = 1 by norm_num, show ((-1 : ℚ)) ^ 12 = 1 by norm_num] at c0 c1 c2 ⊢
-    push_cast at c0 c1 c2 ⊢
+    try simp only [pow_add] at c0 c1 c2 ⊢
     linear_combination (1 / ((2 : ℚ) ^ 4 * ((2 : ℚ) - 1))) * c0 + (-((3 : ℚ)) / ((2 : ℚ) ^ 4 * ((2 : ℚ) - 1))) * c1 + (-((-2 : ℚ)) / ((2 : ℚ) ^ 4 * ((2 : ℚ) - 1))) * c2
 
 

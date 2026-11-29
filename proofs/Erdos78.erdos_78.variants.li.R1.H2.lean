@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos78_erdos_78_variants_li_R1
 import Mathlib
 
+-- Credit: @LordMike. Shortened from the proof by @nijv.
+
 /-!
 # Proof of `Erdos78.erdos_78.variants.li.R1.H2`
 
@@ -158,144 +160,21 @@ private lemma cmpLittleEndian_encodePosNum (p : PosNum) :
         | .gt => false
         | .eq => decide (c = .lt) := by
   induction p with
-  | one =>
+  | one => intro q c; have := posNum_one_le q; cases q <;> simp_all [Computability.encodePosNum, cmpLittleEndian, updateCmp, cmpLittleEndian_nil_nonempty, Computability.encodePosNum_nonempty, compare, compareOfLessAndEq] <;> split_ifs <;> simp_all <;> omega
+  | _ m ih =>
     intro q c
-    cases q with
-    | one =>
-      simp [Computability.encodePosNum, cmpLittleEndian, updateCmp]
-    | bit0 m =>
-      have hm := posNum_one_le m
-      have hcmp : compare ((PosNum.one : PosNum) : ℕ) ((PosNum.bit0 m : PosNum) : ℕ) = .lt := by
-        rw [Nat.compare_eq_lt]; simp [PosNum.cast_bit0]; omega
-      rw [hcmp]
-      simp only [Computability.encodePosNum, cmpLittleEndian]
-      exact cmpLittleEndian_nil_nonempty (Computability.encodePosNum_nonempty m) _
-    | bit1 m =>
-      have hcmp : compare ((PosNum.one : PosNum) : ℕ) ((PosNum.bit1 m : PosNum) : ℕ) = .lt := by
-        rw [Nat.compare_eq_lt]; simp [PosNum.cast_bit1]
-      rw [hcmp]
-      simp only [Computability.encodePosNum, cmpLittleEndian]
-      exact cmpLittleEndian_nil_nonempty (Computability.encodePosNum_nonempty m) _
-  | bit0 m ih =>
-    intro q c
-    cases q with
-    | one =>
-      have hm := posNum_one_le m
-      have hcmp : compare ((PosNum.bit0 m : PosNum) : ℕ) ((PosNum.one : PosNum) : ℕ) = .gt := by
-        rw [Nat.compare_eq_gt]; simp [PosNum.cast_bit0]; omega
-      rw [hcmp]
-      simp only [Computability.encodePosNum, cmpLittleEndian]
-      exact cmpLittleEndian_nonempty_nil (Computability.encodePosNum_nonempty m) _
-    | bit0 k =>
-      simp only [Computability.encodePosNum, cmpLittleEndian, updateCmp, ↓reduceIte]
-      rw [ih k c]
-      rcases lt_trichotomy (m : ℕ) (k : ℕ) with hlt | heq | hgt
-      · have h1 : compare (m : ℕ) (k : ℕ) = .lt := Nat.compare_eq_lt.mpr hlt
-        have h2 : compare ((PosNum.bit0 m : PosNum) : ℕ) ((PosNum.bit0 k : PosNum) : ℕ) = .lt := by
-          rw [Nat.compare_eq_lt]; simp [PosNum.cast_bit0]; omega
-        rw [h1, h2]
-      · have h1 : compare (m : ℕ) (k : ℕ) = .eq := Nat.compare_eq_eq.mpr heq
-        have h2 : compare ((PosNum.bit0 m : PosNum) : ℕ) ((PosNum.bit0 k : PosNum) : ℕ) = .eq := by
-          rw [Nat.compare_eq_eq]; simp [PosNum.cast_bit0]; omega
-        rw [h1, h2]
-      · have h1 : compare (m : ℕ) (k : ℕ) = .gt := Nat.compare_eq_gt.mpr hgt
-        have h2 : compare ((PosNum.bit0 m : PosNum) : ℕ) ((PosNum.bit0 k : PosNum) : ℕ) = .gt := by
-          rw [Nat.compare_eq_gt]; simp [PosNum.cast_bit0]; omega
-        rw [h1, h2]
-    | bit1 k =>
-      simp only [Computability.encodePosNum, cmpLittleEndian, updateCmp, Bool.false_eq_true, ↓reduceIte]
-      rw [ih k .lt]
-      rcases lt_trichotomy (m : ℕ) (k : ℕ) with hlt | heq | hgt
-      · have h1 : compare (m : ℕ) (k : ℕ) = .lt := Nat.compare_eq_lt.mpr hlt
-        have h2 : compare ((PosNum.bit0 m : PosNum) : ℕ) ((PosNum.bit1 k : PosNum) : ℕ) = .lt := by
-          rw [Nat.compare_eq_lt]; simp [PosNum.cast_bit0, PosNum.cast_bit1]; omega
-        rw [h1, h2]
-      · have h1 : compare (m : ℕ) (k : ℕ) = .eq := Nat.compare_eq_eq.mpr heq
-        have h2 : compare ((PosNum.bit0 m : PosNum) : ℕ) ((PosNum.bit1 k : PosNum) : ℕ) = .lt := by
-          rw [Nat.compare_eq_lt]; simp [PosNum.cast_bit0, PosNum.cast_bit1]; omega
-        rw [h1, h2]; rfl
-      · have h1 : compare (m : ℕ) (k : ℕ) = .gt := Nat.compare_eq_gt.mpr hgt
-        have h2 : compare ((PosNum.bit0 m : PosNum) : ℕ) ((PosNum.bit1 k : PosNum) : ℕ) = .gt := by
-          rw [Nat.compare_eq_gt]; simp [PosNum.cast_bit0, PosNum.cast_bit1]; omega
-        rw [h1, h2]
-  | bit1 m ih =>
-    intro q c
-    cases q with
-    | one =>
-      have hcmp : compare ((PosNum.bit1 m : PosNum) : ℕ) ((PosNum.one : PosNum) : ℕ) = .gt := by
-        rw [Nat.compare_eq_gt]; simp [PosNum.cast_bit1]
-      rw [hcmp]
-      simp only [Computability.encodePosNum, cmpLittleEndian]
-      exact cmpLittleEndian_nonempty_nil (Computability.encodePosNum_nonempty m) _
-    | bit0 k =>
-      simp only [Computability.encodePosNum, cmpLittleEndian, updateCmp, Bool.true_eq_false, ↓reduceIte]
-      rw [ih k .gt]
-      rcases lt_trichotomy (m : ℕ) (k : ℕ) with hlt | heq | hgt
-      · have h1 : compare (m : ℕ) (k : ℕ) = .lt := Nat.compare_eq_lt.mpr hlt
-        have h2 : compare ((PosNum.bit1 m : PosNum) : ℕ) ((PosNum.bit0 k : PosNum) : ℕ) = .lt := by
-          rw [Nat.compare_eq_lt]; simp [PosNum.cast_bit0, PosNum.cast_bit1]; omega
-        rw [h1, h2]
-      · have h1 : compare (m : ℕ) (k : ℕ) = .eq := Nat.compare_eq_eq.mpr heq
-        have h2 : compare ((PosNum.bit1 m : PosNum) : ℕ) ((PosNum.bit0 k : PosNum) : ℕ) = .gt := by
-          rw [Nat.compare_eq_gt]; simp [PosNum.cast_bit0, PosNum.cast_bit1]; omega
-        rw [h1, h2]; rfl
-      · have h1 : compare (m : ℕ) (k : ℕ) = .gt := Nat.compare_eq_gt.mpr hgt
-        have h2 : compare ((PosNum.bit1 m : PosNum) : ℕ) ((PosNum.bit0 k : PosNum) : ℕ) = .gt := by
-          rw [Nat.compare_eq_gt]; simp [PosNum.cast_bit0, PosNum.cast_bit1]; omega
-        rw [h1, h2]
-    | bit1 k =>
-      simp only [Computability.encodePosNum, cmpLittleEndian, updateCmp, ↓reduceIte]
-      rw [ih k c]
-      rcases lt_trichotomy (m : ℕ) (k : ℕ) with hlt | heq | hgt
-      · have h1 : compare (m : ℕ) (k : ℕ) = .lt := Nat.compare_eq_lt.mpr hlt
-        have h2 : compare ((PosNum.bit1 m : PosNum) : ℕ) ((PosNum.bit1 k : PosNum) : ℕ) = .lt := by
-          rw [Nat.compare_eq_lt]; simp [PosNum.cast_bit1]; omega
-        rw [h1, h2]
-      · have h1 : compare (m : ℕ) (k : ℕ) = .eq := Nat.compare_eq_eq.mpr heq
-        have h2 : compare ((PosNum.bit1 m : PosNum) : ℕ) ((PosNum.bit1 k : PosNum) : ℕ) = .eq := by
-          rw [Nat.compare_eq_eq]; simp [PosNum.cast_bit1]; omega
-        rw [h1, h2]
-      · have h1 : compare (m : ℕ) (k : ℕ) = .gt := Nat.compare_eq_gt.mpr hgt
-        have h2 : compare ((PosNum.bit1 m : PosNum) : ℕ) ((PosNum.bit1 k : PosNum) : ℕ) = .gt := by
-          rw [Nat.compare_eq_gt]; simp [PosNum.cast_bit1]; omega
-        rw [h1, h2]
+    have := posNum_one_le m
+    cases q <;> (try have := posNum_one_le ‹PosNum›) <;> simp only [Computability.encodePosNum, cmpLittleEndian, updateCmp, ih, PosNum.cast_bit0, PosNum.cast_bit1, PosNum.cast_one', cmpLittleEndian_nonempty_nil (Computability.encodePosNum_nonempty m)] <;> (try split) <;> (try split) <;> simp only [Nat.compare_eq_lt, Nat.compare_eq_gt, Nat.compare_eq_eq, Bool.false_eq_true, ↓reduceIte, Bool.true_eq_false] at * <;> (try omega) <;> simp_all <;> simp [compare, compareOfLessAndEq]
 
 private lemma cmpLittleEndian_encodeNat (u v : ℕ) :
     cmpLittleEndian (Computability.encodeNat u) (Computability.encodeNat v) .eq = decide (u < v) := by
-  have hu : ((u : Num) : ℕ) = u := Num.to_of_nat u
-  have hv : ((v : Num) : ℕ) = v := Num.to_of_nat v
+  have hu := Num.to_of_nat u
+  have hv := Num.to_of_nat v
   unfold Computability.encodeNat
-  cases hnu : (u : Num) with
-  | zero =>
-    have hu0 : u = 0 := by rw [← hu, hnu]; rfl
-    subst hu0
-    cases hnv : (v : Num) with
-    | zero =>
-      have hv0 : v = 0 := by rw [← hv, hnv]; rfl
-      subst hv0; rfl
-    | pos q =>
-      have hvq : v = (q : ℕ) := by rw [← hv, hnv]; rfl
-      have hqpos : 0 < (q : ℕ) := by
-        have := posNum_one_le q; omega
-      simp only [Computability.encodeNum, hvq, decide_eq_true hqpos]
-      exact cmpLittleEndian_nil_nonempty (Computability.encodePosNum_nonempty q) .eq
-  | pos p =>
-    have hup : u = (p : ℕ) := by rw [← hu, hnu]; rfl
-    cases hnv : (v : Num) with
-    | zero =>
-      have hv0 : v = 0 := by rw [← hv, hnv]; rfl
-      subst hv0
-      simp only [Computability.encodeNum, Nat.not_lt_zero, decide_false]
-      exact cmpLittleEndian_nonempty_nil (Computability.encodePosNum_nonempty p) .eq
-    | pos q =>
-      have hvq : v = (q : ℕ) := by rw [← hv, hnv]; rfl
-      simp only [Computability.encodeNum, hup, hvq]
-      rw [cmpLittleEndian_encodePosNum p q .eq]
-      rcases lt_trichotomy (p : ℕ) (q : ℕ) with hlt | heq | hgt
-      · rw [Nat.compare_eq_lt.mpr hlt, decide_eq_true hlt]
-      · rw [Nat.compare_eq_eq.mpr heq, heq]
-        simp
-      · rw [Nat.compare_eq_gt.mpr hgt, decide_eq_false (not_lt_of_gt hgt)]
+  generalize (u : Num) = a at *
+  generalize (v : Num) = b at *
+  subst hu hv
+  cases a <;> cases b <;> simp_all [Computability.encodeNum, cmpLittleEndian, cmpLittleEndian_encodePosNum, cmpLittleEndian_nil_nonempty, cmpLittleEndian_nonempty_nil, Computability.encodePosNum_nonempty, compare, compareOfLessAndEq] <;> split_ifs <;> simp_all
 
 /- ### Section 2: Wrapper `FinTM2` Construction -/
 

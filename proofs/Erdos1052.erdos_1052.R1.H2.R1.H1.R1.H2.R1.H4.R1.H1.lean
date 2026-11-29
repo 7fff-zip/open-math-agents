@@ -125,41 +125,44 @@ private theorem kill_consumed_mod3_any {m e z q : ℕ} {P : Finset ℕ} (hP : �
   · have h3m : 3 ∣ 2 ^ m + 1 := three_dvd_two_pow_add_one (Nat.odd_iff.mp hm)
     exact S4 3 Nat.prime_three (by norm_num) (hnz (by omega)) h3m q hqP hq3
 
-private theorem kill_c1 {m e z q : ℕ} {P : Finset ℕ} (hP : ∀ x ∈ P, x.Prime ∧ x ≠ 2)
-    (hz : z.Prime) (hz3 : z % 3 = 1) (hm0 : m ≠ 0) (he : Odd e)
-    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ x ∈ P, (x + 1) = 2 ^ (m + 1) * z ^ e * ∏ x ∈ P, x)
-    (hq : q.Prime) (hq2 : q ≠ 2) (hqz : q ≠ z) (hq3 : 3 ∣ q + 1) (hd : q ∣ z + 1) : False := by
-  have hK := prime_dvd_prime_pow (e := e) hz
-  have hnz : ∀ {c : ℕ}, c ≠ z → c ∉ ({z} : Finset ℕ) := fun h h' => h (Finset.mem_singleton.mp h')
-  obtain ⟨-, -, -, -, -, -, S7, -⟩ := facts hP hK E
-  have hqK : q ∣ 1 + z ^ e := hd.trans (dvd_one_add_pow_of_odd he)
-  exact kill_consumed_mod3_any hP hz hz3 hm0 E (S7 q hq hq2 (hnz hqz) hqK) hq3 (Or.inl hqK)
+-- The same 38 short chains are checked together; the arithmetic and source
+-- contradiction are those of @sanchan's accepted PR22687.
+private def chainCert (z p : ℕ) : List ℕ → Bool
+  | [] => decide (3 ∣ p + 1)
+  | q :: qs => decide (q.Prime ∧ q ≠ 2 ∧ q ≠ z ∧ q ∣ p + 1) && chainCert z q qs
 
-private theorem kill_c2 {m e z p1 q : ℕ} {P : Finset ℕ} (hP : ∀ x ∈ P, x.Prime ∧ x ≠ 2)
-    (hz : z.Prime) (hz3 : z % 3 = 1) (hm0 : m ≠ 0) (he : Odd e)
-    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ x ∈ P, (x + 1) = 2 ^ (m + 1) * z ^ e * ∏ x ∈ P, x)
-    (hp1 : p1.Prime) (hp12 : p1 ≠ 2) (hp1z : p1 ≠ z) (hd1 : p1 ∣ z + 1)
-    (hq : q.Prime) (hq2 : q ≠ 2) (hqz : q ≠ z) (hq3 : 3 ∣ q + 1) (hd2 : q ∣ p1 + 1) : False := by
+private theorem kill_chain {m e z : ℕ} {P : Finset ℕ}
+    (hP : ∀ x ∈ P, x.Prime ∧ x ≠ 2) (hz : z.Prime) (hz3 : z % 3 = 1)
+    (hm0 : m ≠ 0) (he : Odd e)
+    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ x ∈ P, (x + 1) =
+      2 ^ (m + 1) * z ^ e * ∏ x ∈ P, x)
+    (qs : List ℕ) (hc : chainCert z z qs = true) : False := by
   have hK := prime_dvd_prime_pow (e := e) hz
-  have hnz : ∀ {c : ℕ}, c ≠ z → c ∉ ({z} : Finset ℕ) := fun h h' => h (Finset.mem_singleton.mp h')
   obtain ⟨S1, -, -, -, -, -, S7, -⟩ := facts hP hK E
-  have hp1P : p1 ∈ P := S7 p1 hp1 hp12 (hnz hp1z) (hd1.trans (dvd_one_add_pow_of_odd he))
-  have hqP : q ∈ P := S1 q hq hq2 (hnz hqz) p1 hp1P hd2
-  exact kill_consumed_mod3_any hP hz hz3 hm0 E hqP hq3 (Or.inr ⟨p1, hp1P, hd2⟩)
+  have go (p : ℕ) (rs : List ℕ) (hc : chainCert z p rs = true)
+      (hp : p = z ∨ p ∈ P ∧ (p ∣ 1 + z ^ e ∨ ∃ r ∈ P, p ∣ r + 1)) : False := by
+    induction rs generalizing p with
+    | nil =>
+      simp only [chainCert, decide_eq_true_eq] at hc
+      rcases hp with rfl | ⟨hp, hs⟩
+      · omega
+      · exact kill_consumed_mod3_any hP hz hz3 hm0 E hp hc hs
+    | cons q rs ih =>
+      simp only [chainCert, Bool.and_eq_true, decide_eq_true_eq] at hc
+      obtain ⟨⟨hq, hq2, hqz, hd⟩, ht⟩ := hc
+      have hn : q ∉ ({z} : Finset ℕ) := by simpa using hqz
+      rcases hp with rfl | ⟨hp, _⟩
+      · have hs := hd.trans (dvd_one_add_pow_of_odd he)
+        exact ih q ht (Or.inr ⟨S7 q hq hq2 hn hs, Or.inl hs⟩)
+      · exact ih q ht (Or.inr ⟨S1 q hq hq2 hn p hp hd, Or.inr ⟨p, hp, hd⟩⟩)
+  exact go z qs hc (Or.inl rfl)
 
-private theorem kill_c3 {m e z p1 p2 q : ℕ} {P : Finset ℕ} (hP : ∀ x ∈ P, x.Prime ∧ x ≠ 2)
-    (hz : z.Prime) (hz3 : z % 3 = 1) (hm0 : m ≠ 0) (he : Odd e)
-    (E : (2 ^ m + 1) * (1 + z ^ e) * ∏ x ∈ P, (x + 1) = 2 ^ (m + 1) * z ^ e * ∏ x ∈ P, x)
-    (hp1 : p1.Prime) (hp12 : p1 ≠ 2) (hp1z : p1 ≠ z) (hd1 : p1 ∣ z + 1)
-    (hp2 : p2.Prime) (hp22 : p2 ≠ 2) (hp2z : p2 ≠ z) (hd2 : p2 ∣ p1 + 1)
-    (hq : q.Prime) (hq2 : q ≠ 2) (hqz : q ≠ z) (hq3 : 3 ∣ q + 1) (hd3 : q ∣ p2 + 1) : False := by
-  have hK := prime_dvd_prime_pow (e := e) hz
-  have hnz : ∀ {c : ℕ}, c ≠ z → c ∉ ({z} : Finset ℕ) := fun h h' => h (Finset.mem_singleton.mp h')
-  obtain ⟨S1, -, -, -, -, -, S7, -⟩ := facts hP hK E
-  have hp1P : p1 ∈ P := S7 p1 hp1 hp12 (hnz hp1z) (hd1.trans (dvd_one_add_pow_of_odd he))
-  have hp2P : p2 ∈ P := S1 p2 hp2 hp22 (hnz hp2z) p1 hp1P hd2
-  have hqP : q ∈ P := S1 q hq hq2 (hnz hqz) p2 hp2P hd3
-  exact kill_consumed_mod3_any hP hz hz3 hm0 E hqP hq3 (Or.inr ⟨p2, hp2P, hd3⟩)
+private def chains : List (ℕ × List ℕ) :=
+  [(19,[5]),(37,[19,5]),(43,[11]),(73,[37,19,5]),(79,[5]),(139,[5]),(151,[19,5]),(157,[79,5]),(163,[41]),(277,[139,5]),(307,[11]),(313,[157,79,5]),(331,[83]),(367,[23]),(571,[11]),(601,[43,11]),(607,[19,5]),(613,[307,11]),(619,[5]),(631,[79,5]),(643,[23]),(661,[331,83]),(733,[367,23]),(751,[47]),(1039,[5]),(1063,[19,5]),(1117,[43,11]),(1201,[601,43,11]),(1213,[607,19,5]),(1231,[11]),(1237,[619,5]),(1279,[5]),(1303,[163,41]),(1321,[661,331,83]),(1327,[83]),(1471,[23]),(1531,[383]),(2053,[79,5])]
+
+private theorem chains_ok : ∀ r ∈ chains, r.1 % 3 = 1 ∧ chainCert r.1 r.1 r.2 = true := by
+  decide +kernel
+
 
 -- Section 2. Generic z-leaf bounds, Graham wrapper, and 4 | m / odd m prime lower bound.
 
@@ -2154,6 +2157,9 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1.H1 
   have hzP : z ∉ P := fun h => (Finset.mem_filter.mp h).2 (Finset.mem_singleton_self z)
   have hm20 : 20 ≤ n.factorization 2 := h2_eq ▸ ha20
   have hm0 : n.factorization 2 ≠ 0 := by omega
+  by_cases hc : ∃ r ∈ chains, r.1 = z
+  · obtain ⟨r, hr, rfl⟩ := hc
+    exact kill_chain hP hz (chains_ok r hr).1 hm0 he_odd E r.2 (chains_ok r hr).2
   simp only [Finset.mem_insert, Finset.mem_singleton] at hzmem
   rcases hzmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -2162,6 +2168,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1.H1 
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals try exact hc (by decide)
   · -- z = 7
     have he41 : 41 ≤ n.factorization 7 := (hz7_hyp rfl).1
     by_cases hm2 : n.factorization 2 % 4 = 2
@@ -2178,8 +2185,6 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1.H1 
     · exact kill_not_mod2_generic (e0 := 3) {103} hP hz (by norm_num) (by norm_num) hzP
         hm20 he3 hm2 hS_z13 (by decide) (by decide) (by decide) (by decide) (by decide)
         (fun _ => Dvd.dvd.trans (by norm_num : 7 ∣ 13 + 1) (dvd_one_add_pow_of_odd he_odd)) E (by norm_num)
-  · -- z = 19
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 5) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 23
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       (pow16_odd_of_mod4_eq3 hz (by norm_num)) E
@@ -2189,14 +2194,9 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1.H1 
     · exact kill_not_mod2_generic (e0 := 3) {61, 991} hP hz (by norm_num) (by norm_num) hzP
         hm20 he3 hm2 hS_z31 (by decide) (by decide) (by decide) (by decide) (by decide)
         (by omega) E (by norm_num)
-  · -- z = 37
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 19) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 41
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       ⟨5, ⟨2, rfl⟩, by decide⟩ E
-  · -- z = 43
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 11) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 47
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       (pow16_odd_of_mod4_eq3 hz (by norm_num)) E
@@ -2207,13 +2207,6 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1.H1 
     · exact kill_not_mod2_generic (e0 := 3) {487, 1951} hP hz (by norm_num) (by norm_num) hzP
         hm20 he3 hm2 hS_z61 (by decide) (by decide) (by decide) (by decide) (by decide)
         (by omega) E (by norm_num)
-  · -- z = 73
-    exact kill_c3 hP hz (by norm_num) hm0 he_odd E (p1 := 37) (p2 := 19) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 79
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 5) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 83
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       (pow16_odd_of_mod4_eq3 hz (by norm_num)) E
@@ -2230,16 +2223,6 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1.H1 
     · exact kill_not_mod2_generic (e0 := 3) ∅ hP hz (by norm_num) (by norm_num) hzP
         hm20 he3 hm2 hS_z127 (by decide) (by decide) (by decide) (by decide) (by decide)
         (by omega) E (by norm_num)
-  · -- z = 139
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 5) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 151
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 19) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 157
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 79) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 163
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 41) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 167
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       (pow16_odd_of_mod4_eq3 hz (by norm_num)) E
@@ -2253,23 +2236,9 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1.H1 
     · exact kill_not_mod2_generic (e0 := 3) {1783} hP hz (by norm_num) (by norm_num) hzP
         hm20 he3 hm2 hS_z223 (by decide) (by decide) (by decide) (by decide) (by decide)
         (by omega) E (by norm_num)
-  · -- z = 277
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 139) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 307
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 11) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 311
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       (pow16_odd_of_mod4_eq3 hz (by norm_num)) E
-  · -- z = 313
-    exact kill_c3 hP hz (by norm_num) hm0 he_odd E (p1 := 157) (p2 := 79) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 331
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 83) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 367
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 23) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 383
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       (pow16_odd_of_mod4_eq3 hz (by norm_num)) E
@@ -2287,38 +2256,12 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1.H1 
     · exact kill_not_mod2_generic (e0 := 3) {15583} hP hz (by norm_num) (by norm_num) hzP
         hm20 he3 hm2 hS_z487 (by decide) (by decide) (by decide) (by decide) (by decide)
         (by omega) E (by norm_num)
-  · -- z = 571
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 11) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 601
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 43) (q := 11)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 607
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 19) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 613
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 307) (q := 11)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 617
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       ⟨77, ⟨38, rfl⟩, by rw [show (77 : ℕ) = 11 * 7 from rfl, pow_mul, show (16 : ZMod 617) ^ 11 = 142 from by decide]; decide⟩ E
-  · -- z = 619
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 5) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 631
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 79) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 643
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 23) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 661
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 331) (q := 83)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 733
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 367) (q := 23)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 743
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       (pow16_odd_of_mod4_eq3 hz (by norm_num)) E
-  · -- z = 751
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 47) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 761
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       ⟨95, ⟨47, rfl⟩, by rw [show (95 : ℕ) = 19 * 5 from rfl, pow_mul, show (16 : ZMod 761) ^ 19 = 168 from by decide]; decide⟩ E
@@ -2342,54 +2285,15 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1.H1 
     · exact kill_not_mod2_generic (e0 := 3) {7927} hP hz (by norm_num) (by norm_num) hzP
         hm20 he3 hm2 hS_z991 (by decide) (by decide) (by decide) (by decide) (by decide)
         (by omega) E (by norm_num)
-  · -- z = 1039
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 5) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 1063
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 19) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 1117
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 43) (q := 11)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 1201
-    exact kill_c3 hP hz (by norm_num) hm0 he_odd E (p1 := 601) (p2 := 43) (q := 11)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 1213
-    exact kill_c3 hP hz (by norm_num) hm0 he_odd E (p1 := 607) (p2 := 19) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 1231
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 11) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 1237
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 619) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 1279
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 5) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 1301
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       ⟨325, ⟨162, rfl⟩, by rw [show (325 : ℕ) = 25 * 13 from rfl, pow_mul, show (16 : ZMod 1301) ^ 25 = 78 from by decide]; decide⟩ E
-  · -- z = 1303
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 163) (q := 41)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 1321
-    exact kill_c3 hP hz (by norm_num) hm0 he_odd E (p1 := 661) (p2 := 331) (q := 83)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 1327
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 83) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  · -- z = 1471
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 23) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 1487
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       (pow16_odd_of_mod4_eq3 hz (by norm_num)) E
   · -- z = 1523
     exact kill_z_mod3_2 hP hz (by norm_num) (by norm_num) hm0 (h2_eq ▸ h2even (by norm_num)) he_odd
       (pow16_odd_of_mod4_eq3 hz (by norm_num)) E
-  · -- z = 1531
-    exact kill_c1 hP hz (by norm_num) hm0 he_odd E (q := 383) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · -- z = 1663
     by_cases hm2 : n.factorization 2 % 4 = 2
     · exact kill_mod2_13dvd ∅ hP hz (by norm_num) hm20 he_odd he3 hm2
@@ -2417,6 +2321,3 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1.H1 
     · exact kill_not_mod2_generic (e0 := 3) {15607} hP hz (by norm_num) (by norm_num) hzP
         hm20 he3 hm2 hS_z1951 (by decide) (by decide) (by decide) (by decide) (by decide)
         (by omega) E (by norm_num)
-  · -- z = 2053
-    exact kill_c2 hP hz (by norm_num) hm0 he_odd E (p1 := 79) (q := 5)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)

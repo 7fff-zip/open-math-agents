@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a178353
+-- Credit: @LordMike. Shortened from the proof by @treybeathard-jpg.
 
 /-!
 Double-counting proof of Mathar's closed form for collinear 4-point subsets
@@ -88,20 +89,19 @@ private lemma revM4_invol (m : Fin 3) : revM4 (revM4 m) = m := by fin_cases m <;
 private lemma revM5_invol (m : Fin 6) : revM5 (revM5 m) = m := by fin_cases m <;> decide
 private lemma revM6_invol (m : Fin 9) : revM6 (revM6 m) = m := by fin_cases m <;> decide
 
-private lemma step3_rev (c : Fin 17) (k : Fin 4) :
-    step3 (rev3 c) ⟨3 - k.val, by omega⟩ = step3 c k := by
+private lemma step3_rev (c : Fin 17) (k : Fin 4) : step3 (rev3 c) k = step3 c k.rev := by
   fin_cases c <;> fin_cases k <;> decide
 
 private lemma step4_rev (c : Fin 13) (m : Fin 3) (k : Fin 4) :
-    step4 (rev4 c) (revM4 m) ⟨3 - k.val, by omega⟩ = step4 c m k := by
+    step4 (rev4 c) (revM4 m) k = step4 c m k.rev := by
   fin_cases c <;> fin_cases m <;> fin_cases k <;> decide
 
 private lemma step5_rev (c : Fin 11) (m : Fin 6) (k : Fin 4) :
-    step5 (rev5 c) (revM5 m) ⟨3 - k.val, by omega⟩ = step5 c m k := by
+    step5 (rev5 c) (revM5 m) k = step5 c m k.rev := by
   fin_cases c <;> fin_cases m <;> fin_cases k <;> decide
 
 private lemma step6_rev (c : Fin 9) (m : Fin 9) (k : Fin 4) :
-    step6 (rev6 c) (revM6 m) ⟨3 - k.val, by omega⟩ = step6 c m k := by
+    step6 (rev6 c) (revM6 m) k = step6 c m k.rev := by
   fin_cases c <;> fin_cases m <;> fin_cases k <;> decide
 
 private lemma d3_rev (c : Fin 17) : d3 (rev3 c) = -d3 c := by fin_cases c <;> decide
@@ -221,6 +221,25 @@ private lemma fin4_strictMono_eq {f g : Fin 4 → ℕ} (hf : StrictMono f) (hg :
   intro k
   exact haux k.val k.isLt
 
+private lemma hv_aux {n : ℕ} {s : Finset (Fin n → Fin 7)} {i₀ : Fin n}
+    {x : Fin 4 → (Fin n → Fin 7)} (hx : StrictMono fun k : Fin 4 => (x k i₀ : ℕ))
+    (hs : s = Finset.univ.image x) (p : Fin 4 → Fin n → Fin 7)
+    (hp : StrictMono fun k : Fin 4 => (p k i₀ : ℕ)) (hP : Finset.univ.image p = s) :
+    ∀ k, (p k i₀ : ℕ) = x k i₀ :=
+  fin4_strictMono_eq hp hx (by
+    have := congrArg (Finset.image fun y : Fin n → Fin 7 => (y i₀ : ℕ)) (hP.trans hs)
+    rwa [Finset.image_image, Finset.image_image] at this)
+
+private lemma hv_aux2 {n : ℕ} {s : Finset (Fin n → Fin 7)} {i₀ : Fin n}
+    {x : Fin 4 → (Fin n → Fin 7)}
+    (hc : Set.InjOn (fun y : Fin n → Fin 7 => y i₀) (s : Set (Fin n → Fin 7)))
+    (hm : ∀ k : Fin 4, x k ∈ s) (hx : StrictMono fun k : Fin 4 => (x k i₀ : ℕ))
+    (hs : s = Finset.univ.image x) (p : Fin 4 → Fin n → Fin 7)
+    (hp : StrictMono fun k : Fin 4 => (p k i₀ : ℕ)) (hP : Finset.univ.image p = s) :
+    ∀ k, p k = x k := fun k =>
+  hc (by rw [← hP]; exact Finset.mem_image_of_mem _ (Finset.mem_univ k)) (hm k)
+    (Fin.ext (hv_aux hx hs p hp hP k))
+
 private lemma idx4_inj (a b : Fin 3) (h1 : idx4 a 1 = idx4 b 1) (h2 : idx4 a 2 = idx4 b 2) :
     a = b := by
   fin_cases a <;> fin_cases b <;> revert h1 h2 <;> decide
@@ -294,123 +313,62 @@ private def revW {n : ℕ} : WCode n → WCode n
   | Sum.inr (Sum.inr (Sum.inr (u, m))) => Sum.inr (Sum.inr (Sum.inr (fun i => rev6 (u i), revM6 m)))
 
 private lemma phi_rev {n : ℕ} (w : WCode n) : Φ (revW w) = Φ w := by
-  rcases w with u | (⟨u, m⟩ | (⟨u, m⟩ | ⟨u, m⟩))
-  · ext x
-    simp only [Φ, revW, Finset.mem_image, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨k, rfl⟩
-      refine ⟨⟨3 - k.val, by omega⟩, funext fun i => ?_⟩
-      have h := step3_rev (rev3 (u i)) k
-      rwa [rev3_invol] at h
-    · rintro ⟨k, rfl⟩
-      refine ⟨⟨3 - k.val, by omega⟩, funext fun i => ?_⟩
-      exact step3_rev (u i) k
-  · ext x
-    simp only [Φ, revW, Finset.mem_image, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨k, rfl⟩
-      refine ⟨⟨3 - k.val, by omega⟩, funext fun i => ?_⟩
-      have h := step4_rev (rev4 (u i)) (revM4 m) k
-      rwa [rev4_invol, revM4_invol] at h
-    · rintro ⟨k, rfl⟩
-      refine ⟨⟨3 - k.val, by omega⟩, funext fun i => ?_⟩
-      exact step4_rev (u i) m k
-  · ext x
-    simp only [Φ, revW, Finset.mem_image, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨k, rfl⟩
-      refine ⟨⟨3 - k.val, by omega⟩, funext fun i => ?_⟩
-      have h := step5_rev (rev5 (u i)) (revM5 m) k
-      rwa [rev5_invol, revM5_invol] at h
-    · rintro ⟨k, rfl⟩
-      refine ⟨⟨3 - k.val, by omega⟩, funext fun i => ?_⟩
-      exact step5_rev (u i) m k
-  · ext x
-    simp only [Φ, revW, Finset.mem_image, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨k, rfl⟩
-      refine ⟨⟨3 - k.val, by omega⟩, funext fun i => ?_⟩
-      have h := step6_rev (rev6 (u i)) (revM6 m) k
-      rwa [rev6_invol, revM6_invol] at h
-    · rintro ⟨k, rfl⟩
-      refine ⟨⟨3 - k.val, by omega⟩, funext fun i => ?_⟩
-      exact step6_rev (u i) m k
+  rcases w with u | (⟨u, m⟩ | (⟨u, m⟩ | ⟨u, m⟩)) <;> ext x <;>
+    simp only [Φ, revW, Finset.mem_image, Finset.mem_univ, true_and] <;> constructor <;>
+    rintro ⟨k, rfl⟩ <;> exact ⟨k.rev, funext fun i => by
+      simp [p3, p4, p5, p6, step3_rev, step4_rev, step5_rev, step6_rev]⟩
+
+private lemma ne_aux {n : ℕ} {s : Finset (Fin n → Fin 7)} {i₀ : Fin n}
+    (hT : (s.image fun y => y i₀).card = 4) (c : Fin 7) (h : ∀ y ∈ s, y i₀ = c) : False := by
+  have := Finset.card_le_card (s := s.image fun y => y i₀) (t := {c}) fun z hz => by
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.1 hz
+    simp [h y hy]
+  simp at this
+  omega
 
 private lemma hu3_ne_of_aux {n : ℕ} {s : Finset (Fin n → Fin 7)} {i₀ : Fin n}
     (hT_card : (s.image fun y => y i₀).card = 4)
     (u' : Fin n → Fin 17) (hPhi' : Φ (Sum.inl u') = s) : d3 (u' i₀) ≠ 0 := by
   intro hd0
-  have himg : s.image (fun y => y i₀) ⊆ {x03 (u' i₀)} := by
-    intro z hz
-    rw [← hPhi'] at hz
-    simp only [Φ, Finset.mem_image, Finset.mem_univ, true_and] at hz
-    rcases hz with ⟨y, ⟨k, rfl⟩, rfl⟩
-    simp only [Finset.mem_singleton]
-    apply Fin.ext
-    have := step3_val (u' i₀) k
-    rw [hd0, mul_zero, add_zero] at this
-    exact_mod_cast this
-  have := Finset.card_le_card himg
-  rw [Finset.card_singleton] at this
-  omega
+  refine ne_aux hT_card (x03 (u' i₀)) fun y hy => ?_
+  subst hPhi'
+  obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hy
+  have := step3_val (u' i₀) k
+  rw [hd0] at this
+  exact Fin.ext (by simpa [p3] using this)
 
 private lemma hu4_ne_of_aux {n : ℕ} {s : Finset (Fin n → Fin 7)} {i₀ : Fin n}
     (hT_card : (s.image fun y => y i₀).card = 4)
-    (u' : Fin n → Fin 13) (m' : Fin 3) (hPhi' : Φ (Sum.inr (Sum.inl (u', m'))) = s) :
-    d4 (u' i₀) ≠ 0 := by
+    (u' : Fin n → Fin 13) (m' : Fin 3) (hPhi' : Φ (Sum.inr (Sum.inl (u', m'))) = s) : d4 (u' i₀) ≠ 0 := by
   intro hd0
-  have himg : s.image (fun y => y i₀) ⊆ {x04 (u' i₀)} := by
-    intro z hz
-    rw [← hPhi'] at hz
-    simp only [Φ, Finset.mem_image, Finset.mem_univ, true_and] at hz
-    rcases hz with ⟨y, ⟨k, rfl⟩, rfl⟩
-    simp only [Finset.mem_singleton]
-    apply Fin.ext
-    have := step4_val (u' i₀) m' k
-    rw [hd0, mul_zero, add_zero] at this
-    exact_mod_cast this
-  have := Finset.card_le_card himg
-  rw [Finset.card_singleton] at this
-  omega
+  refine ne_aux hT_card (x04 (u' i₀)) fun y hy => ?_
+  subst hPhi'
+  obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hy
+  have := step4_val (u' i₀) m' k
+  rw [hd0] at this
+  exact Fin.ext (by simpa [p4] using this)
 
 private lemma hu5_ne_of_aux {n : ℕ} {s : Finset (Fin n → Fin 7)} {i₀ : Fin n}
     (hT_card : (s.image fun y => y i₀).card = 4)
-    (u' : Fin n → Fin 11) (m' : Fin 6) (hPhi' : Φ (Sum.inr (Sum.inr (Sum.inl (u', m')))) = s) :
-    d5 (u' i₀) ≠ 0 := by
+    (u' : Fin n → Fin 11) (m' : Fin 6) (hPhi' : Φ (Sum.inr (Sum.inr (Sum.inl (u', m')))) = s) : d5 (u' i₀) ≠ 0 := by
   intro hd0
-  have himg : s.image (fun y => y i₀) ⊆ {x05 (u' i₀)} := by
-    intro z hz
-    rw [← hPhi'] at hz
-    simp only [Φ, Finset.mem_image, Finset.mem_univ, true_and] at hz
-    rcases hz with ⟨y, ⟨k, rfl⟩, rfl⟩
-    simp only [Finset.mem_singleton]
-    apply Fin.ext
-    have := step5_val (u' i₀) m' k
-    rw [hd0, mul_zero, add_zero] at this
-    exact_mod_cast this
-  have := Finset.card_le_card himg
-  rw [Finset.card_singleton] at this
-  omega
+  refine ne_aux hT_card (x05 (u' i₀)) fun y hy => ?_
+  subst hPhi'
+  obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hy
+  have := step5_val (u' i₀) m' k
+  rw [hd0] at this
+  exact Fin.ext (by simpa [p5] using this)
 
 private lemma hu6_ne_of_aux {n : ℕ} {s : Finset (Fin n → Fin 7)} {i₀ : Fin n}
     (hT_card : (s.image fun y => y i₀).card = 4)
-    (u' : Fin n → Fin 9) (m' : Fin 9) (hPhi' : Φ (Sum.inr (Sum.inr (Sum.inr (u', m')))) = s) :
-    d6 (u' i₀) ≠ 0 := by
+    (u' : Fin n → Fin 9) (m' : Fin 9) (hPhi' : Φ (Sum.inr (Sum.inr (Sum.inr (u', m')))) = s) : d6 (u' i₀) ≠ 0 := by
   intro hd0
-  have himg : s.image (fun y => y i₀) ⊆ {x06 (u' i₀)} := by
-    intro z hz
-    rw [← hPhi'] at hz
-    simp only [Φ, Finset.mem_image, Finset.mem_univ, true_and] at hz
-    rcases hz with ⟨y, ⟨k, rfl⟩, rfl⟩
-    simp only [Finset.mem_singleton]
-    apply Fin.ext
-    have := step6_val (u' i₀) m' k
-    rw [hd0, mul_zero, add_zero] at this
-    exact_mod_cast this
-  have := Finset.card_le_card himg
-  rw [Finset.card_singleton] at this
-  omega
-
+  refine ne_aux hT_card (x06 (u' i₀)) fun y hy => ?_
+  subst hPhi'
+  obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hy
+  have := step6_val (u' i₀) m' k
+  rw [hd0] at this
+  exact Fin.ext (by simpa [p6] using this)
 private lemma w3_span_inv {n : ℕ} {s : Finset (Fin n → Fin 7)} (i₀ : Fin n)
     {x : Fin 4 → (Fin n → Fin 7)}
     (hx_mono : StrictMono (fun k : Fin 4 => (x k i₀ : ℕ)))
@@ -426,22 +384,13 @@ private lemma w3_span_inv {n : ℕ} {s : Finset (Fin n → Fin 7)} (i₀ : Fin n
         3 * ((x 1 i₀ : ℕ) - (x 0 i₀ : ℕ)) = (x 3 i₀ : ℕ) - (x 0 i₀ : ℕ) ∧
         3 * ((x 2 i₀ : ℕ) - (x 0 i₀ : ℕ)) = 2 * ((x 3 i₀ : ℕ) - (x 0 i₀ : ℕ)) := by
     intro v hPhiv hvpos
-    have hv_step : ∀ k : Fin 4, (p3 v k i₀ : ℕ) = (x k i₀ : ℕ) := by
-      have hmonov : StrictMono (fun k : Fin 4 => (p3 v k i₀ : ℕ)) := by
-        intro a b hab
-        dsimp [p3]
-        have ha := step3_val (v i₀) a
-        have hb := step3_val (v i₀) b
-        have hab' : ((a : ℕ) : ℤ) < ((b : ℕ) : ℤ) := Int.ofNat_lt.mpr hab
-        nlinarith
-      have himg_eq : Finset.univ.image (fun k : Fin 4 => (p3 v k i₀ : ℕ)) =
-          Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) := by
-        have h1 : Finset.univ.image (fun k : Fin 4 => (p3 v k i₀ : ℕ)) =
-            (Φ (Sum.inl v)).image (fun y => (y i₀ : ℕ)) := by ext z; simp [Φ]
-        have h2 : Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) =
-            s.image (fun y => (y i₀ : ℕ)) := by ext z; simp [hs_eq]
-        rw [h1, h2, hPhiv]
-      exact fin4_strictMono_eq hmonov hx_mono himg_eq
+    have hv_step := hv_aux hx_mono hs_eq (p3 v) (by
+      intro a b hab
+      dsimp [p3]
+      have ha := step3_val (v i₀) a
+      have hb := step3_val (v i₀) b
+      have hab' : ((a : ℕ) : ℤ) < ((b : ℕ) : ℤ) := Int.ofNat_lt.mpr hab
+      nlinarith) hPhiv
     have h0 := step3_val (v i₀) 0
     have h1 := step3_val (v i₀) 1
     have h2 := step3_val (v i₀) 2
@@ -473,23 +422,14 @@ private lemma w4_span_inv {n : ℕ} {s : Finset (Fin n → Fin 7)} (i₀ : Fin n
       (x 3 i₀ : ℕ) - (x 0 i₀ : ℕ) = 4 := by
     intro v mv hPhiv hv1
     have hidx_mono : StrictMono (idx4 mv) := by fin_cases mv <;> decide
-    have hv_step : ∀ k : Fin 4, (p4 (v, mv) k i₀ : ℕ) = (x k i₀ : ℕ) := by
-      have hmonov : StrictMono (fun k : Fin 4 => (p4 (v, mv) k i₀ : ℕ)) := by
-        intro a b hab
-        dsimp [p4]
-        have ha := step4_val (v i₀) mv a
-        have hb := step4_val (v i₀) mv b
-        rw [hv1] at ha hb
-        have hlt := hidx_mono hab
-        omega
-      have himg_eq : Finset.univ.image (fun k : Fin 4 => (p4 (v, mv) k i₀ : ℕ)) =
-          Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) := by
-        have h1 : Finset.univ.image (fun k : Fin 4 => (p4 (v, mv) k i₀ : ℕ)) =
-            (Φ (Sum.inr (Sum.inl (v, mv)))).image (fun y => (y i₀ : ℕ)) := by ext z; simp [Φ]
-        have h2 : Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) =
-            s.image (fun y => (y i₀ : ℕ)) := by ext z; simp [hs_eq]
-        rw [h1, h2, hPhiv]
-      exact fin4_strictMono_eq hmonov hx_mono himg_eq
+    have hv_step := hv_aux hx_mono hs_eq (p4 (v, mv)) (by
+      intro a b hab
+      dsimp [p4]
+      have ha := step4_val (v i₀) mv a
+      have hb := step4_val (v i₀) mv b
+      rw [hv1] at ha hb
+      have hlt := hidx_mono hab
+      omega) hPhiv
     have h0 := step4_val (v i₀) mv 0
     have h3 := step4_val (v i₀) mv 3
     have hi0 : idx4 mv 0 = 0 := by fin_cases mv <;> rfl
@@ -521,24 +461,14 @@ private lemma w5_span_inv {n : ℕ} {s : Finset (Fin n → Fin 7)} (i₀ : Fin n
       (x 3 i₀ : ℕ) - (x 0 i₀ : ℕ) = 5 := by
     intro v mv hPhiv hv1
     have hidx_mono : StrictMono (idx5 mv) := by fin_cases mv <;> decide
-    have hv_step : ∀ k : Fin 4, (p5 (v, mv) k i₀ : ℕ) = (x k i₀ : ℕ) := by
-      have hmonov : StrictMono (fun k : Fin 4 => (p5 (v, mv) k i₀ : ℕ)) := by
-        intro a b hab
-        dsimp [p5]
-        have ha := step5_val (v i₀) mv a
-        have hb := step5_val (v i₀) mv b
-        rw [hv1] at ha hb
-        have hlt := hidx_mono hab
-        omega
-      have himg_eq : Finset.univ.image (fun k : Fin 4 => (p5 (v, mv) k i₀ : ℕ)) =
-          Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) := by
-        have h1 : Finset.univ.image (fun k : Fin 4 => (p5 (v, mv) k i₀ : ℕ)) =
-            (Φ (Sum.inr (Sum.inr (Sum.inl (v, mv))))).image (fun y => (y i₀ : ℕ)) := by
-          ext z; simp [Φ]
-        have h2 : Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) =
-            s.image (fun y => (y i₀ : ℕ)) := by ext z; simp [hs_eq]
-        rw [h1, h2, hPhiv]
-      exact fin4_strictMono_eq hmonov hx_mono himg_eq
+    have hv_step := hv_aux hx_mono hs_eq (p5 (v, mv)) (by
+      intro a b hab
+      dsimp [p5]
+      have ha := step5_val (v i₀) mv a
+      have hb := step5_val (v i₀) mv b
+      rw [hv1] at ha hb
+      have hlt := hidx_mono hab
+      omega) hPhiv
     have h0 := step5_val (v i₀) mv 0
     have h3 := step5_val (v i₀) mv 3
     have hi0 : idx5 mv 0 = 0 := by fin_cases mv <;> rfl
@@ -572,24 +502,14 @@ private lemma w6_span_inv {n : ℕ} {s : Finset (Fin n → Fin 7)} (i₀ : Fin n
         ¬ ((x 1 i₀ : ℕ) - (x 0 i₀ : ℕ) = 2 ∧ (x 2 i₀ : ℕ) - (x 0 i₀ : ℕ) = 4) := by
     intro v mv hPhiv hv1
     have hidx_mono : StrictMono (idx6 mv) := by fin_cases mv <;> decide
-    have hv_step : ∀ k : Fin 4, (p6 (v, mv) k i₀ : ℕ) = (x k i₀ : ℕ) := by
-      have hmonov : StrictMono (fun k : Fin 4 => (p6 (v, mv) k i₀ : ℕ)) := by
-        intro a b hab
-        dsimp [p6]
-        have ha := step6_val (v i₀) mv a
-        have hb := step6_val (v i₀) mv b
-        rw [hv1] at ha hb
-        have hlt := hidx_mono hab
-        omega
-      have himg_eq : Finset.univ.image (fun k : Fin 4 => (p6 (v, mv) k i₀ : ℕ)) =
-          Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) := by
-        have h1 : Finset.univ.image (fun k : Fin 4 => (p6 (v, mv) k i₀ : ℕ)) =
-            (Φ (Sum.inr (Sum.inr (Sum.inr (v, mv))))).image (fun y => (y i₀ : ℕ)) := by
-          ext z; simp [Φ]
-        have h2 : Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) =
-            s.image (fun y => (y i₀ : ℕ)) := by ext z; simp [hs_eq]
-        rw [h1, h2, hPhiv]
-      exact fin4_strictMono_eq hmonov hx_mono himg_eq
+    have hv_step := hv_aux hx_mono hs_eq (p6 (v, mv)) (by
+      intro a b hab
+      dsimp [p6]
+      have ha := step6_val (v i₀) mv a
+      have hb := step6_val (v i₀) mv b
+      rw [hv1] at ha hb
+      have hlt := hidx_mono hab
+      omega) hPhiv
     have h0 := step6_val (v i₀) mv 0
     have h1 := step6_val (v i₀) mv 1
     have h2 := step6_val (v i₀) mv 2
@@ -832,19 +752,7 @@ private lemma fiber_span4 {n : ℕ} {s : Finset (Fin n → Fin 7)} {i₀ : Fin n
         rw [hv1] at ha hb
         have hlt : idx4 mv a < idx4 mv b := hidx_mono hab
         omega
-      have himg_eq : Finset.univ.image (fun k : Fin 4 => (p4 (v, mv) k i₀ : ℕ)) =
-          Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) := by
-        have h1 : Finset.univ.image (fun k : Fin 4 => (p4 (v, mv) k i₀ : ℕ)) =
-            (Φ (Sum.inr (Sum.inl (v, mv)))).image (fun y => (y i₀ : ℕ)) := by ext z; simp [Φ]
-        have h2 : Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) =
-            s.image (fun y => (y i₀ : ℕ)) := by ext z; simp [hs_eq]
-        rw [h1, h2, hPhiv]
-      have hv_step : ∀ k : Fin 4, p4 (v, mv) k = x k := by
-        have hc := fin4_strictMono_eq hmonov hx_mono himg_eq
-        intro k
-        have hmem : p4 (v, mv) k ∈ s := by
-          rw [← hPhiv]; exact Finset.mem_image_of_mem _ (Finset.mem_univ k)
-        exact hcoord_inj hmem (hx_mem k) (Fin.ext (hc k))
+      have hv_step := hv_aux2 hcoord_inj hx_mem hx_mono hs_eq (p4 (v, mv)) hmonov hPhiv
       have hmv_eq : mv = m := by
         have h1 : idx4 mv 1 = idx4 m 1 := by
           have hst1 := step4_val (v i₀) mv 1
@@ -998,20 +906,7 @@ private lemma fiber_span5 {n : ℕ} {s : Finset (Fin n → Fin 7)} {i₀ : Fin n
         rw [hv1] at ha hb
         have hlt : idx5 mv a < idx5 mv b := hidx_mono hab
         omega
-      have himg_eq : Finset.univ.image (fun k : Fin 4 => (p5 (v, mv) k i₀ : ℕ)) =
-          Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) := by
-        have h1 : Finset.univ.image (fun k : Fin 4 => (p5 (v, mv) k i₀ : ℕ)) =
-            (Φ (Sum.inr (Sum.inr (Sum.inl (v, mv))))).image (fun y => (y i₀ : ℕ)) := by
-          ext z; simp [Φ]
-        have h2 : Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) =
-            s.image (fun y => (y i₀ : ℕ)) := by ext z; simp [hs_eq]
-        rw [h1, h2, hPhiv]
-      have hv_step : ∀ k : Fin 4, p5 (v, mv) k = x k := by
-        have hc := fin4_strictMono_eq hmonov hx_mono himg_eq
-        intro k
-        have hmem : p5 (v, mv) k ∈ s := by
-          rw [← hPhiv]; exact Finset.mem_image_of_mem _ (Finset.mem_univ k)
-        exact hcoord_inj hmem (hx_mem k) (Fin.ext (hc k))
+      have hv_step := hv_aux2 hcoord_inj hx_mem hx_mono hs_eq (p5 (v, mv)) hmonov hPhiv
       have hmv_eq : mv = m := by
         have h1 : idx5 mv 1 = idx5 m 1 := by
           have hst1 := step5_val (v i₀) mv 1
@@ -1166,20 +1061,7 @@ private lemma fiber_span6 {n : ℕ} {s : Finset (Fin n → Fin 7)} {i₀ : Fin n
         rw [hv1] at ha hb
         have hlt : idx6 mv a < idx6 mv b := hidx_mono hab
         omega
-      have himg_eq : Finset.univ.image (fun k : Fin 4 => (p6 (v, mv) k i₀ : ℕ)) =
-          Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) := by
-        have h1 : Finset.univ.image (fun k : Fin 4 => (p6 (v, mv) k i₀ : ℕ)) =
-            (Φ (Sum.inr (Sum.inr (Sum.inr (v, mv))))).image (fun y => (y i₀ : ℕ)) := by
-          ext z; simp [Φ]
-        have h2 : Finset.univ.image (fun k : Fin 4 => (x k i₀ : ℕ)) =
-            s.image (fun y => (y i₀ : ℕ)) := by ext z; simp [hs_eq]
-        rw [h1, h2, hPhiv]
-      have hv_step : ∀ k : Fin 4, p6 (v, mv) k = x k := by
-        have hc := fin4_strictMono_eq hmonov hx_mono himg_eq
-        intro k
-        have hmem : p6 (v, mv) k ∈ s := by
-          rw [← hPhiv]; exact Finset.mem_image_of_mem _ (Finset.mem_univ k)
-        exact hcoord_inj hmem (hx_mem k) (Fin.ext (hc k))
+      have hv_step := hv_aux2 hcoord_inj hx_mem hx_mono hs_eq (p6 (v, mv)) hmonov hPhiv
       have hmv_eq : mv = m := by
         have h1 : idx6 mv 1 = idx6 m 1 := by
           have hst1 := step6_val (v i₀) mv 1
@@ -1236,6 +1118,19 @@ private lemma fiber_span6 {n : ℕ} {s : Finset (Fin n → Fin 7)} {i₀ : Fin n
       · funext i; dsimp only; have := congrFun h1 i; rw [← this, rev6_invol]
       · dsimp only; rw [← h2, revM6_invol]
 
+private lemma wc {n N : ℕ} (d : Fin N → ℤ) (h : ∀ c, d c = 0 ↔ c.val < 7) (hN : 7 ≤ N) :
+    (Finset.univ.filter fun u : Fin n → Fin N => ∃ i, d (u i) ≠ 0).card + 7 ^ n = N ^ n := by
+  have hZ : (Finset.univ.filter fun u : Fin n → Fin N => ¬∃ i, d (u i) ≠ 0) =
+      Finset.univ.image (fun (f : Fin n → Fin 7) i => (⟨(f i).val, (f i).2.trans_le hN⟩ : Fin N)) := by
+    ext u
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, not_exists, not_not, h]
+    exact ⟨fun hu => ⟨fun i => ⟨(u i).val, hu i⟩, funext fun i => Fin.ext rfl⟩,
+      by rintro ⟨f, rfl⟩ i; exact (f i).isLt⟩
+  have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n → Fin N)))
+    (fun u => ∃ i, d (u i) ≠ 0)
+  rw [hZ, Finset.card_image_of_injective _ fun f g hfg =>
+    funext fun i => Fin.ext (congrArg (fun h => (h i).val) hfg)] at this
+  simpa using this
 theorem OMA.solution : type_of% @OMA.S_oeis_a178353.main := by
   classical
   intro n
@@ -1256,82 +1151,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a178353.main := by
     Finset.univ.filter fun u => ∃ i : Fin n, d5 (u i) ≠ 0
   let W6 : Finset (Fin n → Fin 9) :=
     Finset.univ.filter fun u => ∃ i : Fin n, d6 (u i) ≠ 0
-  have hW3_card : W3.card + 7 ^ n = 17 ^ n := by
-    let Z3 : Finset (Fin n → Fin 17) := Finset.univ.filter fun u => ∀ i : Fin n, d3 (u i) = 0
-    have hZ3_eq : Z3 = (Finset.univ : Finset (Fin n → Fin 7)).image
-        (fun f i => ⟨(f i).val, by omega⟩) := by
-      ext u
-      simp only [Z3, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, d3_zero_iff]
-      constructor
-      · intro hu; refine ⟨fun i => ⟨(u i).val, hu i⟩, funext fun i => Fin.ext rfl⟩
-      · rintro ⟨f, rfl⟩ i; exact (f i).isLt
-    have hZ3_card : Z3.card = 7 ^ n := by
-      rw [hZ3_eq, Finset.card_image_of_injective]
-      · simp
-      · intro f g hfg; ext i; exact congrArg (fun h => (h i).val) hfg
-    have hpart : W3.card + Z3.card = (Finset.univ : Finset (Fin n → Fin 17)).card := by
-      dsimp [W3, Z3]
-      simpa [not_exists] using Finset.card_filter_add_card_filter_not
-        (s := (Finset.univ : Finset (Fin n → Fin 17))) (p := fun u => ∃ i : Fin n, d3 (u i) ≠ 0)
-    rw [hZ3_card] at hpart
-    simpa using hpart
-  have hW4_card : W4.card + 7 ^ n = 13 ^ n := by
-    let Z4 : Finset (Fin n → Fin 13) := Finset.univ.filter fun u => ∀ i : Fin n, d4 (u i) = 0
-    have hZ4_eq : Z4 = (Finset.univ : Finset (Fin n → Fin 7)).image
-        (fun f i => ⟨(f i).val, by omega⟩) := by
-      ext u
-      simp only [Z4, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, d4_zero_iff]
-      constructor
-      · intro hu; refine ⟨fun i => ⟨(u i).val, hu i⟩, funext fun i => Fin.ext rfl⟩
-      · rintro ⟨f, rfl⟩ i; exact (f i).isLt
-    have hZ4_card : Z4.card = 7 ^ n := by
-      rw [hZ4_eq, Finset.card_image_of_injective]
-      · simp
-      · intro f g hfg; ext i; exact congrArg (fun h => (h i).val) hfg
-    have hpart : W4.card + Z4.card = (Finset.univ : Finset (Fin n → Fin 13)).card := by
-      dsimp [W4, Z4]
-      simpa [not_exists] using Finset.card_filter_add_card_filter_not
-        (s := (Finset.univ : Finset (Fin n → Fin 13))) (p := fun u => ∃ i : Fin n, d4 (u i) ≠ 0)
-    rw [hZ4_card] at hpart
-    simpa using hpart
-  have hW5_card : W5.card + 7 ^ n = 11 ^ n := by
-    let Z5 : Finset (Fin n → Fin 11) := Finset.univ.filter fun u => ∀ i : Fin n, d5 (u i) = 0
-    have hZ5_eq : Z5 = (Finset.univ : Finset (Fin n → Fin 7)).image
-        (fun f i => ⟨(f i).val, by omega⟩) := by
-      ext u
-      simp only [Z5, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, d5_zero_iff]
-      constructor
-      · intro hu; refine ⟨fun i => ⟨(u i).val, hu i⟩, funext fun i => Fin.ext rfl⟩
-      · rintro ⟨f, rfl⟩ i; exact (f i).isLt
-    have hZ5_card : Z5.card = 7 ^ n := by
-      rw [hZ5_eq, Finset.card_image_of_injective]
-      · simp
-      · intro f g hfg; ext i; exact congrArg (fun h => (h i).val) hfg
-    have hpart : W5.card + Z5.card = (Finset.univ : Finset (Fin n → Fin 11)).card := by
-      dsimp [W5, Z5]
-      simpa [not_exists] using Finset.card_filter_add_card_filter_not
-        (s := (Finset.univ : Finset (Fin n → Fin 11))) (p := fun u => ∃ i : Fin n, d5 (u i) ≠ 0)
-    rw [hZ5_card] at hpart
-    simpa using hpart
-  have hW6_card : W6.card + 7 ^ n = 9 ^ n := by
-    let Z6 : Finset (Fin n → Fin 9) := Finset.univ.filter fun u => ∀ i : Fin n, d6 (u i) = 0
-    have hZ6_eq : Z6 = (Finset.univ : Finset (Fin n → Fin 7)).image
-        (fun f i => ⟨(f i).val, by omega⟩) := by
-      ext u
-      simp only [Z6, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, d6_zero_iff]
-      constructor
-      · intro hu; refine ⟨fun i => ⟨(u i).val, hu i⟩, funext fun i => Fin.ext rfl⟩
-      · rintro ⟨f, rfl⟩ i; exact (f i).isLt
-    have hZ6_card : Z6.card = 7 ^ n := by
-      rw [hZ6_eq, Finset.card_image_of_injective]
-      · simp
-      · intro f g hfg; ext i; exact congrArg (fun h => (h i).val) hfg
-    have hpart : W6.card + Z6.card = (Finset.univ : Finset (Fin n → Fin 9)).card := by
-      dsimp [W6, Z6]
-      simpa [not_exists] using Finset.card_filter_add_card_filter_not
-        (s := (Finset.univ : Finset (Fin n → Fin 9))) (p := fun u => ∃ i : Fin n, d6 (u i) ≠ 0)
-    rw [hZ6_card] at hpart
-    simpa using hpart
+  have hW3_card : W3.card + 7 ^ n = 17 ^ n := wc d3 d3_zero_iff (by norm_num)
+  have hW4_card : W4.card + 7 ^ n = 13 ^ n := wc d4 d4_zero_iff (by norm_num)
+  have hW5_card : W5.card + 7 ^ n = 11 ^ n := wc d5 d5_zero_iff (by norm_num)
+  have hW6_card : W6.card + 7 ^ n = 9 ^ n := wc d6 d6_zero_iff (by norm_num)
   let W : Finset (WCode n) :=
     W3.disjSum ((W4 ×ˢ (Finset.univ : Finset (Fin 3))).disjSum
       ((W5 ×ˢ (Finset.univ : Finset (Fin 6))).disjSum
@@ -1638,26 +1461,15 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a178353.main := by
           exact ⟨i₀, hud0⟩
   have hcard_eq : W.card = 2 * G.card := by
     rw [Finset.card_eq_sum_card_fiberwise hPhi_mem]
-    have hfib2 : ∀ s ∈ G, (W.filter fun w => Φ w = s).card = 2 := by
-      intro s hs
-      obtain ⟨w, hw, hPhiw, huniq⟩ := hfiber_pair s hs
-      have hset : W.filter (fun w' => Φ w' = s) = {w, revW w} := by
-        ext w'
-        simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
-        constructor
-        · rintro ⟨hw', hPhiw'⟩
-          exact huniq w' hw' hPhiw'
-        · rintro (rfl | rfl)
-          · exact ⟨hw, hPhiw⟩
-          · exact ⟨hrev_mem w hw, (phi_rev w).trans hPhiw⟩
-      rw [hset, Finset.card_pair (hrev_ne w hw).symm]
-    rw [Finset.sum_congr rfl hfib2, Finset.sum_const, smul_eq_mul, mul_comm]
-  have hz3 : (W3.card : ℤ) + 7 ^ n = 17 ^ n := by exact_mod_cast hW3_card
-  have hz4 : (W4.card : ℤ) + 7 ^ n = 13 ^ n := by exact_mod_cast hW4_card
-  have hz5 : (W5.card : ℤ) + 7 ^ n = 11 ^ n := by exact_mod_cast hW5_card
-  have hz6 : (W6.card : ℤ) + 7 ^ n = 9 ^ n := by exact_mod_cast hW6_card
-  have hzW : (W.card : ℤ) = (W3.card : ℤ) + 3 * (W4.card : ℤ) + 6 * (W5.card : ℤ) +
-      9 * (W6.card : ℤ) := by exact_mod_cast hW_card
-  have hzc : (W.card : ℤ) = 2 * (G.card : ℤ) := by exact_mod_cast hcard_eq
+    rw [Finset.sum_congr rfl (g := fun _ => 2) fun s hs => ?_, Finset.sum_const, smul_eq_mul, mul_comm]
+    obtain ⟨w, hw, hPhiw, huniq⟩ := hfiber_pair s hs
+    rw [show W.filter (fun w' => Φ w' = s) = {w, revW w} by
+      ext w'
+      simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+      exact ⟨fun h => huniq w' h.1 h.2, by
+        rintro (rfl | rfl)
+        exacts [⟨hw, hPhiw⟩, ⟨hrev_mem _ hw, (phi_rev _).trans hPhiw⟩]⟩,
+      Finset.card_pair (hrev_ne w hw).symm]
+  zify at hW3_card hW4_card hW5_card hW6_card hW_card hcard_eq
   rw [ha_eq]
   linarith

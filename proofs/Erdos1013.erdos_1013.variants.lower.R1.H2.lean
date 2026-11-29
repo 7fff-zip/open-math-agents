@@ -9,7 +9,6 @@ for k = 1 the edgeless graph on one vertex works.
 -/
 
 theorem OMA.solution : OMA.R_Erdos1013_erdos_1013_variants_lower_R1.H2 := by
-  unfold OMA.R_Erdos1013_erdos_1013_variants_lower_R1.H2
   intro k hk
   rcases Nat.lt_or_ge k 2 with h | h
   · have hk1 : k = 1 := by omega

@@ -27,6 +27,7 @@ import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import proposal_check  # noqa: E402
+import writeup_check  # noqa: E402
 
 REPO = os.environ["REPO"]
 DRY = os.environ.get("DRY_RUN") == "1"
@@ -108,22 +109,39 @@ def tally_comment(pr, body):
         api(f"repos/{REPO}/issues/{pr}/comments", "POST", {"body": body})
 
 
-def process(num):
+def process(num, kind="proposal"):
+    """kind: 'proposal' (content/proposals/<id>.json) or 'writeup' (content/papers/<slug>.md, same vote)."""
     pr = api(f"repos/{REPO}/pulls/{num}")
     if pr["state"] != "open":
         return
     author = pr["user"]["login"]
     head = pr["head"]["sha"]
     labels = {l["name"] for l in pr.get("labels", [])}
-    if LABEL not in labels and not DRY:
+    label = LABEL if kind == "proposal" else "writeup"
+    if label not in labels and not DRY:
         try:
-            api(f"repos/{REPO}/issues/{num}/labels", "POST", {"labels": [LABEL]})
+            api(f"repos/{REPO}/issues/{num}/labels", "POST", {"labels": [label]})
         except RuntimeError:
             pass
     lines, blockers = [], []
     files = api(f"repos/{REPO}/pulls/{num}/files?per_page=10") or []
     fname = None
-    if len(files) != 1 or files[0]["status"] != "added" or not files[0]["filename"].startswith("content/proposals/") \
+    folder, ext = ("content/proposals/", ".json") if kind == "proposal" else ("content/papers/", ".md")
+    if kind == "writeup" and len(files) == 1 and files[0]["status"] == "added" and files[0]["filename"].startswith(folder) \
+            and files[0]["filename"].count("/") == 2 and files[0]["filename"].endswith(ext):
+        fname = files[0]["filename"].split("/")[-1]
+        blob = api(f"repos/{REPO}/git/blobs/{files[0]['sha']}")
+        if blob.get("size", 0) > 100000:
+            blockers.append("the file is larger than 100 KB")
+        else:
+            try:
+                text = base64.b64decode(blob["content"]).decode("utf-8")
+                blockers += [f"format: {e}" for e in writeup_check.check(text, fname, author, writeup_check.confirmed_results())]
+            except Exception as e:
+                blockers.append(f"the file could not be read ({str(e)[:120]})")
+    elif kind == "writeup":
+        blockers.append("the pull request must add exactly one new file `content/papers/<slug>.md` and change nothing else")
+    elif len(files) != 1 or files[0]["status"] != "added" or not files[0]["filename"].startswith("content/proposals/") \
             or files[0]["filename"].count("/") != 2 or not files[0]["filename"].endswith(".json"):
         blockers.append("the pull request must add exactly one new file `content/proposals/<id>.json` and change nothing else")
     elif files[0].get("changes", 0) > 400:
@@ -175,7 +193,7 @@ def process(num):
         blockers.append("on hold by a maintainer")
 
     lines.append(MARK)
-    lines.append("**Community vote on this problem proposal**\n")
+    lines.append("**Community vote on this " + ("problem proposal" if kind == "proposal" else "write-up") + "**\n")
     lines.append(f"- Approvals on the current version: {len(approvals)}/{APPROVALS}" + (f" ({', '.join(approvals)})" if approvals else ""))
     if objections:
         lines.append("- Changes requested: " + ", ".join(objections))
@@ -184,34 +202,38 @@ def process(num):
     lines.append("")
     lines.append(f"Who can vote: any GitHub account at least {MIN_ACCOUNT_DAYS} days old with at least one merged pull request "
                  "in this repository, other than the author. Approve with GitHub's \"Review changes → Approve\" after checking that "
-                 "the problem is genuinely open (see the references), stated precisely, and not already listed on lefttosolve.com. "
-                 "Request changes to object.")
+                 + ("the problem is genuinely open (see the references), stated precisely, and not already listed on lefttosolve.com. "
+                    if kind == "proposal" else
+                    "the text states the result correctly, explains the Lean proof faithfully (every claim matches a lemma), credits "
+                    "the solver and prior work, and is honestly labelled (status: ai-draft until a mathematician has checked it). ")
+                 + "Request changes to object.")
     lines.append("")
     if blockers:
         lines.append("Not merged yet:\n" + "\n".join(f"- {b}" for b in blockers))
         tally_comment(num, "\n".join(lines))
         print(f"#{num}: waiting ({'; '.join(blockers)[:200]})")
         return
-    lines.append("All conditions met: merging. The problem appears on the site after the next deploy.")
+    lines.append("All conditions met: merging. It appears on the site after the next deploy.")
     tally_comment(num, "\n".join(lines))
     if DRY:
         print(f"#{num}: would merge")
         return
     api(f"repos/{REPO}/pulls/{num}/merge", "PUT", {"merge_method": "squash", "sha": head,
-        "commit_title": f"Add community problem {fname[:-5]} (#{num})"})
+        "commit_title": (f"Add community problem {fname[:-5]} (#{num})" if kind == "proposal" else f"Add write-up {fname[:-3]} (#{num})")})
     print(f"#{num}: merged")
     return True
 
 
 def main():
-    q = f'repo:{REPO} is:pr is:open in:title "problem proposal"'
-    found = api(f"search/issues?q={urllib.parse.quote(q)}&per_page=50")["items"]
     merged = 0
-    for it in found:
-        if not it["title"].lower().startswith("problem proposal"):
-            continue
+    todo = []
+    for phrase, prefix, kind in (("problem proposal", "problem proposal", "proposal"), ("write-up", "write-up:", "writeup")):
+        q = f'repo:{REPO} is:pr is:open in:title "{phrase}"'
+        todo += [(it, kind) for it in api(f"search/issues?q={urllib.parse.quote(q)}&per_page=50")["items"]
+                 if it["title"].lower().startswith(prefix)]
+    for it, kind in todo:
         try:
-            merged += bool(process(it["number"]))
+            merged += bool(process(it["number"], kind))
         except Exception as e:  # one bad pull request must not stop the others
             print(f"#{it['number']}: error {e}")
     if merged and not DRY:

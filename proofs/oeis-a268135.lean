@@ -12,37 +12,20 @@ private theorem sumBlocks {l low high : ℕ} (h : (Nat.digits 10 low).length ≤
 
 private theorem family (k : ℕ) :
     ∃ n ∈ {n ∈ properTerms | ¬ 10 ∣ n}, k < n := by
-  let B := (10 : ℕ) ^ (12 + k)
-  let n := 448999 + B * 448999
-  have hn : 0 < n := by dsimp [n]; positivity
-  have h6 : (Nat.digits 10 448999).length ≤ 12 + k := by
-    exact le_trans (by decide +kernel : _ ≤ 12) (by omega)
-  have h12a : (Nat.digits 10 201600102001).length ≤ 12 + k := by
-    exact le_trans (by decide +kernel : _ ≤ 12) (by omega)
-  have h12b : (Nat.digits 10 403200204002).length ≤ 12 + k := by
-    exact le_trans (by decide +kernel : _ ≤ 12) (by omega)
-  have hs : digitSum n = 86 := by
-    rw [show n = 448999 + 10 ^ (12+k) * 448999 by rfl, sumBlocks h6 (by decide)]
+  have L {m} (h : (Nat.digits 10 m).length ≤ 12) : (Nat.digits 10 m).length ≤ 12 + k := by omega
+  have hs : digitSum (448999 + 10 ^ (12 + k) * 448999) = 86 := by
+    rw [sumBlocks (L (by decide +kernel)) (by decide)]
     decide +kernel
-  have hsq : n^2 = 201600102001 + B * (403200204002 + B * 201600102001) := by
-    dsimp only [n]
-    ring
-  have hs2 : digitSum (n^2) = 43 := by
-    rw [hsq, show B = 10^(12+k) by rfl, sumBlocks h12a (by positivity),
-      sumBlocks h12b (by decide)]
+  have hs2 : digitSum ((448999 + 10 ^ (12 + k) * 448999) ^ 2) = 43 := by
+    rw [show (448999 + 10 ^ (12 + k) * 448999) ^ 2 = 201600102001 + 10 ^ (12 + k) *
+      (403200204002 + 10 ^ (12 + k) * 201600102001) by ring,
+      sumBlocks (L (by decide +kernel)) (by positivity), sumBlocks (L (by decide +kernel)) (by decide)]
     decide +kernel
-  refine ⟨n, ⟨⟨hn, ?_, ?_⟩, ?_⟩, ?_⟩
-  · rw [hs2, hs]; decide
-  · rw [hs2, hs]; decide
-  · have hmod : n % 10 = 9 := by
-      dsimp [n, B]
-      rw [pow_add]
-      norm_num [Nat.add_mod, Nat.mul_mod]
-    exact fun h => by rw [Nat.mod_eq_zero_of_dvd h] at hmod; contradiction
-  · have hk : k < (10 : ℕ) ^ k := Nat.lt_pow_self (by decide)
-    have hB : 10 ^ k ≤ B := by dsimp [B]; rw [pow_add]; omega
-    dsimp only [n]
-    omega
+  have : 10 ∣ 10 ^ (12 + k) := dvd_pow_self 10 (by omega)
+  have : k < 10 ^ k := Nat.lt_pow_self (by decide)
+  have : 10 ^ k ≤ 10 ^ (12 + k) := Nat.pow_le_pow_right (by decide) (by omega)
+  refine ⟨448999 + 10 ^ (12 + k) * 448999, ⟨⟨by positivity, ?_, ?_⟩, by omega⟩, by omega⟩ <;>
+    rw [hs2, hs] <;> decide
 
 end OMA.S_oeis_a268135
 

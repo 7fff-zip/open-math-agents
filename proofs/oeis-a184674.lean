@@ -20,19 +20,15 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a184674.main := by
     ring
   -- The fractional part of n² / 4 is either zero or one quarter.
   have residue : n ^ 2 % 4 ≤ 1 := by
-    rw [Nat.pow_mod]
-    have := Nat.mod_lt n (by decide : 0 < 4)
-    interval_cases (n % 4) <;> decide
+    rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩ <;> ring_nf <;> omega
   let z : ℕ := n ^ 2 / 4
   let r : ℚ := ((n ^ 2 % 4 : ℕ) : ℚ) / 4
   have base : (n : ℚ) ^ 2 / 4 = (z : ℚ) + r := by
-    have h := congrArg (fun x : ℕ => (x : ℚ)) (Nat.mod_add_div (n ^ 2) 4)
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] at h
-    dsimp [z, r]
+    have : ((n ^ 2 % 4 : ℕ) : ℚ) + 4 * (z : ℚ) = (n : ℚ) ^ 2 := by exact_mod_cast Nat.mod_add_div (n ^ 2) 4
+    dsimp [r]
     linarith
   have hr : 0 ≤ r := by dsimp [r]; positivity
-  have hr' : r ≤ 1 / 4 := by
-    exact div_le_div_of_nonneg_right (by exact_mod_cast residue) (by norm_num)
+  have hr' : r ≤ 1 / 4 := div_le_div_of_nonneg_right (by exact_mod_cast residue) (by norm_num)
   rw [a, b, square, shift, Int.floor_add_intCast, base, add_comm (n : ℤ)]
   congr 1
   have lower : ⌊(z : ℚ) + r - 1 / 2 + error⌋ = (z : ℤ) - 1 := by

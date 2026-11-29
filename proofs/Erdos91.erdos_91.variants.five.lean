@@ -6,18 +6,20 @@ open scoped EuclideanGeometry
 
 namespace FiveDistances
 
-private def edgeIndex (i j : Fin 5) : ℕ :=
+section
+
+@[local simp] private def edgeIndex (i j : Fin 5) : ℕ :=
   let a := min i.val j.val
   let b := max i.val j.val
   a * (9 - a) / 2 + (b - a - 1)
 
-private def distanceCode (c : ℕ) (s : ℝ) (i j : Fin 5) : ℝ :=
+@[local simp] private def distanceCode (c : ℕ) (s : ℝ) (i j : Fin 5) : ℝ :=
   if i = j then 0 else if c.testBit (edgeIndex i j) then s else 1
 
-private def gram (c : ℕ) (s : ℝ) (i j : Fin 5) : ℝ :=
+@[local simp] private def gram (c : ℕ) (s : ℝ) (i j : Fin 5) : ℝ :=
   distanceCode c s 0 i + distanceCode c s 0 j - distanceCode c s i j
 
-private def minor (c : ℕ) (s : ℝ) (a b d e f g : Fin 5) : ℝ :=
+@[local simp] private def minor (c : ℕ) (s : ℝ) (a b d e f g : Fin 5) : ℝ :=
   gram c s a e * (gram c s b f * gram c s d g - gram c s b g * gram c s d f) -
   gram c s a f * (gram c s b e * gram c s d g - gram c s b g * gram c s d e) +
   gram c s a g * (gram c s b e * gram c s d f - gram c s b f * gram c s d e)
@@ -43,6 +45,10 @@ private def table : Fin 16 → Array ℕ := ![
   #[198675, 354488, 739351, 1136825, 714775, 1013945, 755767, 1218747, 710679, 993465, 731191, 1095867, 710711, 993467, 710839, 993471, 227351, 497849, 227359, 1968335, 243771, 2599133, 759871, 2705631, 219195, 1960157, 739391, 2070751, 739515, 1128702, 739519, 1128703, 202775, 374969, 755771, 2701533, 202783, 1329359, 755775, 2701535, 198715, 1325277, 714939, 1001726, 714815, 1431775, 714943, 1001727, 243767, 579771, 247871, 2603231, 243775, 2599135, 243839, 2599167, 198843, 342270, 227551, 432623, 202975, 305647, 755967, 1165823],
   #[198679, 354489, 731195, 2062557, 710715, 1427677, 710843, 977150, 198687, 1325263, 731199, 2062559, 710719, 1427679, 710847, 977151, 219191, 456891, 227391, 1968351, 202939, 366846, 739551, 1047023, 219199, 1960159, 219263, 1960191, 198879, 301551, 731391, 1038847, 198711, 354491, 227515, 493822, 202815, 1329375, 714975, 920047, 198719, 1325279, 710879, 915951, 198783, 1325311, 710911, 915967, 198839, 354495, 227519, 493823, 202943, 366847, 243967, 551423, 198847, 342271, 219391, 424447, 198911, 301567, 199167, 199679]]
 
+@[local simp] private theorem tb {x i : ℕ} : x.testBit i = decide (x / 2 ^ i % 2 = 1) :=
+  Nat.testBit_eq_decide_div_mod_eq
+@[local simp] private theorem fe {a b : Fin 5} : a = b ↔ a.val = b.val := Fin.ext_iff
+
 private theorem eliminate (s : ℝ) (hs : 1 < s) (c : ℕ)
     (hc : c ∈ representatives)
     (h : ∀ a b d e f g : Fin 5, minor c s a b d e f g = 0) :
@@ -51,198 +57,200 @@ private theorem eliminate (s : ℝ) (hs : 1 < s) (c : ℕ)
   simp only [representatives, List.mem_cons, List.not_mem_nil, or_false] at hc
   rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · have h0 := h 1 2 3 1 2 3
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0
+    norm_num at h0
   · have h9 := h 2 3 4 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h9
+    norm_num at h9
   · have h7 := h 1 3 4 1 3 4
     have h8 := h 1 3 4 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h7 h8
+    norm_num at h7 h8
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((1/3 : ℝ)) * h7 + ((-1/3 : ℝ)) * h8
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h1 := h 1 2 3 1 2 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h1
+    norm_num at h0 h1
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((-1/2 : ℝ)) * h0 + ((3 : ℝ)) * h1
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h1 := h 1 2 3 1 2 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h1
+    norm_num at h0 h1
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((1 : ℝ)) * h0 + ((-3 : ℝ)) * h1
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h6 := h 1 2 4 2 3 4
     have h7 := h 1 3 4 1 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h6 h7
+    norm_num at h6 h7
     exfalso
     have hzero : s = 0 := by linear_combination ((-1/3 : ℝ)) * h6 + ((1/6 : ℝ)) * h7
     exact (show 0 < s by positivity).ne' hzero
   · have h4 := h 1 2 4 1 2 4
     have h5 := h 1 2 4 1 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h4 h5
+    norm_num at h4 h5
     exfalso
     have hzero : s = 0 := by linear_combination ((1/6 : ℝ)) * h4 + ((1/3 : ℝ)) * h5
     exact (show 0 < s by positivity).ne' hzero
   · have h1 := h 1 2 3 1 2 4
     have h9 := h 2 3 4 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h1 h9
+    norm_num at h1 h9
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((-1 : ℝ)) * h1 + ((1/2 : ℝ)) * h9
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h2 := h 1 2 3 1 3 4
     have h7 := h 1 3 4 1 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h2 h7
+    norm_num at h2 h7
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((-15 : ℝ) + (4 : ℝ) * s ^ 1) * h2 + ((-1/2 : ℝ) + (-2 : ℝ) * s ^ 1) * h7
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h2 := h 1 2 3 1 3 4
     have h7 := h 1 3 4 1 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h2 h7
+    norm_num at h2 h7
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((-15 : ℝ) + (4 : ℝ) * s ^ 1) * h2 + ((-1/2 : ℝ) + (-2 : ℝ) * s ^ 1) * h7
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h3 := h 1 2 3 2 3 4
     have h7 := h 1 3 4 1 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h3 h7
+    norm_num at h3 h7
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((-1 : ℝ)) * h3 + ((1/2 : ℝ)) * h7
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h2 := h 1 2 3 1 3 4
     have h7 := h 1 3 4 1 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h2 h7
+    norm_num at h2 h7
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((9 : ℝ)) * h2 + ((-1/2 : ℝ) + (3 : ℝ) * s ^ 1) * h7
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h6 := h 1 2 4 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h6
+    norm_num at h0 h6
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((1/12 : ℝ)) * h0 + ((-2/3 : ℝ)) * h6
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h9 := h 2 3 4 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h9
+    norm_num at h0 h9
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((-41/4 : ℝ) + (11/4 : ℝ) * s ^ 1) * h0 + ((-1/2 : ℝ) + (33/4 : ℝ) * s ^ 1) * h9
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h3 := h 1 2 3 2 3 4
     have h8 := h 1 3 4 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h3 h8
+    norm_num at h3 h8
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((1/2 : ℝ) + (-1/6 : ℝ) * s ^ 1) * h3 + ((5/6 : ℝ) + (-1/6 : ℝ) * s ^ 1) * h8
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h6 := h 1 2 4 2 3 4
     have h9 := h 2 3 4 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h6 h9
+    norm_num at h6 h9
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((-26/3 : ℝ) + (7/3 : ℝ) * s ^ 1) * h6 + ((-29/6 : ℝ) + (7/2 : ℝ) * s ^ 1) * h9
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h1 := h 1 2 3 1 2 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h1
+    norm_num at h0 h1
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((3/4 : ℝ)) * h0 + ((-2 : ℝ)) * h1
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h1 := h 1 2 3 1 2 4
     have h9 := h 2 3 4 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h1 h9
+    norm_num at h1 h9
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((-9 : ℝ)) * h1 + ((-1/2 : ℝ) + (3 : ℝ) * s ^ 1) * h9
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h3 := h 1 2 3 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h3
+    norm_num at h3
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((1 : ℝ)) * h3
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h8 := h 1 3 4 2 3 4
     have h9 := h 2 3 4 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h8 h9
+    norm_num at h8 h9
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((3 : ℝ)) * h8 + ((-1/2 : ℝ)) * h9
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h3 := h 1 2 3 2 3 4
     have h4 := h 1 2 4 1 2 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h3 h4
+    norm_num at h3 h4
     exfalso
     have hzero : s ^ 2 = 0 := by linear_combination ((1/3 : ℝ)) * h3 + ((1/6 : ℝ)) * h4
     exact (show 0 < s ^ 2 by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h1 := h 1 2 3 1 2 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h1
+    norm_num at h0 h1
     exfalso
     have hzero : s ^ 2 = 0 := by linear_combination ((1/6 : ℝ)) * h0 + ((1/3 : ℝ)) * h1
     exact (show 0 < s ^ 2 by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h4 := h 1 2 4 1 2 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h4
+    norm_num at h0 h4
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((35/12 : ℝ) + (7/4 : ℝ) * s ^ 1 + (-13/12 : ℝ) * s ^ 2) * h0 + ((-1/2 : ℝ) + (-47/12 : ℝ) * s ^ 1 + (13/12 : ℝ) * s ^ 2) * h4
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h7 := h 1 3 4 1 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h7
+    norm_num at h0 h7
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((61/8 : ℝ) + (37/8 : ℝ) * s ^ 1 + (-23/8 : ℝ) * s ^ 2) * h0 + ((-1/2 : ℝ) + (-69/8 : ℝ) * s ^ 1) * h7
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h4 := h 1 2 4 1 2 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h4
+    norm_num at h0 h4
     exfalso
     have hzero : s = 0 := by linear_combination ((15/4 : ℝ) + (-1 : ℝ) * s ^ 1) * h0 + ((-1/2 : ℝ) + (-2 : ℝ) * s ^ 1) * h4
     exact (show 0 < s by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h1 := h 1 2 3 1 2 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h1
+    norm_num at h0 h1
     exfalso
     have hzero : s = 0 := by linear_combination ((-1/2 : ℝ) + (7/3 : ℝ) * s ^ 1) * h0 + ((-26/3 : ℝ) + (7/3 : ℝ) * s ^ 1) * h1
     exact (show 0 < s by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h1 := h 1 2 3 1 2 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h1
+    norm_num at h0 h1
     refine ⟨rfl, ?_⟩
     linear_combination ((-3/10 : ℝ)) * h0 + ((1/5 : ℝ)) * h1
   · have h0 := h 1 2 3 1 2 3
     have h4 := h 1 2 4 1 2 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h4
+    norm_num at h0 h4
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((-1/4 : ℝ) + (-7/6 : ℝ) * s ^ 1 + (1/3 : ℝ) * s ^ 2) * h0 + ((4/3 : ℝ)) * h4
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h0 := h 1 2 3 1 2 3
     have h2 := h 1 2 3 1 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h0 h2
+    norm_num at h0 h2
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((-35/2 : ℝ) + (25 : ℝ) * s ^ 1) * h0 + ((-1 : ℝ) + (30 : ℝ) * s ^ 1) * h2
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h4 := h 1 2 4 1 2 4
     have h6 := h 1 2 4 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h4 h6
+    norm_num at h4 h6
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((-1/4 : ℝ)) * h4 + ((-2 : ℝ)) * h6
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h3 := h 1 2 3 2 3 4
     have h5 := h 1 2 4 1 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h3 h5
+    norm_num at h3 h5
     exfalso
     have hzero : s = 0 := by linear_combination ((3/2 : ℝ)) * h3 + ((-1/2 : ℝ)) * h5
     exact (show 0 < s by positivity).ne' hzero
   · have h1 := h 1 2 3 1 2 4
     have h2 := h 1 2 3 1 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h1 h2
+    norm_num at h1 h2
     exfalso
     have hzero : (1 : ℝ) = 0 := by linear_combination ((1 : ℝ)) * h1 + ((-6 : ℝ) + (6 : ℝ) * s ^ 1) * h2
     exact (show 0 < (1 : ℝ) by positivity).ne' hzero
   · have h6 := h 1 2 4 2 3 4
     have h7 := h 1 3 4 1 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h6 h7
+    norm_num at h6 h7
     exfalso
     have hzero : s = 0 := by linear_combination ((-3 : ℝ)) * h6 + ((-1/2 : ℝ)) * h7
     exact (show 0 < s by positivity).ne' hzero
   · have h9 := h 2 3 4 2 3 4
-    norm_num [minor, gram, distanceCode, edgeIndex, Nat.testBit_eq_decide_div_mod_eq, Fin.ext_iff] at h9
+    norm_num at h9
     exfalso
     have hzero : s ^ 3 = 0 := by linear_combination ((1/4 : ℝ)) * h9
     exact (show 0 < s ^ 3 by positivity).ne' hzero
+
+end
 
 private def number (m : Fin 16) (n : Fin 64) : ℕ := 64 * m.val + n.val
 private def entry (m : Fin 16) (n : Fin 64) : ℕ := (table m)[n.val]!

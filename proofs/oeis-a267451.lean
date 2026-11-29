@@ -268,6 +268,36 @@ lemma bval_false {k : ℕ} {x : ℤ} (h : ¬live k x) :
     (if liveDec k x then (1 : ℤ) else 0) = 0 :=
   if_neg fun ht => h ((liveDec_iff k x).mp ht)
 
+-- For positive positions at a fixed offset d from the right edge, the
+-- state depends on the stage t modulo four through parity and (9t + d) mod 12.
+private theorem liveDec_right_period (u v : ℕ) (d : ℤ)
+    (hu : 0 < (u : ℤ) + 3 + d) (hv : 0 < (v : ℤ) + 3 + d)
+    (h : (u : ℤ) % 4 = (v : ℤ) % 4) :
+    liveDec (u + 3) ((u : ℤ) + 3 + d) = liveDec (v + 3) ((v : ℤ) + 3 + d) := by
+  apply Bool.eq_iff_iff.mpr
+  rw [liveDec_iff, liveDec_iff]
+  have h2 : ((u : ℤ) + 3) % 2 = ((v : ℤ) + 3) % 2 := by omega
+  have h12 : (8 * ((u : ℤ) + 3) + ((u : ℤ) + 3 + d)) % 12 =
+      (8 * ((v : ℤ) + 3) + ((v : ℤ) + 3 + d)) % 12 := by omega
+  simp only [live, liveBulk, s12, h2, h12]
+  omega
+
+private def rightCount (u width : ℕ) (d : ℤ) : ℤ :=
+  ∑ j ∈ Finset.range width, if liveDec (u + 3) ((u : ℤ) + 3 + d + j) then 1 else 0
+
+private theorem rightCount_period (u v width : ℕ) (d : ℤ)
+    (hu : 0 < (u : ℤ) + 3 + d) (hv : 0 < (v : ℤ) + 3 + d)
+    (h : (u : ℤ) % 4 = (v : ℤ) % 4) : rightCount u width d = rightCount v width d := by
+  unfold rightCount
+  refine Finset.sum_congr rfl (fun j _ => ?_)
+  rw [add_assoc ((u : ℤ) + 3), add_assoc ((v : ℤ) + 3),
+    liveDec_right_period u v (d + j) (by omega) (by omega) h]
+
+private theorem rightCount_check : ∀ r : Fin 4,
+    rightCount (r.val + 3) 6 (-5) - rightCount r.val 3 (-2) =
+      stepDelta ((r.val + 3) % 4) - 1 := by
+  decide +kernel
+
 lemma fastA_step_three_ge (m : ℕ) :
     fastA (m + 6) = fastA (m + 3) + stepDelta ((m + 3) % 4) := by
   let n := m + 3
@@ -300,54 +330,27 @@ lemma fastA_step_three_ge (m : ℕ) :
       (∑ t ∈ Finset.range 3,
       if liveDec n ((((2 * n - 2 + t : ℕ) : ℤ)) - n) then (1 : ℤ) else 0) =
       stepDelta (n % 4) - 1 := by
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-        Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
-    rcases (show n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 by omega) with h4 | h4 | h4 | h4
-    · rw [h4, show stepDelta 0 = 1 from rfl]
-      rw [bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega)]
-      norm_num
-    · rw [h4, show stepDelta 1 = 3 from rfl]
-      rw [bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega)]
-      norm_num
-    · rw [h4, show stepDelta 2 = 1 from rfl]
-      rw [bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega)]
-      norm_num
-    · rw [h4, show stepDelta 3 = 4 from rfl]
-      rw [bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_true (show live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live ((m + 3) + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega),
-          bval_false (show ¬live (m + 3) _ by dsimp [live, liveBulk, s12, n] at h4 ⊢; omega)]
-      norm_num
+    have hnew : (∑ j ∈ Finset.range 6,
+        if liveDec (n + 3) (((3 + (2 * n - 2) + j : ℕ) : ℤ) - ((n + 3 : ℕ) : ℤ))
+          then (1 : ℤ) else 0) = rightCount (m + 3) 6 (-5) := by
+      unfold rightCount
+      refine Finset.sum_congr rfl (fun j _ => ?_)
+      rw [show (((3 + (2 * n - 2) + j : ℕ) : ℤ) - ((n + 3 : ℕ) : ℤ)) =
+        ((m + 3 : ℕ) : ℤ) + 3 + (-5) + j by dsimp [n]; omega]
+    have hold : (∑ j ∈ Finset.range 3,
+        if liveDec n (((2 * n - 2 + j : ℕ) : ℤ) - n) then (1 : ℤ) else 0) =
+        rightCount m 3 (-2) := by
+      unfold rightCount
+      refine Finset.sum_congr rfl (fun j _ => ?_)
+      rw [show (((2 * n - 2 + j : ℕ) : ℤ) - n) = (m : ℤ) + 3 + (-2) + j by
+        dsimp [n]; omega]
+    let r : Fin 4 := ⟨m % 4, Nat.mod_lt _ (by decide)⟩
+    have hm : (m : ℤ) % 4 = (r.val : ℤ) % 4 := by dsimp [r]; omega
+    rw [hnew, hold,
+      rightCount_period (m + 3) (r.val + 3) 6 (-5) (by omega) (by omega) (by omega),
+      rightCount_period m r.val 3 (-2) (by omega) (by omega) hm,
+      show n % 4 = (r.val + 3) % 4 by dsimp [n, r]; omega]
+    exact rightCount_check r
   rw [hhead, hmid]
   linarith [hsuf]
 

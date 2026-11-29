@@ -31,13 +31,12 @@ theorem P005522.hb (j : ℕ) : (a (j + 1) : ℚ) = 1 + lucas (j + 1) + P005522.f
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a005522.main := by
   have hL : (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * ((X - 1) * (X ^ 2 - 3 * X + 1) * (X ^ 2 + X - 1)) : PowerSeries ℚ) = PowerSeries.mk (fun n => (a (n + 1) : ℚ)) - C (5 : ℚ) * (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 1) + C (7 : ℚ) * (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 2) - (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 3) - C (3 : ℚ) * (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 4) + (PowerSeries.mk (fun n => (a (n + 1) : ℚ)) * X ^ 5) := by
-    (try simp only [map_ofNat, map_one, map_neg, one_mul, pow_one]) <;> ring
+    (try simp only [map_ofNat, pow_one]) <;> ring
   have hR : (-(-3 + 9 * X - X ^ 2 - 10 * X ^ 3 + 4 * X ^ 4) : PowerSeries ℚ) = C (3 : ℚ) - C (9 : ℚ) * X ^ 1 + X ^ 2 + C (10 : ℚ) * X ^ 3 - C (4 : ℚ) * X ^ 4 := by
-    (try simp only [map_ofNat, map_one, map_neg, one_mul, pow_one]) <;> ring
+    (try simp only [map_ofNat, pow_one]) <;> ring
   rw [hL, hR]
   ext n
-  simp only [map_sub, map_add, map_neg, coeff_mul_X_pow', coeff_C_mul, coeff_mk,
-    coeff_C_mul_X_pow, coeff_X_pow, coeff_one, coeff_C]
+  simp only [map_sub, map_add, coeff_mul_X_pow', coeff_C_mul, coeff_mk, coeff_X_pow, coeff_C]
   rcases n with _ | _ | _ | _ | _ | _ | n
   · norm_num [a, lucas]
   · norm_num [a, lucas]
@@ -47,7 +46,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a005522.main := by
   · norm_num [a, lucas]
   · simp only [show n + 1 + 1 + 1 + 1 + 1 + 1 = n + 6 by omega]
     simp only [Nat.reduceSubDiff]
-    try simp only [show (n + 6 = 0) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 6 = 1) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 6 = 2) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 6 = 3) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 6 = 4) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 6 = 5) = False by simp only [eq_iff_iff, iff_false]; omega, if_false]
+    try simp only [show (n + 6 = 0) = False by simp only [eq_iff_iff, iff_false]; omega, show (n + 6 = 2) = False by simp only [eq_iff_iff, iff_false]; omega, if_false]
     try simp only [if_true, Nat.reduceLeDiff]
     simp only [P005522.hb]
     have l6 : (lucas (n + 6 + 1) : ℚ) = lucas (n + 5 + 1) + lucas (n + 4 + 1) := P005522.hl (n + 4 + 1)

@@ -1,121 +1,42 @@
 import OMAStatements.S_oeis_a032115
 import Mathlib
 
-open OMA.S_oeis_a032115
-open PowerSeries
+open OMA.S_oeis_a032115 PowerSeries
 
-namespace P032115
+/-! With `E = exp` and `E⁻ = exp(-x)`, the functional equation says
+`(1 - 2x) (2G - 2 + (1 - 2x) E) = E⁻`. Its coefficient of `x ^ (j + 2)` is a first order relation
+`2 a (j+2) - 4 (j+2) a (j+1) + (4 (j+2)^2 - 8 (j+2) + 1) = (-1)^j` (`rel`), and the recurrence is a
+combination of four instances of it. -/
 
-theorem nC (n : ℕ) [n.AtLeastTwo] : (OfNat.ofNat n : PowerSeries ℚ) = C (OfNat.ofNat n : ℚ) :=
+theorem OMA.A032115.nC (n : ℕ) [n.AtLeastTwo] : (OfNat.ofNat n : ℚ⟦X⟧) = C (OfNat.ofNat n : ℚ) :=
   (map_ofNat C n).symm
 
-theorem cXd (F : PowerSeries ℚ) (k : ℕ) : coeff k (X * d⁄dX ℚ F) = coeff k F * k := by
-  rcases k with _ | k
-  · simp
-  · rw [coeff_succ_X_mul, coeff_derivative]; push_cast; ring
-
-theorem ne_of_cc (p : PowerSeries ℚ) (h : constantCoeff p ≠ 0) : p ≠ 0 := by
-  intro h0; rw [h0, map_zero] at h; exact h rfl
-
-set_option maxHeartbeats 4000000 in
-theorem ode (G E : PowerSeries ℚ) (hG : G * (2 * (1 - 2 * X) * E) = 1 + 2 * (1 - 2 * X) * E - (1 - 2 * X) ^ 2 * E ^ 2) (hE : d⁄dX ℚ E = E) (hE0 : constantCoeff E = 1) :
-    (2 * X ^ 5) * (G) + (2 * X ^ 5 - 5 * X ^ 4 - 2 * X ^ 3 + 8 * X ^ 2 + 24 * X + 24) * (X * d⁄dX ℚ G) + (-4 * X ^ 4 + 2 * X ^ 3 - 4 * X ^ 2 - 32 * X - 50) * (X * d⁄dX ℚ (X * d⁄dX ℚ G)) + (-8 * X ^ 2 + 2 * X + 35) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ G))) + (4 * X ^ 2 + 8 * X - 10) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ G)))) + (-2 * X + 1) * (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ G))))) = 2 * X ^ 5 := by
-  have hG1 := congrArg (d⁄dX ℚ) hG
-  try simp only [nC, Derivation.leibniz, Derivation.leibniz_pow, derivative_X, derivative_C, smul_eq_mul,
-    nsmul_eq_mul, map_add, map_sub, map_neg, Derivation.map_one_eq_zero, mul_one, mul_zero, add_zero,
-    zero_add, sub_zero, neg_zero, map_zero] at hG1
-  try simp only [map_ofNat] at hG1
-  try push_cast at hG1
-  have hG2 := congrArg (d⁄dX ℚ) hG1
-  try simp only [nC, Derivation.leibniz, Derivation.leibniz_pow, derivative_X, derivative_C, smul_eq_mul,
-    nsmul_eq_mul, map_add, map_sub, map_neg, Derivation.map_one_eq_zero, mul_one, mul_zero, add_zero,
-    zero_add, sub_zero, neg_zero, map_zero] at hG2
-  try simp only [map_ofNat] at hG2
-  try push_cast at hG2
-  have hG3 := congrArg (d⁄dX ℚ) hG2
-  try simp only [nC, Derivation.leibniz, Derivation.leibniz_pow, derivative_X, derivative_C, smul_eq_mul,
-    nsmul_eq_mul, map_add, map_sub, map_neg, Derivation.map_one_eq_zero, mul_one, mul_zero, add_zero,
-    zero_add, sub_zero, neg_zero, map_zero] at hG3
-  try simp only [map_ofNat] at hG3
-  try push_cast at hG3
-  have hG4 := congrArg (d⁄dX ℚ) hG3
-  try simp only [nC, Derivation.leibniz, Derivation.leibniz_pow, derivative_X, derivative_C, smul_eq_mul,
-    nsmul_eq_mul, map_add, map_sub, map_neg, Derivation.map_one_eq_zero, mul_one, mul_zero, add_zero,
-    zero_add, sub_zero, neg_zero, map_zero] at hG4
-  try simp only [map_ofNat] at hG4
-  try push_cast at hG4
-  have hG5 := congrArg (d⁄dX ℚ) hG4
-  try simp only [nC, Derivation.leibniz, Derivation.leibniz_pow, derivative_X, derivative_C, smul_eq_mul,
-    nsmul_eq_mul, map_add, map_sub, map_neg, Derivation.map_one_eq_zero, mul_one, mul_zero, add_zero,
-    zero_add, sub_zero, neg_zero, map_zero] at hG5
-  try simp only [map_ofNat] at hG5
-  try push_cast at hG5
-  have hE1 := congrArg (d⁄dX ℚ) hE
-  try simp only [nC, Derivation.leibniz, Derivation.leibniz_pow, derivative_X, derivative_C, smul_eq_mul,
-    nsmul_eq_mul, map_add, map_sub, map_neg, Derivation.map_one_eq_zero, mul_one, mul_zero, add_zero,
-    zero_add, sub_zero, neg_zero, map_zero] at hE1
-  try simp only [map_ofNat] at hE1
-  try push_cast at hE1
-  have hE2 := congrArg (d⁄dX ℚ) hE1
-  try simp only [nC, Derivation.leibniz, Derivation.leibniz_pow, derivative_X, derivative_C, smul_eq_mul,
-    nsmul_eq_mul, map_add, map_sub, map_neg, Derivation.map_one_eq_zero, mul_one, mul_zero, add_zero,
-    zero_add, sub_zero, neg_zero, map_zero] at hE2
-  try simp only [map_ofNat] at hE2
-  try push_cast at hE2
-  have hE3 := congrArg (d⁄dX ℚ) hE2
-  try simp only [nC, Derivation.leibniz, Derivation.leibniz_pow, derivative_X, derivative_C, smul_eq_mul,
-    nsmul_eq_mul, map_add, map_sub, map_neg, Derivation.map_one_eq_zero, mul_one, mul_zero, add_zero,
-    zero_add, sub_zero, neg_zero, map_zero] at hE3
-  try simp only [map_ofNat] at hE3
-  try push_cast at hE3
-  have hE4 := congrArg (d⁄dX ℚ) hE3
-  try simp only [nC, Derivation.leibniz, Derivation.leibniz_pow, derivative_X, derivative_C, smul_eq_mul,
-    nsmul_eq_mul, map_add, map_sub, map_neg, Derivation.map_one_eq_zero, mul_one, mul_zero, add_zero,
-    zero_add, sub_zero, neg_zero, map_zero] at hE4
-  try simp only [map_ofNat] at hE4
-  try push_cast at hE4
-  have key : (X ^ 0 * (-4 * X * E + 2 * E)) ^ 5 * (X ^ 0 * (1)) ^ 9 * (2 * X ^ 6 * (d⁄dX ℚ G) - 4 * X ^ 6 * (d⁄dX ℚ (d⁄dX ℚ G)) + 4 * X ^ 6 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ G)))) - 2 * X ^ 6 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ G))))) + 2 * X ^ 5 * G - 9 * X ^ 5 * (d⁄dX ℚ G) + 2 * X ^ 5 * (d⁄dX ℚ (d⁄dX ℚ G)) + 16 * X ^ 5 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ G))) - 12 * X ^ 5 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ G)))) + X ^ 5 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ G))))) - 2 * X ^ 5) = 0 := by
-    linear_combination (12288 * X ^ 12 * E ^ 3 * (d⁄dX ℚ E) ^ 2 - 147456 * X ^ 12 * E ^ 2 * (d⁄dX ℚ E) ^ 3 + 245760 * X ^ 12 * E * (d⁄dX ℚ E) ^ 4 - 12288 * X ^ 11 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 147456 * X ^ 11 * G * E * (d⁄dX ℚ E) ^ 3 - 245760 * X ^ 11 * G * (d⁄dX ℚ E) ^ 4 + 4096 * X ^ 11 * E ^ 5 - 43008 * X ^ 11 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 516096 * X ^ 11 * E ^ 2 * (d⁄dX ℚ E) ^ 3 + 12288 * X ^ 11 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 860160 * X ^ 11 * E * (d⁄dX ℚ E) ^ 4 - 147456 * X ^ 11 * E * (d⁄dX ℚ E) ^ 3 + 245760 * X ^ 11 * (d⁄dX ℚ E) ^ 4 + 36864 * X ^ 10 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 442368 * X ^ 10 * G * E * (d⁄dX ℚ E) ^ 3 + 737280 * X ^ 10 * G * (d⁄dX ℚ E) ^ 4 - 20480 * X ^ 10 * E ^ 5 + 64512 * X ^ 10 * E ^ 3 * (d⁄dX ℚ E) ^ 2 - 774144 * X ^ 10 * E ^ 2 * (d⁄dX ℚ E) ^ 3 - 36864 * X ^ 10 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 1290240 * X ^ 10 * E * (d⁄dX ℚ E) ^ 4 + 442368 * X ^ 10 * E * (d⁄dX ℚ E) ^ 3 - 737280 * X ^ 10 * (d⁄dX ℚ E) ^ 4 - 46080 * X ^ 9 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 552960 * X ^ 9 * G * E * (d⁄dX ℚ E) ^ 3 - 921600 * X ^ 9 * G * (d⁄dX ℚ E) ^ 4 + 35840 * X ^ 9 * E ^ 5 - 53760 * X ^ 9 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 645120 * X ^ 9 * E ^ 2 * (d⁄dX ℚ E) ^ 3 + 46080 * X ^ 9 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 1075200 * X ^ 9 * E * (d⁄dX ℚ E) ^ 4 - 552960 * X ^ 9 * E * (d⁄dX ℚ E) ^ 3 + 921600 * X ^ 9 * (d⁄dX ℚ E) ^ 4 + 30720 * X ^ 8 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 368640 * X ^ 8 * G * E * (d⁄dX ℚ E) ^ 3 + 614400 * X ^ 8 * G * (d⁄dX ℚ E) ^ 4 - 30720 * X ^ 8 * E ^ 5 + 26880 * X ^ 8 * E ^ 3 * (d⁄dX ℚ E) ^ 2 - 322560 * X ^ 8 * E ^ 2 * (d⁄dX ℚ E) ^ 3 - 30720 * X ^ 8 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 537600 * X ^ 8 * E * (d⁄dX ℚ E) ^ 4 + 368640 * X ^ 8 * E * (d⁄dX ℚ E) ^ 3 - 614400 * X ^ 8 * (d⁄dX ℚ E) ^ 4 - 11520 * X ^ 7 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 138240 * X ^ 7 * G * E * (d⁄dX ℚ E) ^ 3 - 230400 * X ^ 7 * G * (d⁄dX ℚ E) ^ 4 + 14080 * X ^ 7 * E ^ 5 - 8064 * X ^ 7 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 96768 * X ^ 7 * E ^ 2 * (d⁄dX ℚ E) ^ 3 + 11520 * X ^ 7 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 161280 * X ^ 7 * E * (d⁄dX ℚ E) ^ 4 - 138240 * X ^ 7 * E * (d⁄dX ℚ E) ^ 3 + 230400 * X ^ 7 * (d⁄dX ℚ E) ^ 4 + 2304 * X ^ 6 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 27648 * X ^ 6 * G * E * (d⁄dX ℚ E) ^ 3 + 46080 * X ^ 6 * G * (d⁄dX ℚ E) ^ 4 - 3328 * X ^ 6 * E ^ 5 + 1344 * X ^ 6 * E ^ 3 * (d⁄dX ℚ E) ^ 2 - 16128 * X ^ 6 * E ^ 2 * (d⁄dX ℚ E) ^ 3 - 2304 * X ^ 6 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 26880 * X ^ 6 * E * (d⁄dX ℚ E) ^ 4 + 27648 * X ^ 6 * E * (d⁄dX ℚ E) ^ 3 - 46080 * X ^ 6 * (d⁄dX ℚ E) ^ 4 - 192 * X ^ 5 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 2304 * X ^ 5 * G * E * (d⁄dX ℚ E) ^ 3 - 3840 * X ^ 5 * G * (d⁄dX ℚ E) ^ 4 + 320 * X ^ 5 * E ^ 5 - 96 * X ^ 5 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 1152 * X ^ 5 * E ^ 2 * (d⁄dX ℚ E) ^ 3 + 192 * X ^ 5 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 1920 * X ^ 5 * E * (d⁄dX ℚ E) ^ 4 - 2304 * X ^ 5 * E * (d⁄dX ℚ E) ^ 3 + 3840 * X ^ 5 * (d⁄dX ℚ E) ^ 4) * hE + (4096 * X ^ 12 * E ^ 5 - 4096 * X ^ 12 * E ^ 4 * (d⁄dX ℚ E) - 16384 * X ^ 12 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) + 159744 * X ^ 12 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 184320 * X ^ 12 * E ^ 3 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 491520 * X ^ 12 * E ^ 2 * (d⁄dX ℚ E) ^ 3 - 2048 * X ^ 11 * G * E ^ 4 + 4096 * X ^ 11 * G * E ^ 3 * (d⁄dX ℚ E) + 16384 * X ^ 11 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 159744 * X ^ 11 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 184320 * X ^ 11 * G * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 491520 * X ^ 11 * G * E * (d⁄dX ℚ E) ^ 3 - 26624 * X ^ 11 * E ^ 5 + 14336 * X ^ 11 * E ^ 4 * (d⁄dX ℚ E) + 57344 * X ^ 11 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) + 2048 * X ^ 11 * E ^ 4 - 559104 * X ^ 11 * E ^ 3 * (d⁄dX ℚ E) ^ 2 - 645120 * X ^ 11 * E ^ 3 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 4096 * X ^ 11 * E ^ 3 * (d⁄dX ℚ E) - 16384 * X ^ 11 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 1720320 * X ^ 11 * E ^ 2 * (d⁄dX ℚ E) ^ 3 + 159744 * X ^ 11 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 184320 * X ^ 11 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 491520 * X ^ 11 * E * (d⁄dX ℚ E) ^ 3 + 6144 * X ^ 10 * G * E ^ 4 - 12288 * X ^ 10 * G * E ^ 3 * (d⁄dX ℚ E) - 49152 * X ^ 10 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 479232 * X ^ 10 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 552960 * X ^ 10 * G * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 1474560 * X ^ 10 * G * E * (d⁄dX ℚ E) ^ 3 + 50176 * X ^ 10 * E ^ 5 - 21504 * X ^ 10 * E ^ 4 * (d⁄dX ℚ E) - 86016 * X ^ 10 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) - 6144 * X ^ 10 * E ^ 4 + 838656 * X ^ 10 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 967680 * X ^ 10 * E ^ 3 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 12288 * X ^ 10 * E ^ 3 * (d⁄dX ℚ E) + 49152 * X ^ 10 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 2580480 * X ^ 10 * E ^ 2 * (d⁄dX ℚ E) ^ 3 - 479232 * X ^ 10 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 552960 * X ^ 10 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 1474560 * X ^ 10 * E * (d⁄dX ℚ E) ^ 3 - 7680 * X ^ 9 * G * E ^ 4 + 15360 * X ^ 9 * G * E ^ 3 * (d⁄dX ℚ E) + 61440 * X ^ 9 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 599040 * X ^ 9 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 691200 * X ^ 9 * G * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 1843200 * X ^ 9 * G * E * (d⁄dX ℚ E) ^ 3 - 43520 * X ^ 9 * E ^ 5 + 17920 * X ^ 9 * E ^ 4 * (d⁄dX ℚ E) + 71680 * X ^ 9 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) + 7680 * X ^ 9 * E ^ 4 - 698880 * X ^ 9 * E ^ 3 * (d⁄dX ℚ E) ^ 2 - 806400 * X ^ 9 * E ^ 3 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 15360 * X ^ 9 * E ^ 3 * (d⁄dX ℚ E) - 61440 * X ^ 9 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 2150400 * X ^ 9 * E ^ 2 * (d⁄dX ℚ E) ^ 3 + 599040 * X ^ 9 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 691200 * X ^ 9 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 1843200 * X ^ 9 * E * (d⁄dX ℚ E) ^ 3 + 5120 * X ^ 8 * G * E ^ 4 - 10240 * X ^ 8 * G * E ^ 3 * (d⁄dX ℚ E) - 40960 * X ^ 8 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 399360 * X ^ 8 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 460800 * X ^ 8 * G * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 1228800 * X ^ 8 * G * E * (d⁄dX ℚ E) ^ 3 + 19200 * X ^ 8 * E ^ 5 - 8960 * X ^ 8 * E ^ 4 * (d⁄dX ℚ E) - 35840 * X ^ 8 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) - 5120 * X ^ 8 * E ^ 4 + 349440 * X ^ 8 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 403200 * X ^ 8 * E ^ 3 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 10240 * X ^ 8 * E ^ 3 * (d⁄dX ℚ E) + 40960 * X ^ 8 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 1075200 * X ^ 8 * E ^ 2 * (d⁄dX ℚ E) ^ 3 - 399360 * X ^ 8 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 460800 * X ^ 8 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 1228800 * X ^ 8 * E * (d⁄dX ℚ E) ^ 3 - 1920 * X ^ 7 * G * E ^ 4 + 3840 * X ^ 7 * G * E ^ 3 * (d⁄dX ℚ E) + 15360 * X ^ 7 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 149760 * X ^ 7 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 172800 * X ^ 7 * G * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 460800 * X ^ 7 * G * E * (d⁄dX ℚ E) ^ 3 - 3968 * X ^ 7 * E ^ 5 + 2688 * X ^ 7 * E ^ 4 * (d⁄dX ℚ E) + 10752 * X ^ 7 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) + 1920 * X ^ 7 * E ^ 4 - 104832 * X ^ 7 * E ^ 3 * (d⁄dX ℚ E) ^ 2 - 120960 * X ^ 7 * E ^ 3 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 3840 * X ^ 7 * E ^ 3 * (d⁄dX ℚ E) - 15360 * X ^ 7 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 322560 * X ^ 7 * E ^ 2 * (d⁄dX ℚ E) ^ 3 + 149760 * X ^ 7 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 172800 * X ^ 7 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 460800 * X ^ 7 * E * (d⁄dX ℚ E) ^ 3 + 384 * X ^ 6 * G * E ^ 4 - 768 * X ^ 6 * G * E ^ 3 * (d⁄dX ℚ E) - 3072 * X ^ 6 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 29952 * X ^ 6 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 34560 * X ^ 6 * G * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 92160 * X ^ 6 * G * E * (d⁄dX ℚ E) ^ 3 + 192 * X ^ 6 * E ^ 5 - 448 * X ^ 6 * E ^ 4 * (d⁄dX ℚ E) - 1792 * X ^ 6 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) - 384 * X ^ 6 * E ^ 4 + 17472 * X ^ 6 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 20160 * X ^ 6 * E ^ 3 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 768 * X ^ 6 * E ^ 3 * (d⁄dX ℚ E) + 3072 * X ^ 6 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 53760 * X ^ 6 * E ^ 2 * (d⁄dX ℚ E) ^ 3 - 29952 * X ^ 6 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 34560 * X ^ 6 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 92160 * X ^ 6 * E * (d⁄dX ℚ E) ^ 3 - 32 * X ^ 5 * G * E ^ 4 + 64 * X ^ 5 * G * E ^ 3 * (d⁄dX ℚ E) + 256 * X ^ 5 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 2496 * X ^ 5 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 2880 * X ^ 5 * G * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 7680 * X ^ 5 * G * E * (d⁄dX ℚ E) ^ 3 + 32 * X ^ 5 * E ^ 5 + 32 * X ^ 5 * E ^ 4 * (d⁄dX ℚ E) + 128 * X ^ 5 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) + 32 * X ^ 5 * E ^ 4 - 1248 * X ^ 5 * E ^ 3 * (d⁄dX ℚ E) ^ 2 - 1440 * X ^ 5 * E ^ 3 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 64 * X ^ 5 * E ^ 3 * (d⁄dX ℚ E) - 256 * X ^ 5 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 3840 * X ^ 5 * E ^ 2 * (d⁄dX ℚ E) ^ 3 + 2496 * X ^ 5 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 2880 * X ^ 5 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 7680 * X ^ 5 * E * (d⁄dX ℚ E) ^ 3) * hE1 + (-4096 * X ^ 12 * E ^ 5 + 12288 * X ^ 12 * E ^ 4 * (d⁄dX ℚ E) - 40960 * X ^ 12 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) + 122880 * X ^ 12 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 2048 * X ^ 11 * G * E ^ 4 - 12288 * X ^ 11 * G * E ^ 3 * (d⁄dX ℚ E) + 40960 * X ^ 11 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 122880 * X ^ 11 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 2048 * X ^ 11 * E ^ 5 - 43008 * X ^ 11 * E ^ 4 * (d⁄dX ℚ E) + 143360 * X ^ 11 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) - 2048 * X ^ 11 * E ^ 4 - 430080 * X ^ 11 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 12288 * X ^ 11 * E ^ 3 * (d⁄dX ℚ E) - 40960 * X ^ 11 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 122880 * X ^ 11 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 6144 * X ^ 10 * G * E ^ 4 + 36864 * X ^ 10 * G * E ^ 3 * (d⁄dX ℚ E) - 122880 * X ^ 10 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 368640 * X ^ 10 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 56320 * X ^ 10 * E ^ 5 + 64512 * X ^ 10 * E ^ 4 * (d⁄dX ℚ E) - 215040 * X ^ 10 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) + 6144 * X ^ 10 * E ^ 4 + 645120 * X ^ 10 * E ^ 3 * (d⁄dX ℚ E) ^ 2 - 36864 * X ^ 10 * E ^ 3 * (d⁄dX ℚ E) + 122880 * X ^ 10 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 368640 * X ^ 10 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 7680 * X ^ 9 * G * E ^ 4 - 46080 * X ^ 9 * G * E ^ 3 * (d⁄dX ℚ E) + 153600 * X ^ 9 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 460800 * X ^ 9 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 130560 * X ^ 9 * E ^ 5 - 53760 * X ^ 9 * E ^ 4 * (d⁄dX ℚ E) + 179200 * X ^ 9 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) - 7680 * X ^ 9 * E ^ 4 - 537600 * X ^ 9 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 46080 * X ^ 9 * E ^ 3 * (d⁄dX ℚ E) - 153600 * X ^ 9 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 460800 * X ^ 9 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 5120 * X ^ 8 * G * E ^ 4 + 30720 * X ^ 8 * G * E ^ 3 * (d⁄dX ℚ E) - 102400 * X ^ 8 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 307200 * X ^ 8 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 124160 * X ^ 8 * E ^ 5 + 26880 * X ^ 8 * E ^ 4 * (d⁄dX ℚ E) - 89600 * X ^ 8 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) + 5120 * X ^ 8 * E ^ 4 + 268800 * X ^ 8 * E ^ 3 * (d⁄dX ℚ E) ^ 2 - 30720 * X ^ 8 * E ^ 3 * (d⁄dX ℚ E) + 102400 * X ^ 8 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 307200 * X ^ 8 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 1920 * X ^ 7 * G * E ^ 4 - 11520 * X ^ 7 * G * E ^ 3 * (d⁄dX ℚ E) + 38400 * X ^ 7 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 115200 * X ^ 7 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 60032 * X ^ 7 * E ^ 5 - 8064 * X ^ 7 * E ^ 4 * (d⁄dX ℚ E) + 26880 * X ^ 7 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) - 1920 * X ^ 7 * E ^ 4 - 80640 * X ^ 7 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 11520 * X ^ 7 * E ^ 3 * (d⁄dX ℚ E) - 38400 * X ^ 7 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 115200 * X ^ 7 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 384 * X ^ 6 * G * E ^ 4 + 2304 * X ^ 6 * G * E ^ 3 * (d⁄dX ℚ E) - 7680 * X ^ 6 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 23040 * X ^ 6 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 14656 * X ^ 6 * E ^ 5 + 1344 * X ^ 6 * E ^ 4 * (d⁄dX ℚ E) - 4480 * X ^ 6 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) + 384 * X ^ 6 * E ^ 4 + 13440 * X ^ 6 * E ^ 3 * (d⁄dX ℚ E) ^ 2 - 2304 * X ^ 6 * E ^ 3 * (d⁄dX ℚ E) + 7680 * X ^ 6 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 23040 * X ^ 6 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 32 * X ^ 5 * G * E ^ 4 - 192 * X ^ 5 * G * E ^ 3 * (d⁄dX ℚ E) + 640 * X ^ 5 * G * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 1920 * X ^ 5 * G * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 1440 * X ^ 5 * E ^ 5 - 96 * X ^ 5 * E ^ 4 * (d⁄dX ℚ E) + 320 * X ^ 5 * E ^ 4 * (d⁄dX ℚ (d⁄dX ℚ E)) - 32 * X ^ 5 * E ^ 4 - 960 * X ^ 5 * E ^ 3 * (d⁄dX ℚ E) ^ 2 + 192 * X ^ 5 * E ^ 3 * (d⁄dX ℚ E) - 640 * X ^ 5 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 1920 * X ^ 5 * E ^ 2 * (d⁄dX ℚ E) ^ 2) * hE2 + (-4096 * X ^ 12 * E ^ 5 - 20480 * X ^ 12 * E ^ 4 * (d⁄dX ℚ E) + 2048 * X ^ 11 * G * E ^ 4 + 20480 * X ^ 11 * G * E ^ 3 * (d⁄dX ℚ E) + 34816 * X ^ 11 * E ^ 5 + 71680 * X ^ 11 * E ^ 4 * (d⁄dX ℚ E) - 2048 * X ^ 11 * E ^ 4 - 20480 * X ^ 11 * E ^ 3 * (d⁄dX ℚ E) - 6144 * X ^ 10 * G * E ^ 4 - 61440 * X ^ 10 * G * E ^ 3 * (d⁄dX ℚ E) - 82944 * X ^ 10 * E ^ 5 - 107520 * X ^ 10 * E ^ 4 * (d⁄dX ℚ E) + 6144 * X ^ 10 * E ^ 4 + 61440 * X ^ 10 * E ^ 3 * (d⁄dX ℚ E) + 7680 * X ^ 9 * G * E ^ 4 + 76800 * X ^ 9 * G * E ^ 3 * (d⁄dX ℚ E) + 94720 * X ^ 9 * E ^ 5 + 89600 * X ^ 9 * E ^ 4 * (d⁄dX ℚ E) - 7680 * X ^ 9 * E ^ 4 - 76800 * X ^ 9 * E ^ 3 * (d⁄dX ℚ E) - 5120 * X ^ 8 * G * E ^ 4 - 51200 * X ^ 8 * G * E ^ 3 * (d⁄dX ℚ E) - 60160 * X ^ 8 * E ^ 5 - 44800 * X ^ 8 * E ^ 4 * (d⁄dX ℚ E) + 5120 * X ^ 8 * E ^ 4 + 51200 * X ^ 8 * E ^ 3 * (d⁄dX ℚ E) + 1920 * X ^ 7 * G * E ^ 4 + 19200 * X ^ 7 * G * E ^ 3 * (d⁄dX ℚ E) + 21888 * X ^ 7 * E ^ 5 + 13440 * X ^ 7 * E ^ 4 * (d⁄dX ℚ E) - 1920 * X ^ 7 * E ^ 4 - 19200 * X ^ 7 * E ^ 3 * (d⁄dX ℚ E) - 384 * X ^ 6 * G * E ^ 4 - 3840 * X ^ 6 * G * E ^ 3 * (d⁄dX ℚ E) - 4288 * X ^ 6 * E ^ 5 - 2240 * X ^ 6 * E ^ 4 * (d⁄dX ℚ E) + 384 * X ^ 6 * E ^ 4 + 3840 * X ^ 6 * E ^ 3 * (d⁄dX ℚ E) + 32 * X ^ 5 * G * E ^ 4 + 320 * X ^ 5 * G * E ^ 3 * (d⁄dX ℚ E) + 352 * X ^ 5 * E ^ 5 + 160 * X ^ 5 * E ^ 4 * (d⁄dX ℚ E) - 32 * X ^ 5 * E ^ 4 - 320 * X ^ 5 * E ^ 3 * (d⁄dX ℚ E)) * hE3 + (4096 * X ^ 12 * E ^ 5 - 2048 * X ^ 11 * G * E ^ 4 - 14336 * X ^ 11 * E ^ 5 + 2048 * X ^ 11 * E ^ 4 + 6144 * X ^ 10 * G * E ^ 4 + 21504 * X ^ 10 * E ^ 5 - 6144 * X ^ 10 * E ^ 4 - 7680 * X ^ 9 * G * E ^ 4 - 17920 * X ^ 9 * E ^ 5 + 7680 * X ^ 9 * E ^ 4 + 5120 * X ^ 8 * G * E ^ 4 + 8960 * X ^ 8 * E ^ 5 - 5120 * X ^ 8 * E ^ 4 - 1920 * X ^ 7 * G * E ^ 4 - 2688 * X ^ 7 * E ^ 5 + 1920 * X ^ 7 * E ^ 4 + 384 * X ^ 6 * G * E ^ 4 + 448 * X ^ 6 * E ^ 5 - 384 * X ^ 6 * E ^ 4 - 32 * X ^ 5 * G * E ^ 4 - 32 * X ^ 5 * E ^ 5 + 32 * X ^ 5 * E ^ 4) * hE4 + (512 * X ^ 10 * E ^ 4 + 2048 * X ^ 10 * E ^ 3 * (d⁄dX ℚ E) - 4096 * X ^ 10 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) + 2560 * X ^ 10 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E)))) + 24576 * X ^ 10 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 20480 * X ^ 10 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) - 15360 * X ^ 10 * E ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) ^ 2 - 24576 * X ^ 10 * E * (d⁄dX ℚ E) ^ 3 + 92160 * X ^ 10 * E * (d⁄dX ℚ E) ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) - 61440 * X ^ 10 * (d⁄dX ℚ E) ^ 4 - 1280 * X ^ 9 * E ^ 4 - 5120 * X ^ 9 * E ^ 3 * (d⁄dX ℚ E) + 10240 * X ^ 9 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) - 6400 * X ^ 9 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E)))) - 61440 * X ^ 9 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 51200 * X ^ 9 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) + 38400 * X ^ 9 * E ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) ^ 2 + 61440 * X ^ 9 * E * (d⁄dX ℚ E) ^ 3 - 230400 * X ^ 9 * E * (d⁄dX ℚ E) ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) + 153600 * X ^ 9 * (d⁄dX ℚ E) ^ 4 + 1280 * X ^ 8 * E ^ 4 + 5120 * X ^ 8 * E ^ 3 * (d⁄dX ℚ E) - 10240 * X ^ 8 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) + 6400 * X ^ 8 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E)))) + 61440 * X ^ 8 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 51200 * X ^ 8 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) - 38400 * X ^ 8 * E ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) ^ 2 - 61440 * X ^ 8 * E * (d⁄dX ℚ E) ^ 3 + 230400 * X ^ 8 * E * (d⁄dX ℚ E) ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) - 153600 * X ^ 8 * (d⁄dX ℚ E) ^ 4 - 640 * X ^ 7 * E ^ 4 - 2560 * X ^ 7 * E ^ 3 * (d⁄dX ℚ E) + 5120 * X ^ 7 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) - 3200 * X ^ 7 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E)))) - 30720 * X ^ 7 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 25600 * X ^ 7 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) + 19200 * X ^ 7 * E ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) ^ 2 + 30720 * X ^ 7 * E * (d⁄dX ℚ E) ^ 3 - 115200 * X ^ 7 * E * (d⁄dX ℚ E) ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) + 76800 * X ^ 7 * (d⁄dX ℚ E) ^ 4 + 160 * X ^ 6 * E ^ 4 + 640 * X ^ 6 * E ^ 3 * (d⁄dX ℚ E) - 1280 * X ^ 6 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) + 800 * X ^ 6 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E)))) + 7680 * X ^ 6 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 6400 * X ^ 6 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) - 4800 * X ^ 6 * E ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) ^ 2 - 7680 * X ^ 6 * E * (d⁄dX ℚ E) ^ 3 + 28800 * X ^ 6 * E * (d⁄dX ℚ E) ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) - 19200 * X ^ 6 * (d⁄dX ℚ E) ^ 4 - 16 * X ^ 5 * E ^ 4 - 64 * X ^ 5 * E ^ 3 * (d⁄dX ℚ E) + 128 * X ^ 5 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) - 80 * X ^ 5 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E)))) - 768 * X ^ 5 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 640 * X ^ 5 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) + 480 * X ^ 5 * E ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) ^ 2 + 768 * X ^ 5 * E * (d⁄dX ℚ E) ^ 3 - 2880 * X ^ 5 * E * (d⁄dX ℚ E) ^ 2 * (d⁄dX ℚ (d⁄dX ℚ E)) + 1920 * X ^ 5 * (d⁄dX ℚ E) ^ 4) * hG1 + (-1024 * X ^ 10 * E ^ 4 - 6144 * X ^ 10 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 5120 * X ^ 10 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) + 12288 * X ^ 10 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 30720 * X ^ 10 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 30720 * X ^ 10 * E * (d⁄dX ℚ E) ^ 3 + 2560 * X ^ 9 * E ^ 4 + 15360 * X ^ 9 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 12800 * X ^ 9 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) - 30720 * X ^ 9 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 76800 * X ^ 9 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 76800 * X ^ 9 * E * (d⁄dX ℚ E) ^ 3 - 2560 * X ^ 8 * E ^ 4 - 15360 * X ^ 8 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 12800 * X ^ 8 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) + 30720 * X ^ 8 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 76800 * X ^ 8 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 76800 * X ^ 8 * E * (d⁄dX ℚ E) ^ 3 + 1280 * X ^ 7 * E ^ 4 + 7680 * X ^ 7 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 6400 * X ^ 7 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) - 15360 * X ^ 7 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 38400 * X ^ 7 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 38400 * X ^ 7 * E * (d⁄dX ℚ E) ^ 3 - 320 * X ^ 6 * E ^ 4 - 1920 * X ^ 6 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 1600 * X ^ 6 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) + 3840 * X ^ 6 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 9600 * X ^ 6 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) + 9600 * X ^ 6 * E * (d⁄dX ℚ E) ^ 3 + 32 * X ^ 5 * E ^ 4 + 192 * X ^ 5 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 160 * X ^ 5 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ E))) - 384 * X ^ 5 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 960 * X ^ 5 * E ^ 2 * (d⁄dX ℚ E) * (d⁄dX ℚ (d⁄dX ℚ E)) - 960 * X ^ 5 * E * (d⁄dX ℚ E) ^ 3) * hG2 + (-4096 * X ^ 10 * E ^ 3 * (d⁄dX ℚ E) + 5120 * X ^ 10 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 10240 * X ^ 10 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 10240 * X ^ 9 * E ^ 3 * (d⁄dX ℚ E) - 12800 * X ^ 9 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 25600 * X ^ 9 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 10240 * X ^ 8 * E ^ 3 * (d⁄dX ℚ E) + 12800 * X ^ 8 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 25600 * X ^ 8 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 5120 * X ^ 7 * E ^ 3 * (d⁄dX ℚ E) - 6400 * X ^ 7 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 12800 * X ^ 7 * E ^ 2 * (d⁄dX ℚ E) ^ 2 - 1280 * X ^ 6 * E ^ 3 * (d⁄dX ℚ E) + 1600 * X ^ 6 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) - 3200 * X ^ 6 * E ^ 2 * (d⁄dX ℚ E) ^ 2 + 128 * X ^ 5 * E ^ 3 * (d⁄dX ℚ E) - 160 * X ^ 5 * E ^ 3 * (d⁄dX ℚ (d⁄dX ℚ E)) + 320 * X ^ 5 * E ^ 2 * (d⁄dX ℚ E) ^ 2) * hG3 + (1024 * X ^ 10 * E ^ 4 + 2560 * X ^ 10 * E ^ 3 * (d⁄dX ℚ E) - 2560 * X ^ 9 * E ^ 4 - 6400 * X ^ 9 * E ^ 3 * (d⁄dX ℚ E) + 2560 * X ^ 8 * E ^ 4 + 6400 * X ^ 8 * E ^ 3 * (d⁄dX ℚ E) - 1280 * X ^ 7 * E ^ 4 - 3200 * X ^ 7 * E ^ 3 * (d⁄dX ℚ E) + 320 * X ^ 6 * E ^ 4 + 800 * X ^ 6 * E ^ 3 * (d⁄dX ℚ E) - 32 * X ^ 5 * E ^ 4 - 80 * X ^ 5 * E ^ 3 * (d⁄dX ℚ E)) * hG4 + (-512 * X ^ 10 * E ^ 4 + 1280 * X ^ 9 * E ^ 4 - 1280 * X ^ 8 * E ^ 4 + 640 * X ^ 7 * E ^ 4 - 160 * X ^ 6 * E ^ 4 + 16 * X ^ 5 * E ^ 4) * hG5
-  have hf0 : (X ^ 0 * (-4 * X * E + 2 * E) : PowerSeries ℚ) ≠ 0 := ne_of_cc _ (by simp [nC, constantCoeff_C, hE0])
-  have hf1 : (X ^ 0 * (1) : PowerSeries ℚ) ≠ 0 := ne_of_cc _ (by simp [nC, constantCoeff_C, hE0])
-  have hE := (mul_eq_zero.mp key).resolve_left (mul_ne_zero (pow_ne_zero _ hf0) (pow_ne_zero _ hf1))
-  have th2 : X * d⁄dX ℚ (X * d⁄dX ℚ G) = 1 * X ^ 1 * (d⁄dX ℚ G) + 1 * X ^ 2 * (d⁄dX ℚ (d⁄dX ℚ G)) := by
-    simp only [Derivation.leibniz, Derivation.leibniz_pow, derivative_X, smul_eq_mul, nsmul_eq_mul, map_add, map_mul, nC, derivative_C, Derivation.map_one_eq_zero, map_zero, mul_zero, add_zero, zero_mul, zero_add]
-    try simp only [map_ofNat]
-    ring
-  have th3 : X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ G)) = 1 * X ^ 1 * (d⁄dX ℚ G) + 3 * X ^ 2 * (d⁄dX ℚ (d⁄dX ℚ G)) + 1 * X ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ G))) := by
-    simp only [Derivation.leibniz, Derivation.leibniz_pow, derivative_X, smul_eq_mul, nsmul_eq_mul, th2, map_add, map_mul, nC, derivative_C, Derivation.map_one_eq_zero, map_zero, mul_zero, add_zero, zero_mul, zero_add]
-    try simp only [map_ofNat]
-    ring
-  have th4 : X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ G))) = 1 * X ^ 1 * (d⁄dX ℚ G) + 7 * X ^ 2 * (d⁄dX ℚ (d⁄dX ℚ G)) + 6 * X ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ G))) + 1 * X ^ 4 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ G)))) := by
-    simp only [Derivation.leibniz, Derivation.leibniz_pow, derivative_X, smul_eq_mul, nsmul_eq_mul, th2, th3, map_add, map_mul, nC, derivative_C, Derivation.map_one_eq_zero, map_zero, mul_zero, add_zero, zero_mul, zero_add]
-    try simp only [map_ofNat]
-    ring
-  have th5 : X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ (X * d⁄dX ℚ G)))) = 1 * X ^ 1 * (d⁄dX ℚ G) + 15 * X ^ 2 * (d⁄dX ℚ (d⁄dX ℚ G)) + 25 * X ^ 3 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ G))) + 10 * X ^ 4 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ G)))) + 1 * X ^ 5 * (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ (d⁄dX ℚ G))))) := by
-    simp only [Derivation.leibniz, Derivation.leibniz_pow, derivative_X, smul_eq_mul, nsmul_eq_mul, th2, th3, th4, map_add, map_mul, nC, derivative_C, Derivation.map_one_eq_zero, map_zero, mul_zero, add_zero, zero_mul, zero_add]
-    try simp only [map_ofNat]
-    ring
-  rw [th5, th4, th3, th2]
-  linear_combination hE
-
-lemma fs (m p : ℕ) (h : p = m + 1) : (p.factorial : ℚ) = ((m : ℚ) + 1) * m.factorial := by
-  subst h; rw [Nat.factorial_succ]; push_cast; ring
-
-end P032115
+theorem OMA.A032115.rel (G : ℚ⟦X⟧) (hG : G * (2 * (1 - 2 * X) * exp ℚ) =
+    1 + 2 * (1 - 2 * X) * exp ℚ - (1 - 2 * X) ^ 2 * (exp ℚ) ^ 2) (j : ℕ) :
+    2 * a G (j + 2) - 4 * (j + 2) * a G (j + 1) + (4 * ((j : ℚ) + 2) ^ 2 - 8 * (j + 2) + 1) =
+      (-1) ^ j := by
+  have h : 2 * G - 4 * (X * G) - 2 + 4 * X + exp ℚ - 4 * (X * exp ℚ) + 4 * (X * (X * exp ℚ)) =
+      evalNegHom (exp ℚ) := by
+    linear_combination evalNegHom (exp ℚ) * hG -
+      (1 - 2 * X) * (2 * G - 2 + (1 - 2 * X) * exp ℚ) * exp_mul_exp_neg_eq_one (A := ℚ)
+  have h := congrArg (coeff (j + 2)) h
+  simp only [OMA.A032115.nC, map_add, map_sub, coeff_C_mul, coeff_succ_X_mul, coeff_C, coeff_X,
+    coeff_exp, evalNegHom, coeff_rescale] at h
+  simp at h
+  have hf : (j.factorial : ℚ) ≠ 0 := by positivity
+  simp only [a, Nat.factorial_succ] at h ⊢
+  push_cast at h ⊢
+  field_simp at h
+  linear_combination h
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a032115.main := by
   intro G hG n hn
-  have e := congrArg (coeff n) (P032115.ode G (exp ℚ) hG (derivative_exp ℚ) (constantCoeff_exp (A := ℚ)))
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-  simp only [show k + 6 - 1 = k + 5 by omega, show k + 6 - 2 = k + 4 by omega,
-    show k + 6 - 3 = k + 3 by omega, show k + 6 - 4 = k + 2 by omega,
-    show k + 6 - 5 = k + 1 by omega]
-  norm_num only at e ⊢
-  simp only [P032115.nC, sub_mul, add_mul, neg_mul, pow_succ, pow_zero, one_mul, mul_assoc, map_add,
-    map_sub, map_neg, coeff_C_mul, P032115.cXd, coeff_succ_X_mul, coeff_derivative, coeff_X, coeff_one] at e
-  simp at e
-  unfold a
-  rw [P032115.fs (k + 5) (k + 6) rfl, P032115.fs (k + 4) (k + 5) rfl, P032115.fs (k + 3) (k + 4) rfl,
-    P032115.fs (k + 2) (k + 3) rfl, P032115.fs (k + 1) (k + 2) rfl]
-  push_cast at e ⊢
-  linear_combination ((k + 1).factorial : ℚ) * e
+  have r := OMA.A032115.rel G hG
+  have r4 := r (k + 4)
+  have r3 := r (k + 3)
+  have r1 := r (k + 1)
+  have r0 := r k
+  simp only [Nat.reduceSubDiff]
+  push_cast at r4 r3 r1 r0 ⊢
+  linear_combination (1 / 2 : ℚ) * r4 - r3 + r1 - (1 / 2 : ℚ) * r0

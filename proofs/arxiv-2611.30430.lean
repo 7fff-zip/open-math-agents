@@ -7,19 +7,9 @@ open OMA.S_arxiv_2611_30430
 theorem tri_pos {a b c : ℝ} (h : 0 < a * b * c) :
     (0 < a ∧ 0 < b ∧ 0 < c) ∨ (0 < a ∧ b < 0 ∧ c < 0) ∨ (a < 0 ∧ 0 < b ∧ c < 0) ∨
       (a < 0 ∧ b < 0 ∧ 0 < c) := by
-  have ha : a ≠ 0 := by rintro rfl; simp at h
-  have hb : b ≠ 0 := by rintro rfl; simp at h
-  have hc : c ≠ 0 := by rintro rfl; simp at h
-  rcases lt_or_gt_of_ne ha with ha | ha <;> rcases lt_or_gt_of_ne hb with hb | hb <;>
-    rcases lt_or_gt_of_ne hc with hc | hc
-  · exact absurd (mul_neg_of_pos_of_neg (mul_pos_of_neg_of_neg ha hb) hc) (not_lt.mpr h.le)
-  · exact Or.inr (Or.inr (Or.inr ⟨ha, hb, hc⟩))
-  · exact Or.inr (Or.inr (Or.inl ⟨ha, hb, hc⟩))
-  · exact absurd (mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos ha hb) hc) (not_lt.mpr h.le)
-  · exact Or.inr (Or.inl ⟨ha, hb, hc⟩)
-  · exact absurd (mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg ha hb) hc) (not_lt.mpr h.le)
-  · exact absurd (mul_neg_of_pos_of_neg (mul_pos ha hb) hc) (not_lt.mpr h.le)
-  · exact Or.inl ⟨ha, hb, hc⟩
+  rcases mul_pos_iff.1 h with ⟨h1, hc⟩ | ⟨h1, hc⟩
+  · rcases mul_pos_iff.1 h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> tauto
+  · rcases mul_neg_iff.1 h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> tauto
 
 theorem fA (θ φ : ℝ) :
     B₀ θ φ + C₀ θ φ - A₀ θ φ = 2 * (φ * (θ + 1) * (2 * θ + φ - 1)) := by

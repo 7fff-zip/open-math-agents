@@ -100,88 +100,25 @@ private lemma summand_mass_le (M : ℕ) :
         Finset.prod_nonneg fun p _ => weight_nonneg p
     _ = _ := (Finset.prod_one_add (f := weight) _).symm
 
-private noncomputable def stepWeight (k : ℕ) : ℝ :=
-  1 / (4 * ((k : ℝ) + 4)) - 1 / (4 * ((k : ℝ) + 5))
-
-private lemma stepWeight_nonneg (k : ℕ) : 0 ≤ stepWeight k := by
-  apply sub_nonneg.mpr
-  exact div_le_div_of_nonneg_left (by norm_num) (by positivity) (by linarith)
-
-private lemma sum_stepWeight (n : ℕ) :
-    ∑ k ∈ Finset.range n, stepWeight k = 1 / 16 - 1 / (4 * ((n : ℝ) + 4)) := by
-  induction n with
-  | zero => norm_num
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih, stepWeight, Nat.cast_succ]
-    rw [show (n : ℝ) + 1 + 4 = (n : ℝ) + 5 by ring]
-    ring
-
-private lemma large_prime_index {p : ℕ} (hp : p.Prime) (hlt : 11 ≤ p) :
-    p = 2 * (((p - 1) / 2) - 5) + 11 := by
-  obtain ⟨k, hk⟩ := hp.odd_of_ne_two (by omega)
-  omega
-
--- An odd prime p ≥ 11 corresponds to the index (p − 11) / 2 in the telescoping sum.
-private lemma weight_le_stepWeight {p : ℕ} (hp : p.Prime) (hlt : 11 ≤ p) :
-    weight p ≤ stepWeight (((p - 1) / 2) - 5) := by
-  let k := ((p - 1) / 2) - 5
-  have hp' : p - 1 = 2 * k + 10 := by
-    have h := large_prime_index hp hlt
-    omega
-  have h4 : 0 < (k : ℝ) + 4 := by positivity
-  have h5 : 0 < (k : ℝ) + 5 := by positivity
-  have hstep : stepWeight k = 1 / (4 * ((k : ℝ) + 4) * ((k : ℝ) + 5)) := by
-    unfold stepWeight
-    field_simp [ne_of_gt h4, ne_of_gt h5]
-    ring
-  change weight p ≤ stepWeight k
-  rw [weight, hp', Nat.cast_add, Nat.cast_mul, hstep]
-  norm_num only [Nat.cast_ofNat]
-  apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
-  nlinarith [Nat.cast_nonneg (α := ℝ) k]
-
 private lemma largePrimes_weight_sum_le (M : ℕ) :
     ∑ p ∈ largePrimes M, weight p ≤ 1 / 16 := by
-  let f (p : ℕ) := ((p - 1) / 2) - 5
-  have hinj : Set.InjOn f ↑(largePrimes M) := by
-    intro p hp q hq heq
-    have hp' := Finset.mem_filter.mp hp
-    have hq' := Finset.mem_filter.mp hq
-    rw [large_prime_index hp'.2 (Finset.mem_Icc.mp hp'.1).1,
-      large_prime_index hq'.2 (Finset.mem_Icc.mp hq'.1).1]
-    change 2 * f p + 11 = 2 * f q + 11
-    rw [heq]
-  have hsubset : (largePrimes M).image f ⊆ Finset.range (M + 1) := by
-    intro k hk
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hk
-    have hpM := (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).2
-    apply Finset.mem_range.mpr
-    dsimp [f]
-    omega
+  let g (k : ℕ) : ℝ := 1 / (4 * ((k : ℝ) + 4))
   calc
-    ∑ p ∈ largePrimes M, weight p ≤ ∑ p ∈ largePrimes M, stepWeight (f p) :=
-      Finset.sum_le_sum fun p hp => weight_le_stepWeight
-        (Finset.mem_filter.mp hp).2 (Finset.mem_Icc.mp (Finset.mem_filter.mp hp).1).1
-    _ = ∑ k ∈ (largePrimes M).image f, stepWeight k := (Finset.sum_image hinj).symm
-    _ ≤ ∑ k ∈ Finset.range (M + 1), stepWeight k :=
-      Finset.sum_le_sum_of_subset_of_nonneg hsubset fun k _ _ => stepWeight_nonneg k
+    ∑ p ∈ largePrimes M, weight p ≤ ∑ p ∈ (Finset.range M).image (2 * · + 11), weight p := by
+      refine Finset.sum_le_sum_of_subset_of_nonneg (fun p hp => ?_) fun p _ _ => weight_nonneg p
+      simp only [largePrimes, Finset.mem_filter, Finset.mem_Icc] at hp
+      obtain ⟨k, hk⟩ := hp.2.odd_of_ne_two (by omega)
+      exact Finset.mem_image.mpr ⟨k - 5, Finset.mem_range.mpr (by omega), by omega⟩
+    _ = ∑ k ∈ Finset.range M, weight (2 * k + 11) := Finset.sum_image fun a _ b _ h => by omega
+    _ ≤ ∑ k ∈ Finset.range M, (g k - g (k + 1)) := Finset.sum_le_sum fun k _ => by
+      rw [weight, show 2 * k + 11 - 1 = 2 * k + 10 by omega]
+      push_cast [g]
+      rw [div_sub_div _ _ (by positivity) (by positivity), div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [Nat.cast_nonneg (α := ℝ) k]
     _ ≤ _ := by
-      rw [sum_stepWeight]
-      exact sub_le_self _ (by positivity)
-
--- A nonnegative weight sum below one bounds the product of one plus the weights.
-private lemma one_sub_sum_mul_prod_le (S : Finset ℕ) :
-    (1 - ∑ p ∈ S, weight p) * (∏ p ∈ S, (1 + weight p)) ≤ 1 := by
-  induction S using Finset.induction_on with
-  | empty => simp
-  | @insert p S hp ih =>
-    rw [Finset.sum_insert hp, Finset.prod_insert hp, ← mul_assoc]
-    have hw := weight_nonneg p
-    have hs : 0 ≤ ∑ q ∈ S, weight q := Finset.sum_nonneg fun q _ => weight_nonneg q
-    have hprod : 0 ≤ ∏ q ∈ S, (1 + weight q) :=
-      Finset.prod_nonneg fun q _ => by linarith [weight_nonneg q]
-    refine (mul_le_mul_of_nonneg_right ?_ hprod).trans ih
-    nlinarith [mul_nonneg hw hw, mul_nonneg hw hs]
+      rw [Finset.sum_range_sub']
+      norm_num [g]
+      positivity
 
 private lemma prime_product_le (M : ℕ) :
     ∏ p ∈ smallPrimes ∪ largePrimes M, (1 + weight p) ≤ 629 / 216 := by
@@ -193,14 +130,11 @@ private lemma prime_product_le (M : ℕ) :
     omega
   have hsmall : ∏ p ∈ smallPrimes, (1 + weight p) = (3145 : ℝ) / 1152 := by
     norm_num [smallPrimes, Finset.prod_insert, weight]
-  have hprod : 0 ≤ ∏ p ∈ largePrimes M, (1 + weight p) :=
-    Finset.prod_nonneg fun p _ => by linarith [weight_nonneg p]
-  have hlarge : ∏ p ∈ largePrimes M, (1 + weight p) ≤ 16 / 15 := by
-    have hsum := largePrimes_weight_sum_le M
-    have hmul := mul_le_mul_of_nonneg_right (show (15 : ℝ) / 16 ≤
-      1 - ∑ p ∈ largePrimes M, weight p by linarith) hprod
-    linarith [hmul.trans (one_sub_sum_mul_prod_le (largePrimes M))]
+  have := (Real.prod_one_add_le_exp_sum (largePrimes M) weight_nonneg).trans
+    (Real.exp_le_exp.mpr (largePrimes_weight_sum_le M))
+  have := Real.exp_bound_div_one_sub_of_interval' (x := 1 / 16) (by norm_num) (by norm_num)
   rw [Finset.prod_union hdisjoint, hsmall]
+  norm_num at this
   linarith
 
 -- The terms at 1 and 2 are both 1. Use the absolute mass to bound the remaining terms.

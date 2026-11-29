@@ -1,38 +1,16 @@
 import OMAStatements.S_oeis_a089610
 
--- Problem: A089610: Number of primes between n^2 and (n+1/2)^2.
--- Upstream: formal-conjectures statements/oeis-a089610.lean:0 (declaration OMA.S_oeis_a089610.main)
--- Credit: @julianibarz (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
-
-open Finset
-lemma prime_count_bound (n : ℕ) (hn : 2 ≤ n) : OMA.S_oeis_a089610.a n ≤ n / 2 + 1 := by
-  unfold OMA.S_oeis_a089610.a
-  apply le_trans (Finset.card_le_card_of_injOn (s := (Finset.Ioc (n ^ 2) (n ^ 2 + n)).filter Nat.Prime) (t := Finset.range (n / 2 + 1)) (fun p => (p - n ^ 2) / 2) ?_ ?_) (by simp)
-  · intro p hp
-    simp only [Finset.mem_coe, mem_filter, mem_Ioc] at hp
-    simp only [Finset.mem_coe, mem_range]
-    omega
-  · intro p hp q hq heq
-    dsimp at heq
-    simp only [Finset.mem_coe, mem_filter, mem_Ioc] at hp hq
-    have hn2 : 2 < n ^ 2 := by nlinarith
-    have hpodd := hp.2.eq_two_or_odd
-    have hqodd := hq.2.eq_two_or_odd
-    omega
-
-theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a089610.main) := by
-  intro h
-  obtain ⟨N, hN⟩ := h.2.1
-  have growth : ∀ k : ℕ, k + OMA.S_oeis_a089610.a N ≤ OMA.S_oeis_a089610.a (N + k) := by
-    intro k
+-- Eventual strict increase gives a (N + k) >= k, but primes in (n^2, n^2 + n] are odd, so a n <= n / 2 + 1
+-- (p -> (p - n^2) / 2 is injective on them); k = N + 4 contradicts this.
+open Finset OMA.S_oeis_a089610 in
+theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a089610.main) := fun ⟨_, ⟨N, hN⟩, _⟩ => by
+  have g (k : ℕ) : k ≤ a (N + k) := by
     induction k with
     | zero => simp
-    | succ k ih =>
-      have hs := hN (N + k) (by omega)
-      have heq : N + (k + 1) = N + k + 1 := by omega
-      rw [heq]
-      omega
-  have lower := growth (N + 4)
-  have upper := prime_count_bound (N + (N + 4)) (by omega)
-  omega
+    | succ k ih => have := hN (N + k) (by omega); rw [← add_assoc]; omega
+  have b (n : ℕ) (hn : 2 ≤ n) : a n ≤ n / 2 + 1 := by
+    have : 2 < n ^ 2 := by nlinarith
+    refine (card_le_card_of_injOn (fun p => (p - n ^ 2) / 2) (t := range (n / 2 + 1)) ?_ ?_).trans (by simp)
+    · intro p hp; simp at hp ⊢; omega
+    · intro p hp q hq e; simp at hp hq e; have := hp.2.eq_two_or_odd; have := hq.2.eq_two_or_odd; omega
+  have := g (N + 4); have := b (N + (N + 4)) (by omega); omega

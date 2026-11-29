@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a267235
+open Finset
 
 -- Problem: A267235: Number of length-6 0..n arrays with no following elements greater than or equal to the first repeated value.
 -- Upstream: formal-conjectures statements/oeis-a267235.lean:0 (declaration OMA.S_oeis_a267235.main)
@@ -15,96 +16,96 @@ open OMA.S_oeis_a267235 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267235.main := by
   -- a sum over x in 0..n of a function that is p at x = e and q elsewhere
   have Lsplit : ∀ (n e p q : ℕ) (f : ℕ → ℕ), e ≤ n → (∀ x, x ≤ n → x ≠ e → f x = q) →
-      f e = p → ∑ x ∈ Finset.range (n + 1), f x = p + n * q := by
+      f e = p → ∑ x ∈ range (n + 1), f x = p + n * q := by
     intro n e p q f he h1 h2
-    have hm : e ∈ Finset.range (n + 1) := Finset.mem_range.mpr (by omega)
-    have e1 : ∑ x ∈ (Finset.range (n + 1)).erase e, f x =
-        ∑ _x ∈ (Finset.range (n + 1)).erase e, q := by
-      refine Finset.sum_congr rfl (fun x hx => h1 x ?_ (Finset.ne_of_mem_erase hx))
-      have hx' := Finset.mem_of_mem_erase hx
-      rw [Finset.mem_range] at hx'
+    have hm : e ∈ range (n + 1) := mem_range.mpr (by omega)
+    have e1 : ∑ x ∈ (range (n + 1)).erase e, f x =
+        ∑ _x ∈ (range (n + 1)).erase e, q := by
+      refine sum_congr rfl (fun x hx => h1 x ?_ (ne_of_mem_erase hx))
+      have hx' := mem_of_mem_erase hx
+      rw [mem_range] at hx'
       omega
-    rw [← Finset.add_sum_erase (Finset.range (n + 1)) f hm, h2, e1, Finset.sum_const,
-      Finset.card_erase_of_mem hm, Finset.card_range, smul_eq_mul, Nat.add_sub_cancel]
+    rw [← add_sum_erase (range (n + 1)) f hm, h2, e1, sum_const,
+      card_erase_of_mem hm, card_range, smul_eq_mul, Nat.add_sub_cancel]
   -- the number of tuples with all entries below v
   have R1 : ∀ n v : ℕ, v ≤ n + 1 →
-      ∑ y ∈ Finset.range (n + 1), (if y < v then 1 else 0) = v := by
+      ∑ y ∈ range (n + 1), (if y < v then 1 else 0) = v := by
     intro n v hv
-    rw [← Finset.card_filter]
-    have e : (Finset.range (n + 1)).filter (fun y => y < v) = Finset.range v := by
+    rw [← card_filter]
+    have e : (range (n + 1)).filter (fun y => y < v) = range v := by
       ext y
-      simp only [Finset.mem_filter, Finset.mem_range]
+      simp only [mem_filter, mem_range]
       omega
-    rw [e, Finset.card_range]
+    rw [e, card_range]
   have R2 : ∀ n v : ℕ, v ≤ n + 1 →
-      ∑ y ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
+      ∑ y ∈ range (n + 1) ×ˢ range (n + 1),
         (if y.1 < v ∧ y.2 < v then 1 else 0) = v ^ 2 := by
     intro n v hv
-    rw [← Finset.card_filter]
-    have e : (Finset.range (n + 1) ×ˢ Finset.range (n + 1)).filter
-        (fun y : ℕ × ℕ => y.1 < v ∧ y.2 < v) = Finset.range v ×ˢ Finset.range v := by
+    rw [← card_filter]
+    have e : (range (n + 1) ×ˢ range (n + 1)).filter
+        (fun y : ℕ × ℕ => y.1 < v ∧ y.2 < v) = range v ×ˢ range v := by
       ext ⟨b1, b2⟩
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+      simp only [mem_filter, mem_product, mem_range]
       omega
-    rw [e, Finset.card_product, Finset.card_range]
+    rw [e, card_product, card_range]
     ring
   have R3 : ∀ n v : ℕ, v ≤ n + 1 →
-      ∑ y ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
+      ∑ y ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1),
         (if y.1 < v ∧ y.2.1 < v ∧ y.2.2 < v then 1 else 0) = v ^ 3 := by
     intro n v hv
-    rw [← Finset.card_filter]
-    have e : (Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1)).filter
+    rw [← card_filter]
+    have e : (range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1)).filter
         (fun y : ℕ × ℕ × ℕ => y.1 < v ∧ y.2.1 < v ∧ y.2.2 < v) =
-        Finset.range v ×ˢ Finset.range v ×ˢ Finset.range v := by
+        range v ×ˢ range v ×ˢ range v := by
       ext ⟨b1, b2, b3⟩
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+      simp only [mem_filter, mem_product, mem_range]
       omega
-    rw [e, Finset.card_product, Finset.card_product, Finset.card_range]
+    rw [e, card_product, card_product, card_range]
     ring
   have R4 : ∀ n v : ℕ, v ≤ n + 1 →
-      ∑ y ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-        Finset.range (n + 1),
+      ∑ y ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1) ×ˢ
+        range (n + 1),
         (if y.1 < v ∧ y.2.1 < v ∧ y.2.2.1 < v ∧ y.2.2.2 < v then 1 else 0) = v ^ 4 := by
     intro n v hv
-    rw [← Finset.card_filter]
-    have e : (Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-        Finset.range (n + 1)).filter
+    rw [← card_filter]
+    have e : (range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1) ×ˢ
+        range (n + 1)).filter
         (fun y : ℕ × ℕ × ℕ × ℕ => y.1 < v ∧ y.2.1 < v ∧ y.2.2.1 < v ∧ y.2.2.2 < v) =
-        Finset.range v ×ˢ Finset.range v ×ˢ Finset.range v ×ˢ Finset.range v := by
+        range v ×ˢ range v ×ˢ range v ×ˢ range v := by
       ext ⟨b1, b2, b3, b4⟩
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+      simp only [mem_filter, mem_product, mem_range]
       omega
-    rw [e, Finset.card_product, Finset.card_product, Finset.card_product, Finset.card_range]
+    rw [e, card_product, card_product, card_product, card_range]
     ring
   -- the sums of the indicators of the case x1 = x2
-  have Q4 : ∀ n, ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-      Finset.range (n + 1) ×ˢ Finset.range (n + 1),
+  have Q4 : ∀ n, ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1) ×ˢ
+      range (n + 1) ×ˢ range (n + 1),
       (if r.2.1 < r.1 ∧ r.2.2.1 < r.1 ∧ r.2.2.2.1 < r.1 ∧ r.2.2.2.2 < r.1 then 1 else 0) =
-      ∑ v ∈ Finset.range (n + 1), v ^ 4 := by
+      ∑ v ∈ range (n + 1), v ^ 4 := by
     intro n
-    rw [Finset.sum_product]
-    exact Finset.sum_congr rfl (fun v hv => R4 n v (by rw [Finset.mem_range] at hv; omega))
-  have Q3 : ∀ n, ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-      Finset.range (n + 1),
+    rw [sum_product]
+    exact sum_congr rfl (fun v hv => R4 n v (by rw [mem_range] at hv; omega))
+  have Q3 : ∀ n, ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1) ×ˢ
+      range (n + 1),
       (if r.2.1 < r.1 ∧ r.2.2.1 < r.1 ∧ r.2.2.2 < r.1 then 1 else 0) =
-      ∑ v ∈ Finset.range (n + 1), v ^ 3 := by
+      ∑ v ∈ range (n + 1), v ^ 3 := by
     intro n
-    rw [Finset.sum_product]
-    exact Finset.sum_congr rfl (fun v hv => R3 n v (by rw [Finset.mem_range] at hv; omega))
-  have Q2 : ∀ n, ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
-      (if r.2.1 < r.1 ∧ r.2.2 < r.1 then 1 else 0) = ∑ v ∈ Finset.range (n + 1), v ^ 2 := by
+    rw [sum_product]
+    exact sum_congr rfl (fun v hv => R3 n v (by rw [mem_range] at hv; omega))
+  have Q2 : ∀ n, ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1),
+      (if r.2.1 < r.1 ∧ r.2.2 < r.1 then 1 else 0) = ∑ v ∈ range (n + 1), v ^ 2 := by
     intro n
-    rw [Finset.sum_product]
-    exact Finset.sum_congr rfl (fun v hv => R2 n v (by rw [Finset.mem_range] at hv; omega))
-  have Q1 : ∀ n, ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
-      (if r.2 < r.1 then 1 else 0) = ∑ v ∈ Finset.range (n + 1), v := by
+    rw [sum_product]
+    exact sum_congr rfl (fun v hv => R2 n v (by rw [mem_range] at hv; omega))
+  have Q1 : ∀ n, ∑ r ∈ range (n + 1) ×ˢ range (n + 1),
+      (if r.2 < r.1 then 1 else 0) = ∑ v ∈ range (n + 1), v := by
     intro n
-    rw [Finset.sum_product]
-    exact Finset.sum_congr rfl (fun v hv => R1 n v (by rw [Finset.mem_range] at hv; omega))
+    rw [sum_product]
+    exact sum_congr rfl (fun v hv => R1 n v (by rw [mem_range] at hv; omega))
   -- peeling off the first entry
-  have P6 : ∀ n (r : ℕ × ℕ × ℕ × ℕ × ℕ), r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-      Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1) →
-      ∑ x ∈ Finset.range (n + 1),
+  have P6 : ∀ n (r : ℕ × ℕ × ℕ × ℕ × ℕ), r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ
+      range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1) →
+      ∑ x ∈ range (n + 1),
         (if ok x r.1 r.2.1 r.2.2.1 r.2.2.2.1 r.2.2.2.2 then 1 else 0) =
       (if r.2.1 < r.1 ∧ r.2.2.1 < r.1 ∧ r.2.2.2.1 < r.1 ∧ r.2.2.2.2 < r.1 then 1 else 0) +
       n * (if (r.1 = r.2.1 → r.2.2.1 < r.1 ∧ r.2.2.2.1 < r.1 ∧ r.2.2.2.2 < r.1) ∧
@@ -113,14 +114,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267235.main := by
         then 1 else 0) := by
     intro n r hr
     have hr1 : r.1 ≤ n := by
-      rw [Finset.mem_product, Finset.mem_range] at hr
+      rw [mem_product, mem_range] at hr
       omega
     exact Lsplit n r.1 _ _ _ hr1
       (fun x hx hne => by split_ifs <;> simp only [ok] at * <;> omega)
       (by exact if_congr (by unfold ok; omega) rfl rfl)
-  have P5 : ∀ n (r : ℕ × ℕ × ℕ × ℕ), r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-      Finset.range (n + 1) ×ˢ Finset.range (n + 1) →
-      ∑ x ∈ Finset.range (n + 1),
+  have P5 : ∀ n (r : ℕ × ℕ × ℕ × ℕ), r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ
+      range (n + 1) ×ˢ range (n + 1) →
+      ∑ x ∈ range (n + 1),
         (if (x = r.1 → r.2.1 < x ∧ r.2.2.1 < x ∧ r.2.2.2 < x) ∧
           (x ≠ r.1 → r.1 = r.2.1 → r.2.2.1 < r.1 ∧ r.2.2.2 < r.1) ∧
           (x ≠ r.1 → r.1 ≠ r.2.1 → r.2.1 = r.2.2.1 → r.2.2.2 < r.2.1) then 1 else 0) =
@@ -129,132 +130,132 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267235.main := by
         (r.1 ≠ r.2.1 → r.2.1 = r.2.2.1 → r.2.2.2 < r.2.1) then 1 else 0) := by
     intro n r hr
     have hr1 : r.1 ≤ n := by
-      rw [Finset.mem_product, Finset.mem_range] at hr
+      rw [mem_product, mem_range] at hr
       omega
     exact Lsplit n r.1 _ _ _ hr1 (fun x hx hne => by split_ifs <;> omega)
       (by split_ifs <;> omega)
-  have P4 : ∀ n (r : ℕ × ℕ × ℕ), r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-      Finset.range (n + 1) →
-      ∑ x ∈ Finset.range (n + 1),
+  have P4 : ∀ n (r : ℕ × ℕ × ℕ), r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ
+      range (n + 1) →
+      ∑ x ∈ range (n + 1),
         (if (x = r.1 → r.2.1 < x ∧ r.2.2 < x) ∧ (x ≠ r.1 → r.1 = r.2.1 → r.2.2 < r.1)
           then 1 else 0) =
       (if r.2.1 < r.1 ∧ r.2.2 < r.1 then 1 else 0) +
       n * (if (r.1 = r.2.1 → r.2.2 < r.1) then 1 else 0) := by
     intro n r hr
     have hr1 : r.1 ≤ n := by
-      rw [Finset.mem_product, Finset.mem_range] at hr
+      rw [mem_product, mem_range] at hr
       omega
     exact Lsplit n r.1 _ _ _ hr1 (fun x hx hne => by split_ifs <;> omega)
       (by split_ifs <;> omega)
-  have P3 : ∀ n (r : ℕ × ℕ), r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) →
-      ∑ x ∈ Finset.range (n + 1), (if (x = r.1 → r.2 < x) then 1 else 0) =
+  have P3 : ∀ n (r : ℕ × ℕ), r ∈ range (n + 1) ×ˢ range (n + 1) →
+      ∑ x ∈ range (n + 1), (if (x = r.1 → r.2 < x) then 1 else 0) =
       (if r.2 < r.1 then 1 else 0) + n * 1 := by
     intro n r hr
     have hr1 : r.1 ≤ n := by
-      rw [Finset.mem_product, Finset.mem_range] at hr
+      rw [mem_product, mem_range] at hr
       omega
     exact Lsplit n r.1 _ _ _ hr1 (fun x hx hne => by split_ifs <;> omega)
       (by split_ifs <;> omega)
   -- the counts of the arrays of length 6, 5, 4, 3
-  have E6 : ∀ n, a n = ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-      Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
+  have E6 : ∀ n, a n = ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ
+      range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1),
       (if r.2.1 < r.1 ∧ r.2.2.1 < r.1 ∧ r.2.2.2.1 < r.1 ∧ r.2.2.2.2 < r.1 then 1 else 0) +
-      n * ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-      Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
+      n * ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ
+      range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1),
       (if (r.1 = r.2.1 → r.2.2.1 < r.1 ∧ r.2.2.2.1 < r.1 ∧ r.2.2.2.2 < r.1) ∧
         (r.1 ≠ r.2.1 → r.2.1 = r.2.2.1 → r.2.2.2.1 < r.2.1 ∧ r.2.2.2.2 < r.2.1) ∧
         (r.1 ≠ r.2.1 → r.2.1 ≠ r.2.2.1 → r.2.2.1 = r.2.2.2.1 → r.2.2.2.2 < r.2.2.1)
         then 1 else 0) := by
     intro n
-    have e0 : a n = ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-        Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
-        ∑ x ∈ Finset.range (n + 1),
+    have e0 : a n = ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ
+        range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1),
+        ∑ x ∈ range (n + 1),
           (if ok x r.1 r.2.1 r.2.2.1 r.2.2.2.1 r.2.2.2.2 then 1 else 0) := by
       unfold a
-      rw [Finset.card_filter, Finset.sum_product]
-      exact Finset.sum_comm
-    rw [e0, Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun r hr => P6 n r hr)
-  have E5 : ∀ n, ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-      Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
+      rw [card_filter, sum_product]
+      exact sum_comm
+    rw [e0, mul_sum, ← sum_add_distrib]
+    exact sum_congr rfl (fun r hr => P6 n r hr)
+  have E5 : ∀ n, ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ
+      range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1),
       (if (r.1 = r.2.1 → r.2.2.1 < r.1 ∧ r.2.2.2.1 < r.1 ∧ r.2.2.2.2 < r.1) ∧
         (r.1 ≠ r.2.1 → r.2.1 = r.2.2.1 → r.2.2.2.1 < r.2.1 ∧ r.2.2.2.2 < r.2.1) ∧
         (r.1 ≠ r.2.1 → r.2.1 ≠ r.2.2.1 → r.2.2.1 = r.2.2.2.1 → r.2.2.2.2 < r.2.2.1)
         then 1 else 0) =
-      ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-      Finset.range (n + 1),
+      ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1) ×ˢ
+      range (n + 1),
       (if r.2.1 < r.1 ∧ r.2.2.1 < r.1 ∧ r.2.2.2 < r.1 then 1 else 0) +
-      n * ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-      Finset.range (n + 1),
+      n * ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1) ×ˢ
+      range (n + 1),
       (if (r.1 = r.2.1 → r.2.2.1 < r.1 ∧ r.2.2.2 < r.1) ∧
         (r.1 ≠ r.2.1 → r.2.1 = r.2.2.1 → r.2.2.2 < r.2.1) then 1 else 0) := by
     intro n
-    rw [Finset.sum_product, Finset.sum_comm, Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun r hr => P5 n r hr)
-  have E4 : ∀ n, ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ
-      Finset.range (n + 1),
+    rw [sum_product, sum_comm, mul_sum, ← sum_add_distrib]
+    exact sum_congr rfl (fun r hr => P5 n r hr)
+  have E4 : ∀ n, ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1) ×ˢ
+      range (n + 1),
       (if (r.1 = r.2.1 → r.2.2.1 < r.1 ∧ r.2.2.2 < r.1) ∧
         (r.1 ≠ r.2.1 → r.2.1 = r.2.2.1 → r.2.2.2 < r.2.1) then 1 else 0) =
-      ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
+      ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1),
       (if r.2.1 < r.1 ∧ r.2.2 < r.1 then 1 else 0) +
-      n * ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
+      n * ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1),
       (if (r.1 = r.2.1 → r.2.2 < r.1) then 1 else 0) := by
     intro n
-    rw [Finset.sum_product, Finset.sum_comm, Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun r hr => P4 n r hr)
-  have E3 : ∀ n, ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1) ×ˢ Finset.range (n + 1),
+    rw [sum_product, sum_comm, mul_sum, ← sum_add_distrib]
+    exact sum_congr rfl (fun r hr => P4 n r hr)
+  have E3 : ∀ n, ∑ r ∈ range (n + 1) ×ˢ range (n + 1) ×ˢ range (n + 1),
       (if (r.1 = r.2.1 → r.2.2 < r.1) then 1 else 0) =
-      ∑ r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1), (if r.2 < r.1 then 1 else 0) +
+      ∑ r ∈ range (n + 1) ×ˢ range (n + 1), (if r.2 < r.1 then 1 else 0) +
       n * ((n + 1) * (n + 1)) := by
     intro n
-    have e2 : ∑ _r ∈ Finset.range (n + 1) ×ˢ Finset.range (n + 1), (1 : ℕ) =
+    have e2 : ∑ _r ∈ range (n + 1) ×ˢ range (n + 1), (1 : ℕ) =
         (n + 1) * (n + 1) := by
-      rw [Finset.sum_const, Finset.card_product, Finset.card_range, smul_eq_mul, mul_one]
-    rw [← e2, Finset.sum_product, Finset.sum_comm, Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun r hr => P3 n r hr)
-  have hA : ∀ n, a n = ∑ v ∈ Finset.range (n + 1), v ^ 4 + n * (∑ v ∈ Finset.range (n + 1), v ^ 3 +
-      n * (∑ v ∈ Finset.range (n + 1), v ^ 2 + n * (∑ v ∈ Finset.range (n + 1), v +
+      rw [sum_const, card_product, card_range, smul_eq_mul, mul_one]
+    rw [← e2, sum_product, sum_comm, mul_sum, ← sum_add_distrib]
+    exact sum_congr rfl (fun r hr => P3 n r hr)
+  have hA : ∀ n, a n = ∑ v ∈ range (n + 1), v ^ 4 + n * (∑ v ∈ range (n + 1), v ^ 3 +
+      n * (∑ v ∈ range (n + 1), v ^ 2 + n * (∑ v ∈ range (n + 1), v +
       n * ((n + 1) * (n + 1))))) := by
     intro n
     rw [E6, E5, E4, E3, Q4, Q3, Q2, Q1]
   -- power sums
-  have PS1 : ∀ n, 2 * ∑ v ∈ Finset.range (n + 1), v = n * (n + 1) := by
+  have PS1 : ∀ n, 2 * ∑ v ∈ range (n + 1), v = n * (n + 1) := by
     intro n
     induction n with
     | zero => simp
     | succ k ih =>
-      rw [Finset.sum_range_succ]
+      rw [sum_range_succ]
       linarith
-  have PS2 : ∀ n, 6 * ∑ v ∈ Finset.range (n + 1), v ^ 2 = n * (n + 1) * (2 * n + 1) := by
+  have PS2 : ∀ n, 6 * ∑ v ∈ range (n + 1), v ^ 2 = n * (n + 1) * (2 * n + 1) := by
     intro n
     induction n with
     | zero => simp
     | succ k ih =>
-      rw [Finset.sum_range_succ]
+      rw [sum_range_succ]
       linarith
-  have PS3 : ∀ n, 4 * ∑ v ∈ Finset.range (n + 1), v ^ 3 = n ^ 2 * (n + 1) ^ 2 := by
+  have PS3 : ∀ n, 4 * ∑ v ∈ range (n + 1), v ^ 3 = n ^ 2 * (n + 1) ^ 2 := by
     intro n
     induction n with
     | zero => simp
     | succ k ih =>
-      rw [Finset.sum_range_succ]
+      rw [sum_range_succ]
       linarith
-  have PS4 : ∀ n, 30 * ∑ v ∈ Finset.range (n + 1), v ^ 4 + n * (n + 1) * (2 * n + 1) =
+  have PS4 : ∀ n, 30 * ∑ v ∈ range (n + 1), v ^ 4 + n * (n + 1) * (2 * n + 1) =
       3 * n ^ 2 * (n + 1) ^ 2 * (2 * n + 1) := by
     intro n
     induction n with
     | zero => simp
     | succ k ih =>
-      rw [Finset.sum_range_succ]
+      rw [sum_range_succ]
       linarith
   -- the closed form
   have hcfq : ∀ n : ℕ, (60 : ℚ) * (a n : ℚ) + 2 * (n : ℚ) =
       60 * (n : ℚ) ^ 6 + 197 * (n : ℚ) ^ 5 + 180 * (n : ℚ) ^ 4 + 45 * (n : ℚ) ^ 3 := by
     intro n
-    obtain ⟨S1, hS1⟩ : ∃ S1 : ℕ, S1 = ∑ v ∈ Finset.range (n + 1), v := ⟨_, rfl⟩
-    obtain ⟨S2, hS2⟩ : ∃ S2 : ℕ, S2 = ∑ v ∈ Finset.range (n + 1), v ^ 2 := ⟨_, rfl⟩
-    obtain ⟨S3, hS3⟩ : ∃ S3 : ℕ, S3 = ∑ v ∈ Finset.range (n + 1), v ^ 3 := ⟨_, rfl⟩
-    obtain ⟨S4, hS4⟩ : ∃ S4 : ℕ, S4 = ∑ v ∈ Finset.range (n + 1), v ^ 4 := ⟨_, rfl⟩
+    obtain ⟨S1, hS1⟩ : ∃ S1 : ℕ, S1 = ∑ v ∈ range (n + 1), v := ⟨_, rfl⟩
+    obtain ⟨S2, hS2⟩ : ∃ S2 : ℕ, S2 = ∑ v ∈ range (n + 1), v ^ 2 := ⟨_, rfl⟩
+    obtain ⟨S3, hS3⟩ : ∃ S3 : ℕ, S3 = ∑ v ∈ range (n + 1), v ^ 3 := ⟨_, rfl⟩
+    obtain ⟨S4, hS4⟩ : ∃ S4 : ℕ, S4 = ∑ v ∈ range (n + 1), v ^ 4 := ⟨_, rfl⟩
     have h0 := hA n
     have h1 := PS1 n
     have h2 := PS2 n

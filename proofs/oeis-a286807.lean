@@ -1,8 +1,6 @@
 import OMAStatements.S_oeis_a286807
 
-namespace OMA.S_oeis_a286807
-
-open Finset
+open OMA.S_oeis_a286807 Finset
 
 def flat : List Bool → List ℕ
   | [] => []
@@ -29,7 +27,7 @@ theorem L (ts : List Bool) : (tt ts).count true = ts.count true ∧ (flat (tt ts
   | nil => decide
   | cons b ts ih => cases b <;> simp [flat, tt] at * <;> omega
 
-theorem conjecture : ∀ n : ℕ, 1 ≤ n → (iter (n - 1)).length = A132045 n := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a286807.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hi (k : ℕ) : iter k = 0 :: 0 :: flat (R k) := by
@@ -48,7 +46,3 @@ theorem conjecture : ∀ n : ℕ, 1 ≤ n → (iter (n - 1)).length = A132045 n 
   have := (h m).2
   omega
 
-end OMA.S_oeis_a286807
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a286807.main :=
-  OMA.S_oeis_a286807.conjecture

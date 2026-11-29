@@ -1,12 +1,11 @@
 import OMAStatements.S_oeis_a009101
 
 /-!
-Original solution: @Masquer (PR 38546). Shorter proof: @NoahThatsWack.
-The interval ending at 11 times a power of ten is invariant. A trajectory
-that never stops would grow by at least one each step inside this interval.
+Original solution: @Masquer (PR 38546). Previous shortening: @NoahThatsWack (PR 43191).
+Adam Kabela's argument uses an invariant interval below 11 times a power of ten.
+A strictly increasing trajectory would eventually leave it.
 -/
 
-namespace OMA.A009101
 open OMA.S_oeis_a009101
 
 private lemma smallJump (x d : ℕ) (hx : x < 10 ^ d) : digitProd x ≤ 9 ^ d := by
@@ -30,28 +29,23 @@ private lemma barrier (x e : ℕ) (lo : 10 * 10 ^ e ≤ x) (hi : x < 11 * 10 ^ e
 
 private lemma settles (n e : ℕ) (hn : n < 11 * 10 ^ e) (gap : 9 ^ (e+1) ≤ 10 ^ e) :
     ∃ k : ℕ, step (step^[k] n) = step^[k] n := by
-  have stays (x : ℕ) (hx : x < 11 * 10 ^ e) : step x < 11 * 10 ^ e := by
+  have stays : Set.MapsTo step (Set.Iio (11 * 10 ^ e)) (Set.Iio (11 * 10 ^ e)) := by
+    intro x hx
+    change x < 11 * 10 ^ e at hx
+    change step x < 11 * 10 ^ e
     by_cases h : 10 * 10 ^ e ≤ x
     · rw [barrier x e h hx]; exact hx
-    · have hj := smallJump x (e+1) (by rw [pow_succ]; omega)
+    · have hj := smallJump x (e + 1) (by rw [pow_succ]; omega)
       unfold step
       omega
   by_contra! never
-  have bounds (k : ℕ) : k ≤ step^[k] n ∧ step^[k] n < 11 * 10 ^ e := by
-    induction k with
-    | zero => exact ⟨Nat.zero_le _, hn⟩
-    | succ k ih =>
-      rw [Function.iterate_succ_apply']
-      refine ⟨?_, stays _ ih.2⟩
-      have h := never k
-      change step^[k] n + digitProd (step^[k] n) ≠ step^[k] n at h
-      change k+1 ≤ step^[k] n + digitProd (step^[k] n)
-      omega
-  exact (Nat.not_le_of_gt (bounds _).2) (bounds (11 * 10 ^ e)).1
+  have hm : StrictMono (fun k : ℕ => step^[k] n) := strictMono_nat_of_lt_succ fun k => by
+    have h := never k
+    rw [Function.iterate_succ_apply', step]
+    rw [step] at h
+    omega
+  exact (not_lt_of_ge (hm.id_le _)) (stays.iterate _ hn)
 
-end OMA.A009101
-
-open OMA.A009101 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a009101.main := by
   intro n
   apply settles n (n+22)

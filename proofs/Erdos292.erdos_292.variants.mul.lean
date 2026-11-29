@@ -7,16 +7,12 @@ theorem OMA.solution : type_of% @Erdos292.erdos_292.variants.mul := by
   rintro m ⟨S, hS, hm, h⟩ n ⟨T, hT, hn, k⟩
   have mp := (mem_Icc.1 (hS hm)).1
   have le {b} (hb : b ∈ T) := Nat.le_mul_of_pos_right m (mem_Icc.1 (hT hb)).1
-  refine ⟨S.erase m ∪ T.image (m * ·), fun a ha => mem_Icc.2 ?_,
+  refine ⟨S.erase m ∪ T.image (m * ·), union_subset ?_ ?_,
     by simp; exact .inr ⟨n, hn, .inl rfl⟩, ?_⟩
-  · rcases mem_union.1 ha with ha | ha
-    · have := mem_Icc.1 (hS (mem_erase.1 ha).2)
-      exact ⟨this.1, this.2.trans (le hn)⟩
-    · obtain ⟨b, hb, rfl⟩ := mem_image.1 ha
-      exact ⟨by have := le hb; omega, Nat.mul_le_mul_left m (mem_Icc.1 (hT hb)).2⟩
-  · rw [sum_union (disjoint_left.2 fun a ha hb => by
-      obtain ⟨hne, ha⟩ := mem_erase.1 ha
-      obtain ⟨b, hb', rfl⟩ := mem_image.1 hb
-      have := (mem_Icc.1 (hS ha)).2; have := le hb'; omega),
+  · exact (erase_subset m S).trans (hS.trans (Icc_subset_Icc_right (le hn)))
+  · exact image_subset_iff.2 fun b hb => mem_Icc.2
+      ⟨mp.trans (le hb), Nat.mul_le_mul_left m (mem_Icc.1 (hT hb)).2⟩
+  · rw [sum_union (disjoint_right.2 <| forall_mem_image.2 fun b hb ha =>
+        (mem_erase.1 ha).1 ((mem_Icc.1 (hS (mem_erase.1 ha).2)).2.antisymm (le hb))),
       sum_erase_eq_sub hm, sum_image fun _ _ _ _ => mul_left_cancel₀ (by omega)]
-    simp [one_div, ← sum_mul] at h k ⊢; rw [h, k]; ring
+    simp_all [one_div, ← sum_mul]

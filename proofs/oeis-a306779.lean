@@ -79,73 +79,18 @@ private lemma shift_iterate (p : ℕ × ℕ) (hp1 : p.1 < 4368) (hp2 : p.2 < 880
     · rw [Nat.mod_add_mod, show p.2 + 879 * t + 879 = p.2 + 879 * (t + 1) by ring]
 
 private lemma mod_add_4368 (x y : ℕ) (hx : x < 4368) (hy : y < 4368) :
-    (x + (y + 4368 - x) % 4368) % 4368 = y := by
-  rcases le_or_gt x y with hle | hgt
-  · have hu : (y + 4368 - x) % 4368 = y - x := by
-      rw [show y + 4368 - x = (y - x) + 4368 * 1 by omega,
-        Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
-    rw [hu, show x + (y - x) = y by omega]
-    exact Nat.mod_eq_of_lt hy
-  · have hu : (y + 4368 - x) % 4368 = y + 4368 - x := Nat.mod_eq_of_lt (by omega)
-    rw [hu, show x + (y + 4368 - x) = y + 4368 * 1 by omega,
-      Nat.add_mul_mod_self_left]
-    exact Nat.mod_eq_of_lt hy
+    (x + (y + 4368 - x) % 4368) % 4368 = y := by omega
 
 private lemma mod_sub_879_880 (x y : ℕ) (hx : x < 880) (hy : y < 880) :
-    (x + 879 * ((x + 880 - y) % 880)) % 880 = y := by
-  rcases le_or_gt y x with hle | hgt
-  · have hv : (x + 880 - y) % 880 = x - y := by
-      rw [show x + 880 - y = (x - y) + 880 * 1 by omega,
-        Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
-    rw [hv, show x + 879 * (x - y) = y + 880 * (x - y) by omega,
-      Nat.add_mul_mod_self_left]
-    exact Nat.mod_eq_of_lt hy
-  · have hv : (x + 880 - y) % 880 = x + 880 - y := Nat.mod_eq_of_lt (by omega)
-    rw [hv, show x + 879 * (x + 880 - y) = y + 880 * (x + 879 - y) by omega,
-      Nat.add_mul_mod_self_left]
-    exact Nat.mod_eq_of_lt hy
+    (x + 879 * ((x + 880 - y) % 880)) % 880 = y := by omega
 
 private lemma crt_4368_880 (u v : ℕ) (hu : u < 4368) (hv : v < 880)
     (h16 : u % 16 = v % 16) :
     ∃ t : ℕ, t % 4368 = u ∧ t % 880 = v := by
-  let d : ℕ := (v + 880 - u % 880) % 880
-  have hd_lt : d < 880 := Nat.mod_lt _ (by positivity)
-  have hd16 : d % 16 = 0 := by
-    have h1 : d % 16 = (v + 880 - u % 880) % 16 :=
-      Nat.mod_mod_of_dvd _ (by norm_num : 16 ∣ 880)
-    have h2 : (u % 880) % 16 = u % 16 :=
-      Nat.mod_mod_of_dvd _ (by norm_num : 16 ∣ 880)
-    have hum : u % 880 < 880 := Nat.mod_lt _ (by positivity)
-    dsimp [d] at h1 ⊢
-    omega
-  have hq_lt : d / 16 < 55 := by omega
-  have hd_eq : 16 * (d / 16) = d := by omega
-  let m : ℕ := (27 * (d / 16)) % 55
-  refine ⟨m * 4368 + u, ?_, ?_⟩
-  · rw [add_comm, Nat.add_mul_mod_self_right]
-    exact Nat.mod_eq_of_lt hu
-  · have hm_mod : (m * 4368) % 880 = d := by
-      rw [show 4368 = 16 * 273 by norm_num, show 880 = 16 * 55 by norm_num,
-        show m * (16 * 273) = 16 * (m * 273) by ring, Nat.mul_mod_mul_left]
-      have h273 : (m * 273) % 55 = d / 16 := by
-        dsimp [m]
-        rw [Nat.mod_mul_mod, show 27 * (d / 16) * 273 = (d / 16) + 55 * (134 * (d / 16)) by ring,
-          Nat.add_mul_mod_self_left]
-        exact Nat.mod_eq_of_lt hq_lt
-      rw [h273, hd_eq]
-    rw [Nat.add_mod, hm_mod]
-    have hum : u % 880 < 880 := Nat.mod_lt _ (by positivity)
-    rcases le_or_gt (u % 880) v with hle | hgt
-    · have hd_val : d = v - u % 880 := by
-        dsimp [d]
-        rw [show v + 880 - u % 880 = (v - u % 880) + 880 * 1 by omega,
-          Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
-      rw [hd_val, show v - u % 880 + u % 880 = v by omega]
-      exact Nat.mod_eq_of_lt hv
-    · have hd_val : d = v + 880 - u % 880 := Nat.mod_eq_of_lt (by omega)
-      rw [hd_val, show v + 880 - u % 880 + u % 880 = v + 880 * 1 by omega,
-        Nat.add_mul_mod_self_left]
-      exact Nat.mod_eq_of_lt hv
+  have h : u ≡ v [MOD Nat.gcd 4368 880] := h16
+  obtain ⟨t, ht1, ht2⟩ := Nat.chineseRemainder' h
+  exact ⟨t, by simpa only [Nat.ModEq, Nat.mod_eq_of_lt hu] using ht1,
+    by simpa only [Nat.ModEq, Nat.mod_eq_of_lt hv] using ht2⟩
 
 private lemma shift_connect (p q : ℕ × ℕ)
     (hp1 : p.1 < 4368) (hp2 : p.2 < 880) (hq1 : q.1 < 4368) (hq2 : q.2 < 880)
@@ -299,27 +244,14 @@ private lemma no_full_loop_4368_880 : ¬ HasFullLoop 4368 880 := by
       rw [hfil]
       change m * d1 + d1 = (m + 1) * d1
       ring
+  -- Count the blocks needed for both coordinates to return to zero.
+  let blocks (d : ℕ) := Nat.lcm (4368 / Nat.gcd 4368 d) (880 / Nat.gcd 880 (16 - d))
+  have checked : ∀ d : Fin 17, let m := blocks d.val
+      0 < 16 * m ∧ 16 * m < N ∧ (m * d.val) % 4368 = 0 ∧
+        (16 * m - m * d.val) % 880 = 0 := by decide +kernel
   have hm_ex : ∃ m : ℕ, 0 < 16 * m ∧ 16 * m < N ∧
-      (m * d1) % 4368 = 0 ∧ (16 * m - m * d1) % 880 = 0 := by
-    rcases Nat.mod_two_eq_zero_or_one d1 with hd_even | hd_odd
-    · refine ⟨120120, by norm_num, by norm_num [N], ?_, ?_⟩
-      · obtain ⟨q, hq⟩ : ∃ q, d1 = 2 * q := ⟨d1 / 2, by omega⟩
-        rw [hq, show 120120 * (2 * q) = 4368 * (55 * q) by ring, Nat.mul_mod_right]
-      · obtain ⟨q, hq⟩ : ∃ q, d1 = 2 * q := ⟨d1 / 2, by omega⟩
-        have hq8 : q ≤ 8 := by omega
-        rw [hq, show 16 * 120120 - 120120 * (2 * q) = 880 * (273 * (8 - q)) by omega,
-          Nat.mul_mod_right]
-    · have hd_cases : d1 = 1 ∨ d1 = 3 ∨ d1 = 5 ∨ d1 = 7 ∨
-          d1 = 9 ∨ d1 = 11 ∨ d1 = 13 ∨ d1 = 15 := by omega
-      rcases hd_cases with h | h | h | h | h | h | h | h <;> rw [h]
-      · exact ⟨48048, by norm_num, by norm_num [N], by norm_num, by norm_num⟩
-      · exact ⟨80080, by norm_num, by norm_num [N], by norm_num, by norm_num⟩
-      · exact ⟨21840, by norm_num, by norm_num [N], by norm_num, by norm_num⟩
-      · exact ⟨34320, by norm_num, by norm_num [N], by norm_num, by norm_num⟩
-      · exact ⟨80080, by norm_num, by norm_num [N], by norm_num, by norm_num⟩
-      · exact ⟨48048, by norm_num, by norm_num [N], by norm_num, by norm_num⟩
-      · exact ⟨18480, by norm_num, by norm_num [N], by norm_num, by norm_num⟩
-      · exact ⟨80080, by norm_num, by norm_num [N], by norm_num, by norm_num⟩
+      (m * d1) % 4368 = 0 ∧ (16 * m - m * d1) % 880 = 0 :=
+    ⟨blocks d1, checked ⟨d1, by omega⟩⟩
   obtain ⟨m, hm_pos, hm_lt, hm_x, hm_y⟩ := hm_ex
   have hpos_m : pos 4368 880 w (16 * m) = (0, 0) := by
     unfold pos

@@ -16,74 +16,45 @@ open EuclideanGeometry SquarePacking
 
 namespace ElevenSquares
 
-/-- An isometry sends the centre of the unit square to (x,y)
-and rotates its axes to (c,s) and (-s,c). -/
-noncomputable def placement (x y c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) : ℝ² ≃ᵢ ℝ² :=
-  IsometryEquiv.mk'
-    (fun p ↦ !₂[x + c * (p 0 - 1 / 2) - s * (p 1 - 1 / 2),
-                  y + s * (p 0 - 1 / 2) + c * (p 1 - 1 / 2)])
-    (fun q ↦ !₂[c * (q 0 - x) + s * (q 1 - y) + 1 / 2,
-                  -s * (q 0 - x) + c * (q 1 - y) + 1 / 2])
-    (by
-      intro q
-      ext i
-      fin_cases i
-      · change x + c * (c * (q 0 - x) + s * (q 1 - y) + 1 / 2 - 1 / 2) -
-          s * (-s * (q 0 - x) + c * (q 1 - y) + 1 / 2 - 1 / 2) = q 0
-        linear_combination (q 0 - x) * h
-      · change y + s * (c * (q 0 - x) + s * (q 1 - y) + 1 / 2 - 1 / 2) +
-          c * (-s * (q 0 - x) + c * (q 1 - y) + 1 / 2 - 1 / 2) = q 1
-        linear_combination (q 1 - y) * h)
-    (by
-      apply isometry_iff_dist_eq.mpr
-      intro p q
-      apply (sq_eq_sq₀ dist_nonneg dist_nonneg).mp
-      simp only [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs,
-        Matrix.cons_val_zero, Matrix.cons_val_one]
-      linear_combination ((p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2) * h)
-
 structure Pose where
   x : ℚ
   y : ℚ
   c : ℚ
   s : ℚ
 
-def centre (P : Pose) (a b : ℚ) : ℚ := 2 * (a * P.x + b * P.y)
-
-def width (P : Pose) (a b : ℚ) : ℚ := |a * P.c + b * P.s| + |b * P.c - a * P.s|
-
-def lower (P : Pose) (a b : ℚ) : ℚ := centre P a b - width P a b
-
-def upper (P : Pose) (a b : ℚ) : ℚ := centre P a b + width P a b
-
+/-- An isometry sends the centre of the unit square to (x,y)
+and rotates its axes to (c,s) and (-s,c). -/
 noncomputable def imageOf (P : Pose) (h : P.c ^ 2 + P.s ^ 2 = 1) : ℝ² ≃ᵢ ℝ² :=
-  placement P.x P.y P.c P.s (by exact_mod_cast h)
+  have h : (P.c : ℝ) ^ 2 + (P.s : ℝ) ^ 2 = 1 := by exact_mod_cast h
+  IsometryEquiv.mk'
+    (fun p ↦ !₂[P.x + P.c * (p 0 - 1 / 2) - P.s * (p 1 - 1 / 2),
+      P.y + P.s * (p 0 - 1 / 2) + P.c * (p 1 - 1 / 2)])
+    (fun q ↦ !₂[P.c * (q 0 - P.x) + P.s * (q 1 - P.y) + 1 / 2,
+      P.c * (q 1 - P.y) - P.s * (q 0 - P.x) + 1 / 2])
+    (fun q ↦ by
+      ext i
+      fin_cases i <;> simp <;>
+        [linear_combination (q 0 - P.x) * h; linear_combination (q 1 - P.y) * h])
+    (isometry_iff_dist_eq.2 fun p q ↦ by
+      simp [EuclideanSpace.dist_eq, Real.dist_eq]
+      congr 1
+      linear_combination ((p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2) * h)
 
-/-- The projection of a placed square onto any axis lies in its rational support interval.
-The interval and its argument are both doubled to avoid half-widths. -/
-lemma projection (P : Pose) (h : P.c ^ 2 + P.s ^ 2 = 1) (a b : ℚ) (p : ℝ²)
-    (hp : p ∈ UnitSquare) :
-    let z := imageOf P h p
-    (lower P a b : ℝ) ≤ 2 * (a * z 0 + b * z 1) ∧
-      2 * (a * z 0 + b * z 1) ≤ (upper P a b : ℝ) := by
-  change 0 < p 0 ∧ p 0 < 1 ∧ 0 < p 1 ∧ p 1 < 1 at hp
-  obtain ⟨hx, hx', hy, hy'⟩ := hp
-  have hu : |2 * p 0 - 1| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
-  have hv : |2 * p 1 - 1| ≤ 1 := abs_le.mpr ⟨by linarith, by linarith⟩
-  let A : ℝ := a * P.c + b * P.s
-  let B : ℝ := b * P.c - a * P.s
-  have hab : |A * (2 * p 0 - 1) + B * (2 * p 1 - 1)| ≤ |A| + |B| := by
-    apply (abs_add_le _ _).trans
-    rw [abs_mul, abs_mul]
-    exact add_le_add (mul_le_of_le_one_right (abs_nonneg _) hu)
-      (mul_le_of_le_one_right (abs_nonneg _) hv)
-  obtain ⟨hl, hr⟩ := abs_le.mp hab
-  dsimp [imageOf, placement, IsometryEquiv.mk', lower, upper, centre, width]
+/-- Doubled support interval of a placed square along the axis v. -/
+def lower (P : Pose) (v : ℚ × ℚ) : ℚ :=
+  2 * (v.1 * P.x + v.2 * P.y) - |v.1 * P.c + v.2 * P.s| - |v.2 * P.c - v.1 * P.s|
+
+def upper (P : Pose) (v : ℚ × ℚ) : ℚ :=
+  2 * (v.1 * P.x + v.2 * P.y) + |v.1 * P.c + v.2 * P.s| + |v.2 * P.c - v.1 * P.s|
+
+lemma projection {P : Pose} {h} {z : ℝ²} (hz : z ∈ imageOf P h '' UnitSquare) (v : ℚ × ℚ) :
+    (lower P v : ℝ) ≤ 2 * (v.1 * z 0 + v.2 * z 1) ∧ 2 * (v.1 * z 0 + v.2 * z 1) ≤ upper P v := by
+  obtain ⟨p, ⟨hx, hx', hy, hy'⟩, rfl⟩ := hz
+  dsimp [imageOf, IsometryEquiv.mk', lower, upper]
   push_cast
-  dsimp [A, B] at hl hr
-  constructor
-  · linarith only [hl]
-  · linarith only [hr]
+  constructor <;> nlinarith [le_abs_self (v.1 * P.c + v.2 * P.s : ℝ),
+    neg_abs_le (v.1 * P.c + v.2 * P.s : ℝ), le_abs_self (v.2 * P.c - v.1 * P.s : ℝ),
+    neg_abs_le (v.2 * P.c - v.1 * P.s : ℝ)]
 
 -- Centres are on the 10⁻⁹ grid. The five turned squares share a rational
 -- point of the unit circle, obtained from the tangent half-angle parametrization.
@@ -110,52 +81,33 @@ def poses : Fin 11 → Pose := ![
 
 def axes : Fin 4 → ℚ × ℚ := ![(1, 0), (0, 1), (cosTilt, sinTilt), (-sinTilt, cosTilt)]
 
-def side : ℚ := 3.877084
-
 lemma unitRotations : ∀ i : Fin 11, (poses i).c ^ 2 + (poses i).s ^ 2 = 1 := by decide +kernel
 
 lemma walls : ∀ i : Fin 11,
-    0 < lower (poses i) 1 0 ∧ upper (poses i) 1 0 < 2 * side ∧
-    0 < lower (poses i) 0 1 ∧ upper (poses i) 0 1 < 2 * side := by decide +kernel
+    0 < lower (poses i) (1, 0) ∧ upper (poses i) (1, 0) < 7.754168 ∧
+    0 < lower (poses i) (0, 1) ∧ upper (poses i) (0, 1) < 7.754168 := by decide +kernel
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 3500000 in
 lemma separated : ∀ i j : Fin 11, i ≠ j → ∃ k : Fin 4,
-    let a := (axes k).1
-    let b := (axes k).2
-    upper (poses i) a b < lower (poses j) a b ∨
-      upper (poses j) a b < lower (poses i) a b := by decide +kernel
+    upper (poses i) (axes k) < lower (poses j) (axes k) ∨
+      upper (poses j) (axes k) < lower (poses i) (axes k) := by decide +kernel
 
 end ElevenSquares
 
 open ElevenSquares
 
 theorem OMA.solution : type_of% @SquarePacking.eleven_square_packing_in_square_bound := by
-  refine ⟨⟨fun i ↦ imageOf (poses i) (unitRotations i), ?_, ?_⟩⟩
-  · intro i j hij
-    obtain ⟨k, h⟩ := separated i j hij
-    apply Set.disjoint_left.mpr
-    rintro z ⟨p, hp, rfl⟩ ⟨q, hq, heq⟩
-    have hi := projection (poses i) (unitRotations i) (axes k).1 (axes k).2 p hp
-    have hj := projection (poses j) (unitRotations j) (axes k).1 (axes k).2 q hq
-    dsimp only at hi hj h
-    rw [heq] at hj
-    rcases h with h | h
-    · exact (not_lt_of_ge (hj.1.trans hi.2)) (by exact_mod_cast h)
-    · exact (not_lt_of_ge (hi.1.trans hj.2)) (by exact_mod_cast h)
-  · intro i z hz
-    obtain ⟨p, hp, rfl⟩ := hz
-    have hx := projection (poses i) (unitRotations i) 1 0 p hp
-    have hy := projection (poses i) (unitRotations i) 0 1 p hp
-    dsimp only at hx hy
-    simp only [Rat.cast_one, Rat.cast_zero, one_mul, zero_mul, add_zero, zero_add] at hx hy
-    obtain ⟨hxl, hxu, hyl, hyu⟩ := walls i
-    have hsize : ((2 * side : ℚ) : ℝ) = 2 * 3.877084 := by norm_num [side]
-    have hxl' := Rat.cast_lt (K := ℝ) |>.mpr hxl
-    have hxu' := Rat.cast_lt (K := ℝ) |>.mpr hxu
-    have hyl' := Rat.cast_lt (K := ℝ) |>.mpr hyl
-    have hyu' := Rat.cast_lt (K := ℝ) |>.mpr hyu
-    rw [hsize] at hxu' hyu'
-    simp only [Rat.cast_zero] at hxl' hyl'
-    change 0 < _ ∧ _ < 3.877084 ∧ 0 < _ ∧ _ < 3.877084
-    exact ⟨by linarith [hx.1], by linarith [hx.2], by linarith [hy.1], by linarith [hy.2]⟩
+  refine ⟨⟨fun i ↦ imageOf _ (unitRotations i), fun i j hij ↦ Set.disjoint_left.2
+    fun z hi hj ↦ ?_, fun i z hz ↦ ?_⟩⟩
+  · obtain ⟨k, h⟩ := separated i j hij
+    obtain ⟨h1, h2⟩ := projection hi (axes k)
+    obtain ⟨h3, h4⟩ := projection hj (axes k)
+    rify at h
+    rcases h with h | h <;> linarith
+  · obtain ⟨h1, h2⟩ := projection hz (1, 0)
+    obtain ⟨h3, h4⟩ := projection hz (0, 1)
+    obtain ⟨h5, h6, h7, h8⟩ := walls i
+    rify at h5 h6 h7 h8
+    norm_num [Square] at h1 h2 h3 h4 ⊢
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith

@@ -32,32 +32,32 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a267881.main) := by
     have h := congrArg (PowerSeries.coeff 0) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
     simp at h
-    first | exact h | omega | exact_mod_cast (by linarith : ((a 0 : ℕ) : ℤ) = 1)
+    first | exact h
   have v1 : a 1 = 0 := by
     have h := congrArg (PowerSeries.coeff 1) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
     simp [v0] at h
-    first | exact h | omega | exact_mod_cast (by linarith : ((a 1 : ℕ) : ℤ) = 0)
+    first | exact h
   have v2 : a 2 = 3 := by
     have h := congrArg (PowerSeries.coeff 2) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
     simp [v0, v1] at h
-    first | exact h | omega | exact_mod_cast (by linarith : ((a 2 : ℕ) : ℤ) = 3)
+    first | exact h | omega
   have v3 : a 3 = 6 := by
     have h := congrArg (PowerSeries.coeff 3) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0, v1, v2] at h
-    first | exact h | omega | exact_mod_cast (by linarith : ((a 3 : ℕ) : ℤ) = 6)
+    simp [v1, v2] at h
+    first | exact h | omega
   have v4 : a 4 = 9 := by
     have h := congrArg (PowerSeries.coeff 4) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0, v1, v2, v3] at h
-    first | exact h | omega | exact_mod_cast (by linarith : ((a 4 : ℕ) : ℤ) = 9)
+    simp [v2, v3] at h
+    first | exact h | omega
   have v5 : a 5 = 11 := by
     have h := congrArg (PowerSeries.coeff 5) hgf
     simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
-    simp [v0, v1, v2, v3, v4] at h
-    first | exact h | omega | exact_mod_cast (by linarith : ((a 5 : ℕ) : ℤ) = 11)
+    simp [v3, v4] at h
+    first | exact h | omega
   -- the claimed recurrence at `n = 5` contradicts these values
-  have hr := hX 5 (by first | decide | norm_num)
+  have hr := hX 5 (by first | decide )
   norm_num [v0, v1, v2, v3, v4, v5] at hr

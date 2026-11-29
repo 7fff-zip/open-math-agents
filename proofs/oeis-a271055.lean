@@ -2,13 +2,6 @@ import OMAStatements.S_oeis_a271055
 
 namespace OMA.S_oeis_a271055
 
-
-
-
-
-
-
-
 /-! ## A finite certificate: stages `0..4` on the window `[-4, 4]²` -/
 
 /-- The background (the state of every cell far from the origin). -/
@@ -113,8 +106,6 @@ def stages : List (Bool × List ℕ) :=
     (true, [511, 511, 495, 455, 387, 455, 495, 511, 511]),
     (false, [0, 0, 0, 16, 56, 16, 0, 0, 0])]
 
-
-
 /-! ## The periodic regime: the window border shows the background -/
 
 def borderOK (s : Bool × List ℕ) : Bool :=
@@ -153,7 +144,6 @@ lemma step_border (t : ℕ) (s s' : Bool × List ℕ) (hs : ∀ p, state t p = d
     rw [hs, show (fun q => state t q) = decode s from funext hs, hp, countP_const p _ s.1 hn]
     unfold decode
     rw [if_neg hw, hbg]
-
 
 lemma stages_ok : initOK (stages.getD 0 default) = true ∧
     (∀ t < 4, stepOK (stages.getD t default) (stages.getD (t + 1) default) = true) ∧
@@ -205,11 +195,6 @@ lemma state_eq (t : ℕ) : state t = sim t := by
   · exact (certified t (by omega)).2 p
   · obtain ⟨m, rfl⟩ : ∃ m, t = 2 + m := ⟨t - 2, by omega⟩
     rw [periodic_all m p, Nat.add_sub_cancel_left]
-
-lemma period (t : ℕ) (ht : 2 ≤ t) : state (t + 2) = state t := by
-  rw [state_eq, state_eq]
-  unfold sim stageOf
-  rw [if_neg (by omega), if_neg (by omega), show (t + 2 - 2) % 2 = (t - 2) % 2 by omega]
 
 /-- The background bit shown at time `t ≥ 2`. -/
 def bgOf (t : ℕ) : Bool := (stages.getD (2 + (t - 2) % 2) default).1
@@ -298,26 +283,6 @@ lemma cnt_eq (n : ℕ) (hn : 4 ≤ n) :
   push_cast
   ring
 
-
-lemma cntn0 (n : ℕ) (h1 : 4 ≤ n) (h2 : n % 2 = 0) :
-    (cnt n : ℚ) = 0 * (2 * (n : ℚ) + 1) ^ 2 + (5 : ℚ) := by
-  have hk : 2 + (n - 2) % 2 = 2 := by omega
-  have hb : bgOf n = false := by unfold bgOf; rw [hk]; rfl
-  have hd : ∑ i ∈ Finset.range (2 * W + 1), ∑ j ∈ Finset.range (2 * W + 1),
-      dl n ((i : ℤ) - W) ((j : ℤ) - W) = 5 := by
-    unfold dl
-    rw [state_eq n, hb]
-    unfold sim stageOf
-    rw [if_neg (by omega), hk]
-    decide +kernel
-  have h := cnt_eq n h1
-  rw [hb, hd, if_neg (by decide)] at h
-  have hc : (cnt n : ℚ) = ((cnt n : ℤ) : ℚ) := by norm_cast
-  rw [hc, h]
-  push_cast
-  ring
-
-
 lemma cntn1 (n : ℕ) (h1 : 4 ≤ n) (h2 : n % 2 = 1) :
     (cnt n : ℚ) = 1 * (2 * (n : ℚ) + 1) ^ 2 + (-13 : ℚ) := by
   have hk : 2 + (n - 2) % 2 = 3 := by omega
@@ -335,7 +300,6 @@ lemma cntn1 (n : ℕ) (h1 : 4 ≤ n) (h2 : n % 2 = 1) :
   rw [hc, h]
   push_cast
   ring
-
 
 lemma cfn0 (n : ℕ) (h1 : 3 ≤ n) (h2 : n % 1 = 0) :
     (a n : ℚ) = 1 * (2 * (2 : ℚ) ^ n - 1) ^ 2 + (-13 : ℚ) := by
@@ -368,46 +332,6 @@ lemma v6 : a 6 = 16116 := by
   have h := cfn0 6 (by norm_num) (by norm_num)
   have h' : (a 6 : ℚ) = 16116 := by rw [h]; norm_num
   exact_mod_cast h'
-lemma v7 : a 7 = 65012 := by
-  have h := cfn0 7 (by norm_num) (by norm_num)
-  have h' : (a 7 : ℚ) = 65012 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v8 : a 8 = 261108 := by
-  have h := cfn0 8 (by norm_num) (by norm_num)
-  have h' : (a 8 : ℚ) = 261108 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v9 : a 9 = 1046516 := by
-  have h := cfn0 9 (by norm_num) (by norm_num)
-  have h' : (a 9 : ℚ) = 1046516 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v10 : a 10 = 4190196 := by
-  have h := cfn0 10 (by norm_num) (by norm_num)
-  have h' : (a 10 : ℚ) = 4190196 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v11 : a 11 = 16769012 := by
-  have h := cfn0 11 (by norm_num) (by norm_num)
-  have h' : (a 11 : ℚ) = 16769012 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v12 : a 12 = 67092468 := by
-  have h := cfn0 12 (by norm_num) (by norm_num)
-  have h' : (a 12 : ℚ) = 67092468 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v13 : a 13 = 268402676 := by
-  have h := cfn0 13 (by norm_num) (by norm_num)
-  have h' : (a 13 : ℚ) = 268402676 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v14 : a 14 = 1073676276 := by
-  have h := cfn0 14 (by norm_num) (by norm_num)
-  have h' : (a 14 : ℚ) = 1073676276 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v15 : a 15 = 4294836212 := by
-  have h := cfn0 15 (by norm_num) (by norm_num)
-  have h' : (a 15 : ℚ) = 4294836212 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v16 : a 16 = 17179607028 := by
-  have h := cfn0 16 (by norm_num) (by norm_num)
-  have h' : (a 16 : ℚ) = 17179607028 := by rw [h]; norm_num
-  exact_mod_cast h'
 
 /-- a(n) = 4*4^n - 4*2^n - 12, n>1 -/
 theorem closed0 (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = ((((4 : ℚ) * ((4 : ℚ) ^ n)) - ((4 : ℚ) * ((2 : ℚ) ^ n))) - (12 : ℚ)) := by
@@ -421,7 +345,6 @@ theorem closed0 (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = ((((4 : ℚ) * ((4 : �
     try simp only [← pow_mul] at c0 ⊢
     push_cast at c0 ⊢
     linear_combination (1 / (1 : ℚ)) * c0
-
 
 /-- a(n) = 7*a(n-1) - 14*a(n-2) + 8*a(n-3) for n>4 -/
 theorem recurrence1 (n : ℕ) (hn : 5 ≤ n) : (a n : ℤ) = ((((7 : ℤ) * (a (n - 1) : ℤ)) - ((14 : ℤ) * (a (n - 2) : ℤ))) + ((8 : ℤ) * (a (n - 3) : ℤ))) := by
@@ -439,7 +362,6 @@ theorem recurrence1 (n : ℕ) (hn : 5 ≤ n) : (a n : ℤ) = ((((7 : ℤ) * (a (
     try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c1 c2 c3 ⊢
     push_cast at c0 c1 c2 c3 ⊢
     linear_combination (1 / (1 : ℚ)) * c0 + (-((7 : ℚ)) / (1 : ℚ)) * c1 + (-((-14 : ℚ)) / (1 : ℚ)) * c2 + (-((8 : ℚ)) / (1 : ℚ)) * c3
-
 
 lemma gfrec2 (n : ℕ) (hn : 5 ≤ n) : (a n : ℚ) = ((7 : ℚ)) * (a (n - 1) : ℚ) + ((-14 : ℚ)) * (a (n - 2) : ℚ) + ((8 : ℚ)) * (a (n - 3) : ℚ) := by
   rcases Nat.lt_or_ge n 6 with hlt | hge
@@ -476,20 +398,9 @@ theorem gf2 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1 - 2*X + 15*X ^ 2 + 22*
       linear_combination ((1 : ℚ)) * hr
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
-
-open PowerSeries in
-/-- All the proved formula lines of the entry, together. -/
-theorem formulas :
-    (∀ n : ℕ, 2 ≤ n → (a n : ℚ) = ((((4 : ℚ) * ((4 : ℚ) ^ n)) - ((4 : ℚ) * ((2 : ℚ) ^ n))) - (12 : ℚ))) ∧
-    (∀ n : ℕ, 5 ≤ n → (a n : ℤ) = ((((7 : ℤ) * (a (n - 1) : ℤ)) - ((14 : ℤ) * (a (n - 2) : ℤ))) + ((8 : ℤ) * (a (n - 3) : ℤ)))) ∧
-    (PowerSeries.mk (fun n => (a n : ℚ)) = ((1 - 2*X + 15*X ^ 2 + 22*X ^ 3 - 72*X ^ 4)) * (((1 - X)*(1 - 2*X)*(1 - 4*X)))⁻¹) :=
-  ⟨closed0, recurrence1, gf2⟩
-
-
 /-! ## The statement's definitions and the bridge -/
 
 open PowerSeries
-
 
 /-- The site's problem, as stated in `main`. -/
 theorem conj :

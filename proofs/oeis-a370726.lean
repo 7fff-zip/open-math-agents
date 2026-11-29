@@ -125,8 +125,7 @@ lemma pow_ineq (p : ℕ) (hp : 3 ≤ p) : ∀ e, 4 ≤ e → 4 * e * p + 5 ≤ p
     nlinarith
 
 /-- The key arithmetic fact. -/
-lemma ep_le (p e j : ℕ) (hp : p.Prime) (he : 2 ≤ e) (hd : p ^ e ∣ 4 * j + 9) (hj3 : 3 ≤ j)
-    (hj4 : j ≠ 4) (hj10 : j ≠ 10) : e * p ≤ j + 1 := by
+lemma ep_le (p e j : ℕ) (hp : p.Prime) (he : 2 ≤ e) (hd : p ^ e ∣ 4 * j + 9) (hj : 13 ≤ j) : e * p ≤ j + 1 := by
   have hle : p ^ e ≤ 4 * j + 9 := Nat.le_of_dvd (by omega) hd
   have hpodd : p % 2 = 1 := by
     rcases hp.eq_two_or_odd with h2 | ho
@@ -142,21 +141,11 @@ lemma ep_le (p e j : ℕ) (hp : p.Prime) (he : 2 ≤ e) (hd : p ^ e ∣ 4 * j + 
   · have hcases : e = 2 ∨ e = 3 := by omega
     rcases hcases with rfl | rfl
     · rcases Nat.lt_or_ge p 9 with hp9 | hp9
-      · have hc : p = 3 ∨ p = 5 ∨ p = 7 := by omega
-        rcases hc with rfl | rfl | rfl
-        · obtain ⟨c, hc⟩ := hd
-          omega
-        · obtain ⟨c, hc⟩ := hd
-          omega
-        · obtain ⟨c, hc⟩ := hd
-          omega
+      · omega
       · have : 8 * p + 5 ≤ p ^ 2 := by nlinarith
         omega
     · rcases Nat.lt_or_ge p 5 with hp5 | hp5
-      · have hc : p = 3 := by omega
-        subst hc
-        obtain ⟨c, hc⟩ := hd
-        omega
+      · omega
       · have h2 : 25 ≤ p ^ 2 := by nlinarith
         have h3 : p ^ 3 = p ^ 2 * p := by ring
         have : 12 * p + 5 ≤ p ^ 3 := by nlinarith
@@ -170,17 +159,11 @@ lemma ep_le (p e j : ℕ) (hp : p.Prime) (he : 2 ≤ e) (hd : p ^ e ∣ 4 * j + 
 
 /-- There is `q`, equal to 1 or a prime, such that `4n - 3` divides `q n (n-2)!` (`n = j + 3`). -/
 lemma key (j : ℕ) : ∃ q, (q = 1 ∨ q.Prime) ∧ 4 * j + 9 ∣ q * ((j + 3) * (j + 1)!) := by
-  rcases Nat.lt_or_ge j 3 with hj | hj3
-  · interval_cases j
-    · exact ⟨3, Or.inr (by norm_num), by norm_num [Nat.factorial]⟩
-    · exact ⟨13, Or.inr (by norm_num), by norm_num [Nat.factorial]⟩
-    · exact ⟨17, Or.inr (by norm_num), by norm_num [Nat.factorial]⟩
-  by_cases hj4 : j = 4
-  · subst hj4
-    exact ⟨5, Or.inr (by norm_num), by norm_num [Nat.factorial]⟩
-  by_cases hj10 : j = 10
-  · subst hj10
-    exact ⟨7, Or.inr (by norm_num), by norm_num [Nat.factorial]⟩
+  by_cases hj : j < 13
+  · let witness : Fin 13 → ℕ := ![3, 13, 17, 7, 5, 29, 11, 37, 41, 1, 7, 53, 19]
+    have checked : ∀ k : Fin 13, (witness k = 1 ∨ (witness k).Prime) ∧
+        4 * k.val + 9 ∣ witness k * ((k.val + 3) * (k.val + 1)!) := by decide +kernel
+    exact ⟨witness ⟨j, hj⟩, checked ⟨j, hj⟩⟩
   by_cases hbig : ∃ p, p.Prime ∧ p ∣ 4 * j + 9 ∧ j + 2 ≤ p
   · obtain ⟨p, hp, ⟨c, hc⟩, hpj⟩ := hbig
     refine ⟨p, Or.inr hp, ?_⟩
@@ -191,17 +174,8 @@ lemma key (j : ℕ) : ∃ q, (q = 1 ∨ q.Prime) ∧ 4 * j + 9 ∣ q * ((j + 3) 
       by_contra hcon
       have : (j + 2) * 5 ≤ p * c := Nat.mul_le_mul hpj (by omega)
       omega
-    have hcodd : c % 2 = 1 := by
-      by_contra hcon
-      have : c % 2 = 0 := by omega
-      obtain ⟨d, hd⟩ := Nat.dvd_of_mod_eq_zero this
-      rw [hd] at hc
-      have : 4 * j + 9 = 2 * (p * d) := by rw [hc]; ring
-      omega
-    have hc13 : c = 1 ∨ c = 3 := by omega
-    rcases hc13 with rfl | rfl
-    · exact one_dvd _
-    · exact Nat.dvd_factorial (by norm_num) (by omega)
+    have hc0 : c ≠ 0 := by rintro rfl; simp at hc
+    exact Nat.dvd_factorial (by omega) (by omega)
   · push Not at hbig
     refine ⟨1, Or.inl rfl, ?_⟩
     rw [one_mul]
@@ -215,7 +189,7 @@ lemma key (j : ℕ) : ∃ q, (q = 1 ∨ q.Prime) ∧ 4 * j + 9 ∣ q * ((j + 3) 
       · rw [pow_one] at hd ⊢
         have := hbig p hp hd
         exact Nat.dvd_factorial hp.pos (by omega)
-    · have h1 := ep_le p e j hp he hd hj3 hj4 hj10
+    · have h1 := ep_le p e j hp he hd (by omega)
       exact dvd_trans (pow_dvd_fact p e hp.pos) (Nat.factorial_dvd_factorial h1)
 
 theorem result (n : ℕ) (hn : 3 ≤ n) : a n = 1 ∨ (a n).Prime := by
@@ -239,55 +213,34 @@ theorem result (n : ℕ) (hn : 3 ≤ n) : a n = 1 ∨ (a n).Prime := by
     push_cast
     rw [e1] at h2 ⊢
     linear_combination ((j : ℤ) + 6) * h2 - ((j : ℤ) + 3) * h1
-  have hnn : 0 ≤ ((j : ℤ) + 6) * r (j + 1) - ((j : ℤ) + 3) * r j := by
-    have : (0 : ℤ) ≤ ((4 * j + 9 : ℕ) : ℤ) * (lf (j + 1) : ℕ) + (((j + 3) * (j + 1)! : ℕ) : ℤ) := by
-      positivity
-    omega
-  obtain ⟨A, hA⟩ := Int.eq_ofNat_of_zero_le hnn
-  rw [hA] at hval hnum
-  have hnumN : 2 * A = (4 * j + 9) * lf (j + 1) + (j + 3) * (j + 1)! := by exact_mod_cast hnum
-  -- reduce the fraction
-  have hNpos : 0 < 4 * j + 9 := by omega
-  obtain ⟨g, A', D, hg, hcop, hA', hD⟩ := Nat.exists_coprime' (Nat.gcd_pos_of_pos_right A hNpos)
-  have hDpos : 0 < D := by
-    rcases Nat.eq_zero_or_pos D with h | h
-    · rw [h, zero_mul] at hD
-      omega
-    · exact h
-  have hden : a (j + 3) = D := by
-    unfold a
-    rw [show j + 3 - 2 = j + 1 by omega, hval, hA', hD]
-    have hgq : (g : ℚ) ≠ 0 := by exact_mod_cast hg.ne'
-    have e : (((A' * g : ℕ) : ℤ) : ℚ) / ((D * g : ℕ) : ℚ) = ((A' : ℤ) : ℚ) / ((D : ℤ) : ℚ) := by
-      push_cast
-      rw [mul_div_mul_right _ _ hgq]
-    rw [e]
-    have := Rat.den_div_eq_of_coprime (a := (A' : ℤ)) (b := (D : ℤ)) (by exact_mod_cast hDpos)
-      (by simpa using hcop)
-    exact_mod_cast this
-  rw [hden]
-  -- D divides q
+  let A : ℤ := ((j : ℤ) + 6) * r (j + 1) - ((j : ℤ) + 3) * r j
+  let N : ℤ := ((4 * j + 9 : ℕ) : ℤ)
+  change 2 * A = N * (lf (j + 1) : ℤ) + (((j + 3) * (j + 1)! : ℕ) : ℤ) at hnum
   obtain ⟨q, hq, hqdvd⟩ := key j
-  have h2q : D * g ∣ 2 * q * A' * g := by
-    rw [← hD]
-    have : 2 * q * A' * g = q * (2 * A) := by rw [hA']; ring
-    rw [this, hnumN, mul_add]
-    exact dvd_add ⟨q * lf (j + 1), by ring⟩ hqdvd
-  have h3 : D ∣ 2 * q * A' := Nat.dvd_of_mul_dvd_mul_right hg h2q
-  have h4 : D ∣ 2 * q := (Nat.Coprime.dvd_of_dvd_mul_right hcop.symm h3)
-  have hDodd : Nat.Coprime D 2 := by
-    rw [Nat.coprime_two_right]
-    have : ¬ 2 ∣ D := by
-      intro h
-      have : 2 ∣ 4 * j + 9 := by rw [hD]; exact Dvd.dvd.mul_right h g
-      omega
-    exact Nat.odd_iff.mpr (by omega)
-  have h5 : D ∣ q := hDodd.dvd_of_dvd_mul_left h4
+  have h2q : N ∣ 2 * ((q : ℤ) * A) := by
+    rw [mul_left_comm 2 (q : ℤ), hnum, mul_add]
+    exact dvd_add ((dvd_mul_right _ _).mul_left _) (by dsimp [N]; exact_mod_cast hqdvd)
+  have hcop : IsCoprime N (2 : ℤ) := ⟨1, -(2 * (j : ℤ) + 4), by dsimp [N]; ring⟩
+  obtain ⟨c, hc⟩ := hcop.dvd_of_dvd_mul_left h2q
+  have hq0 : (q : ℤ) ≠ 0 := by
+    rcases hq with rfl | hp
+    · decide
+    · exact_mod_cast hp.ne_zero
+  have hN : N ≠ 0 := by dsimp [N]; positivity
+  have hfrac : Rat.divInt A N = Rat.divInt c (q : ℤ) := by
+    apply (Rat.divInt_eq_divInt_iff hN hq0).mpr
+    simpa [mul_comm] using hc
+  have hden : a (j + 3) = (Rat.divInt A N).den := by
+    simp only [a, show j + 3 - 2 = j + 1 by omega, hval, Rat.divInt_eq_div,
+      A, N, Int.cast_natCast]
+  rw [hden, hfrac]
+  have h5 : (Rat.divInt c (q : ℤ)).den ∣ q := by
+    exact_mod_cast Rat.den_dvd c (q : ℤ)
   rcases hq with rfl | hq
   · exact Or.inl (Nat.dvd_one.mp h5)
   · rcases (Nat.dvd_prime hq).mp h5 with h | h
     · exact Or.inl h
-    · exact Or.inr (h ▸ hq)
+    · exact Or.inr (by rwa [h])
 
 end OMA.A370726
 

@@ -51,7 +51,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a134641.main := by
           have hd : c ∣ p := by
             have hdm := Nat.div_add_mod p (2 * c)
             rw [hmod, hm2] at hdm
-            exact ⟨2 * (p / (2 * c)) + 1, by first | linarith [hdm] | nlinarith [hdm]⟩
+            exact ⟨2 * (p / (2 * c)) + 1, by first | linarith [hdm] ⟩
           rcases Nat.Prime.eq_one_or_self_of_dvd hp c hd with h3 | h3
           · right; omega
           · exfalso; nlinarith
@@ -89,12 +89,12 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a134641.main := by
   · intro hmem
     simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
     rcases hmem with rfl | rfl | rfl | rfl | rfl
-    · exact ⟨2, by norm_num, 1, by first | rfl | decide | simp [Fin.sum_univ_two]⟩
+    · exact ⟨2, by norm_num, 1, by first | rfl ⟩
     · exact ⟨3, by norm_num, Equiv.swap 0 2, by
-        first | rfl | decide | simp [Fin.sum_univ_three, Equiv.swap_apply_def]⟩
+        first | rfl ⟩
     · exact ⟨3, by norm_num, Equiv.swap 0 1 * Equiv.swap 1 2, by
-        first | rfl | decide | simp [Fin.sum_univ_three, Equiv.swap_apply_def, Equiv.Perm.mul_apply]⟩
+        first | rfl ⟩
     · exact ⟨3, by norm_num, Equiv.swap 0 2 * Equiv.swap 1 2, by
-        first | rfl | decide | simp [Fin.sum_univ_three, Equiv.swap_apply_def, Equiv.Perm.mul_apply]⟩
+        first | rfl ⟩
     · exact ⟨3, by norm_num, Equiv.swap 0 1, by
-        first | rfl | decide | simp [Fin.sum_univ_three, Equiv.swap_apply_def]⟩
+        first | rfl ⟩

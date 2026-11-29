@@ -3,29 +3,29 @@ import Mathlib
 
 open OMA.S_oeis_a287381
 
-private inductive Block where
+inductive Block where
   | zeroZero
   | zeroOne
   | one
   deriving DecidableEq
 
-private def letters : Block → List Bool
+def letters : Block → List Bool
   | .zeroZero => [false,false]
   | .zeroOne => [false,true]
   | .one => [true]
 
-private def encode (bs : List Block) : List Bool := bs.flatMap letters
+def encode (bs : List Block) : List Bool := bs.flatMap letters
 
-private def core : Block → List Bool
+def core : Block → List Bool
   | .zeroZero => [false,false,true]
   | .zeroOne => [false,true]
   | .one => [true]
 
-private def emit (b : Block) : List Bool := core b ++ [false]
+def emit (b : Block) : List Bool := core b ++ [false]
 
-private def trailing (q : Bool) : List Bool := if q then [false] else []
+def trailing (q : Bool) : List Bool := if q then [false] else []
 
-private theorem rewrite_encoded (bs : List Block) (q : Bool) :
+lemma rewrite_encoded (bs : List Block) (q : Bool) :
     rewrite (encode bs ++ trailing q) = bs.flatMap emit ++ trailing q := by
   induction bs with
   | nil => cases q <;> rfl
@@ -35,14 +35,14 @@ private theorem rewrite_encoded (bs : List Block) (q : Bool) :
       rw [ih]
 
 /-- Move the final zero of each block to the start of the next block. -/
-private def moved : Block → List Block
+def moved : Block → List Block
   | .zeroZero => [.zeroZero,.zeroOne]
   | .zeroOne => [.zeroZero,.one]
   | .one => [.zeroOne]
 
-private def advance (bs : List Block) : List Block := bs.flatMap moved
+def advance (bs : List Block) : List Block := bs.flatMap moved
 
-private theorem encode_shift (bs : List Block) :
+lemma encode_shift (bs : List Block) :
     false :: bs.flatMap emit = encode (advance bs) ++ [false] := by
   induction bs with
   | nil => rfl
@@ -52,9 +52,9 @@ private theorem encode_shift (bs : List Block) :
         List.nil_append] at ih ⊢ <;>
       rw [← ih]
 
-private def spill (q : Bool) : List Block := if q then [.zeroZero] else []
+def spill (q : Bool) : List Block := if q then [.zeroZero] else []
 
-private theorem one_step (bs : List Block) (q : Bool) :
+lemma one_step (bs : List Block) (q : Bool) :
     rewrite (encode (.zeroZero::bs) ++ trailing q) =
       encode (.zeroZero::.one::(advance bs++spill q)) ++ trailing (!q) := by
   rw [rewrite_encoded]
@@ -63,36 +63,36 @@ private theorem one_step (bs : List Block) (q : Bool) :
   cases q <;>
     simp [encode,letters,spill,trailing,List.flatMap_append,List.append_assoc]
 
-private def state : ℕ → List Block × Bool
+def state : ℕ → List Block × Bool
   | 0 => ([],false)
   | n+1 =>
     let s := state n
     (.one::(advance s.1 ++ spill s.2),!s.2)
 
-private theorem word_state (n : ℕ) :
+lemma word_state (n : ℕ) :
     word n = encode (.zeroZero::(state n).1) ++ trailing (state n).2 := by
   induction n with
   | zero => rfl
   | succ n ih => rw [word,ih,one_step,state]
 
-private def tally (target : Block) : List Block → ℤ
+def tally (target : Block) : List Block → ℤ
   | [] => 0
   | b::bs => (if b=target then 1 else 0) + tally target bs
 
-private def c0 (bs : List Block) : ℤ := tally .zeroZero bs
-private def c1 (bs : List Block) : ℤ := tally .zeroOne bs
-private def c2 (bs : List Block) : ℤ := tally .one bs
+def c0 (bs : List Block) : ℤ := tally .zeroZero bs
+def c1 (bs : List Block) : ℤ := tally .zeroOne bs
+def c2 (bs : List Block) : ℤ := tally .one bs
 
-private theorem tally_append (b : Block) (xs ys : List Block) :
+lemma tally_append (b : Block) (xs ys : List Block) :
     tally b (xs++ys) = tally b xs + tally b ys := by
   induction xs with
   | nil => simp [tally]
   | cons x xs ih => simp [tally,ih,add_assoc]
 
-private theorem advance_cons (b : Block) (bs : List Block) :
+lemma advance_cons (b : Block) (bs : List Block) :
     advance (b::bs) = moved b ++ advance bs := rfl
 
-private theorem counts (bs : List Block) :
+lemma counts (bs : List Block) :
     c0 (advance bs) = c0 bs+c1 bs ∧ c1 (advance bs) = c0 bs+c2 bs ∧
     c2 (advance bs) = c1 bs := by
   induction bs with
@@ -101,7 +101,7 @@ private theorem counts (bs : List Block) :
     simp only [c0,c1,c2] at ih
     cases b <;> simp [c0,c1,c2,advance_cons,moved,tally] <;> omega
 
-private theorem enc_length (bs : List Block) :
+lemma enc_length (bs : List Block) :
     ((encode bs).length : ℤ) = 2*c0 bs + 2*c1 bs + c2 bs := by
   induction bs with
   | nil => decide +kernel
@@ -112,13 +112,13 @@ private theorem enc_length (bs : List Block) :
     rw [hsplit,Nat.cast_add,ih]
     cases b <;> simp [letters,c0,c1,c2,tally] <;> omega
 
-private def bitWeight (q : Bool) : ℤ := if q then 1 else 0
-private def A (n : ℕ) : ℤ := c0 (state n).1
-private def B (n : ℕ) : ℤ := c1 (state n).1
-private def C (n : ℕ) : ℤ := c2 (state n).1
-private def Q (n : ℕ) : ℤ := bitWeight (state n).2
+def bitWeight (q : Bool) : ℤ := if q then 1 else 0
+def A (n : ℕ) : ℤ := c0 (state n).1
+def B (n : ℕ) : ℤ := c1 (state n).1
+def C (n : ℕ) : ℤ := c2 (state n).1
+def Q (n : ℕ) : ℤ := bitWeight (state n).2
 
-private theorem state_counts (n : ℕ) :
+lemma state_counts (n : ℕ) :
     A (n+1) = A n+B n+Q n ∧ B (n+1) = A n+C n ∧
     C (n+1) = B n+1 ∧ Q (n+1) = 1-Q n := by
   have h := counts (state n).1
@@ -127,13 +127,13 @@ private theorem state_counts (n : ℕ) :
   simp only [c0,c1,c2] at h ⊢
   cases e : (state n).2 <;> simp [spill,tally,tally_append,bitWeight] <;> omega
 
-private theorem word_length (n : ℕ) :
+lemma word_length (n : ℕ) :
     ((word n).length : ℤ) = 2+2*A n+2*B n+C n+Q n := by
   rw [word_state,List.length_append,Nat.cast_add,enc_length]
   unfold A B C Q
   cases e : (state n).2 <;> simp [trailing,bitWeight,c0,c1,c2,tally] <;> omega
 
-private theorem length_recurrence (n : ℕ) :
+lemma length_recurrence (n : ℕ) :
     ((word (n+3)).length : ℤ) =
       ((word (n+2)).length : ℤ) + 2*((word (n+1)).length : ℤ) - ((word n).length : ℤ) := by
   have h0 := state_counts n

@@ -232,17 +232,10 @@ def RepS (x : ℕ) : Prop := ∃ T : Finset ℕ, (∀ t ∈ T, InS t) ∧ T.sum 
 
 lemma rep_step (y d : ℕ) (hd : d ∈ Dset) (hy : RepS y) : RepS (d + 4 * y) := by
   obtain ⟨T, hT, hsum⟩ := hy
-  obtain ⟨U, hU, hUs⟩ : ∃ U ⊆ ({1, 9, 289} : Finset ℕ), U.sum id = d := by
-    simp only [Dset, Finset.mem_insert, Finset.mem_singleton] at hd
-    rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨∅, by simp, by simp⟩
-    · exact ⟨{1}, by decide, by decide⟩
-    · exact ⟨{9}, by decide, by decide⟩
-    · exact ⟨{1, 9}, by decide, by decide⟩
-    · exact ⟨{289}, by decide, by decide⟩
-    · exact ⟨{1, 289}, by decide, by decide⟩
-    · exact ⟨{9, 289}, by decide, by decide⟩
-    · exact ⟨{1, 9, 289}, by decide, by decide⟩
+  have sums : (({1, 9, 289} : Finset ℕ).powerset.image fun U => U.sum id) = Dset := by decide
+  rw [← sums] at hd
+  obtain ⟨U, hU, hUs⟩ := Finset.mem_image.mp hd
+  have hU := Finset.mem_powerset.mp hU
   have hUodd : ∀ u ∈ U, u % 2 = 1 := by
     intro u hu
     have := hU hu
@@ -270,19 +263,22 @@ lemma rep_step (y d : ℕ) (hd : d ∈ Dset) (hy : RepS y) : RepS (d + 4 * y) :=
       have := hUodd _ htU
       omega
 
-/-- A search for a representation, with fuel: x = d + 4y with d a subset sum of {1, 9, 289}. -/
+-- Group the subset-sum digits by their remainder modulo four.
+private def digits : ℕ → List ℕ
+  | 0 => [0]
+  | 1 => [1, 9, 289]
+  | 2 => [10, 290, 298]
+  | _ => [299]
+
+private lemma digit_spec (r : ℕ) (hr : r < 4) :
+    ∀ d ∈ digits r, d ∈ Dset ∧ d % 4 = r := by
+  interval_cases r <;> decide
+
+/-- Search for a representation by repeatedly writing x = d + 4y. -/
 def repB : ℕ → ℕ → Bool
   | 0, x => x == 0
-  | f + 1, x =>
-    if x = 0 then true
-    else if x % 4 = 0 then repB f (x / 4)
-    else if x % 4 = 1 then
-      repB f (x / 4) || (decide (9 ≤ x) && repB f ((x - 9) / 4)) ||
-        (decide (289 ≤ x) && repB f ((x - 289) / 4))
-    else if x % 4 = 2 then
-      (decide (10 ≤ x) && repB f ((x - 10) / 4)) || (decide (290 ≤ x) && repB f ((x - 290) / 4)) ||
-        (decide (298 ≤ x) && repB f ((x - 298) / 4))
-    else decide (299 ≤ x) && repB f ((x - 299) / 4)
+  | f + 1, x => (x == 0) ||
+      (digits (x % 4)).any fun d => decide (d ≤ x) && repB f ((x - d) / 4)
 
 lemma rep_of (x y d : ℕ) (hd : d ∈ Dset) (hxy : x = d + 4 * y) (hy : RepS y) : RepS x := by
   rw [hxy]
@@ -295,24 +291,13 @@ lemma repB_sound (f x : ℕ) (h : repB f x = true) : RepS x := by
     subst h
     exact ⟨∅, by simp, by simp⟩
   | succ f ih =>
-    have hD : ∀ d ∈ ([0, 1, 9, 10, 289, 290, 298, 299] : List ℕ), d ∈ Dset := by decide
-    simp only [repB] at h
-    split_ifs at h with h0 h1 h2 h3
-    · subst h0
-      exact ⟨∅, by simp, by simp⟩
-    · exact rep_of x (x / 4) 0 (by decide) (by omega) (ih _ h)
-    · simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
-      rcases h with (h | ⟨hle, h⟩) | ⟨hle, h⟩
-      · exact rep_of x (x / 4) 1 (by decide) (by omega) (ih _ h)
-      · exact rep_of x ((x - 9) / 4) 9 (by decide) (by omega) (ih _ h)
-      · exact rep_of x ((x - 289) / 4) 289 (by decide) (by omega) (ih _ h)
-    · simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
-      rcases h with (⟨hle, h⟩ | ⟨hle, h⟩) | ⟨hle, h⟩
-      · exact rep_of x ((x - 10) / 4) 10 (by decide) (by omega) (ih _ h)
-      · exact rep_of x ((x - 290) / 4) 290 (by decide) (by omega) (ih _ h)
-      · exact rep_of x ((x - 298) / 4) 298 (by decide) (by omega) (ih _ h)
-    · simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-      exact rep_of x ((x - 299) / 4) 299 (by decide) (by omega) (ih _ h.2)
+    simp only [repB, Bool.or_eq_true, beq_iff_eq] at h
+    rcases h with rfl | h
+    · exact ⟨∅, by simp, by simp⟩
+    obtain ⟨d, hd, hstep⟩ := List.any_eq_true.mp h
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hstep
+    obtain ⟨hd, hmod⟩ := digit_spec (x % 4) (Nat.mod_lt _ (by decide)) d hd
+    exact rep_of _ _ _ hd (by omega) (ih _ hstep.2)
 
 /-- The numbers 1 mod 4 that are not sums of distinct elements of S. -/
 def F1 : List ℕ := [33, 97, 133, 137, 141, 177, 241, 397, 541, 557, 569, 573, 673, 713, 717, 817,
@@ -399,41 +384,21 @@ lemma rep12 (x : ℕ) (hx : (x % 4 = 1 ∧ x ∉ F1) ∨ (x % 4 = 2 ∧ x ∉ F2
       · have hx2 : 4 * (x / 4) + 2 = x := by omega
         rw [hx2] at hP
         exact hP.2.resolve_left (by simpa using h2)
-    · have notF1 : ∀ z, 4001 < z → z ∉ F1 := fun z hz hm => by have := F1_le z hm; omega
-      have notF2 : ∀ z, 4182 < z → z ∉ F2 := fun z hz hm => by have := F2_le z hm; omega
-      have hD1 : (1 : ℕ) ∈ Dset := by decide
-      have hD9 : (9 : ℕ) ∈ Dset := by decide
-      have hD10 : (10 : ℕ) ∈ Dset := by decide
-      have hD290 : (290 : ℕ) ∈ Dset := by decide
-      rcases hx with ⟨h1, _⟩ | ⟨h1, _⟩
-      · -- x = 1 + 4y = 9 + 4(y - 2)
-        set y := (x - 1) / 4 with hy
-        have hxy : x = 1 + 4 * y := by omega
-        have hy4 : y % 4 = 0 ∨ y % 4 = 1 ∨ y % 4 = 2 ∨ y % 4 = 3 := by omega
-        rcases hy4 with h | h | h | h
-        · have := rep_step (y - 2) 9 hD9 (ih (y - 2) (by omega) (Or.inr ⟨by omega, notF2 _ (by omega)⟩))
-          rwa [show 9 + 4 * (y - 2) = x by omega] at this
-        · have := rep_step y 1 hD1 (ih y (by omega) (Or.inl ⟨h, notF1 _ (by omega)⟩))
-          rwa [← hxy] at this
-        · have := rep_step y 1 hD1 (ih y (by omega) (Or.inr ⟨h, notF2 _ (by omega)⟩))
-          rwa [← hxy] at this
-        · have := rep_step (y - 2) 9 hD9 (ih (y - 2) (by omega) (Or.inl ⟨by omega, notF1 _ (by omega)⟩))
-          rwa [show 9 + 4 * (y - 2) = x by omega] at this
-      · -- x = 10 + 4y = 290 + 4(y - 70)
-        set y := (x - 10) / 4 with hy
-        have hxy : x = 10 + 4 * y := by omega
-        have hy4 : y % 4 = 0 ∨ y % 4 = 1 ∨ y % 4 = 2 ∨ y % 4 = 3 := by omega
-        rcases hy4 with h | h | h | h
-        · have := rep_step (y - 70) 290 hD290
-            (ih (y - 70) (by omega) (Or.inr ⟨by omega, notF2 _ (by omega)⟩))
-          rwa [show 290 + 4 * (y - 70) = x by omega] at this
-        · have := rep_step y 10 hD10 (ih y (by omega) (Or.inl ⟨h, notF1 _ (by omega)⟩))
-          rwa [← hxy] at this
-        · have := rep_step y 10 hD10 (ih y (by omega) (Or.inr ⟨h, notF2 _ (by omega)⟩))
-          rwa [← hxy] at this
-        · have := rep_step (y - 70) 290 hD290
-            (ih (y - 70) (by omega) (Or.inl ⟨by omega, notF1 _ (by omega)⟩))
-          rwa [show 290 + 4 * (y - 70) = x by omega] at this
+    · have step {d y : ℕ} (hd : d ∈ Dset) (hxy : x = d + 4 * y) (hy : 4182 < y)
+          (hr : y % 4 = 1 ∨ y % 4 = 2) : RepS x := by
+        apply rep_of x y d hd hxy (ih y (by omega) ?_)
+        rcases hr with h | h
+        · exact Or.inl ⟨h, fun hy' => by have := F1_le y hy'; omega⟩
+        · exact Or.inr ⟨h, fun hy' => by have := F2_le y hy'; omega⟩
+      rcases hx with ⟨h1, _⟩ | ⟨h2, _⟩
+      · set y := (x - 1) / 4
+        by_cases h : y % 4 = 1 ∨ y % 4 = 2
+        · exact step (d := 1) (by decide) (by omega) (by omega) h
+        · exact step (d := 9) (y := y - 2) (by decide) (by omega) (by omega) (by omega)
+      · set y := (x - 10) / 4
+        by_cases h : y % 4 = 1 ∨ y % 4 = 2
+        · exact step (d := 10) (by decide) (by omega) (by omega) h
+        · exact step (d := 290) (y := y - 70) (by decide) (by omega) (by omega) (by omega)
 
 lemma F1_no_square : ∀ j < 64, j ^ 2 ∉ F1 := by decide
 

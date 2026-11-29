@@ -144,8 +144,8 @@ theorem Pa028355.rec (n : ℕ) (hn : 30 < n) :
   zify at h1 h2
   linear_combination h2 - h1
 
-theorem Pa028355.Pval (n v : ℕ) (h1 : n * (n + 1) / 2 ≤ S v)
-    (h2 : v = 0 ∨ S (v - 1) < n * (n + 1) / 2) : P n = v := by
+theorem Pa028355.Pval (n v : ℕ) (h1 : n * (n + 1) / 2 ≤ S v := by decide +kernel)
+    (h2 : v = 0 ∨ S (v - 1) < n * (n + 1) / 2 := by decide +kernel) : P n = v := by
   unfold P
   apply Pa028355.sInf_eq _ _ h1
   intro m hm
@@ -159,37 +159,37 @@ theorem Pa028355.cm (f : ℕ → ℤ) (c : ℤ) (k n : ℕ) :
   rw [coeff_C_mul, coeff_mul_X_pow', coeff_mk]
 
 theorem Pa028355.vals : a 1 = 1 ∧ a 2 = 2 ∧ a 3 = 3 ∧ a 4 = 4 ∧ a 5 = 32 ∧ a 6 = 123 ∧ a 7 = 43 ∧ a 8 = 2123 ∧ a 9 = 432 ∧ a 10 = 1234 ∧ a 11 = 32123 ∧ a 12 = 43212 ∧ a 13 = 34321 ∧ a 14 = 23432 ∧ a 15 = 123432 ∧ a 16 = 1234321 ∧ a 17 = 2343212 ∧ a 18 = 3432123 ∧ a 19 = 4321234 ∧ a 20 = 32123432 ∧ a 21 = 123432123 ∧ a 22 = 43212343 ∧ a 23 = 2123432123 ∧ a 24 = 432123432 ∧ a 25 = 1234321234 ∧ a 26 = 32123432123 ∧ a 27 = 43212343212 ∧ a 28 = 34321234321 ∧ a 29 = 23432123432 ∧ a 30 = 123432123432 := by
-  have p0 : P 0 = 0 := Pa028355.Pval 0 0 (by decide +kernel) (by decide +kernel)
-  have p1 : P 1 = 1 := Pa028355.Pval 1 1 (by decide +kernel) (by decide +kernel)
-  have p2 : P 2 = 2 := Pa028355.Pval 2 2 (by decide +kernel) (by decide +kernel)
-  have p3 : P 3 = 3 := Pa028355.Pval 3 3 (by decide +kernel) (by decide +kernel)
-  have p4 : P 4 = 4 := Pa028355.Pval 4 4 (by decide +kernel) (by decide +kernel)
-  have p5 : P 5 = 6 := Pa028355.Pval 5 6 (by decide +kernel) (by decide +kernel)
-  have p6 : P 6 = 9 := Pa028355.Pval 6 9 (by decide +kernel) (by decide +kernel)
-  have p7 : P 7 = 11 := Pa028355.Pval 7 11 (by decide +kernel) (by decide +kernel)
-  have p8 : P 8 = 15 := Pa028355.Pval 8 15 (by decide +kernel) (by decide +kernel)
-  have p9 : P 9 = 18 := Pa028355.Pval 9 18 (by decide +kernel) (by decide +kernel)
-  have p10 : P 10 = 22 := Pa028355.Pval 10 22 (by decide +kernel) (by decide +kernel)
-  have p11 : P 11 = 27 := Pa028355.Pval 11 27 (by decide +kernel) (by decide +kernel)
-  have p12 : P 12 = 32 := Pa028355.Pval 12 32 (by decide +kernel) (by decide +kernel)
-  have p13 : P 13 = 37 := Pa028355.Pval 13 37 (by decide +kernel) (by decide +kernel)
-  have p14 : P 14 = 42 := Pa028355.Pval 14 42 (by decide +kernel) (by decide +kernel)
-  have p15 : P 15 = 48 := Pa028355.Pval 15 48 (by decide +kernel) (by decide +kernel)
-  have p16 : P 16 = 55 := Pa028355.Pval 16 55 (by decide +kernel) (by decide +kernel)
-  have p17 : P 17 = 62 := Pa028355.Pval 17 62 (by decide +kernel) (by decide +kernel)
-  have p18 : P 18 = 69 := Pa028355.Pval 18 69 (by decide +kernel) (by decide +kernel)
-  have p19 : P 19 = 76 := Pa028355.Pval 19 76 (by decide +kernel) (by decide +kernel)
-  have p20 : P 20 = 84 := Pa028355.Pval 20 84 (by decide +kernel) (by decide +kernel)
-  have p21 : P 21 = 93 := Pa028355.Pval 21 93 (by decide +kernel) (by decide +kernel)
-  have p22 : P 22 = 101 := Pa028355.Pval 22 101 (by decide +kernel) (by decide +kernel)
-  have p23 : P 23 = 111 := Pa028355.Pval 23 111 (by decide +kernel) (by decide +kernel)
-  have p24 : P 24 = 120 := Pa028355.Pval 24 120 (by decide +kernel) (by decide +kernel)
-  have p25 : P 25 = 130 := Pa028355.Pval 25 130 (by decide +kernel) (by decide +kernel)
-  have p26 : P 26 = 141 := Pa028355.Pval 26 141 (by decide +kernel) (by decide +kernel)
-  have p27 : P 27 = 152 := Pa028355.Pval 27 152 (by decide +kernel) (by decide +kernel)
-  have p28 : P 28 = 163 := Pa028355.Pval 28 163 (by decide +kernel) (by decide +kernel)
-  have p29 : P 29 = 174 := Pa028355.Pval 29 174 (by decide +kernel) (by decide +kernel)
-  have p30 : P 30 = 186 := Pa028355.Pval 30 186 (by decide +kernel) (by decide +kernel)
+  have p0 : P 0 = 0 := Pa028355.Pval 0 0
+  have p1 : P 1 = 1 := Pa028355.Pval 1 1
+  have p2 : P 2 = 2 := Pa028355.Pval 2 2
+  have p3 : P 3 = 3 := Pa028355.Pval 3 3
+  have p4 : P 4 = 4 := Pa028355.Pval 4 4
+  have p5 : P 5 = 6 := Pa028355.Pval 5 6
+  have p6 : P 6 = 9 := Pa028355.Pval 6 9
+  have p7 : P 7 = 11 := Pa028355.Pval 7 11
+  have p8 : P 8 = 15 := Pa028355.Pval 8 15
+  have p9 : P 9 = 18 := Pa028355.Pval 9 18
+  have p10 : P 10 = 22 := Pa028355.Pval 10 22
+  have p11 : P 11 = 27 := Pa028355.Pval 11 27
+  have p12 : P 12 = 32 := Pa028355.Pval 12 32
+  have p13 : P 13 = 37 := Pa028355.Pval 13 37
+  have p14 : P 14 = 42 := Pa028355.Pval 14 42
+  have p15 : P 15 = 48 := Pa028355.Pval 15 48
+  have p16 : P 16 = 55 := Pa028355.Pval 16 55
+  have p17 : P 17 = 62 := Pa028355.Pval 17 62
+  have p18 : P 18 = 69 := Pa028355.Pval 18 69
+  have p19 : P 19 = 76 := Pa028355.Pval 19 76
+  have p20 : P 20 = 84 := Pa028355.Pval 20 84
+  have p21 : P 21 = 93 := Pa028355.Pval 21 93
+  have p22 : P 22 = 101 := Pa028355.Pval 22 101
+  have p23 : P 23 = 111 := Pa028355.Pval 23 111
+  have p24 : P 24 = 120 := Pa028355.Pval 24 120
+  have p25 : P 25 = 130 := Pa028355.Pval 25 130
+  have p26 : P 26 = 141 := Pa028355.Pval 26 141
+  have p27 : P 27 = 152 := Pa028355.Pval 27 152
+  have p28 : P 28 = 163 := Pa028355.Pval 28 163
+  have p29 : P 29 = 174 := Pa028355.Pval 29 174
+  have p30 : P 30 = 186 := Pa028355.Pval 30 186
   have v1 : a 1 = 1 := by
     rw [show a 1 = Pa028355.G (P 0) (P 1) from rfl, p0, p1]
     decide +kernel

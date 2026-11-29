@@ -36,21 +36,22 @@ theorem step0 (t : ℕ) :
       g_in (by omega) (by omega : 0 + 2 ≤ t + 1)]
     rfl
 
-/-- A cell on an axis: one neighbor at distance d - 1, three at d + 1. -/
-theorem step1 (t d : ℕ) (hd : 1 ≤ d) :
-    Nat.testBit 515 ((g t d).toNat + 2 * ((g t (d - 1)).toNat + 3 * (g t (d + 1)).toNat)) =
+-- A positive distance has one or two inward neighbors, with the others outward.
+private theorem stepPositive (inward : Fin 2) (t d : ℕ) (hd : 1 ≤ d) :
+    Nat.testBit 515 ((g t d).toNat + 2 *
+      ((1 + inward.val) * (g t (d - 1)).toNat + (3 - inward.val) * (g t (d + 1)).toNat)) =
       g (t + 1) d := by
   rcases (by omega : t ≤ 1 ∨ 2 ≤ t) with ht | ht
   · rcases (by omega : d ≤ 4 ∨ 5 ≤ d) with hd' | hd'
-    · interval_cases t <;> interval_cases d <;> rfl
+    · interval_cases t <;> interval_cases d <;> fin_cases inward <;> rfl
     · rcases Nat.eq_zero_or_pos t with h0 | h0
       · subst h0
         rw [g0_pos (by omega : 0 < d), g0_pos (by omega : 0 < d - 1),
           g0_pos (by omega : 0 < d + 1), g_out (by omega : 0 < 0 + 1) (by omega : 0 + 1 < d)]
-        rfl
+        fin_cases inward <;> rfl
       · rw [g_out h0 (by omega : t < d), g_out h0 (by omega : t < d - 1),
           g_out h0 (by omega : t < d + 1), g_out (by omega : 0 < t + 1) (by omega : t + 1 < d)]
-        rfl
+        fin_cases inward <;> rfl
   · have h1 : (d - 1) % 2 = (d % 2 + 1) % 2 := by omega
     have h2 : (d + 1) % 2 = (d % 2 + 1) % 2 := by omega
     have hs : d % 2 < 2 := Nat.mod_lt _ (by norm_num)
@@ -59,153 +60,93 @@ theorem step1 (t d : ℕ) (hd : 1 ≤ d) :
     · rw [g_in ht (by omega : d + 2 ≤ t), g_in ht (by omega : d - 1 + 2 ≤ t),
         g_in ht (by omega : d + 1 + 2 ≤ t), g_in (by omega) (by omega : d + 2 ≤ t + 1), h1, h2]
       generalize d % 2 = s at *
-      interval_cases s <;> rfl
+      interval_cases s <;> fin_cases inward <;> rfl
     · rw [g_in ht (by omega : d + 2 ≤ t), g_in ht (by omega : d - 1 + 2 ≤ t),
         g_edge ht (by omega : t ≤ d + 1 + 1) (by omega : d + 1 ≤ t),
         g_in (by omega) (by omega : d + 2 ≤ t + 1), h1]
       generalize d % 2 = s at *
-      interval_cases s <;> rfl
+      interval_cases s <;> fin_cases inward <;> rfl
     · rw [g_edge ht (by omega : t ≤ d + 1) (by omega : d ≤ t),
         g_in ht (by omega : d - 1 + 2 ≤ t), g_edge ht (by omega : t ≤ d + 1 + 1) (by omega),
         g_in (by omega) (by omega : d + 2 ≤ t + 1), h1]
       generalize d % 2 = s at *
-      interval_cases s <;> rfl
+      interval_cases s <;> fin_cases inward <;> rfl
     · rw [g_edge ht (by omega : t ≤ d + 1) (by omega : d ≤ t),
         g_edge ht (by omega : t ≤ d - 1 + 1) (by omega : d - 1 ≤ t),
         g_out (by omega : 0 < t) (by omega : t < d + 1),
         g_edge (by omega) (by omega : t + 1 ≤ d + 1) (by omega : d ≤ t + 1)]
-      rfl
+      fin_cases inward <;> rfl
     · rw [g_out (by omega : 0 < t) (by omega : t < d),
         g_edge ht (by omega : t ≤ d - 1 + 1) (by omega : d - 1 ≤ t),
         g_out (by omega : 0 < t) (by omega : t < d + 1),
         g_edge (by omega) (by omega : t + 1 ≤ d + 1) (by omega : d ≤ t + 1)]
-      rfl
+      fin_cases inward <;> rfl
     · rw [g_out (by omega : 0 < t) (by omega : t < d),
         g_out (by omega : 0 < t) (by omega : t < d - 1),
         g_out (by omega : 0 < t) (by omega : t < d + 1),
         g_out (by omega : 0 < t + 1) (by omega : t + 1 < d)]
-      rfl
+      fin_cases inward <;> rfl
 
-/-- A cell off the axes: two neighbors at distance d - 1, two at d + 1. -/
+/-- A cell on an axis has one inward neighbor. -/
+theorem step1 (t d : ℕ) (hd : 1 ≤ d) :
+    Nat.testBit 515 ((g t d).toNat + 2 * ((g t (d - 1)).toNat + 3 * (g t (d + 1)).toNat)) =
+      g (t + 1) d := by
+  simpa using stepPositive 0 t d hd
+
+/-- A cell off the axes has two inward neighbors. -/
 theorem step2 (t d : ℕ) (hd : 2 ≤ d) :
-    Nat.testBit 515 ((g t d).toNat +
-      2 * (2 * (g t (d - 1)).toNat + 2 * (g t (d + 1)).toNat)) = g (t + 1) d := by
-  rcases (by omega : t ≤ 1 ∨ 2 ≤ t) with ht | ht
-  · rcases (by omega : d ≤ 4 ∨ 5 ≤ d) with hd' | hd'
-    · interval_cases t <;> interval_cases d <;> rfl
-    · rcases Nat.eq_zero_or_pos t with h0 | h0
-      · subst h0
-        rw [g0_pos (by omega : 0 < d), g0_pos (by omega : 0 < d - 1),
-          g0_pos (by omega : 0 < d + 1), g_out (by omega : 0 < 0 + 1) (by omega : 0 + 1 < d)]
-        rfl
-      · rw [g_out h0 (by omega : t < d), g_out h0 (by omega : t < d - 1),
-          g_out h0 (by omega : t < d + 1), g_out (by omega : 0 < t + 1) (by omega : t + 1 < d)]
-        rfl
-  · have h1 : (d - 1) % 2 = (d % 2 + 1) % 2 := by omega
-    have h2 : (d + 1) % 2 = (d % 2 + 1) % 2 := by omega
-    have hs : d % 2 < 2 := Nat.mod_lt _ (by norm_num)
-    rcases (by omega : d + 3 ≤ t ∨ d + 2 = t ∨ d + 1 = t ∨ d = t ∨ d = t + 1 ∨ t + 2 ≤ d)
-      with c | c | c | c | c | c
-    · rw [g_in ht (by omega : d + 2 ≤ t), g_in ht (by omega : d - 1 + 2 ≤ t),
-        g_in ht (by omega : d + 1 + 2 ≤ t), g_in (by omega) (by omega : d + 2 ≤ t + 1), h1, h2]
-      generalize d % 2 = s at *
-      interval_cases s <;> rfl
-    · rw [g_in ht (by omega : d + 2 ≤ t), g_in ht (by omega : d - 1 + 2 ≤ t),
-        g_edge ht (by omega : t ≤ d + 1 + 1) (by omega : d + 1 ≤ t),
-        g_in (by omega) (by omega : d + 2 ≤ t + 1), h1]
-      generalize d % 2 = s at *
-      interval_cases s <;> rfl
-    · rw [g_edge ht (by omega : t ≤ d + 1) (by omega : d ≤ t),
-        g_in ht (by omega : d - 1 + 2 ≤ t), g_edge ht (by omega : t ≤ d + 1 + 1) (by omega),
-        g_in (by omega) (by omega : d + 2 ≤ t + 1), h1]
-      generalize d % 2 = s at *
-      interval_cases s <;> rfl
-    · rw [g_edge ht (by omega : t ≤ d + 1) (by omega : d ≤ t),
-        g_edge ht (by omega : t ≤ d - 1 + 1) (by omega : d - 1 ≤ t),
-        g_out (by omega : 0 < t) (by omega : t < d + 1),
-        g_edge (by omega) (by omega : t + 1 ≤ d + 1) (by omega : d ≤ t + 1)]
-      rfl
-    · rw [g_out (by omega : 0 < t) (by omega : t < d),
-        g_edge ht (by omega : t ≤ d - 1 + 1) (by omega : d - 1 ≤ t),
-        g_out (by omega : 0 < t) (by omega : t < d + 1),
-        g_edge (by omega) (by omega : t + 1 ≤ d + 1) (by omega : d ≤ t + 1)]
-      rfl
-    · rw [g_out (by omega : 0 < t) (by omega : t < d),
-        g_out (by omega : 0 < t) (by omega : t < d - 1),
-        g_out (by omega : 0 < t) (by omega : t < d + 1),
-        g_out (by omega : 0 < t + 1) (by omega : t + 1 < d)]
-      rfl
+    Nat.testBit 515 ((g t d).toNat + 2 * (2 * (g t (d - 1)).toNat + 2 * (g t (d + 1)).toNat)) =
+      g (t + 1) d := by
+  simpa using stepPositive 1 t d (by omega)
 
-/-- Stage t is the pattern `g` of the distance |x| + |y|. -/
+-- Along one axis there is one nearer and one farther neighbor, except at
+-- coordinate zero, where both neighbors are farther.
+private theorem neighborPair (v : ℕ → Bool) (x : ℤ) (k : ℕ) :
+    (v ((x - 1).natAbs + k)).toNat + (v ((x + 1).natAbs + k)).toNat =
+      if x = 0 then 2 * (v (x.natAbs + k + 1)).toNat
+      else (v (x.natAbs + k - 1)).toNat + (v (x.natAbs + k + 1)).toNat := by
+  rcases lt_trichotomy x 0 with h | rfl | h
+  · rw [if_neg (ne_of_lt h), show (x - 1).natAbs + k = x.natAbs + k + 1 by omega,
+      show (x + 1).natAbs + k = x.natAbs + k - 1 by omega, Nat.add_comm]
+  · simp [Nat.add_comm 1 k, two_mul]
+  · rw [if_neg (ne_of_gt h), show (x - 1).natAbs + k = x.natAbs + k - 1 by omega,
+      show (x + 1).natAbs + k = x.natAbs + k + 1 by omega]
+
+/-- The state depends only on the distance from the origin. -/
 theorem state_pattern (t : ℕ) : ∀ x y, state t x y = g t (x.natAbs + y.natAbs) := by
   induction t with
   | zero =>
     intro x y
-    by_cases h : x = 0 ∧ y = 0
-    · rw [show state 0 x y = decide (x = 0 ∧ y = 0) from rfl, decide_eq_true h,
-        show x.natAbs + y.natAbs = 0 by omega]
-      rfl
-    · rw [show state 0 x y = decide (x = 0 ∧ y = 0) from rfl, decide_eq_false h,
-        g0_pos (by omega)]
+    change decide (x = 0 ∧ y = 0) = g 0 (x.natAbs + y.natAbs)
+    simp [g, Bool.beq_eq_decide_eq]
   | succ t ih =>
     intro x y
     show Nat.testBit 515 _ = _
     rw [ih, ih, ih, ih, ih]
-    rcases lt_trichotomy x 0 with hx | hx | hx <;> rcases lt_trichotomy y 0 with hy | hy | hy
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        ← step2 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step1 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step2 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        ← step1 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = 1 by omega,
-        show (x + 1).natAbs + y.natAbs = 1 by omega,
-        show x.natAbs + (y - 1).natAbs = 1 by omega,
-        show x.natAbs + (y + 1).natAbs = 1 by omega,
-        show x.natAbs + y.natAbs = 0 by omega, ← step0 t]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step1 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        ← step2 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step1 t _ (by omega)]
-      congr 1; ring
-    · rw [show (x - 1).natAbs + y.natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show (x + 1).natAbs + y.natAbs = x.natAbs + y.natAbs + 1 by omega,
-        show x.natAbs + (y - 1).natAbs = x.natAbs + y.natAbs - 1 by omega,
-        show x.natAbs + (y + 1).natAbs = x.natAbs + y.natAbs + 1 by omega,
-        ← step2 t _ (by omega)]
-      congr 1; ring
+    have xPair := neighborPair (g t) x y.natAbs
+    have yPair := neighborPair (g t) y x.natAbs
+    rw [Nat.add_comm (y - 1).natAbs x.natAbs, Nat.add_comm (y + 1).natAbs x.natAbs,
+      Nat.add_comm y.natAbs x.natAbs] at yPair
+    by_cases hx : x = 0 <;> by_cases hy : y = 0
+    · simp only [if_pos hx, if_pos hy] at xPair yPair
+      have hd : x.natAbs + y.natAbs = 0 := by omega
+      rw [hd] at xPair yPair ⊢
+      simp only [Nat.zero_add] at xPair yPair
+      rw [← step0 t]
+      congr 1
+      omega
+    · simp only [if_pos hx, if_neg hy] at xPair yPair
+      rw [← step1 t _ (by omega)]
+      congr 1
+      omega
+    · simp only [if_neg hx, if_pos hy] at xPair yPair
+      rw [← step1 t _ (by omega)]
+      congr 1
+      omega
+    · simp only [if_neg hx, if_neg hy] at xPair yPair
+      rw [← step2 t _ (by omega)]
+      congr 1
+      omega
 
 theorem a_eq (n : ℕ) : a n = ∑ k ∈ Finset.range (n + 1), if g n (2 * k) then 2 ^ (n - k) else 0 := by
   unfold a

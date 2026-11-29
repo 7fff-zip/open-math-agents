@@ -1,76 +1,87 @@
 import OMAReductions.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R1
-import Mathlib
 
-namespace Erdos101erdos101R3H2R2H2R2H2R1H1
+-- Step Erdos101.erdos_101.R3.H2.R2.H2.R3.H2.R1.H1: hypothesis H1 of reduction Erdos101.erdos_101.R3.H2.R2.H2.R3.H2.R1
+-- Credit: @rossallandahl
+-- Reuses the complete proof in PR #62280 at cdf1705a4fd39d7c3d8a6498c5d9e55ff960c574.
+-- Reparameterizing through the two equal-coordinate witnesses follows the line-determination
+-- approach in the current proof by @DPS0340 (#49659). The ancestor's four_card and
+-- Finset.biUnion_subset replace duplicate cardinality and inclusion proofs.
+-- H1 := ∀ S : Finset ℝ², ∀ A : Finset (AffineSubspace ℝ ℝ²),     (∀ L ∈ A, L ∈ linesWithPointsFor 4 (S : Set ℝ²)) →     4 * (A.filter (fun L => ∃ p ∈ S, ∃ q ∈ S, p ∈ L ∧ q ∈ L ∧ p ≠ q ∧ p 0 = q 0)).card ≤ S.card
+
 open EuclideanGeometry
-open scoped Classical
-private lemma vertical_line_eq {p q : ℝ²} (hpq : p ≠ q) (h0 : p 0 = q 0) :
-    (line[ℝ, p, q] : Set ℝ²) = {u : ℝ² | u 0 = p 0} := by
-  have h1 : q 1 - p 1 ≠ 0 := by
-    intro h; apply hpq; ext i; fin_cases i
-    · exact h0
-    · exact (sub_eq_zero.mp h).symm
-  ext u
-  rw [SetLike.mem_coe, mem_affineSpan_pair_iff_exists_lineMap_eq]
+
+-- A line through two distinct points a, b that carries two distinct points with the same
+-- coordinate 0 is exactly a level set of that coordinate.
+lemma OMA.axis_level (a b : ℝ²)
+    (h : ∃ p q : ℝ², p ∈ affineSpan ℝ {a, b} ∧ q ∈ affineSpan ℝ {a, b} ∧ p ≠ q ∧ p 0 = q 0) :
+    ∃ c : ℝ, ∀ x : ℝ², x ∈ affineSpan ℝ {a, b} ↔ x 0 = c := by
+  obtain ⟨p, q, hp, hq, hne, hpq⟩ := h
+  rw [← affineSpan_pair_eq_of_mem_of_mem_of_ne hp hq hne]
+  have hco : ∀ (r : ℝ) (i : Fin 2),
+      (AffineMap.lineMap p q r : ℝ²) i = p i + r * (q i - p i) := by
+    intro r i
+    simp [AffineMap.lineMap_apply]
+    ring
+  have hd : q 0 - p 0 = 0 := sub_eq_zero.mpr hpq.symm
+  have hu : q 1 - p 1 ≠ 0 := by
+    intro h0
+    apply hne
+    ext i
+    fin_cases i
+    · exact hpq
+    · exact (sub_eq_zero.mp h0).symm
+  refine ⟨p 0, fun x => ?_⟩
+  rw [mem_affineSpan_pair_iff_exists_lineMap_eq]
   constructor
-  · rintro ⟨t, rfl⟩
-    change (AffineMap.lineMap p q t) 0 = p 0
-    simp [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, h0]
-  · intro hu0
-    refine ⟨(u 1 - p 1) / (q 1 - p 1), ?_⟩
-    ext i; fin_cases i
-    · simp only [Fin.zero_eta, Fin.isValue, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add,
-        PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
-      have h0' : q 0 = p 0 := h0.symm
-      change (u 1 - p 1) / (q 1 - p 1) * (q 0 - p 0) + p 0 = u 0
-      rw [h0', sub_self, mul_zero, zero_add]; exact hu0.symm
-    · simp only [Fin.mk_one, Fin.isValue, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add,
-        PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
-      change (u 1 - p 1) / (q 1 - p 1) * (q 1 - p 1) + p 1 = u 1
-      rw [div_mul_cancel₀ _ h1]; ring
-private lemma line_eq_of_four {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) {p q : ℝ²} (hp : p ∈ L) (hq : q ∈ L) (hpq : p ≠ q) :
-    line[ℝ, p, q] = L := by
-  obtain ⟨⟨_, _, _, _, _, rfl⟩, _⟩ := hL
-  exact affineSpan_pair_eq_of_mem_of_mem_of_ne hp hq hpq
+  · rintro ⟨r, rfl⟩
+    simp only [hco]
+    rw [hd]
+    ring
+  · intro hx
+    refine ⟨(x 1 - p 1) / (q 1 - p 1), ?_⟩
+    ext i
+    rw [hco]
+    fin_cases i
+    all_goals first
+      | (simp; rw [hd]; linarith)
+      | (simp; field_simp; ring)
+      | (simp; field_simp)
+      | (simp; field_simp; linarith)
 
-private lemma four_points {S : Finset ℝ²} {L : AffineSubspace ℝ ℝ²}
-    (hL : L ∈ linesWithPointsFor 4 (S : Set ℝ²)) :
-    (S.filter (fun p => p ∈ L)).card = 4 := by
-  have he : ((S.filter (fun p => p ∈ L) : Finset ℝ²) : Set ℝ²) = (L : Set ℝ²) ∩ S := by
-    ext p; simp [and_comm]
-  rw [← Set.ncard_coe_finset, he]
-  exact hL.2
-end Erdos101erdos101R3H2R2H2R2H2R1H1
-
-open EuclideanGeometry
-open scoped Classical
-
+-- Such four-point lines are level sets of one coordinate, so two different ones share no point,
+-- and each carries four points of S.
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R1.H1 := by
+  classical
   intro S A hA
-  let Ad := A.filter (fun L => ∃ p ∈ S, ∃ q ∈ S, p ∈ L ∧ q ∈ L ∧ p ≠ q ∧ p 0 = q 0)
-  have hdisj : (Ad : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint (fun L => S.filter (fun r => r ∈ L)) := by
-    intro L₁ hL₁ L₂ hL₂ hne
-    obtain ⟨hL₁A, p₁, _, q₁, _, hp₁, hq₁, hpq₁, hc₁⟩ := Finset.mem_filter.mp hL₁
-    obtain ⟨hL₂A, p₂, _, q₂, _, hp₂, hq₂, hpq₂, hc₂⟩ := Finset.mem_filter.mp hL₂
-    have heq₁ : (L₁ : Set ℝ²) = {u : ℝ² | u 0 = p₁ 0} := by
-      rw [← Erdos101erdos101R3H2R2H2R2H2R1H1.line_eq_of_four (hA L₁ hL₁A) hp₁ hq₁ hpq₁]; exact Erdos101erdos101R3H2R2H2R2H2R1H1.vertical_line_eq hpq₁ hc₁
-    have heq₂ : (L₂ : Set ℝ²) = {u : ℝ² | u 0 = p₂ 0} := by
-      rw [← Erdos101erdos101R3H2R2H2R2H2R1H1.line_eq_of_four (hA L₂ hL₂A) hp₂ hq₂ hpq₂]; exact Erdos101erdos101R3H2R2H2R2H2R1H1.vertical_line_eq hpq₂ hc₂
-    apply Finset.disjoint_left.mpr
-    intro r hr₁ hr₂
-    have hr₁' : r 0 = p₁ 0 := by
-      have : r ∈ (L₁ : Set ℝ²) := (Finset.mem_filter.mp hr₁).2; rw [heq₁] at this; exact this
-    have hr₂' : r 0 = p₂ 0 := by
-      have : r ∈ (L₂ : Set ℝ²) := (Finset.mem_filter.mp hr₂).2; rw [heq₂] at this; exact this
-    exact hne (SetLike.coe_injective (by rw [heq₁, heq₂, ← hr₁', ← hr₂']))
-  have hcard4 : ∀ L ∈ Ad, (S.filter (fun r => r ∈ L)).card = 4 := fun L hL =>
-    Erdos101erdos101R3H2R2H2R2H2R1H1.four_points (hA L (Finset.mem_filter.mp hL).1)
-  have hsub : Ad.biUnion (fun L => S.filter (fun r => r ∈ L)) ⊆ S := by
-    intro r hr; obtain ⟨L, _, hrL⟩ := Finset.mem_biUnion.mp hr; exact (Finset.mem_filter.mp hrL).1
-  have hbound : 4 * Ad.card ≤ S.card := by
-    calc 4 * Ad.card = ∑ _L ∈ Ad, 4 := by simp [mul_comm]
-      _ = ∑ L ∈ Ad, (S.filter (fun r => r ∈ L)).card := (Finset.sum_congr rfl hcard4).symm
-      _ = (Ad.biUnion (fun L => S.filter (fun r => r ∈ L))).card := (Finset.card_biUnion hdisj).symm
-      _ ≤ S.card := Finset.card_le_card hsub
-  exact hbound
+  have key : ∀ B : Finset (AffineSubspace ℝ ℝ²),
+      (∀ L ∈ B, L ∈ A ∧ ∃ p ∈ S, ∃ q ∈ S, p ∈ L ∧ q ∈ L ∧ p ≠ q ∧ p 0 = q 0) →
+      4 * B.card ≤ S.card := by
+    intro B hB
+    have hlev : ∀ L ∈ B, ∃ c : ℝ, ∀ x : ℝ², x ∈ L ↔ x 0 = c := by
+      intro L hL
+      obtain ⟨hLA, p, -, q, -, hrest⟩ := hB L hL
+      obtain ⟨⟨a, -, b, -, -, rfl⟩, -⟩ := hA L hLA
+      exact OMA.axis_level a b ⟨p, q, hrest⟩
+    have hfour : ∀ L ∈ B, (S.filter (fun x => x ∈ L)).card = 4 := by
+      intro L hL
+      exact OMA.R_Erdos101_erdos_101_R3_H2_R2.four_card (hA L (hB L hL).1)
+    have hdisj : ∀ L ∈ B, ∀ L' ∈ B, L ≠ L' →
+        Disjoint (S.filter (fun x => x ∈ L)) (S.filter (fun x => x ∈ L')) := by
+      intro L hL L' hL' hne
+      rw [Finset.disjoint_left]
+      intro x hx hx'
+      apply hne
+      obtain ⟨c, hc⟩ := hlev L hL
+      obtain ⟨c', hc'⟩ := hlev L' hL'
+      have h1 := (hc x).mp (Finset.mem_filter.mp hx).2
+      have h2 := (hc' x).mp (Finset.mem_filter.mp hx').2
+      have hcc : c = c' := h1.symm.trans h2
+      ext y
+      rw [hc, hc', hcc]
+    have hsub : B.biUnion (fun L => S.filter (fun x => x ∈ L)) ⊆ S := by
+      exact Finset.biUnion_subset.mpr (fun _ _ => Finset.filter_subset _ _)
+    have hcard := Finset.card_le_card hsub
+    rw [Finset.card_biUnion hdisj, Finset.sum_congr rfl hfour, Finset.sum_const,
+      smul_eq_mul] at hcard
+    omega
+  exact key _ (fun L hL => Finset.mem_filter.mp hL)

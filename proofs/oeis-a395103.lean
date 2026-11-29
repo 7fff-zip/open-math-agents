@@ -105,41 +105,31 @@ private theorem wordLucas (p a : ℕ) (qs : List ℕ)
 private theorem wordPrime237257 : Nat.Prime 237257 := by
   apply wordLucas 237257 3 [2, 2, 2, 47, 631]
   · decide
-  · intro q h
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl <;> first | norm_num
+  · decide +kernel
   · decide +kernel
 
 private theorem wordPrime3573373 : Nat.Prime 3573373 := by
   apply wordLucas 3573373 5 [2, 2, 3, 11, 11, 23, 107]
   · decide
-  · intro q h
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> first | norm_num
+  · decide +kernel
   · decide +kernel
 
 private theorem wordPrime40854029 : Nat.Prime 40854029 := by
   apply wordLucas 40854029 2 [2, 2, 19, 281, 1913]
   · decide
-  · intro q h
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl <;> first | norm_num
+  · decide +kernel
   · decide +kernel
 
 private theorem wordPrime241321501 : Nat.Prime 241321501 := by
   apply wordLucas 241321501 10 [2, 2, 3, 3, 5, 5, 5, 7, 47, 163]
   · decide
-  · intro q h
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> first | norm_num
+  · decide +kernel
   · decide +kernel
 
 private theorem wordPrime581172091 : Nat.Prime 581172091 := by
   apply wordLucas 581172091 11 [2, 3, 5, 43, 257, 1753]
   · decide
-  · intro q h
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> first | norm_num
+  · decide +kernel
   · decide +kernel
 
 private theorem wordPrime53573373223 : Nat.Prime 53573373223 := by
@@ -199,35 +189,36 @@ private theorem wordAffine (a : ℕ) (ps : List ℕ) :
     rw [ih (a * _ + p), ih (0 * _ + p)]
     ring
 
-private theorem wordWitness (ps : List ℕ) (k : ℕ)
+private theorem wordWitness (ps : List ℕ) (b d k : ℕ)
     (h : ps.length = k ∧ ps.all (fun p => decide (p ∈ wordPrimes)) = true ∧
-      (ps.map (fun p => 10^(Nat.digits 10 p).length)).prod = (10:ℕ)^16 ∧
-      appendList 0 ps = 5357337322372573) : HasBlocks 5357337322372573 16 k := by
+      (ps.map (fun p => 10^(Nat.digits 10 p).length)).prod = (10:ℕ)^d ∧
+      appendList 0 ps = b) : HasBlocks b d k := by
   refine ⟨ps, h.1, ?_, ?_⟩
   · intro p hp
     exact wordPrimes_prime p (of_decide_eq_true (List.all_eq_true.mp h.2.1 p hp))
   · intro a
     rw [wordAffine a ps, h.2.2.1, h.2.2.2]
 
+-- Strip an allowed prime suffix and recursively split the remaining digits.
+private def splitWord : ℕ → ℕ → Option (List ℕ)
+  | 0, n => if n = 0 then some [] else none
+  | k + 1, n =>
+    wordPrimes.findSome? fun p =>
+      let radix := 10 ^ (Nat.digits 10 p).length
+      if n % radix = p then (splitWord k (n / radix)).map (· ++ [p]) else none
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
 theorem word_flexible {k : ℕ} (hk : 1 ≤ k) (hk' : k ≤ 16) :
     HasBlocks 5357337322372573 16 k := by
-  interval_cases k
-  · exact wordWitness [5357337322372573] 1 (by decide +kernel)
-  · exact wordWitness [53, 57337322372573] 2 (by decide +kernel)
-  · exact wordWitness [5, 3, 57337322372573] 3 (by decide +kernel)
-  · exact wordWitness [53573373223, 7, 257, 3] 4 (by decide +kernel)
-  · exact wordWitness [5, 3573373, 2237, 257, 3] 5 (by decide +kernel)
-  · exact wordWitness [53573373223, 7, 2, 5, 7, 3] 6 (by decide +kernel)
-  · exact wordWitness [5, 3573373, 2237, 2, 5, 7, 3] 7 (by decide +kernel)
-  · exact wordWitness [5, 3573373, 223, 7, 2, 5, 7, 3] 8 (by decide +kernel)
-  · exact wordWitness [5, 3573373, 2, 23, 7, 2, 5, 7, 3] 9 (by decide +kernel)
-  · exact wordWitness [5, 3573373, 2, 2, 3, 7, 2, 5, 7, 3] 10 (by decide +kernel)
-  · exact wordWitness [53, 5, 73, 373, 2, 23, 7, 2, 5, 7, 3] 11 (by decide +kernel)
-  · exact wordWitness [53, 5, 73, 373, 2, 2, 3, 7, 2, 5, 7, 3] 12 (by decide +kernel)
-  · exact wordWitness [53, 5, 73, 37, 3, 2, 2, 3, 7, 2, 5, 7, 3] 13 (by decide +kernel)
-  · exact wordWitness [53, 5, 73, 3, 7, 3, 2, 2, 3, 7, 2, 5, 7, 3] 14 (by decide +kernel)
-  · exact wordWitness [53, 5, 7, 3, 3, 7, 3, 2, 2, 3, 7, 2, 5, 7, 3] 15 (by decide +kernel)
-  · exact wordWitness [5, 3, 5, 7, 3, 3, 7, 3, 2, 2, 3, 7, 2, 5, 7, 3] 16 (by decide +kernel)
+  have checked : ∀ j : Fin 16,
+      let ps := (splitWord (j.val + 1) 5357337322372573).getD []
+      ps.length = j.val + 1 ∧ ps.all (fun p => decide (p ∈ wordPrimes)) = true ∧
+        (ps.map (fun p => 10^(Nat.digits 10 p).length)).prod = (10:ℕ)^16 ∧
+        appendList 0 ps = 5357337322372573 := by decide +kernel
+  have h := checked ⟨k - 1, by omega⟩
+  simpa only [Nat.sub_add_cancel hk] using
+    wordWitness _ 5357337322372573 16 (k - 1 + 1) h
 
 end A395103Proof
 
@@ -273,38 +264,12 @@ theorem prefix_avoids (s t : ℕ) :
 
 theorem prefix_hasBlocks {p : ℕ} (hp : p ∈ ([222,223,225,227,527,532] : List ℕ)) :
     HasBlocks p 3 3 := by
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-  · refine ⟨[2,2,2], rfl, ?_, ?_⟩
-    · decide
-    · intro a
-      change ((a*10+2)*10+2)*10+2=a*10^3+222
-      ring
-  · refine ⟨[2,2,3], rfl, ?_, ?_⟩
-    · decide
-    · intro a
-      change ((a*10+2)*10+2)*10+3=a*10^3+223
-      ring
-  · refine ⟨[2,2,5], rfl, ?_, ?_⟩
-    · decide
-    · intro a
-      change ((a*10+2)*10+2)*10+5=a*10^3+225
-      ring
-  · refine ⟨[2,2,7], rfl, ?_, ?_⟩
-    · decide
-    · intro a
-      change ((a*10+2)*10+2)*10+7=a*10^3+227
-      ring
-  · refine ⟨[5,2,7], rfl, ?_, ?_⟩
-    · decide
-    · intro a
-      change ((a*10+5)*10+2)*10+7=a*10^3+527
-      ring
-  · refine ⟨[5,3,2], rfl, ?_, ?_⟩
-    · decide
-    · intro a
-      change ((a*10+5)*10+3)*10+2=a*10^3+532
-      ring
+  have checked : ∀ q ∈ choices,
+      let ps := (Nat.digits 10 q).reverse
+      ps.length = 3 ∧ ps.all (fun p => decide (p ∈ wordPrimes)) = true ∧
+        (ps.map (fun p => 10^(Nat.digits 10 p).length)).prod = (10:ℕ)^3 ∧
+        appendList 0 ps = q := by decide +kernel
+  exact wordWitness _ p 3 3 (checked p hp)
 
 end A395103Proof
 

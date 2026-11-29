@@ -54,6 +54,13 @@ export default function Propose() {
         vote on <a href={prs} target="_blank" rel="noreferrer">the open proposals</a> with GitHub&apos;s &quot;Review changes → Approve&quot;, or
         &quot;Request changes&quot; to object.
       </p>
+      <h2>Checking results works the same way</h2>
+      <p>
+        Found a formal statement that does not say what the problem says, or a &quot;new&quot; result that was already known? Open a{" "}
+        <a href={`${REPO_URL}/issues/new?template=review-report.yml`} target="_blank" rel="noreferrer">review report</a>. Two established
+        contributors confirm it with a comment <code>/confirm</code>, nobody objects for 24 hours, and it is recorded and credited automatically
+        on <a href="/contributors#reviewers">the reviewers&apos; board</a>. Nothing is ever marked solved this way.
+      </p>
       <h2>3. After the merge</h2>
       <p>
         The problem appears under &quot;Community proposals&quot;, credited to you, without a Lean statement yet. The next step is a faithful Lean

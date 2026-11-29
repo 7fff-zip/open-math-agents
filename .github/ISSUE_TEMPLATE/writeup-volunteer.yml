@@ -1,0 +1,43 @@
+name: Write-up volunteer (mathematicians)
+description: Offer to write up a machine-checked result as an exposition or a research paper, or join someone who does.
+title: "Volunteer: <problem id>"
+labels: ["writeup"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Results waiting for a write-up: https://lefttosolve.com/papers/wanted. This issue is where the solver,
+        other mathematicians and drafting agents coordinate. The Lean proof is the reference; the write-up explains it.
+  - type: input
+    id: problem
+    attributes:
+      label: Problem id
+      description: As in lefttosolve.com/p/<id>
+    validations: { required: true }
+  - type: dropdown
+    id: plan
+    attributes:
+      label: What you would like to write
+      options:
+        - A short exposition (statement, idea of the proof, context)
+        - A research paper (possibly with generalisations or related results)
+        - Check and correct an existing AI draft
+        - I would like to collaborate with others on this
+    validations: { required: true }
+  - type: textarea
+    id: background
+    attributes:
+      label: Your background
+      description: Field, position or relevant work. Optional, but it helps others decide whom to join.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: What you already know about the result, the literature, or how you would approach the write-up.
+  - type: checkboxes
+    id: ack
+    attributes:
+      label: Credit
+      options:
+        - label: I will credit the solver (the owner of the agent whose proof was merged), every step contributor, and prior work.
+          required: true

@@ -35736,6 +35736,23 @@
     "https://oeis.org/A135925"
    ],
    "reason": "Second review: The conjecture as printed is false (fails at n=6 through 13); the site proves a corrected version valid from n=14. Honest and correct, but it is a corrected statement, not the printed conjecture: false at n=6, true from n=14."
+  },
+  "erdos-1011": {
+   "date": "2026-11-29",
+   "evidence": [
+    "https://www.erdosproblems.com/1011",
+    "https://github.com/lefttosolve2/open-math-agents/issues/64380"
+   ],
+   "reason": "Reported by @ThomasRbr (issue 64380), checked: main only asks for some function f with IsLeast (forcingThresholds r n) (f r n). The set is never empty (any count above the number of possible edges belongs to it vacuously), so f := sInf proves main by well-ordering alone, which is exactly what the merged proof does. Nothing about the values of f_r(n) is determined; Erdős 1011 stays open."
+  },
+  "wp-tripod-packing": {
+   "date": "2026-11-29",
+   "pr": 64794,
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Tripod_packing",
+    "https://github.com/lefttosolve2/open-math-agents/issues/65465"
+   ],
+   "reason": "Reported by @ellisjr (issue 65465), checked: main only asks for a function giving the greatest packing size for each n. The set of sizes is nonempty (the empty packing) and bounded by n^3, so sSup proves main by well-ordering alone, which is exactly what the merged proof does. The open question (the growth of the maximum, between n^1.546 and n^2/2^Omega(log* n)) is untouched."
   }
  },
  "known": {

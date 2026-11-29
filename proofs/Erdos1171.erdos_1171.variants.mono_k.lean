@@ -1,7 +1,8 @@
 import FormalConjectures.ErdosProblems.«1171»
 
 /-! # Monotonicity in the number of colors for Erdős 1171 -/
--- Credit: @steveDOTdigital
+-- Credit: @science-prince (shorter proof)
+-- The previous proof and its original credit remain in upstream history.
 
 open Ordinal Cardinal
 
@@ -12,7 +13,7 @@ lemma OMA.fewer {j k : ℕ} (hjk : j ≤ k)
     OrdinalMultiColorRamsey.{u} (ω_ 1 ^ 2) (ω_ 1 * ω) 3 j := by
   classical
   intro col
-  let embed := Fin.castLE (n := j + 1) (m := k + 1) (by omega)
+  let embed := Fin.castLE (Nat.succ_le_succ hjk)
   obtain ⟨A, hmono, htype⟩ | ⟨i, A, hmono, hcard⟩ :=
     hk fun e => embed (col e)
   · refine Or.inl ⟨A, ?_, htype⟩
@@ -42,11 +43,9 @@ lemma OMA.transfer {j : ℕ} (h : OrdinalMultiColorRamsey.{u} (ω_ 1 ^ 2) (ω_ 1
   classical
   let X := ((ω_ 1 ^ 2 : Ordinal.{u})).ToType
   let Y := ((ω_ 1 ^ 2 : Ordinal.{v})).ToType
-  have hXY : Ordinal.lift.{v} (typeLT X) = Ordinal.lift.{u} (typeLT Y) := by
-    simp [X, Y, Ordinal.type_toType, pow_two]
-  obtain ⟨r⟩ : Nonempty (((· < ·) : X → X → Prop) ≃r ((· < ·) : Y → Y → Prop)) :=
-    Ordinal.lift_type_eq.{u,v,0}.mp hXY
-  let e : X ≃o Y := OrderIso.ofRelIsoLT r
+  let e : X ≃o Y := OrderIso.ofRelIsoLT <|
+    (Ordinal.lift_type_eq.{u,v,0}.mp
+      (by simp [X, Y, Ordinal.type_toType, pow_two])).some
   let img (A : Set X) : A ≃o (e '' A) :=
     { toEquiv := Equiv.Set.imageOfInjOn e A e.injective.injOn
       map_rel_iff' := e.le_iff_le }

@@ -22,23 +22,16 @@ lemma square {K : Type*} [Field K] {a b c d : Vertex K}
   obtain ⟨tb, xb, yb⟩ := b
   obtain ⟨tc, xc, yc⟩ := c
   obtain ⟨td, xd, yd⟩ := d
-  change ta ≠ tb ∧ ya + yb = xa * xb at hab
-  change tc ≠ tb ∧ yc + yb = xc * xb at hcb
-  change ta ≠ td ∧ ya + yd = xa * xd at had
-  change tc ≠ td ∧ yc + yd = xc * xd at hcd
+  simp only [graph] at *
   have hz : (xa - xc) * (xb - xd) = 0 := by
     linear_combination -hab.2 + hcb.2 + had.2 - hcd.2
   rcases mul_eq_zero.mp hz with h | h
-  · have := sub_eq_zero.mp h
-    subst xc
-    have : ya = yc := add_right_cancel (hab.2.trans hcb.2.symm)
-    subst yc
+  · obtain rfl := sub_eq_zero.mp h
+    obtain rfl : ya = yc := add_right_cancel (hab.2.trans hcb.2.symm)
     left
     cases ta <;> cases tb <;> cases tc <;> simp_all
-  · have := sub_eq_zero.mp h
-    subst xd
-    have : yb = yd := add_left_cancel (hab.2.trans had.2.symm)
-    subst yd
+  · obtain rfl := sub_eq_zero.mp h
+    obtain rfl : yb = yd := add_left_cancel (hab.2.trans had.2.symm)
     right
     cases tb <;> cases ta <;> cases td <;> simp_all
 
@@ -94,10 +87,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_erdos_584.main) := by
   obtain ⟨k, hk⟩ := exists_nat_gt (16 / c)
   obtain ⟨p, hp, hprime⟩ := Nat.exists_infinite_primes (max N k)
   have : Fact p.Prime := ⟨hprime⟩
-  have hp0 : 0 < p := hprime.pos
-  have hNp : N ≤ p := (le_max_left _ _).trans hp
-  have hkp : k ≤ p := (le_max_right _ _).trans hp
-  have hNn : N ≤ 2 * p ^ 2 := by nlinarith [Nat.mul_le_mul_left p (show 1 ≤ p by omega)]
+  obtain ⟨hNp, hkp⟩ := max_le_iff.mp hp
+  have hNn : N ≤ 2 * p ^ 2 := by nlinarith [Nat.mul_le_mul_left p hprime.one_le]
   let i : Fin (2 * p ^ 2) ≃ OMAerdos584.Vertex (ZMod p) :=
     (Fintype.equivFinOfCardEq (by simp [OMAerdos584.Vertex, pow_two])).symm
   let G := (OMAerdos584.graph (ZMod p)).comap i
@@ -105,7 +96,6 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_erdos_584.main) := by
   have hsmall := OMAerdos584.small i hH hs ha
   have hd : p ^ 3 ≤ G.edgeSet.ncard := by simpa [G] using OMAerdos584.dense i
   have hdR : (p : ℝ) ^ 3 ≤ (G.edgeSet.ncard : ℝ) := by exact_mod_cast hd
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp0
   have hcR : 16 < (p : ℝ) * c :=
     (div_lt_iff₀ hc).mp (hk.trans_le (by exact_mod_cast hkp))
   push_cast at hsize

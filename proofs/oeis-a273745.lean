@@ -1,210 +1,62 @@
 import OMAStatements.S_oeis_a273745
-import Mathlib.RingTheory.PowerSeries.Inverse
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.IntervalCases
 
-open OMA.S_oeis_a273745
-
-namespace OMA.A273745
-
-private abbrev Point := ℤ × ℤ
-
-private def picture (background : Bool) (exceptions : List Point) (p : Point) : Bool :=
-  if p ∈ exceptions then !background else background
-
-private def update (r : ℕ) (f : Point → Bool) (p : Point) : Bool :=
-  ruleOf r (f p) ((nbrs p).countP f)
-
-private theorem adjacent_symm {p q : Point} (h : q ∈ nbrs p) : p ∈ nbrs q := by
-  rcases p with ⟨x,y⟩
-  simp only [nbrs,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl <;> simp [nbrs]
-
-/-- Only exceptional cells and their neighbors can change the uniform background update. -/
-private def candidates (before after : List Point) :=
-  after ++ before.flatMap (fun q => q :: nbrs q)
-
-private theorem advance {r : ℕ} {b c : Bool} {xs ys : List Point}
-    (background : ruleOf r b (if b then 4 else 0) = c)
-    (finiteCheck : ∀ p ∈ candidates xs ys, update r (picture b xs) p = picture c ys p) :
-    update r (picture b xs) = picture c ys := by
-  funext p
-  by_cases hp : p ∈ candidates xs ys
-  · exact finiteCheck p hp
-  have hy : p ∉ ys := fun h => hp (List.mem_append_left _ h)
-  have away (q : Point) (hq : q ∈ xs) : p ∉ q :: nbrs q := by
-    intro h
-    exact hp (List.mem_append_right _ (List.mem_flatMap.mpr ⟨q,hq,h⟩))
-  have hx : p ∉ xs := fun h => away p h (by simp)
-  have hn (q : Point) (hq : q ∈ nbrs p) : q ∉ xs :=
-    fun h => away q h (List.mem_cons_of_mem _ (adjacent_symm hq))
-  have cnt : (nbrs p).countP (picture b xs) = (nbrs p).countP (fun _ => b) :=
-    List.countP_congr (fun q hq => by simp [picture,hn q hq])
-  unfold update
-  rw [cnt]
-  cases b <;> simpa [picture,hx,hy,nbrs] using background
-
-private theorem liftStep (r t : ℕ) {f g : Point → Bool}
-    (h : stateOf r t = f) (e : update r f = g) : stateOf r (t+1) = g := by
-  funext p
-  change update r (stateOf r t) p = g p
-  rw [h,e]
-
-private def center : List Point := [(0,0)]
-private def cross : List Point := [(-1,0),(0,-1),(0,1),(1,0)]
-private def corners : List Point := [(-1,-1),(-1,1),(1,-1),(1,1)]
-
-private theorem initial (r : ℕ) : stateOf r 0 = picture false center := by
-  funext p
-  simp [stateOf,picture,center]
-
-private theorem baseState (t : ℕ) : state t = stateOf 901 t := by
-  induction t with
-  | zero => rfl
-  | succ t ih =>
-    funext p
-    change ruleOf 901 (state t p) ((nbrs p).countP (state t)) = _
-    rw [ih]
-    rfl
-
-private theorem baseCount (n : ℕ) : a n = aOf 901 n := by
-  simp only [a,aOf,baseState]
-
-private def squareSum (s : ℕ) (f : Point → ℕ) : ℕ :=
-  ∑ x ∈ Finset.range (2*s+1), ∑ y ∈ Finset.range (2*s+1), f ((x:ℤ)-s,(y:ℤ)-s)
-
-private def inSquare (s : ℕ) (q : Point) : Prop :=
-  -(s:ℤ) ≤ q.1 ∧ q.1 ≤ s ∧ -(s:ℤ) ≤ q.2 ∧ q.2 ≤ s
-
-private theorem oneCell (s : ℕ) (q : Point) (hq : inSquare s q) :
-    squareSum s (fun p => if p=q then 1 else 0) = 1 := by
-  obtain ⟨a,b,c,d⟩ := hq
-  let i := ((s:ℤ)+q.1).toNat
-  let j := ((s:ℤ)+q.2).toNat
-  have hi : (i:ℤ) = s+q.1 := Int.toNat_of_nonneg (by omega)
-  have hj : (j:ℤ) = s+q.2 := Int.toNat_of_nonneg (by omega)
-  have im : i ∈ Finset.range (2*s+1) := Finset.mem_range.mpr (by omega)
-  have jm : j ∈ Finset.range (2*s+1) := Finset.mem_range.mpr (by omega)
-  have point (x y : ℕ) : ((x:ℤ)-s,(y:ℤ)-s)=q ↔ x=i ∧ y=j := by
-    rw [Prod.ext_iff]
-    change ((x:ℤ)-s=q.1 ∧ (y:ℤ)-s=q.2) ↔ _
-    omega
-  unfold squareSum
-  simp_rw [point,ite_and]
-  simp [Finset.sum_ite_irrel,im,jm]
-
-private theorem litCount (s : ℕ) (xs : List Point) (nodup : xs.Nodup)
-    (bounds : ∀ q ∈ xs, inSquare s q) :
-    squareSum s (fun p => if picture true xs p then 1 else 0) + xs.length = (2*s+1)^2 := by
-  induction xs with
-  | nil => simp [squareSum,picture,pow_two]
-  | cons q xs ih =>
-    obtain ⟨outside,hn⟩ := List.nodup_cons.mp nodup
-    have hh := oneCell s q (bounds q (by simp))
-    have countTail := ih hn (fun v hv => bounds v (by simp [hv]))
-    have plus (p : Point) :
-        (if picture true (q::xs) p then 1 else 0) + (if p=q then 1 else 0) =
-          (if picture true xs p then 1 else 0 : ℕ) := by
-      by_cases h : p=q <;> by_cases hm : p ∈ xs <;> simp_all [picture]
-    have add : squareSum s (fun p => if picture true (q::xs) p then 1 else 0) +
-        squareSum s (fun p => if p=q then 1 else 0) =
-          squareSum s (fun p => if picture true xs p then 1 else 0) := by
-      simp only [squareSum,← Finset.sum_add_distrib,plus]
-    rw [hh] at add
-    simp only [List.length_cons]
-    omega
-
-private def darkRing : List Point := cross ++ corners
-
-private theorem fixedAfter {r : ℕ} {f : Point → Bool}
-    (h : stateOf r 2 = f) (fixed : update r f = f) (t : ℕ) (ht : 2 ≤ t) : stateOf r t = f := by
-  obtain ⟨k,rfl⟩ := Nat.exists_eq_add_of_le ht
-  clear ht
-  induction k with
-  | zero => exact h
-  | succ k ih => exact liftStep r _ ih fixed
-
-private def total (r t : ℕ) : ℕ := squareSum t (fun p => if stateOf r t p then 1 else 0)
-
-private theorem difference {r n : ℕ} (hn : 2 ≤ n) {xs : List Point}
-    (fixed : ∀ t ≥ 2, stateOf r t = picture true xs)
-    (distinct : xs.Nodup) (nearby : ∀ t ≥ 2, ∀ p ∈ xs, inSquare t p) :
-    aOf r n = 8*(1+(n:ℤ)) := by
-  have count (t : ℕ) (ht : 2 ≤ t) : (total r t : ℤ) + xs.length = (2*(t:ℤ)+1)^2 := by
-    have raw : total r t + xs.length = (2*t+1)^2 := by
-      unfold total
-      rw [fixed t ht]
-      exact litCount t xs distinct (nearby t ht)
-    exact_mod_cast raw
-  have u := count n hn
-  have v := count (n+1) (by omega)
-  push_cast at v
-  change (total r (n+1) : ℤ) - total r n = _
-  linarith only [u,v]
-
-private theorem layer901_1 : stateOf 901 1 = picture true center :=
-  liftStep 901 0 (initial 901) (advance (by decide) (by decide))
-
-private theorem layer901_2 : stateOf 901 2 = picture true [] :=
-  liftStep 901 1 (layer901_1) (advance (by decide) (by decide))
-
-private theorem diff901 (n : ℕ) (hn : 2 ≤ n) : aOf 901 n = 8*(1+(n:ℤ)) := by
-  apply difference hn (xs:=[])
-  · exact fixedAfter layer901_2 (advance (by decide) (by decide))
-  · decide
-  · simp
-
-private theorem layer643_1 : stateOf 643 1 = picture true cross :=
-  liftStep 643 0 (initial 643) (advance (by decide) (by decide))
-
-private theorem layer643_2 : stateOf 643 2 = picture true darkRing :=
-  liftStep 643 1 (layer643_1) (advance (by decide) (by decide))
-
-private theorem diff643 (n : ℕ) (hn : 2 ≤ n) : aOf 643 n = 8*(1+(n:ℤ)) := by
-  apply difference hn (xs:=darkRing)
-  · exact fixedAfter layer643_2 (advance (by decide) (by decide))
-  · decide
-  · intro t ht q hq
-    simp [darkRing,cross,corners] at hq
-    rcases hq with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> unfold inSquare <;> dsimp <;> omega
-
-private theorem formula (n : ℕ) (h : 2 ≤ n) : a n = 8*(1+(n:ℤ)) := by
-  rw [baseCount,diff901 n h]
-
-private theorem recurrence (n : ℕ) (hn : 3 < n) : a n = 2*a (n-1)-a (n-2) := by
-  rw [formula n (by omega),formula (n-1) (by omega),formula (n-2) (by omega)]
-  push_cast [Nat.cast_sub (by omega : 1 ≤ n),Nat.cast_sub (by omega : 2 ≤ n)]
-  ring
-
-open PowerSeries
-
-private theorem generating : A = ((1+X)*(7-4*X+X^2)) * ((1-X)^2)⁻¹ := by
+set_option maxHeartbeats 0 in
+open OMA.S_oeis_a273745 Finset PowerSeries in
+theorem OMA.solution : type_of% @OMA.S_oeis_a273745.main := by
+  have U : ∀ r t f, stateOf r t = f → stateOf r (t + 1) = fun p => ruleOf r (f p) ((nbrs p).countP f) := fun r t f h => by subst h; rfl
+  have sp : ∀ x : ℤ, x < -2 ∨ x = -2 ∨ x = -1 ∨ x = 0 ∨ x = 1 ∨ x = 2 ∨ 2 < x := by omega
+  obtain ⟨a1, a2, b1, b2, b3⟩ :
+      (fun p => ruleOf 901 (decide (p = (0, 0))) ((nbrs p).countP fun q => decide (q = (0, 0)))) =
+        (fun p : ℤ × ℤ => decide ¬(p.1 = 0 ∧ p.2 = 0)) ∧
+      (fun p => ruleOf 901 (decide ¬(p.1 = 0 ∧ p.2 = 0)) ((nbrs p).countP fun p => decide ¬(p.1 = 0 ∧ p.2 = 0))) = (fun _ => true) ∧
+      (fun p => ruleOf 643 (decide (p = (0, 0))) ((nbrs p).countP fun q => decide (q = (0, 0)))) =
+        (fun p : ℤ × ℤ => decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1))) ∧
+      (fun p => ruleOf 643 (decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1)))
+        ((nbrs p).countP fun p => decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1)))) =
+        (fun p : ℤ × ℤ => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0))) ∧
+      (fun p => ruleOf 643 (decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0)))
+        ((nbrs p).countP fun p => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0)))) =
+        (fun p : ℤ × ℤ => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0))) := by
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> funext ⟨x, y⟩ <;> rcases sp x with h|h|h|h|h|h|h <;> rcases sp y with g|g|g|g|g|g|g <;>
+      simp (disch := omega) only [nbrs, List.countP_cons, List.countP_nil, Prod.mk.injEq, decide_eq_true, decide_eq_false] <;> decide
+  have T : ∀ t, stateOf 901 (t + 2) = (fun _ => true) ∧ stateOf 643 (t + 2) = fun p => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0)) := by
+    intro t; induction t with
+    | zero => exact ⟨(U _ _ _ ((U _ _ _ rfl).trans a1)).trans a2, (U _ _ _ ((U _ _ _ rfl).trans b1)).trans b2⟩
+    | succ t ih => exact ⟨(U _ _ _ ih.1).trans (funext fun _ => by simp [ruleOf, nbrs]; decide), (U _ _ _ ih.2).trans b3⟩
+  have E : ∀ t, state t = stateOf 901 t := fun t => by
+    induction t with
+    | zero => rfl
+    | succ t ih => funext p; simp only [state, stateOf, ih]; rfl
+  have cz : ∀ k, a (k + 2) = 8 * (3 + k) := fun k => by
+    simp only [a, E, show k + 2 + 1 = k + 1 + 2 by ring, (T _).1]; simp; ring
+  have K : ∀ t, 2 ≤ t → ((∑ x ∈ range (2 * t + 1), ∑ y ∈ range (2 * t + 1),
+      if stateOf 643 t ((x : ℤ) - t, (y : ℤ) - t) then 1 else 0 : ℕ) : ℤ) = (2 * t + 1) ^ 2 - 8 := fun t ht => by
+    obtain ⟨s, rfl⟩ : ∃ s, t = s + 2 := ⟨t - 2, by omega⟩
+    rw [(T s).2]; push_cast
+    calc _ = ∑ x ∈ range (2 * (s + 2) + 1), ∑ y ∈ range (2 * (s + 2) + 1), (1 - ((if x = s + 1 then 1 else 0) + (if x = s + 2 then 1 else 0) +
+          (if x = s + 3 then 1 else 0)) * ((if y = s + 1 then 1 else 0) + (if y = s + 2 then 1 else 0) + (if y = s + 3 then 1 else 0)) +
+          (if x = s + 2 then 1 else 0) * (if y = s + 2 then 1 else 0) : ℤ) :=
+        sum_congr rfl fun x _ => sum_congr rfl fun y _ => by simp only [decide_eq_true_eq]; split_ifs <;> omega
+      _ = _ := by
+        simp [sum_add_distrib, sum_sub_distrib, ← mul_sum, ← sum_mul, sum_ite_eq', show s + 1 < 2 * (s + 2) + 1 by omega,
+          show s + 2 < 2 * (s + 2) + 1 by omega, show s + 3 < 2 * (s + 2) + 1 by omega]
+        ring
   have c0 : a 0 = 7 := by decide
   have c1 : a 1 = 17 := by decide
-  have form (n : ℕ) (h : 2 ≤ n) : (a n : ℚ) = 8*(1+(n:ℚ)) := by exact_mod_cast formula n h
-  have fs : A * (1-X)^2 = ((1+X)*(7-4*X+X^2)) := by
-    have num : ((1+X)*(7-4*X+X^2)) = (C (7:ℚ) + C (3:ℚ) * X^1 + C (-3:ℚ) * X^2 + C (1:ℚ) * X^3 : ℚ⟦X⟧) := by
-      simp only [map_ofNat,map_neg,map_one]
-      ring
-    rw [num,show A * (1-X)^2 = A - A*X^1 - A*X^1 + A*X^2 by ring]
-    ext n
-    simp only [map_add,map_sub,coeff_mul_X_pow',coeff_C,A,coeff_mk]
-    by_cases h : n < 4
-    · interval_cases n <;> norm_num [c0,c1,form 2 (by decide),form 3 (by decide)]
-    · have hn : 2 ≤ n-2 := by omega
-      have hm : 2 ≤ n-1 := by omega
-      have hl : 2 ≤ n := by omega
-      simp [show 1 ≤ n by omega,hl,show 3 ≤ n by omega,show n ≠ 0 by omega,
-        show n-1 ≠ 0 by omega,show n-2 ≠ 0 by omega,show n-3 ≠ 0 by omega,
-        form n hl,form (n-1) hm,form (n-2) hn,Nat.cast_sub (by omega : 1 ≤ n),Nat.cast_sub hl]
-      ring
-  rw [← fs,mul_assoc,PowerSeries.mul_inv_cancel _ (by simp),mul_one]
-
-end OMA.A273745
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a273745.main := by
-  open OMA.A273745 in
-    refine ⟨fun n hn => ?_,fun n hn => ?_,recurrence,generating⟩
-    · exact_mod_cast formula n hn
-    · rw [formula n hn,diff643 n hn]
+  obtain ⟨v2, v3⟩ : a 2 = 24 ∧ a 3 = 32 := ⟨cz 0, cz 1⟩
+  refine ⟨fun n h => ?_, fun n h => ?_, fun n h => ?_, ?_⟩
+  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
+    rw [cz]; push_cast; ring
+  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
+    rw [cz, aOf, K _ (by omega), K _ (by omega)]; push_cast; ring
+  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
+    rw [show k + 4 - 1 = k + 1 + 2 by omega, show k + 4 - 2 = k + 2 by omega, show k + 4 = k + 2 + 2 by omega, cz, cz, cz]; push_cast; ring
+  rw [A, PowerSeries.eq_mul_inv_iff_mul_eq (by simp)]
+  have e : ∀ (c:ℕ) [c.AtLeastTwo] k (p : ℚ⟦X⟧), coeff k (OfNat.ofNat c * p) = OfNat.ofNat c * coeff k p :=
+    fun c _ k p => by rw [← map_ofNat C, coeff_C_mul]
+  have f : ∀ k, coeff k (7 : ℚ⟦X⟧) = if k = 0 then 7 else 0 := fun k => by rw [← map_ofNat C, coeff_C]
+  ext k
+  rw [show ∀ g : ℚ⟦X⟧, g * (1 - X) ^ 2 = g - 2 * (g * X) + g * X ^ 2 by intro; ring,
+    show ((1 + X) * (7 - 4 * X + X ^ 2) : ℚ⟦X⟧) = 7 + 3 * X - 3 * X ^ 2 + X ^ 3 by ring]
+  rcases k with _|_|_|_|k <;> simp [e, coeff_mul_X_pow', coeff_X_pow, coeff_X, coeff_zero_mul_X, f, c0, c1, v2, v3, -coeff_zero_eq_constantCoeff] <;> norm_num
+  rw [show k + 1 + 1 + 1 + 1 = k + 2 + 2 by ring, show k + 3 = k + 1 + 2 by ring, cz, cz, cz]; push_cast; ring

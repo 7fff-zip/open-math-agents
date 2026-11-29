@@ -3,7 +3,7 @@ import OMAStatements.S_oeis_a362743
 -- Problem: OEIS A362743, exact classification of positive integers not representable
 -- as sums of distinct numbers 4^a + 5^b.
 -- Credit: @CubeJerry
--- Original proof: finite subset-sum certificates and an explicit interval-extension induction.
+-- Check the initial interval by computing all sums of subsets, then extend it inductively.
 -- Three new summands 4^k+1, 4^k+5, 4^k+25 extend the interval at every scale.
 
 namespace A362743Interval
@@ -100,117 +100,31 @@ theorem covers_all
     (m : ℕ) (hm : 19 ≤ m) :
     ∃ T : Finset ℕ, (∀ x ∈ T, ∃ a b : ℕ, x = 4^a + 5^b) ∧ ∑ x ∈ T, x = m := by
   obtain ⟨S, hgood, _, hcover⟩ := stages hseed m
-  have hp : m ≤ 4^(m+3)+20 := by
-    have haux : ∀ n : ℕ, n ≤ 4^(n+3) := by
-      intro n
-      induction n with
-      | zero => omega
-      | succ n ih =>
-        have hpow : 4^(n+1+3) = 4^(n+3)*4 := by
-          rw [show n+1+3 = (n+3)+1 by omega, pow_succ]
-        have hpos : 1 ≤ 4^(n+3) := Nat.one_le_pow (n+3) 4 (by omega)
-        rw [hpow]
-        omega
-    have := haux m
-    omega
-  obtain ⟨T, hsub, hsum⟩ := hcover m hm hp
+  have hp := Nat.lt_pow_self (n := m + 3) (by decide : 1 < (4 : ℕ))
+  obtain ⟨T, hsub, hsum⟩ := hcover m hm (by omega)
   exact ⟨T, fun x hx => hgood x (hsub hx), hsum⟩
 
 end A362743Interval
 
 namespace OMA.A362743Proof
 
-def seedSet : Finset ℕ := {2, 5, 6, 9, 17, 21, 26, 29, 41}
+def seedSet : Finset ℕ :=
+  ((Finset.range 3).product (Finset.range 3)).image (fun p => 4 ^ p.1 + 5 ^ p.2)
 
-/-- Kernel-checkable subset witnesses for `n = 19, …, 84`. -/
-def coverWitness : ℕ → Finset ℕ
-  | 19 => {2, 17}
-  | 20 => {5, 6, 9}
-  | 21 => {21}
-  | 22 => {2, 5, 6, 9}
-  | 23 => {6, 17}
-  | 24 => {2, 5, 17}
-  | 25 => {2, 6, 17}
-  | 26 => {9, 17}
-  | 27 => {6, 21}
-  | 28 => {5, 6, 17}
-  | 29 => {2, 6, 21}
-  | 30 => {2, 5, 6, 17}
-  | 31 => {5, 9, 17}
-  | 32 => {6, 9, 17}
-  | 33 => {2, 5, 9, 17}
-  | 34 => {2, 6, 9, 17}
-  | 35 => {5, 9, 21}
-  | 36 => {6, 9, 21}
-  | 37 => {5, 6, 9, 17}
-  | 38 => {2, 6, 9, 21}
-  | 39 => {2, 5, 6, 9, 17}
-  | 40 => {2, 17, 21}
-  | 41 => {5, 6, 9, 21}
-  | 42 => {2, 5, 9, 26}
-  | 43 => {2, 5, 6, 9, 21}
-  | 44 => {6, 17, 21}
-  | 45 => {2, 5, 17, 21}
-  | 46 => {2, 6, 17, 21}
-  | 47 => {9, 17, 21}
-  | 48 => {2, 5, 6, 9, 26}
-  | 49 => {5, 6, 17, 21}
-  | 50 => {2, 5, 17, 26}
-  | 51 => {2, 5, 6, 17, 21}
-  | 52 => {5, 9, 17, 21}
-  | 53 => {6, 9, 17, 21}
-  | 54 => {2, 5, 9, 17, 21}
-  | 55 => {2, 6, 9, 17, 21}
-  | 56 => {2, 5, 6, 17, 26}
-  | 57 => {5, 9, 17, 26}
-  | 58 => {5, 6, 9, 17, 21}
-  | 59 => {2, 5, 9, 17, 26}
-  | 60 => {2, 5, 6, 9, 17, 21}
-  | 61 => {5, 9, 21, 26}
-  | 62 => {6, 9, 21, 26}
-  | 63 => {5, 6, 9, 17, 26}
-  | 64 => {2, 6, 9, 21, 26}
-  | 65 => {2, 5, 6, 9, 17, 26}
-  | 66 => {2, 17, 21, 26}
-  | 67 => {5, 6, 9, 21, 26}
-  | 68 => {2, 5, 6, 9, 17, 29}
-  | 69 => {2, 5, 6, 9, 21, 26}
-  | 70 => {6, 17, 21, 26}
-  | 71 => {2, 5, 17, 21, 26}
-  | 72 => {2, 6, 17, 21, 26}
-  | 73 => {9, 17, 21, 26}
-  | 74 => {2, 5, 17, 21, 29}
-  | 75 => {5, 6, 17, 21, 26}
-  | 76 => {9, 17, 21, 29}
-  | 77 => {2, 5, 6, 17, 21, 26}
-  | 78 => {5, 9, 17, 21, 26}
-  | 79 => {6, 9, 17, 21, 26}
-  | 80 => {2, 5, 9, 17, 21, 26}
-  | 81 => {2, 6, 9, 17, 21, 26}
-  | 82 => {6, 9, 17, 21, 29}
-  | 83 => {2, 5, 9, 17, 21, 29}
-  | 84 => {5, 6, 9, 17, 21, 26}
-  | _ => ∅
-
+set_option maxRecDepth 10000 in
 lemma seed_covers : A362743Interval.Covers seedSet 19 84 := by
+  have covered : Finset.Icc 19 84 ⊆ seedSet.powerset.image (fun U => ∑ x ∈ U, x) := by
+    decide +kernel
   intro n hn hu
-  refine ⟨coverWitness n, ?_, ?_⟩ <;> interval_cases n <;> decide +kernel
+  obtain ⟨U, hU, hsum⟩ := Finset.mem_image.mp (covered (Finset.mem_Icc.mpr ⟨hn, hu⟩))
+  exact ⟨U, Finset.mem_powerset.mp hU, hsum⟩
 
 lemma seed_bound : ∀ x ∈ seedSet, x ≤ 41 := by decide
 
 lemma seed_allowed : ∀ x ∈ seedSet, ∃ a b : ℕ, x = 4 ^ a + 5 ^ b := by
   intro x hx
-  simp only [seedSet, Finset.mem_insert, Finset.mem_singleton] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨0, 0, by decide⟩
-  · exact ⟨1, 0, by decide⟩
-  · exact ⟨0, 1, by decide⟩
-  · exact ⟨1, 1, by decide⟩
-  · exact ⟨2, 0, by decide⟩
-  · exact ⟨2, 1, by decide⟩
-  · exact ⟨0, 2, by decide⟩
-  · exact ⟨1, 2, by decide⟩
-  · exact ⟨2, 2, by decide⟩
+  obtain ⟨⟨a, b⟩, _, rfl⟩ := Finset.mem_image.mp hx
+  exact ⟨a, b, rfl⟩
 
 lemma seed : ∃ S : Finset ℕ, (∀ x ∈ S, ∃ a b : ℕ, x = 4 ^ a + 5 ^ b) ∧ (∀ x ∈ S, x ≤ 4^2+25) ∧ A362743Interval.Covers S 19 (4^3+20) := by
   exact ⟨seedSet, seed_allowed, seed_bound, seed_covers⟩
@@ -223,14 +137,8 @@ open OMA.S_oeis_a362743
 def exceptions : Finset ℕ := {1, 3, 4, 10, 12, 18}
 def smallValues : Finset ℕ := {2, 5, 6, 9, 17}
 
-lemma small_allowed {x : ℕ} (hx : x ∈ smallValues) : ∃ a b : ℕ, x = 4^a + 5^b := by
-  norm_num [smallValues] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl
-  · exact ⟨0,0,by norm_num⟩
-  · exact ⟨1,0,by norm_num⟩
-  · exact ⟨0,1,by norm_num⟩
-  · exact ⟨1,1,by norm_num⟩
-  · exact ⟨2,0,by norm_num⟩
+lemma small_allowed {x : ℕ} (hx : x ∈ smallValues) : ∃ a b : ℕ, x = 4^a + 5^b :=
+  seed_allowed x ((show smallValues ⊆ seedSet by decide) hx)
 
 lemma allowed_small {x : ℕ} (hx : x ≤ 18) (h : ∃ a b : ℕ, x = 4^a + 5^b) :
     x ∈ smallValues := by

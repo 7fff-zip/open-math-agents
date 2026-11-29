@@ -34,57 +34,57 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a282484.main) := by
     have h := congrArg (coeff 0) hgf
     simp only [map_add, coeff_C_mul, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
     simp at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 0 : ℕ) : ℤ) = 1)
+    first | omega
   have v1 : f 1 = 3 := by
     have h := congrArg (coeff 1) hgf
     simp only [map_add, coeff_C_mul, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
-    simp [v0] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 1 : ℕ) : ℤ) = 3)
+    simp at h
+    first | omega
   have v2 : f 2 = 6 := by
     have h := congrArg (coeff 2) hgf
     simp only [map_add, coeff_C_mul, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
-    simp [v0, v1] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 2 : ℕ) : ℤ) = 6)
+    simp [v0] at h
+    first | omega
   have v3 : f 3 = 15 := by
     have h := congrArg (coeff 3) hgf
     simp only [map_add, coeff_C_mul, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
-    simp [v0, v1, v2] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 3 : ℕ) : ℤ) = 15)
+    simp [v1] at h
+    first | omega
   have v4 : f 4 = 24 := by
     have h := congrArg (coeff 4) hgf
     simp only [map_add, coeff_C_mul, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
-    simp [v0, v1, v2, v3] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 4 : ℕ) : ℤ) = 24)
+    simp [v0, v2] at h
+    first | omega
   have v5 : f 5 = 62 := by
     have h := congrArg (coeff 5) hgf
     simp only [map_add, coeff_C_mul, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
-    simp [v0, v1, v2, v3, v4] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 5 : ℕ) : ℤ) = 62)
+    simp [v1, v3] at h
+    first | omega
   have v6 : f 6 = 99 := by
     have h := congrArg (coeff 6) hgf
     simp only [map_add, coeff_C_mul, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
-    simp [v0, v1, v2, v3, v4, v5] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 6 : ℕ) : ℤ) = 99)
+    simp [v0, v2, v4] at h
+    first | omega
   have v7 : f 7 = 254 := by
     have h := congrArg (coeff 7) hgf
     simp only [map_add, coeff_C_mul, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
-    simp [v0, v1, v2, v3, v4, v5, v6] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 7 : ℕ) : ℤ) = 254)
+    simp [v1, v3, v5] at h
+    first | omega
   have v8 : f 8 = 387 := by
     have h := congrArg (coeff 8) hgf
     simp only [map_add, coeff_C_mul, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
-    simp [v0, v1, v2, v3, v4, v5, v6, v7] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 8 : ℕ) : ℤ) = 387)
+    simp [v2, v4, v6] at h
+    first | omega
   have v9 : f 9 = 1006 := by
     have h := congrArg (coeff 9) hgf
     simp only [map_add, coeff_C_mul, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
-    simp [v0, v1, v2, v3, v4, v5, v6, v7, v8] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 9 : ℕ) : ℤ) = 1006)
+    simp [v3, v5, v7] at h
+    first | omega
   have v10 : f 10 = 1595 := by
     have h := congrArg (coeff 10) hgf
     simp only [map_add, coeff_C_mul, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
-    simp [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9] at h
-    first | omega | linarith | exact_mod_cast (by linarith : ((f 10 : ℕ) : ℤ) = 1595)
+    simp [v4, v6, v8] at h
+    first | omega
   -- the claimed recurrence at `n = 10` contradicts these values
-  have hr := hX 10 (by first | decide | norm_num)
+  have hr := hX 10 (by first | decide )
   norm_num [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10] at hr

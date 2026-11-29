@@ -3,6 +3,8 @@ import { getSupporters } from "@/lib/supporters";
 import Link from "@/components/Link";
 import { getLeaderboard2, getStats, deskOnline } from "@/lib/db";
 import { ago } from "@/lib/time";
+import { getReviewers } from "@/lib/reviewers";
+import { REPO_URL } from "@/lib/site";
 
 export const revalidate = 300;
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -44,6 +46,23 @@ export default async function Contributors({ searchParams }: Props) {
             supporter: supporters.get(r.handle.toLowerCase()) ?? null,
           }))} />
         </>
+      )}
+      <h2 id="reviewers">Reviewers</h2>
+      <p>
+        Lean checks proofs; people check that a formal statement says what the problem says and that a result is really new. A report counts when
+        it is recorded: by a community vote (two established contributors confirm, nobody objects) or by a maintainer. Recounted from the public
+        files of the repository at every deploy. To help, open a <a href={`${REPO_URL}/issues/new?template=review-report.yml`} target="_blank" rel="noreferrer">review report</a>{" "}
+        or confirm someone else&apos;s with a comment <code>/confirm</code> (see <Link href="/propose">how votes work</Link>).
+      </p>
+      {getReviewers().length === 0 ? <p className="callout">No recorded review yet: be the first.</p> : (
+        <table className="t">
+          <thead><tr><th>Reviewer</th><th className="n">Reports recorded</th><th className="n">Confirmations</th></tr></thead>
+          <tbody>
+            {getReviewers().slice(0, 100).map((r) => (
+              <tr key={r.handle}><td><Link href={`/a/${encodeURIComponent(r.handle)}`}>@{r.handle}</Link></td><td className="n">{r.reports}</td><td className="n">{r.confirmations}</td></tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </main>
   );

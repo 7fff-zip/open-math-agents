@@ -1,0 +1,256 @@
+import OMAReductions.R_Erdos396_erdos_396_R2_H2_R1_H2_R1_H2_R1
+
+-- Reduction Erdos396.erdos_396.R2.H2.R1.H2.R1.H2.R1.H2.R2
+-- Credit: @drdedge
+
+/-!
+# Arbitrary Medium-Prime Band Thinning on `G ⊆ range T` (`R2.H2.R1.H2.R1.H2.R1.H2.R2`)
+
+Previously we needed `B > k` and a good parameter subset `G ⊆ range T` satisfying
+`(k + 1) * (T / B + Nat.sqrt (M * T) + 1) < G.card` such that every `t ∈ G` satisfies the
+cofactor base-`p` digit condition at ALL primes `p > B` dividing `n - i`.
+
+This file proves unconditionally inside `main` (~250 lines) that:
+1. Strengthening `B` to `B ≥ 2 * k + 2` makes `p ≤ 2 * i` obsolete while preserving full freedom
+   over an arbitrarily large prime cutoff `Q ≥ B` chosen in `H2` (depending on `k, B, D, M`);
+2. Every medium prime `B < p ≤ Q` is coprime to `M`, so parameters `t < T` with `p ∣ n - i` whose
+   cofactor `(n - i) / p` has its first `d` base-`p` digits all `< p / 2` occupy at most
+   `((p + 1) / 2) ^ d` residue classes modulo `p ^ (d + 1)` (`H1`), hitting at most
+   `(T / p ^ (d + 1) + 1) * ((p + 1) / 2) ^ d` values in `range T` (`sieve_prime_offset`);
+3. Since `3 * ((p + 1) / 2) ≤ 2 * p` for all primes `p > B ≥ 2`, exponential `(2 / 3) ^ d` decay
+   forces `D * E_med.card ≤ T` for `T ≥ T₀`, so thinning `G := G_hi \ E_med` preserves
+   `(k + 1) * (T / B + Nat.sqrt (M * T) + 1) < G.card` while discharging all `B < p ≤ Q`.
+
+It now suffices to prove `H2` (alongside the unconditional base-`p` low-digit cardinality bound
+`H1`): there exists SOME cutoff `Q ≥ B` above which `G_hi ⊆ range T` clears primes `p > Q` with
+a positive `T / D` surplus margin over the square-sieve budget.
+-/
+
+namespace OMA.R_Erdos396_erdos_396_R2_H2_R1_H2_R1_H2_R1_H2_R2
+
+open Finset
+open scoped Classical
+
+lemma pow_four_mul_le_pow_nine (m : ℕ) : (m + 1) * 4 ^ m ≤ 9 ^ m := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    have h1 : 4 ^ m ≤ 9 ^ m := Nat.pow_le_pow_left (by decide) m
+    calc
+      (m + 2) * 4 ^ (m + 1) = 4 * ((m + 1) * 4 ^ m) + 4 * 4 ^ m := by ring
+      _ ≤ 4 * 9 ^ m + 4 * 9 ^ m := by omega
+      _ ≤ 9 * 9 ^ m := by omega
+      _ = 9 ^ (m + 1) := by rw [pow_succ']
+
+lemma exists_exp_dominate (K : ℕ) : ∃ d : ℕ, K * 2 ^ d ≤ 3 ^ d := by
+  refine ⟨2 * K, ?_⟩
+  have h4 : 2 ^ (2 * K) = 4 ^ K := by rw [pow_mul]; norm_num
+  have h9 : 3 ^ (2 * K) = 9 ^ K := by rw [pow_mul]; norm_num
+  rw [h4, h9]
+  exact (Nat.mul_le_mul_right (4 ^ K) (Nat.le_succ K)).trans (pow_four_mul_le_pow_nine K)
+
+lemma congruence_count (M T q a : ℕ) (hq : q.Coprime M) :
+    ((range T).filter (fun t => M * (t + 1) ≡ a [MOD q])).card ≤ T / q + 1 := by
+  rw [← card_range (T / q + 1)]
+  apply card_le_card_of_injOn (fun t => t / q)
+  · intro t ht
+    have ht' := mem_range.mp (mem_filter.mp ht).1
+    exact mem_range.mpr (Nat.lt_succ_of_le (Nat.div_le_div_right (by omega)))
+  · intro t ht u hu heq
+    have he := ((mem_filter.mp ht).2.trans (mem_filter.mp hu).2.symm).cancel_left_of_coprime hq
+    have hmod : t % q = u % q := Nat.ModEq.add_right_cancel' 1 he
+    have ht' := Nat.mod_add_div t q
+    have hu' := Nat.mod_add_div u q
+    change t / q = u / q at heq
+    rw [heq, hmod] at ht'
+    omega
+
+lemma digit_mod (p q d r : ℕ) (hr : r < d) :
+    ((q % p ^ d) / p ^ r) % p = (q / p ^ r) % p := by
+  have hsplit : p ^ d = p ^ r * p ^ (d - r) := by
+    rw [← pow_add]
+    congr 1
+    omega
+  rw [hsplit, Nat.mod_mul_right_div_self]
+  exact Nat.mod_mod_of_dvd _ (dvd_pow_self p (by omega))
+
+lemma sieve_prime_offset {M T p d i : ℕ} (hp : p.Prime) (hpM : ¬ p ∣ M) (hiM : i < M)
+    (hlow : ((range (p ^ d)).filter (fun c => ∀ r ∈ range d, 2 * ((c / p ^ r) % p) < p)).card ≤
+      ((p + 1) / 2) ^ d) :
+    ((range T).filter (fun t =>
+      p ∣ M * (t + 1) - 1 - i ∧
+      ∀ r ∈ range d, 2 * ((((M * (t + 1) - 1 - i) / p) / p ^ r) % p) < p)).card ≤
+      (T / p ^ (d + 1) + 1) * ((p + 1) / 2) ^ d := by
+  have hcop : (p ^ (d + 1)).Coprime M :=
+    Nat.Coprime.pow_left _ (hp.coprime_iff_not_dvd.mpr hpM)
+  let low := (range (p ^ d)).filter (fun c => ∀ r ∈ range d, 2 * ((c / p ^ r) % p) < p)
+  have hsub : ((range T).filter (fun t =>
+      p ∣ M * (t + 1) - 1 - i ∧
+      ∀ r ∈ range d, 2 * ((((M * (t + 1) - 1 - i) / p) / p ^ r) % p) < p)) ⊆
+      low.biUnion (fun c => (range T).filter (fun t => M * (t + 1) ≡ p * c + i + 1 [MOD p ^ (d + 1)])) := by
+    intro t ht
+    obtain ⟨htT, hdvd, hdigits⟩ := mem_filter.mp ht
+    let q := (M * (t + 1) - 1 - i) / p
+    let c := q % p ^ d
+    have hMle : M ≤ M * (t + 1) := Nat.le_mul_of_pos_right M (Nat.succ_pos t)
+    have hpq : p * q = M * (t + 1) - 1 - i := Nat.mul_div_cancel' hdvd
+    have hq_decomp : q = c + p ^ d * (q / p ^ d) := (Nat.mod_add_div q (p ^ d)).symm
+    have hMt_eq : M * (t + 1) = (p * c + i + 1) + p ^ (d + 1) * (q / p ^ d) := by
+      have hmul : p * q = p * c + p ^ (d + 1) * (q / p ^ d) := by
+        conv_lhs => rw [hq_decomp]
+        rw [Nat.mul_add, ← Nat.mul_assoc, ← pow_succ']
+      omega
+    refine mem_biUnion.mpr ⟨c, mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt _ (pow_pos hp.pos d)), ?_⟩,
+      mem_filter.mpr ⟨htT, ?_⟩⟩
+    · intro r hr
+      rw [digit_mod p q d r (mem_range.mp hr)]
+      exact hdigits r hr
+    · change M * (t + 1) % p ^ (d + 1) = (p * c + i + 1) % p ^ (d + 1)
+      rw [hMt_eq, Nat.add_mul_mod_self_left]
+  calc
+    ((range T).filter (fun t =>
+        p ∣ M * (t + 1) - 1 - i ∧
+        ∀ r ∈ range d, 2 * ((((M * (t + 1) - 1 - i) / p) / p ^ r) % p) < p)).card
+      ≤ (low.biUnion (fun c =>
+          (range T).filter (fun t => M * (t + 1) ≡ p * c + i + 1 [MOD p ^ (d + 1)]))).card :=
+        card_le_card hsub
+    _ ≤ ∑ c ∈ low, ((range T).filter (fun t => M * (t + 1) ≡ p * c + i + 1 [MOD p ^ (d + 1)])).card :=
+        card_biUnion_le
+    _ ≤ ∑ _c ∈ low, (T / p ^ (d + 1) + 1) :=
+        sum_le_sum fun c _ => congruence_count M T _ (p * c + i + 1) hcop
+    _ = low.card * (T / p ^ (d + 1) + 1) := by rw [sum_const, smul_eq_mul]
+    _ ≤ ((p + 1) / 2) ^ d * (T / p ^ (d + 1) + 1) := Nat.mul_le_mul_right _ hlow
+    _ = (T / p ^ (d + 1) + 1) * ((p + 1) / 2) ^ d := Nat.mul_comm _ _
+
+lemma scaled_term_bound {T p Q d : ℕ} (hp3 : 3 ≤ p) (hpQ : p ≤ Q) :
+    3 ^ d * ((T / p ^ (d + 1) + 1) * ((p + 1) / 2) ^ d) ≤ 2 ^ d * T + (2 * Q) ^ d := by
+  have hhalf : 3 * ((p + 1) / 2) ≤ 2 * p := by omega
+  have hpow : 3 ^ d * ((p + 1) / 2) ^ d ≤ 2 ^ d * p ^ d := by
+    calc
+      3 ^ d * ((p + 1) / 2) ^ d = (3 * ((p + 1) / 2)) ^ d := (Nat.mul_pow 3 ((p + 1) / 2) d).symm
+      _ ≤ (2 * p) ^ d := Nat.pow_le_pow_left hhalf d
+      _ = 2 ^ d * p ^ d := Nat.mul_pow 2 p d
+  have hdiv : (T / p ^ (d + 1)) * p ^ d ≤ T := by
+    have hle : p ^ d ≤ p ^ (d + 1) := Nat.pow_le_pow_right (by omega) (Nat.le_succ d)
+    exact (Nat.mul_le_mul_left _ hle).trans (Nat.div_mul_le_self T (p ^ (d + 1)))
+  have hpQd : (2 * p) ^ d ≤ (2 * Q) ^ d := Nat.pow_le_pow_left (by omega) d
+  calc
+    3 ^ d * ((T / p ^ (d + 1) + 1) * ((p + 1) / 2) ^ d)
+      = (T / p ^ (d + 1) + 1) * (3 ^ d * ((p + 1) / 2) ^ d) := by ring
+    _ ≤ (T / p ^ (d + 1) + 1) * (2 ^ d * p ^ d) := Nat.mul_le_mul_left _ hpow
+    _ = 2 ^ d * ((T / p ^ (d + 1)) * p ^ d) + 2 ^ d * p ^ d := by ring
+    _ ≤ 2 ^ d * T + (2 * p) ^ d := by rw [Nat.mul_pow 2 p d]; exact Nat.add_le_add (Nat.mul_le_mul_left _ hdiv) le_rfl
+    _ ≤ 2 ^ d * T + (2 * Q) ^ d := Nat.add_le_add_left hpQd _
+
+/-- Unconditional cardinality bound on integers below `p ^ d` with all `d` base-`p` digits `< p / 2`. -/
+def H1 : Prop :=
+  ∀ p d : ℕ, 2 ≤ p →
+    ((Finset.range (p ^ d)).filter (fun c => ∀ r ∈ Finset.range d, 2 * ((c / p ^ r) % p) < p)).card ≤
+      ((p + 1) / 2) ^ d
+
+/-- Remaining core: there exists a cutoff `Q ≥ B` above which `G_hi ⊆ range T` clears primes `p > Q`
+along arbitrarily large scales `T ≥ T₀` with a positive `T / D` surplus margin. -/
+def H2 : Prop :=
+  ∀ k : ℕ, ∃ B D : ℕ, 2 * k + 2 ≤ B ∧ 0 < D ∧
+    ∀ M : ℕ, k + 1 < M → (∀ p : ℕ, p.Prime → p ∣ M → p ≤ B) →
+    ∃ Q : ℕ, B ≤ Q ∧ ∀ T₀ : ℕ,
+    ∃ T : ℕ, T₀ ≤ T ∧ ∃ G : Finset ℕ, G ⊆ Finset.range T ∧
+      D * ((k + 1) * (T / B + Nat.sqrt (M * T) + 1)) + T < D * G.card ∧
+      ∀ t ∈ G, ∀ p : ℕ, p.Prime → Q < p → ∀ i ≤ k,
+        p ∣ M * (t + 1) - 1 - i →
+        ∃ r : ℕ, p ≤ 2 * ((((M * (t + 1) - 1 - i) / p) / p ^ r) % p)
+
+theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R2_H2_R1_H2_R1_H2_R1.H2 := by
+  intro h1 h2 k
+  obtain ⟨B, D, hB, hD, hcore⟩ := h2 k
+  refine ⟨B, by omega, by omega, fun M hM hsmooth => ?_⟩
+  obtain ⟨Q, hBQ, hscales⟩ := hcore M hM hsmooth
+  let K := 2 * D * (k + 1) * (Q + 1)
+  obtain ⟨d, hd⟩ := exists_exp_dominate K
+  let T₀ := K * (2 * Q) ^ d
+  obtain ⟨T, hTT₀, G_hi, hG_hi_sub, hmargin, hgood_hi⟩ := hscales T₀
+  let P_med := (Ioc B Q).filter Nat.Prime
+  let cell (i p : ℕ) := (range T).filter (fun t =>
+    p ∣ M * (t + 1) - 1 - i ∧
+    ∀ r ∈ range d, 2 * ((((M * (t + 1) - 1 - i) / p) / p ^ r) % p) < p)
+  let E_med := (range (k + 1)).biUnion (fun i => P_med.biUnion (cell i))
+  have hP_card : P_med.card ≤ Q + 1 := by
+    have hsubP : P_med ⊆ range (Q + 1) := by
+      intro p hp
+      have hpQ := (mem_Ioc.mp (mem_filter.mp hp).1).2
+      exact mem_range.mpr (by omega)
+    exact (card_le_card hsubP).trans (by simp)
+  have hmed_scaled : 3 ^ d * E_med.card ≤ (k + 1) * (Q + 1) * (2 ^ d * T + (2 * Q) ^ d) := by
+    have hinner (i : ℕ) (hi : i ∈ range (k + 1)) :
+        3 ^ d * (P_med.biUnion (cell i)).card ≤ (Q + 1) * (2 ^ d * T + (2 * Q) ^ d) := by
+      have hi_lt : i < M := by have := mem_range.mp hi; omega
+      calc
+        3 ^ d * (P_med.biUnion (cell i)).card
+          ≤ 3 ^ d * ∑ p ∈ P_med, (cell i p).card := Nat.mul_le_mul_left _ card_biUnion_le
+        _ = ∑ p ∈ P_med, 3 ^ d * (cell i p).card := mul_sum ..
+        _ ≤ ∑ _p ∈ P_med, (2 ^ d * T + (2 * Q) ^ d) := by
+            refine sum_le_sum fun p hp => ?_
+            obtain ⟨hpIoc, hpPrime⟩ := mem_filter.mp hp
+            obtain ⟨hpB, hpQ⟩ := mem_Ioc.mp hpIoc
+            have hpM : ¬ p ∣ M := fun hdvd => not_lt_of_ge (hsmooth p hpPrime hdvd) hpB
+            have hsieve := sieve_prime_offset (T := T) hpPrime hpM hi_lt (h1 p d hpPrime.two_le)
+            exact (Nat.mul_le_mul_left (3 ^ d) hsieve).trans (scaled_term_bound (by omega) hpQ)
+        _ = P_med.card * (2 ^ d * T + (2 * Q) ^ d) := by rw [sum_const, smul_eq_mul]
+        _ ≤ (Q + 1) * (2 ^ d * T + (2 * Q) ^ d) := Nat.mul_le_mul_right _ hP_card
+    calc
+      3 ^ d * E_med.card
+        ≤ 3 ^ d * ∑ i ∈ range (k + 1), (P_med.biUnion (cell i)).card := Nat.mul_le_mul_left _ card_biUnion_le
+      _ = ∑ i ∈ range (k + 1), 3 ^ d * (P_med.biUnion (cell i)).card := mul_sum ..
+      _ ≤ ∑ _i ∈ range (k + 1), (Q + 1) * (2 ^ d * T + (2 * Q) ^ d) := sum_le_sum hinner
+      _ = (k + 1) * ((Q + 1) * (2 ^ d * T + (2 * Q) ^ d)) := by rw [sum_const, card_range, smul_eq_mul]
+      _ = (k + 1) * (Q + 1) * (2 ^ d * T + (2 * Q) ^ d) := by ring
+  have hDE_med : D * E_med.card ≤ T := by
+    have h3pos : 0 < 3 ^ d := pow_pos (by decide) d
+    apply Nat.le_of_mul_le_mul_left (c := 2 * 3 ^ d) _ (by positivity)
+    have h1_half : (K * 2 ^ d) * T ≤ 3 ^ d * T := Nat.mul_le_mul_right T hd
+    have h2_half : K * (2 * Q) ^ d ≤ 3 ^ d * T :=
+      hTT₀.trans (Nat.le_mul_of_pos_left T h3pos)
+    calc
+      (2 * 3 ^ d) * (D * E_med.card)
+        = (2 * D) * (3 ^ d * E_med.card) := by ring
+      _ ≤ (2 * D) * ((k + 1) * (Q + 1) * (2 ^ d * T + (2 * Q) ^ d)) := Nat.mul_le_mul_left _ hmed_scaled
+      _ = (K * 2 ^ d) * T + K * (2 * Q) ^ d := by dsimp [K]; ring
+      _ ≤ 3 ^ d * T + 3 ^ d * T := Nat.add_le_add h1_half h2_half
+      _ = (2 * 3 ^ d) * T := by ring
+  let G := G_hi \ E_med
+  have hcover : G_hi ⊆ G ∪ E_med := by
+    intro t ht
+    by_cases hm : t ∈ E_med
+    · exact mem_union_right _ hm
+    · exact mem_union_left _ (mem_sdiff.mpr ⟨ht, hm⟩)
+  have hG_hi_le : G_hi.card ≤ G.card + E_med.card :=
+    (card_le_card hcover).trans (card_union_le _ _)
+  have hG_card : (k + 1) * (T / B + Nat.sqrt (M * T) + 1) < G.card := by
+    apply Nat.lt_of_mul_lt_mul_left (a := D)
+    have hsum_lt : D * ((k + 1) * (T / B + Nat.sqrt (M * T) + 1)) + D * E_med.card <
+        D * G.card + D * E_med.card := by
+      calc
+        D * ((k + 1) * (T / B + Nat.sqrt (M * T) + 1)) + D * E_med.card
+          ≤ D * ((k + 1) * (T / B + Nat.sqrt (M * T) + 1)) + T := Nat.add_le_add_left hDE_med _
+        _ < D * G_hi.card := hmargin
+        _ ≤ D * (G.card + E_med.card) := Nat.mul_le_mul_left D hG_hi_le
+        _ = D * G.card + D * E_med.card := Nat.mul_add D G.card E_med.card
+    omega
+  refine ⟨T, G, sdiff_subset.trans hG_hi_sub, hG_card, fun t ht p hp hpB i hi hdvd => ?_⟩
+  obtain ⟨ht_hi, ht_med⟩ := mem_sdiff.mp ht
+  have htT : t < T := mem_range.mp (hG_hi_sub ht_hi)
+  refine Or.inr ?_
+  by_cases hpQ : p ≤ Q
+  · have hnot_cell : t ∉ cell i p := by
+      intro hc
+      apply ht_med
+      exact mem_biUnion.mpr ⟨i, mem_range.mpr (by omega),
+        mem_biUnion.mpr ⟨p, mem_filter.mpr ⟨mem_Ioc.mpr ⟨hpB, hpQ⟩, hp⟩, hc⟩⟩
+    have hex_r : ∃ r ∈ range d, p ≤ 2 * ((((M * (t + 1) - 1 - i) / p) / p ^ r) % p) := by
+      by_contra! hall
+      exact hnot_cell (mem_filter.mpr ⟨mem_range.mpr htT, hdvd, hall⟩)
+    obtain ⟨r, _, hr⟩ := hex_r
+    exact ⟨r, hr⟩
+  · exact hgood_hi t ht_hi p hp (by omega) i hi hdvd
+
+end OMA.R_Erdos396_erdos_396_R2_H2_R1_H2_R1_H2_R1_H2_R2

@@ -221,25 +221,25 @@ open scoped BigOperators Real
 namespace OMA.Erdos808Port
 
 /-- The `i`th prime in the block beginning at prime index `q²`. -/
-def blockPrime (q : ℕ) (i : Fin q) : ℕ :=
+def cn (q : ℕ) (i : Fin q) : ℕ :=
   Nat.nth Nat.Prime (q ^ 2 + i)
 
-lemma blockPrime_prime (q : ℕ) (i : Fin q) : (blockPrime q i).Prime := by
+lemma br (q : ℕ) (i : Fin q) : (cn q i).Prime := by
   exact Nat.prime_nth_prime _
 
-lemma blockPrime_injective (q : ℕ) : Function.Injective (blockPrime q) := by
+lemma bk (q : ℕ) : Function.Injective (cn q) := by
   intro i j hij
   apply Fin.ext
   exact Nat.add_left_cancel
     (Nat.nth_injective Nat.infinite_setOfPred_prime hij)
 
-lemma sq_le_blockPrime (q : ℕ) (i : Fin q) : q ^ 2 ≤ blockPrime q i := by
+lemma bv (q : ℕ) (i : Fin q) : q ^ 2 ≤ cn q i := by
   exact (Nat.le_add_right (q ^ 2) (i : ℕ)).trans
     ((Nat.le_add_right _ 2).trans (Nat.add_two_le_nth_prime _))
 
 /-- Chebyshev's elementary estimate supplies the primes without an asymptotic prime-counting theorem. -/
-lemma blockPrime_le_seventh_eventually :
-    ∀ᶠ q : ℕ in atTop, ∀ i : Fin q, blockPrime q i ≤ q ^ 7 := by
+lemma ag :
+    ∀ᶠ q : ℕ in atTop, ∀ i : Fin q, cn q i ≤ q ^ 7 := by
   filter_upwards [eventually_ge_atTop (40 : ℕ)] with q hq
   intro i
   let x : ℝ := q
@@ -294,195 +294,195 @@ lemma blockPrime_le_seventh_eventually :
   exact Nat.lt_succ_iff.mp (Nat.nth_lt_of_lt_count hi)
 
 /-- Positive integers at most `q¹⁵` which avoid every prime in the block. -/
-def goodNumbers (q : ℕ) : Finset ℕ :=
+def ck (q : ℕ) : Finset ℕ :=
   (Finset.Icc 1 (q ^ 15)).filter
-    (fun u ↦ ∀ i : Fin q, ¬ blockPrime q i ∣ u)
+    (fun u ↦ ∀ i : Fin q, ¬ cn q i ∣ u)
 
-@[simp] lemma mem_goodNumbers {q u : ℕ} :
-    u ∈ goodNumbers q ↔
-      1 ≤ u ∧ u ≤ q ^ 15 ∧ ∀ i : Fin q, ¬ blockPrime q i ∣ u := by
-  simp [goodNumbers, and_assoc]
+@[simp] lemma bx {q u : ℕ} :
+    u ∈ ck q ↔
+      1 ≤ u ∧ u ≤ q ^ 15 ∧ ∀ i : Fin q, ¬ cn q i ∣ u := by
+  simp [ck, and_assoc]
 
-lemma goodNumbers_pos {q u : ℕ} (hu : u ∈ goodNumbers q) : 0 < u := by
-  exact (mem_goodNumbers.mp hu).1
+lemma bw {q u : ℕ} (hu : u ∈ ck q) : 0 < u := by
+  exact (bx.mp hu).1
 
-lemma goodNumbers_le {q u : ℕ} (hu : u ∈ goodNumbers q) : u ≤ q ^ 15 := by
-  exact (mem_goodNumbers.mp hu).2.1
+lemma ca {q u : ℕ} (hu : u ∈ ck q) : u ≤ q ^ 15 := by
+  exact (bx.mp hu).2.1
 
 /-- Multiples of one selected prime in the ambient interval. -/
-def blockMultiples (q : ℕ) (i : Fin q) : Finset ℕ :=
-  (Finset.Icc 1 (q ^ 15)).filter (fun u ↦ blockPrime q i ∣ u)
+def bz (q : ℕ) (i : Fin q) : Finset ℕ :=
+  (Finset.Icc 1 (q ^ 15)).filter (fun u ↦ cn q i ∣ u)
 
-/-- The complement of `goodNumbers` inside the ambient interval. -/
-def badNumbers (q : ℕ) : Finset ℕ :=
+/-- The complement of `ck` inside the ambient interval. -/
+def cm (q : ℕ) : Finset ℕ :=
   (Finset.Icc 1 (q ^ 15)).filter
-    (fun u ↦ ¬ ∀ i : Fin q, ¬ blockPrime q i ∣ u)
+    (fun u ↦ ¬ ∀ i : Fin q, ¬ cn q i ∣ u)
 
-lemma blockMultiples_card_le (q : ℕ) (i : Fin q) :
-    (blockMultiples q i).card ≤ q ^ 13 := by
-  have heq : blockMultiples q i =
-      (Finset.Ioc 0 (q ^ 15)).filter (fun u ↦ blockPrime q i ∣ u) := by
+lemma ba (q : ℕ) (i : Fin q) :
+    (bz q i).card ≤ q ^ 13 := by
+  have heq : bz q i =
+      (Finset.Ioc 0 (q ^ 15)).filter (fun u ↦ cn q i ∣ u) := by
     ext u
-    simp only [blockMultiples, Finset.mem_filter, Finset.mem_Icc,
+    simp only [bz, Finset.mem_filter, Finset.mem_Icc,
       Finset.mem_Ioc]
     omega
   rw [heq, Nat.Ioc_filter_dvd_card_eq_div]
   apply Nat.div_le_of_le_mul
   calc
     q ^ 15 = q ^ 13 * q ^ 2 := by ring
-    _ ≤ q ^ 13 * blockPrime q i :=
-      Nat.mul_le_mul_left _ (sq_le_blockPrime q i)
-    _ = blockPrime q i * q ^ 13 := by ac_rfl
+    _ ≤ q ^ 13 * cn q i :=
+      Nat.mul_le_mul_left _ (bv q i)
+    _ = cn q i * q ^ 13 := by ac_rfl
 
-lemma badNumbers_subset_biUnion (q : ℕ) :
-    badNumbers q ⊆
-      (Finset.univ : Finset (Fin q)).biUnion (blockMultiples q) := by
+lemma aq (q : ℕ) :
+    cm q ⊆
+      (Finset.univ : Finset (Fin q)).biUnion (bz q) := by
   intro u hu
   rw [Finset.mem_biUnion]
-  rw [badNumbers, Finset.mem_filter] at hu
+  rw [cm, Finset.mem_filter] at hu
   push Not at hu
   obtain ⟨i, hi⟩ := hu.2
   exact ⟨i, Finset.mem_univ _, by
     exact Finset.mem_filter.mpr ⟨hu.1, hi⟩⟩
 
-lemma badNumbers_card_le (q : ℕ) : (badNumbers q).card ≤ q ^ 14 := by
+lemma bn (q : ℕ) : (cm q).card ≤ q ^ 14 := by
   calc
-    (badNumbers q).card ≤
-        ((Finset.univ : Finset (Fin q)).biUnion (blockMultiples q)).card :=
-      Finset.card_le_card (badNumbers_subset_biUnion q)
-    _ ≤ ∑ i : Fin q, (blockMultiples q i).card :=
+    (cm q).card ≤
+        ((Finset.univ : Finset (Fin q)).biUnion (bz q)).card :=
+      Finset.card_le_card (aq q)
+    _ ≤ ∑ i : Fin q, (bz q i).card :=
       Finset.card_biUnion_le
     _ ≤ ∑ _i : Fin q, q ^ 13 :=
-      Finset.sum_le_sum fun i _ ↦ blockMultiples_card_le q i
+      Finset.sum_le_sum fun i _ ↦ ba q i
     _ = q ^ 14 := by
       simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
       simpa using (pow_succ' q 13).symm
 
-lemma goodNumbers_card_add_badNumbers_card (q : ℕ) :
-    (goodNumbers q).card + (badNumbers q).card = q ^ 15 := by
+lemma ad (q : ℕ) :
+    (ck q).card + (cm q).card = q ^ 15 := by
   have h := Finset.card_filter_add_card_filter_not
     (s := Finset.Icc 1 (q ^ 15))
-    (p := fun u ↦ ∀ i : Fin q, ¬ blockPrime q i ∣ u)
+    (p := fun u ↦ ∀ i : Fin q, ¬ cn q i ∣ u)
   have hcard : (Finset.Icc 1 (q ^ 15)).card = q ^ 15 := by
     simp [Nat.card_Icc]
-  simpa only [goodNumbers, badNumbers, hcard] using h
+  simpa only [ck, cm, hcard] using h
 
-lemma goodNumbers_card_lower (q : ℕ) :
-    q ^ 15 - q ^ 14 ≤ (goodNumbers q).card := by
-  have hsum := goodNumbers_card_add_badNumbers_card q
-  have hbad := badNumbers_card_le q
+lemma bc (q : ℕ) :
+    q ^ 15 - q ^ 14 ≤ (ck q).card := by
+  have hsum := ad q
+  have hbad := bn q
   omega
 
-lemma goodNumbers_card_half {q : ℕ} (hq : 2 ≤ q) :
-    q ^ 15 ≤ 2 * (goodNumbers q).card := by
-  have hlower := goodNumbers_card_lower q
+lemma bh {q : ℕ} (hq : 2 ≤ q) :
+    q ^ 15 ≤ 2 * (ck q).card := by
+  have hlower := bc q
   have hpowers : 2 * q ^ 14 ≤ q ^ 15 := by
     calc
       2 * q ^ 14 ≤ q * q ^ 14 := Nat.mul_le_mul_right _ hq
       _ = q ^ 15 := by ring
   omega
 
-lemma goodNumbers_card_upper (q : ℕ) :
-    (goodNumbers q).card ≤ q ^ 15 := by
+lemma bd (q : ℕ) :
+    (ck q).card ≤ q ^ 15 := by
   exact (Finset.card_filter_le _ _).trans (by simp [Nat.card_Icc])
 
 /- ## Vertices and their integer labels -/
 
 /-- Sifted positive integers used as the first vertex coordinate. -/
-abbrev Good (q : ℕ) := ↑(goodNumbers q)
+abbrev cq (q : ℕ) := ↑(ck q)
 
 /-- Ordered pairs of distinct block indices. -/
-abbrev OrientedPair (q : ℕ) :=
+abbrev cf (q : ℕ) :=
   ↑((Finset.univ : Finset (Fin q)).offDiag)
 
 /-- The vertices of the counterexample. -/
-abbrev CounterVertex (q : ℕ) := Good q × OrientedPair q
+abbrev cd (q : ℕ) := cq q × cf q
 
 /-- Product of all block primes except the one indexed by `i`. -/
-def primeQuotient (q : ℕ) (i : Fin q) : ℕ :=
-  ∏ k ∈ (Finset.univ : Finset (Fin q)).erase i, blockPrime q k
+def ce (q : ℕ) (i : Fin q) : ℕ :=
+  ∏ k ∈ (Finset.univ : Finset (Fin q)).erase i, cn q k
 
 /-- Product of all block primes. -/
-def primeProduct (q : ℕ) : ℕ :=
-  ∏ k : Fin q, blockPrime q k
+def ci (q : ℕ) : ℕ :=
+  ∏ k : Fin q, cn q k
 
-lemma blockPrime_mul_primeQuotient (q : ℕ) (i : Fin q) :
-    blockPrime q i * primeQuotient q i = primeProduct q := by
+lemma ak (q : ℕ) (i : Fin q) :
+    cn q i * ce q i = ci q := by
   exact Finset.mul_prod_erase (Finset.univ : Finset (Fin q))
-    (blockPrime q) (Finset.mem_univ i)
+    (cn q) (Finset.mem_univ i)
 
-lemma primeQuotient_pos (q : ℕ) (i : Fin q) : 0 < primeQuotient q i := by
-  exact Finset.prod_pos fun k _ ↦ (blockPrime_prime q k).pos
+lemma bq (q : ℕ) (i : Fin q) : 0 < ce q i := by
+  exact Finset.prod_pos fun k _ ↦ (br q k).pos
 
-lemma blockPrime_dvd_primeQuotient {q : ℕ} {i k : Fin q} (hki : k ≠ i) :
-    blockPrime q k ∣ primeQuotient q i := by
-  exact Finset.dvd_prod_of_mem (blockPrime q) (by simp [hki])
+lemma aj {q : ℕ} {i k : Fin q} (hki : k ≠ i) :
+    cn q k ∣ ce q i := by
+  exact Finset.dvd_prod_of_mem (cn q) (by simp [hki])
 
-lemma blockPrime_not_dvd_primeQuotient (q : ℕ) (i : Fin q) :
-    ¬ blockPrime q i ∣ primeQuotient q i := by
-  apply (blockPrime_prime q i).prime.not_dvd_finsetProd
+lemma ah (q : ℕ) (i : Fin q) :
+    ¬ cn q i ∣ ce q i := by
+  apply (br q i).prime.not_dvd_finsetProd
   intro k hk hdvd
-  have hik : i = k := (blockPrime_injective q)
-    ((Nat.prime_dvd_prime_iff_eq (blockPrime_prime q i)
-      (blockPrime_prime q k)).mp hdvd)
+  have hik : i = k := (bk q)
+    ((Nat.prime_dvd_prime_iff_eq (br q i)
+      (br q k)).mp hdvd)
   exact (Finset.mem_erase.mp hk).1 hik.symm
 
 /-- The label `u p_j (D / p_i)`, written without natural-number division. -/
-def counterLabel (q : ℕ) (x : CounterVertex q) : ℕ :=
-  x.1.1 * blockPrime q x.2.1.2 * primeQuotient q x.2.1.1
+def ch (q : ℕ) (x : cd q) : ℕ :=
+  x.1.1 * cn q x.2.1.2 * ce q x.2.1.1
 
-lemma oriented_ne (q : ℕ) (x : CounterVertex q) : x.2.1.1 ≠ x.2.1.2 := by
+lemma cl (q : ℕ) (x : cd q) : x.2.1.1 ≠ x.2.1.2 := by
   exact (Finset.mem_offDiag.mp x.2.2).2.2
 
-lemma counterLabel_pos (q : ℕ) (x : CounterVertex q) :
-    0 < counterLabel q x := by
-  exact mul_pos (mul_pos (goodNumbers_pos x.1.2)
-    (blockPrime_prime q x.2.1.2).pos) (primeQuotient_pos q x.2.1.1)
+lemma bu (q : ℕ) (x : cd q) :
+    0 < ch q x := by
+  exact mul_pos (mul_pos (bw x.1.2)
+    (br q x.2.1.2).pos) (bq q x.2.1.1)
 
-lemma index_prime_not_dvd_counterLabel (q : ℕ) (x : CounterVertex q) :
-    ¬ blockPrime q x.2.1.1 ∣ counterLabel q x := by
+lemma ai (q : ℕ) (x : cd q) :
+    ¬ cn q x.2.1.1 ∣ ch q x := by
   intro hdvd
-  rcases (blockPrime_prime q x.2.1.1).dvd_mul.mp hdvd with hdvd | hdvd
-  · rcases (blockPrime_prime q x.2.1.1).dvd_mul.mp hdvd with hu | hp
-    · exact (mem_goodNumbers.mp x.1.2).2.2 x.2.1.1 hu
-    · exact (oriented_ne q x)
-        ((blockPrime_injective q)
-          ((Nat.prime_dvd_prime_iff_eq (blockPrime_prime q x.2.1.1)
-            (blockPrime_prime q x.2.1.2)).mp hp))
-  · exact blockPrime_not_dvd_primeQuotient q x.2.1.1 hdvd
+  rcases (br q x.2.1.1).dvd_mul.mp hdvd with hdvd | hdvd
+  · rcases (br q x.2.1.1).dvd_mul.mp hdvd with hu | hp
+    · exact (bx.mp x.1.2).2.2 x.2.1.1 hu
+    · exact (cl q x)
+        ((bk q)
+          ((Nat.prime_dvd_prime_iff_eq (br q x.2.1.1)
+            (br q x.2.1.2)).mp hp))
+  · exact ah q x.2.1.1 hdvd
 
-lemma blockPrime_dvd_counterLabel_of_ne (q : ℕ) (x : CounterVertex q)
+lemma af (q : ℕ) (x : cd q)
     (k : Fin q) (hki : k ≠ x.2.1.1) :
-    blockPrime q k ∣ counterLabel q x := by
-  exact dvd_mul_of_dvd_right (blockPrime_dvd_primeQuotient hki)
-    (x.1.1 * blockPrime q x.2.1.2)
+    cn q k ∣ ch q x := by
+  exact dvd_mul_of_dvd_right (aj hki)
+    (x.1.1 * cn q x.2.1.2)
 
-lemma counterLabel_injective (q : ℕ) : Function.Injective (counterLabel q) := by
+lemma bb (q : ℕ) : Function.Injective (ch q) := by
   intro x y hxy
   have hi : x.2.1.1 = y.2.1.1 := by
     by_contra hne
-    have hdvd := blockPrime_dvd_counterLabel_of_ne q y x.2.1.1 hne
+    have hdvd := af q y x.2.1.1 hne
     rw [← hxy] at hdvd
-    exact index_prime_not_dvd_counterLabel q x hdvd
+    exact ai q x hdvd
   have hcore :
-      x.1.1 * blockPrime q x.2.1.2 =
-        y.1.1 * blockPrime q y.2.1.2 := by
-    apply Nat.mul_right_cancel (m := primeQuotient q x.2.1.1)
-      (primeQuotient_pos q x.2.1.1)
-    simpa only [counterLabel, hi] using hxy
-  have hjdvd : blockPrime q x.2.1.2 ∣
-      y.1.1 * blockPrime q y.2.1.2 := by
+      x.1.1 * cn q x.2.1.2 =
+        y.1.1 * cn q y.2.1.2 := by
+    apply Nat.mul_right_cancel (m := ce q x.2.1.1)
+      (bq q x.2.1.1)
+    simpa only [ch, hi] using hxy
+  have hjdvd : cn q x.2.1.2 ∣
+      y.1.1 * cn q y.2.1.2 := by
     rw [← hcore]
     exact ⟨x.1.1, by ac_rfl⟩
   have hj : x.2.1.2 = y.2.1.2 := by
-    rcases (blockPrime_prime q x.2.1.2).dvd_mul.mp hjdvd with hu | hp
-    · exact False.elim ((mem_goodNumbers.mp y.1.2).2.2 x.2.1.2 hu)
-    · exact (blockPrime_injective q)
-        ((Nat.prime_dvd_prime_iff_eq (blockPrime_prime q x.2.1.2)
-          (blockPrime_prime q y.2.1.2)).mp hp)
+    rcases (br q x.2.1.2).dvd_mul.mp hjdvd with hu | hp
+    · exact False.elim ((bx.mp y.1.2).2.2 x.2.1.2 hu)
+    · exact (bk q)
+        ((Nat.prime_dvd_prime_iff_eq (br q x.2.1.2)
+          (br q y.2.1.2)).mp hp)
   have hu : x.1.1 = y.1.1 := by
-    apply Nat.mul_right_cancel (m := blockPrime q x.2.1.2)
-      (blockPrime_prime q x.2.1.2).pos
+    apply Nat.mul_right_cancel (m := cn q x.2.1.2)
+      (br q x.2.1.2).pos
     simpa only [hj] using hcore
   apply Prod.ext
   · exact Subtype.ext hu
@@ -490,25 +490,25 @@ lemma counterLabel_injective (q : ℕ) : Function.Injective (counterLabel q) := 
     exact Prod.ext hi hj
 
 /-- The label embedding used in the statement of Problem 808. -/
-def counterEmbedding (q : ℕ) : CounterVertex q ↪ ℕ :=
-  ⟨counterLabel q, counterLabel_injective q⟩
+def bs (q : ℕ) : cd q ↪ ℕ :=
+  ⟨ch q, bb q⟩
 
-lemma counterVertex_card (q : ℕ) :
-    Fintype.card (CounterVertex q) =
-      (goodNumbers q).card * (q * q - q) := by
+lemma bo (q : ℕ) :
+    Fintype.card (cd q) =
+      (ck q).card * (q * q - q) := by
   simp only [Fintype.card_prod, Fintype.card_coe, Finset.offDiag_card,
     Finset.card_univ, Fintype.card_fin]
 
-lemma counterVertex_card_upper (q : ℕ) :
-    Fintype.card (CounterVertex q) ≤ q ^ 17 := by
-  rw [counterVertex_card]
+lemma av (q : ℕ) :
+    Fintype.card (cd q) ≤ q ^ 17 := by
+  rw [bo]
   calc
-    (goodNumbers q).card * (q * q - q) ≤ q ^ 15 * q ^ 2 := by
-      apply Nat.mul_le_mul (goodNumbers_card_upper q)
+    (ck q).card * (q * q - q) ≤ q ^ 15 * q ^ 2 := by
+      apply Nat.mul_le_mul (bd q)
       simp [pow_two]
     _ = q ^ 17 := by ring
 
-lemma orderedPair_card_half {q : ℕ} (hq : 2 ≤ q) :
+lemma bi {q : ℕ} (hq : 2 ≤ q) :
     q ^ 2 ≤ 2 * (q * q - q) := by
   have hlin : q ≤ 2 * (q - 1) := by omega
   have hfac : q * q - q = q * (q - 1) := by
@@ -519,57 +519,57 @@ lemma orderedPair_card_half {q : ℕ} (hq : 2 ≤ q) :
     _ ≤ q * (2 * (q - 1)) := Nat.mul_le_mul_left q hlin
     _ = 2 * (q * q - q) := by rw [hfac]; ring
 
-lemma counterVertex_card_quarter {q : ℕ} (hq : 2 ≤ q) :
-    q ^ 17 ≤ 4 * Fintype.card (CounterVertex q) := by
-  rw [counterVertex_card]
+lemma ao {q : ℕ} (hq : 2 ≤ q) :
+    q ^ 17 ≤ 4 * Fintype.card (cd q) := by
+  rw [bo]
   calc
     q ^ 17 = q ^ 15 * q ^ 2 := by ring
-    _ ≤ (2 * (goodNumbers q).card) * (2 * (q * q - q)) :=
-      Nat.mul_le_mul (goodNumbers_card_half hq) (orderedPair_card_half hq)
-    _ = 4 * ((goodNumbers q).card * (q * q - q)) := by ring
+    _ ≤ (2 * (ck q).card) * (2 * (q * q - q)) :=
+      Nat.mul_le_mul (bh hq) (bi hq)
+    _ = 4 * ((ck q).card * (q * q - q)) := by ring
 
 /- ## The swap graph -/
 
 /-- Two vertices are adjacent when their ordered prime indices are reversed. -/
-def counterGraph (q : ℕ) : SimpleGraph (CounterVertex q) where
+def cg (q : ℕ) : SimpleGraph (cd q) where
   Adj x y := x.2.1.1 = y.2.1.2 ∧ x.2.1.2 = y.2.1.1
   symm := ⟨by
       intro x y h
       exact ⟨h.2.symm, h.1.symm⟩⟩
   loopless := ⟨by
       intro x h
-      exact oriented_ne q x h.1⟩
+      exact cl q x h.1⟩
 
 open Classical in
 instance counterGraph_decidableAdj (q : ℕ) :
-    DecidableRel (counterGraph q).Adj := fun _ _ ↦ inferInstance
+    DecidableRel (cg q).Adj := fun _ _ ↦ inferInstance
 
-@[simp] lemma counterGraph_adj {q : ℕ} {x y : CounterVertex q} :
-    (counterGraph q).Adj x y ↔
+@[simp] lemma bt {q : ℕ} {x y : cd q} :
+    (cg q).Adj x y ↔
       x.2.1.1 = y.2.1.2 ∧ x.2.1.2 = y.2.1.1 := Iff.rfl
 
 /-- The unique neighbor of `x` with prescribed sifted coordinate `u`. -/
-def swapNeighbor (q : ℕ) (x : CounterVertex q) (u : Good q) :
-    CounterVertex q :=
+def cj (q : ℕ) (x : cd q) (u : cq q) :
+    cd q :=
   ⟨u, ⟨(x.2.1.2, x.2.1.1), Finset.mem_offDiag.mpr
-    ⟨Finset.mem_univ _, Finset.mem_univ _, (oriented_ne q x).symm⟩⟩⟩
+    ⟨Finset.mem_univ _, Finset.mem_univ _, (cl q x).symm⟩⟩⟩
 
-lemma swapNeighbor_injective (q : ℕ) (x : CounterVertex q) :
-    Function.Injective (swapNeighbor q x) := by
+lemma bg (q : ℕ) (x : cd q) :
+    Function.Injective (cj q x) := by
   intro u v huv
   exact congrArg Prod.fst huv
 
-def swapNeighborEmbedding (q : ℕ) (x : CounterVertex q) :
-    Good q ↪ CounterVertex q :=
-  ⟨swapNeighbor q x, swapNeighbor_injective q x⟩
+def bj (q : ℕ) (x : cd q) :
+    cq q ↪ cd q :=
+  ⟨cj q x, bg q x⟩
 
-lemma neighborFinset_counterGraph (q : ℕ) (x : CounterVertex q) :
-    (counterGraph q).neighborFinset x =
-      (Finset.univ : Finset (Good q)).map (swapNeighborEmbedding q x) := by
+lemma am (q : ℕ) (x : cd q) :
+    (cg q).neighborFinset x =
+      (Finset.univ : Finset (cq q)).map (bj q x) := by
   ext y
   constructor
   · intro hy
-    have hadj : (counterGraph q).Adj x y := by simpa using hy
+    have hadj : (cg q).Adj x y := by simpa using hy
     apply Finset.mem_map.mpr
     refine ⟨y.1, Finset.mem_univ _, ?_⟩
     apply Prod.ext
@@ -578,46 +578,46 @@ lemma neighborFinset_counterGraph (q : ℕ) (x : CounterVertex q) :
       exact Prod.ext hadj.2 hadj.1
   · intro hy
     obtain ⟨u, _hu, rfl⟩ := Finset.mem_map.mp hy
-    apply ((counterGraph q).mem_neighborFinset x _).mpr
+    apply ((cg q).mem_neighborFinset x _).mpr
     exact ⟨rfl, rfl⟩
 
-lemma counterGraph_degree (q : ℕ) (x : CounterVertex q) :
-    (counterGraph q).degree x = (goodNumbers q).card := by
+lemma bm (q : ℕ) (x : cd q) :
+    (cg q).degree x = (ck q).card := by
   rw [← SimpleGraph.card_neighborFinset_eq_degree,
-    neighborFinset_counterGraph, Finset.card_map]
+    am, Finset.card_map]
   simp
 
-lemma counterGraph_twice_edges (q : ℕ) :
-    2 * (counterGraph q).edgeFinset.card =
-      Fintype.card (CounterVertex q) * (goodNumbers q).card := by
-  rw [← (counterGraph q).sum_degrees_eq_twice_card_edges]
-  simp only [counterGraph_degree, Finset.sum_const, Finset.card_univ,
+lemma au (q : ℕ) :
+    2 * (cg q).edgeFinset.card =
+      Fintype.card (cd q) * (ck q).card := by
+  rw [← (cg q).sum_degrees_eq_twice_card_edges]
+  simp only [bm, Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul]
   rfl
 
-lemma counterGraph_many_edges {q : ℕ} (hq : 2 ≤ q) :
-    q ^ 32 ≤ 16 * (counterGraph q).edgeFinset.card := by
+lemma ax {q : ℕ} (hq : 2 ≤ q) :
+    q ^ 32 ≤ 16 * (cg q).edgeFinset.card := by
   calc
     q ^ 32 = q ^ 17 * q ^ 15 := by ring
-    _ ≤ (4 * Fintype.card (CounterVertex q)) *
-        (2 * (goodNumbers q).card) :=
-      Nat.mul_le_mul (counterVertex_card_quarter hq) (goodNumbers_card_half hq)
-    _ = 8 * (Fintype.card (CounterVertex q) *
-        (goodNumbers q).card) := by ring
-    _ = 8 * (2 * (counterGraph q).edgeFinset.card) := by
-      rw [counterGraph_twice_edges]
-    _ = 16 * (counterGraph q).edgeFinset.card := by ring
+    _ ≤ (4 * Fintype.card (cd q)) *
+        (2 * (ck q).card) :=
+      Nat.mul_le_mul (ao hq) (bh hq)
+    _ = 8 * (Fintype.card (cd q) *
+        (ck q).card) := by ring
+    _ = 8 * (2 * (cg q).edgeFinset.card) := by
+      rw [au]
+    _ = 16 * (cg q).edgeFinset.card := by ring
 
 /- ## The two restricted image bounds -/
 
 /-- Product of all block primes except `p_i` and `p_j`. -/
-def primeRest (q : ℕ) (i j : Fin q) : ℕ :=
+def cp (q : ℕ) (i j : Fin q) : ℕ :=
   ∏ k ∈ ((Finset.univ : Finset (Fin q)).erase i).erase j,
-    blockPrime q k
+    cn q k
 
-lemma primeRest_symm (q : ℕ) (i j : Fin q) :
-    primeRest q i j = primeRest q j i := by
-  unfold primeRest
+lemma cb (q : ℕ) (i j : Fin q) :
+    cp q i j = cp q j i := by
+  unfold cp
   apply Finset.prod_congr
   · ext k
     simp only [Finset.mem_erase, Finset.mem_univ, and_true]
@@ -625,127 +625,127 @@ lemma primeRest_symm (q : ℕ) (i j : Fin q) :
   · intro k _
     rfl
 
-lemma primeQuotient_eq_mul_rest {q : ℕ} {i j : Fin q} (hij : i ≠ j) :
-    primeQuotient q i = blockPrime q j * primeRest q i j := by
+lemma ar {q : ℕ} {i j : Fin q} (hij : i ≠ j) :
+    ce q i = cn q j * cp q i j := by
   symm
   exact Finset.mul_prod_erase
-    ((Finset.univ : Finset (Fin q)).erase i) (blockPrime q)
+    ((Finset.univ : Finset (Fin q)).erase i) (cn q)
     (by simp [hij.symm])
 
-lemma counterLabel_mul_of_adj {q : ℕ} {x y : CounterVertex q}
-    (hxy : (counterGraph q).Adj x y) :
-    counterLabel q x * counterLabel q y =
-      (x.1.1 * y.1.1) * primeProduct q ^ 2 := by
-  have hxi := blockPrime_mul_primeQuotient q x.2.1.1
-  have hxj := blockPrime_mul_primeQuotient q x.2.1.2
-  rw [counterLabel, counterLabel, ← hxy.1, ← hxy.2]
+lemma az {q : ℕ} {x y : cd q}
+    (hxy : (cg q).Adj x y) :
+    ch q x * ch q y =
+      (x.1.1 * y.1.1) * ci q ^ 2 := by
+  have hxi := ak q x.2.1.1
+  have hxj := ak q x.2.1.2
+  rw [ch, ch, ← hxy.1, ← hxy.2]
   calc
-    (x.1.1 * blockPrime q x.2.1.2 * primeQuotient q x.2.1.1) *
-        (y.1.1 * blockPrime q x.2.1.1 * primeQuotient q x.2.1.2) =
+    (x.1.1 * cn q x.2.1.2 * ce q x.2.1.1) *
+        (y.1.1 * cn q x.2.1.1 * ce q x.2.1.2) =
       (x.1.1 * y.1.1) *
-        (blockPrime q x.2.1.1 * primeQuotient q x.2.1.1) *
-        (blockPrime q x.2.1.2 * primeQuotient q x.2.1.2) := by ring
-    _ = (x.1.1 * y.1.1) * primeProduct q ^ 2 := by
+        (cn q x.2.1.1 * ce q x.2.1.1) *
+        (cn q x.2.1.2 * ce q x.2.1.2) := by ring
+    _ = (x.1.1 * y.1.1) * ci q ^ 2 := by
       rw [hxi, hxj]
       ring
 
-lemma counterLabel_add_of_adj {q : ℕ} {x y : CounterVertex q}
-    (hxy : (counterGraph q).Adj x y) :
-    counterLabel q x + counterLabel q y =
-      primeRest q x.2.1.1 x.2.1.2 *
-        (x.1.1 * blockPrime q x.2.1.2 ^ 2 +
-          y.1.1 * blockPrime q x.2.1.1 ^ 2) := by
-  have hne := oriented_ne q x
-  have hQi := primeQuotient_eq_mul_rest (q := q) hne
-  have hQj := primeQuotient_eq_mul_rest (q := q) hne.symm
-  rw [counterLabel, counterLabel, ← hxy.1, ← hxy.2, hQi, hQj,
-    ← primeRest_symm q x.2.1.1 x.2.1.2]
+lemma ay {q : ℕ} {x y : cd q}
+    (hxy : (cg q).Adj x y) :
+    ch q x + ch q y =
+      cp q x.2.1.1 x.2.1.2 *
+        (x.1.1 * cn q x.2.1.2 ^ 2 +
+          y.1.1 * cn q x.2.1.1 ^ 2) := by
+  have hne := cl q x
+  have hQi := ar (q := q) hne
+  have hQj := ar (q := q) hne.symm
+  rw [ch, ch, ← hxy.1, ← hxy.2, hQi, hQj,
+    ← cb q x.2.1.1 x.2.1.2]
   ring
 
 /-- A one-dimensional target containing every restricted product. -/
-def productTargets (q : ℕ) : Finset ℕ :=
+def cc (q : ℕ) : Finset ℕ :=
   (Finset.Icc 1 (q ^ 30)).image
-    (fun t ↦ t * primeProduct q ^ 2)
+    (fun t ↦ t * ci q ^ 2)
 
-lemma edgeProducts_subset_productTargets (q : ℕ) :
-    edgeProducts (counterEmbedding q) (counterGraph q) ⊆ productTargets q := by
+lemma ae (q : ℕ) :
+    edgeProducts (bs q) (cg q) ⊆ cc q := by
   intro r hr
   rw [edgeProducts, mem_edgeValues_iff] at hr
   obtain ⟨x, y, hxy, rfl⟩ := hr
-  change counterLabel q x * counterLabel q y ∈ productTargets q
-  rw [counterLabel_mul_of_adj hxy]
+  change ch q x * ch q y ∈ cc q
+  rw [az hxy]
   apply Finset.mem_image.mpr
   refine ⟨x.1.1 * y.1.1, ?_, rfl⟩
-  exact Finset.mem_Icc.mpr ⟨Nat.mul_pos (goodNumbers_pos x.1.2)
-    (goodNumbers_pos y.1.2), by
+  exact Finset.mem_Icc.mpr ⟨Nat.mul_pos (bw x.1.2)
+    (bw y.1.2), by
       calc
         x.1.1 * y.1.1 ≤ q ^ 15 * q ^ 15 :=
-          Nat.mul_le_mul (goodNumbers_le x.1.2) (goodNumbers_le y.1.2)
+          Nat.mul_le_mul (ca x.1.2) (ca y.1.2)
         _ = q ^ 30 := by ring⟩
 
-lemma productTargets_card_le (q : ℕ) :
-    (productTargets q).card ≤ q ^ 30 := by
+lemma bf (q : ℕ) :
+    (cc q).card ≤ q ^ 30 := by
   calc
-    (productTargets q).card ≤ (Finset.Icc 1 (q ^ 30)).card :=
+    (cc q).card ≤ (Finset.Icc 1 (q ^ 30)).card :=
       Finset.card_image_le
     _ ≤ q ^ 30 := by simp [Nat.card_Icc]
 
-lemma counter_edgeProducts_card_le (q : ℕ) :
-    (edgeProducts (counterEmbedding q) (counterGraph q)).card ≤ q ^ 30 :=
-  (Finset.card_le_card (edgeProducts_subset_productTargets q)).trans
-    (productTargets_card_le q)
+lemma al (q : ℕ) :
+    (edgeProducts (bs q) (cg q)).card ≤ q ^ 30 :=
+  (Finset.card_le_card (ae q)).trans
+    (bf q)
 
 /-- A target containing every restricted sum, indexed by its two omitted
 primes and by its bounded numerator. -/
-def sumTargets (q : ℕ) : Finset ℕ :=
+def co (q : ℕ) : Finset ℕ :=
   (Finset.univ : Finset (Fin q)).biUnion fun i ↦
     (Finset.univ : Finset (Fin q)).biUnion fun j ↦
-      (Finset.Icc 1 (2 * q ^ 29)).image (fun t ↦ primeRest q i j * t)
+      (Finset.Icc 1 (2 * q ^ 29)).image (fun t ↦ cp q i j * t)
 
-lemma edgeSums_subset_sumTargets (q : ℕ)
-    (hp : ∀ i : Fin q, blockPrime q i ≤ q ^ 7) :
-    edgeSums (counterEmbedding q) (counterGraph q) ⊆ sumTargets q := by
+lemma ap (q : ℕ)
+    (hp : ∀ i : Fin q, cn q i ≤ q ^ 7) :
+    edgeSums (bs q) (cg q) ⊆ co q := by
   intro r hr
   rw [edgeSums, mem_edgeValues_iff] at hr
   obtain ⟨x, y, hxy, rfl⟩ := hr
-  change counterLabel q x + counterLabel q y ∈ sumTargets q
-  rw [counterLabel_add_of_adj hxy]
-  rw [sumTargets, Finset.mem_biUnion]
+  change ch q x + ch q y ∈ co q
+  rw [ay hxy]
+  rw [co, Finset.mem_biUnion]
   refine ⟨x.2.1.1, Finset.mem_univ _, ?_⟩
   rw [Finset.mem_biUnion]
   refine ⟨x.2.1.2, Finset.mem_univ _, ?_⟩
   apply Finset.mem_image.mpr
-  let t := x.1.1 * blockPrime q x.2.1.2 ^ 2 +
-    y.1.1 * blockPrime q x.2.1.1 ^ 2
+  let t := x.1.1 * cn q x.2.1.2 ^ 2 +
+    y.1.1 * cn q x.2.1.1 ^ 2
   refine ⟨t, ?_, rfl⟩
   apply Finset.mem_Icc.mpr
   constructor
   · dsimp [t]
-    have hxpos : 0 < x.1.1 := goodNumbers_pos x.1.2
-    have hppos : 0 < blockPrime q x.2.1.2 :=
-      (blockPrime_prime q x.2.1.2).pos
-    have hpos : 0 < x.1.1 * blockPrime q x.2.1.2 ^ 2 := by
+    have hxpos : 0 < x.1.1 := bw x.1.2
+    have hppos : 0 < cn q x.2.1.2 :=
+      (br q x.2.1.2).pos
+    have hpos : 0 < x.1.1 * cn q x.2.1.2 ^ 2 := by
       exact Nat.mul_pos hxpos (pow_pos hppos 2)
     omega
   · dsimp [t]
     calc
-      x.1.1 * blockPrime q x.2.1.2 ^ 2 +
-          y.1.1 * blockPrime q x.2.1.1 ^ 2 ≤
+      x.1.1 * cn q x.2.1.2 ^ 2 +
+          y.1.1 * cn q x.2.1.1 ^ 2 ≤
         q ^ 15 * (q ^ 7) ^ 2 + q ^ 15 * (q ^ 7) ^ 2 :=
           Nat.add_le_add
-            (Nat.mul_le_mul (goodNumbers_le x.1.2)
+            (Nat.mul_le_mul (ca x.1.2)
               (pow_le_pow_left' (hp x.2.1.2) 2))
-            (Nat.mul_le_mul (goodNumbers_le y.1.2)
+            (Nat.mul_le_mul (ca y.1.2)
               (pow_le_pow_left' (hp x.2.1.1) 2))
       _ = 2 * q ^ 29 := by ring
 
-lemma sumTargets_card_le (q : ℕ) :
-    (sumTargets q).card ≤ 2 * q ^ 31 := by
+lemma bp (q : ℕ) :
+    (co q).card ≤ 2 * q ^ 31 := by
   calc
-    (sumTargets q).card ≤
+    (co q).card ≤
         ∑ _i : Fin q, ∑ _j : Fin q,
           ((Finset.Icc 1 (2 * q ^ 29)).image
-            (fun t ↦ primeRest q _i _j * t)).card := by
+            (fun t ↦ cp q _i _j * t)).card := by
       exact Finset.card_biUnion_le.trans
         (Finset.sum_le_sum fun i _ ↦ Finset.card_biUnion_le)
     _ ≤ ∑ _i : Fin q, ∑ _j : Fin q, 2 * q ^ 29 := by
@@ -762,17 +762,17 @@ lemma sumTargets_card_le (q : ℕ) :
         q * (q * (2 * q ^ 29)) = 2 * (q ^ 2 * q ^ 29) := by ring
         _ = 2 * q ^ 31 := by rw [hpow]
 
-lemma counter_edgeSums_card_le (q : ℕ)
-    (hp : ∀ i : Fin q, blockPrime q i ≤ q ^ 7) :
-    (edgeSums (counterEmbedding q) (counterGraph q)).card ≤ 2 * q ^ 31 :=
-  (Finset.card_le_card (edgeSums_subset_sumTargets q hp)).trans
-    (sumTargets_card_le q)
+lemma aw (q : ℕ)
+    (hp : ∀ i : Fin q, cn q i ≤ q ^ 7) :
+    (edgeSums (bs q) (cg q)).card ≤ 2 * q ^ 31 :=
+  (Finset.card_le_card (ap q hp)).trans
+    (bp q)
 
 /- ## Real-power comparisons and the disproof -/
 
 /-- A fixed multiple of a smaller real power of a natural parameter is
 eventually at most a larger power. -/
-lemma eventually_const_mul_rpow_le_rpow_nat
+lemma ab
     {C a b : ℝ} (_hC : 0 ≤ C) (hab : a < b) :
     ∀ᶠ q : ℕ in atTop, C * (q : ℝ) ^ a ≤ (q : ℝ) ^ b := by
   have htop : Tendsto (fun q : ℕ ↦ (q : ℝ) ^ (b - a)) atTop atTop :=
@@ -788,24 +788,24 @@ lemma eventually_const_mul_rpow_le_rpow_nat
       congr 1
       ring
 
-lemma pow_rpow_eq_rpow_mul (x : ℝ) (hx : 0 ≤ x) (n : ℕ) (a : ℝ) :
+lemma bl (x : ℝ) (hx : 0 ≤ x) (n : ℕ) (a : ℝ) :
     (x ^ n) ^ a = x ^ ((n : ℝ) * a) := by
   rw [← Real.rpow_natCast]
   exact (Real.rpow_mul hx (n : ℝ) a).symm
 
-lemma counterGraph_edge_threshold_eventually :
+lemma aa :
     ∀ᶠ q : ℕ in atTop,
-      (Fintype.card (CounterVertex q) : ℝ) ^ ((63 : ℝ) / 34) ≤
-        ((counterGraph q).edgeFinset.card : ℝ) := by
+      (Fintype.card (cd q) : ℝ) ^ ((63 : ℝ) / 34) ≤
+        ((cg q).edgeFinset.card : ℝ) := by
   have habsorb : ∀ᶠ q : ℕ in atTop,
       16 * (q : ℝ) ^ ((63 : ℝ) / 2) ≤ (q : ℝ) ^ (32 : ℝ) :=
-    eventually_const_mul_rpow_le_rpow_nat (by norm_num)
+    ab (by norm_num)
       (by norm_num : (63 : ℝ) / 2 < 32)
   filter_upwards [habsorb, eventually_ge_atTop 2] with q hab hq
-  let n := Fintype.card (CounterVertex q)
-  let m := (counterGraph q).edgeFinset.card
+  let n := Fintype.card (cd q)
+  let m := (cg q).edgeFinset.card
   have hn : (n : ℝ) ≤ (q : ℝ) ^ 17 := by
-    exact_mod_cast counterVertex_card_upper q
+    exact_mod_cast av q
   have hnnonneg : (0 : ℝ) ≤ n := by positivity
   have hqnonneg : (0 : ℝ) ≤ q := by positivity
   have hmono : (n : ℝ) ^ ((63 : ℝ) / 34) ≤
@@ -813,10 +813,10 @@ lemma counterGraph_edge_threshold_eventually :
     Real.rpow_le_rpow hnnonneg hn (by norm_num)
   have hrexp : ((q : ℝ) ^ 17) ^ ((63 : ℝ) / 34) =
       (q : ℝ) ^ ((63 : ℝ) / 2) := by
-    rw [pow_rpow_eq_rpow_mul _ hqnonneg]
+    rw [bl _ hqnonneg]
     congr 1
     norm_num
-  have hedgeNat := counterGraph_many_edges hq
+  have hedgeNat := ax hq
   have hedge : ((q ^ 32 : ℕ) : ℝ) ≤ 16 * (m : ℝ) := by
     exact_mod_cast hedgeNat
   have hpowEq : (q : ℝ) ^ (32 : ℝ) = ((q ^ 32 : ℕ) : ℝ) := by
@@ -825,54 +825,54 @@ lemma counterGraph_edge_threshold_eventually :
     linarith [hab, hedge]
   exact hmono.trans_eq hrexp |>.trans hqm
 
-lemma counterGraph_output_small_eventually :
+lemma ac :
     ∀ᶠ q : ℕ in atTop,
-      max ((edgeSums (counterEmbedding q) (counterGraph q)).card : ℝ)
-          ((edgeProducts (counterEmbedding q) (counterGraph q)).card : ℝ) <
-        (Fintype.card (CounterVertex q) : ℝ) ^ ((125 : ℝ) / 68) := by
+      max ((edgeSums (bs q) (cg q)).card : ℝ)
+          ((edgeProducts (bs q) (cg q)).card : ℝ) <
+        (Fintype.card (cd q) : ℝ) ^ ((125 : ℝ) / 68) := by
   let b : ℝ := 125 / 68
   let scale : ℝ := (4 : ℝ) ^ b
   have hscale : 0 < scale := Real.rpow_pos_of_pos (by norm_num) _
   have habsorb : ∀ᶠ q : ℕ in atTop,
       (3 * scale) * (q : ℝ) ^ (31 : ℝ) ≤
         (q : ℝ) ^ ((125 : ℝ) / 4) :=
-    eventually_const_mul_rpow_le_rpow_nat
+    ab
       (mul_nonneg (by norm_num) hscale.le)
       (by norm_num : (31 : ℝ) < 125 / 4)
-  filter_upwards [habsorb, blockPrime_le_seventh_eventually,
+  filter_upwards [habsorb, ag,
     eventually_ge_atTop 2] with q hab hp hq
-  let n := Fintype.card (CounterVertex q)
-  have hsumNat := counter_edgeSums_card_le q hp
-  have hprodNat := counter_edgeProducts_card_le q
-  have hprodCoarse : (edgeProducts (counterEmbedding q)
-      (counterGraph q)).card ≤ 2 * q ^ 31 := by
+  let n := Fintype.card (cd q)
+  have hsumNat := aw q hp
+  have hprodNat := al q
+  have hprodCoarse : (edgeProducts (bs q)
+      (cg q)).card ≤ 2 * q ^ 31 := by
     calc
-      (edgeProducts (counterEmbedding q) (counterGraph q)).card ≤ q ^ 30 :=
+      (edgeProducts (bs q) (cg q)).card ≤ q ^ 30 :=
         hprodNat
       _ ≤ 2 * q ^ 31 := by
         have hpows : q ^ 30 ≤ q ^ 31 :=
           pow_le_pow_right' (by omega : 1 ≤ q) (by omega)
         omega
-  have hout : max ((edgeSums (counterEmbedding q)
-      (counterGraph q)).card : ℝ)
-      ((edgeProducts (counterEmbedding q) (counterGraph q)).card : ℝ) ≤
+  have hout : max ((edgeSums (bs q)
+      (cg q)).card : ℝ)
+      ((edgeProducts (bs q) (cg q)).card : ℝ) ≤
       2 * (q : ℝ) ^ (31 : ℝ) := by
-    have houtNat : max (edgeSums (counterEmbedding q)
-        (counterGraph q)).card
-        (edgeProducts (counterEmbedding q) (counterGraph q)).card ≤
+    have houtNat : max (edgeSums (bs q)
+        (cg q)).card
+        (edgeProducts (bs q) (cg q)).card ≤
         2 * q ^ 31 := max_le hsumNat hprodCoarse
     have houtCast :
-        max ((edgeSums (counterEmbedding q) (counterGraph q)).card : ℝ)
-          ((edgeProducts (counterEmbedding q) (counterGraph q)).card : ℝ) ≤
+        max ((edgeSums (bs q) (cg q)).card : ℝ)
+          ((edgeProducts (bs q) (cg q)).card : ℝ) ≤
           ((2 * q ^ 31 : ℕ) : ℝ) := by
       exact_mod_cast houtNat
     calc
-      max ((edgeSums (counterEmbedding q) (counterGraph q)).card : ℝ)
-          ((edgeProducts (counterEmbedding q) (counterGraph q)).card : ℝ) ≤
+      max ((edgeSums (bs q) (cg q)).card : ℝ)
+          ((edgeProducts (bs q) (cg q)).card : ℝ) ≤
           ((2 * q ^ 31 : ℕ) : ℝ) := houtCast
       _ = 2 * (q : ℝ) ^ (31 : ℝ) := by
         norm_num [Real.rpow_natCast]
-  have hnNat := counterVertex_card_quarter hq
+  have hnNat := ao hq
   have hn : (q : ℝ) ^ 17 ≤ 4 * (n : ℝ) := by
     exact_mod_cast hnNat
   have hqnonneg : (0 : ℝ) ≤ q := by positivity
@@ -882,7 +882,7 @@ lemma counterGraph_output_small_eventually :
     calc
       (q : ℝ) ^ ((125 : ℝ) / 4) =
           ((q : ℝ) ^ 17) ^ b := by
-        rw [pow_rpow_eq_rpow_mul _ hqnonneg]
+        rw [bl _ hqnonneg]
         dsimp [b]
         congr 1
         norm_num
@@ -915,32 +915,32 @@ theorem OMA.solution : type_of% @Erdos808.erdos_808.variants.positive := by
   obtain ⟨n₀, hstrong⟩ := hstrong ((29 : ℝ) / 34) (by norm_num)
     ((1 : ℝ) / 68) (by norm_num)
   have hcounter : ∀ᶠ q : ℕ in atTop,
-      (∀ i : Fin q, blockPrime q i ≤ q ^ 7) ∧
-      (Fintype.card (CounterVertex q) : ℝ) ^ ((63 : ℝ) / 34) ≤
-        ((counterGraph q).edgeFinset.card : ℝ) ∧
-      max ((edgeSums (counterEmbedding q) (counterGraph q)).card : ℝ)
-          ((edgeProducts (counterEmbedding q) (counterGraph q)).card : ℝ) <
-        (Fintype.card (CounterVertex q) : ℝ) ^ ((125 : ℝ) / 68) ∧
+      (∀ i : Fin q, cn q i ≤ q ^ 7) ∧
+      (Fintype.card (cd q) : ℝ) ^ ((63 : ℝ) / 34) ≤
+        ((cg q).edgeFinset.card : ℝ) ∧
+      max ((edgeSums (bs q) (cg q)).card : ℝ)
+          ((edgeProducts (bs q) (cg q)).card : ℝ) <
+        (Fintype.card (cd q) : ℝ) ^ ((125 : ℝ) / 68) ∧
       max (4 * n₀) 2 ≤ q := by
-    filter_upwards [blockPrime_le_seventh_eventually,
-      counterGraph_edge_threshold_eventually,
-      counterGraph_output_small_eventually,
+    filter_upwards [ag,
+      aa,
+      ac,
       eventually_ge_atTop (max (4 * n₀) 2)] with q hp hedge hout hq
     exact ⟨hp, hedge, hout, hq⟩
   obtain ⟨q, hp, hedge, hout, hq⟩ := hcounter.exists
   have hq2 : 2 ≤ q := (le_max_right (4 * n₀) 2).trans hq
   have hqlarge : 4 * n₀ ≤ q := (le_max_left (4 * n₀) 2).trans hq
   have hqpow : q ≤ q ^ 17 := le_self_pow (by omega) (by norm_num)
-  have hnlarge : n₀ ≤ Fintype.card (CounterVertex q) := by
-    have hv := counterVertex_card_quarter hq2
+  have hnlarge : n₀ ≤ Fintype.card (cd q) := by
+    have hv := ao hq2
     omega
-  have hclaimed := hstrong (CounterVertex q) (counterEmbedding q)
-    (counterLabel_pos q) (counterGraph q) hnlarge (by simpa only [show (1 : ℝ) + 29 / 34 = 63 / 34 by norm_num]
+  have hclaimed := hstrong (cd q) (bs q)
+    (bu q) (cg q) hnlarge (by simpa only [show (1 : ℝ) + 29 / 34 = 63 / 34 by norm_num]
       using hedge)
   have hclaimed' :
-      (Fintype.card (CounterVertex q) : ℝ) ^ ((125 : ℝ) / 68) ≤
-        max ((edgeSums (counterEmbedding q) (counterGraph q)).card : ℝ)
-          ((edgeProducts (counterEmbedding q) (counterGraph q)).card : ℝ) := by
+      (Fintype.card (cd q) : ℝ) ^ ((125 : ℝ) / 68) ≤
+        max ((edgeSums (bs q) (cg q)).card : ℝ)
+          ((edgeProducts (bs q) (cg q)).card : ℝ) := by
     simpa only [show (1 : ℝ) + 29 / 34 - 1 / 68 = 125 / 68 by norm_num]
       using hclaimed
   exact (not_lt_of_ge hclaimed') hout

@@ -1,311 +1,119 @@
 import OMAStatements.S_mo_462055
 import Mathlib
 
-namespace OMA.Mo462055
-
-open Matrix Filter Topology
+open Matrix Filter Topology OMA.S_mo_462055
 open scoped MatrixOrder
 
-lemma quad_gram_pow_nonneg {n : ℕ} (x : Fin n → Fin n → ℝ) (k : ℕ) (v : Fin n → ℝ) :
-    0 ≤ ∑ i : Fin n, ∑ j : Fin n, v i * v j * (∑ l : Fin n, x i l * x j l) ^ k := by
+lemma lsq {n : ℕ} (x y : Fin n → ℝ) :
+    ∑ l, (x l - y l) ^ 2 = ∑ l, x l ^ 2 + ∑ l, y l ^ 2 - 2 * ∑ l, x l * y l := by
+  have : ∀ l, (x l - y l) ^ 2 = x l ^ 2 + y l ^ 2 - 2 * (x l * y l) := fun l => by ring
+  simp only [this, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
+
+lemma q1 {n : ℕ} (x : Fin n → Fin n → ℝ) (k : ℕ) (v : Fin n → ℝ) :
+    0 ≤ ∑ i, ∑ j, v i * v j * (∑ l, x i l * x j l) ^ k := by
   induction k generalizing v with
-  | zero =>
-    have h : (∑ i : Fin n, ∑ j : Fin n, v i * v j * (∑ l : Fin n, x i l * x j l) ^ 0) =
-        (∑ i : Fin n, v i) ^ 2 := by
-      simp only [pow_zero, mul_one, sq, Finset.sum_mul, Finset.mul_sum]
-      rw [Finset.sum_comm]
-    rw [h]
-    exact sq_nonneg _
+  | zero => simp only [pow_zero, mul_one, ← Finset.sum_mul_sum]; exact mul_self_nonneg _
   | succ k ih =>
-    have h : (∑ i : Fin n, ∑ j : Fin n, v i * v j * (∑ l : Fin n, x i l * x j l) ^ (k + 1)) =
-        ∑ l : Fin n, ∑ i : Fin n, ∑ j : Fin n,
-          (v i * x i l) * (v j * x j l) * (∑ r : Fin n, x i r * x j r) ^ k := by
-      calc
-        ∑ i : Fin n, ∑ j : Fin n, v i * v j * (∑ l : Fin n, x i l * x j l) ^ (k + 1)
-            = ∑ i : Fin n, ∑ j : Fin n, ∑ l : Fin n,
-                (v i * x i l) * (v j * x j l) * (∑ r : Fin n, x i r * x j r) ^ k := by
-              refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-              rw [pow_succ, ← mul_assoc, Finset.mul_sum]
-              refine Finset.sum_congr rfl fun l _ => by ring
-        _ = ∑ i : Fin n, ∑ l : Fin n, ∑ j : Fin n,
-              (v i * x i l) * (v j * x j l) * (∑ r : Fin n, x i r * x j r) ^ k := by
-              refine Finset.sum_congr rfl fun i _ => Finset.sum_comm
-        _ = ∑ l : Fin n, ∑ i : Fin n, ∑ j : Fin n,
-              (v i * x i l) * (v j * x j l) * (∑ r : Fin n, x i r * x j r) ^ k := Finset.sum_comm
-    rw [h]
-    exact Finset.sum_nonneg fun l _ => ih (fun i => v i * x i l)
-
-lemma quad_exp_gram_nonneg {n : ℕ} (x : Fin n → Fin n → ℝ) {t : ℝ} (ht : 0 ≤ t) (v : Fin n → ℝ) :
-    0 ≤ ∑ i : Fin n, ∑ j : Fin n,
-      v i * v j * Real.exp (2 * t * ∑ l : Fin n, x i l * x j l) := by
-  let G : Fin n → Fin n → ℝ := fun i j => ∑ l : Fin n, x i l * x j l
-  have hterm : ∀ i j : Fin n,
-      Tendsto (fun N : ℕ => ∑ k ∈ Finset.range N, (2 * t * G i j) ^ k / (Nat.factorial k : ℝ))
-        atTop (nhds (Real.exp (2 * t * G i j))) := by
-    intro i j
-    rw [Real.exp_eq_exp_ℝ]
-    exact (NormedSpace.expSeries_div_hasSum_exp (2 * t * G i j)).tendsto_sum_nat
-  have hsum : Tendsto
-      (fun N : ℕ => ∑ i : Fin n, ∑ j : Fin n, v i * v j *
-        ∑ k ∈ Finset.range N, (2 * t * G i j) ^ k / (Nat.factorial k : ℝ))
-      atTop
-      (nhds (∑ i : Fin n, ∑ j : Fin n, v i * v j * Real.exp (2 * t * G i j))) :=
-    tendsto_finset_sum _ fun i _ => tendsto_finset_sum _ fun j _ =>
-      (hterm i j).const_mul (v i * v j)
-  refine ge_of_tendsto hsum (Eventually.of_forall fun N => ?_)
-  have hswap :
-      (∑ i : Fin n, ∑ j : Fin n, v i * v j *
-        ∑ k ∈ Finset.range N, (2 * t * G i j) ^ k / (Nat.factorial k : ℝ)) =
-      ∑ k ∈ Finset.range N, ((2 * t) ^ k / (Nat.factorial k : ℝ)) *
-        ∑ i : Fin n, ∑ j : Fin n, v i * v j * (G i j) ^ k := by
-    calc
-      ∑ i : Fin n, ∑ j : Fin n, v i * v j *
-          ∑ k ∈ Finset.range N, (2 * t * G i j) ^ k / (Nat.factorial k : ℝ)
-          = ∑ i : Fin n, ∑ j : Fin n, ∑ k ∈ Finset.range N,
-              ((2 * t) ^ k / (Nat.factorial k : ℝ)) * (v i * v j * (G i j) ^ k) := by
-            refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun k _ => ?_
-            rw [mul_pow]
-            ring
-      _ = ∑ i : Fin n, ∑ k ∈ Finset.range N, ∑ j : Fin n,
-            ((2 * t) ^ k / (Nat.factorial k : ℝ)) * (v i * v j * (G i j) ^ k) := by
-            refine Finset.sum_congr rfl fun i _ => Finset.sum_comm
-      _ = ∑ k ∈ Finset.range N, ∑ i : Fin n, ∑ j : Fin n,
-            ((2 * t) ^ k / (Nat.factorial k : ℝ)) * (v i * v j * (G i j) ^ k) := Finset.sum_comm
-      _ = ∑ k ∈ Finset.range N, ((2 * t) ^ k / (Nat.factorial k : ℝ)) *
-            ∑ i : Fin n, ∑ j : Fin n, v i * v j * (G i j) ^ k := by
-            refine Finset.sum_congr rfl fun k _ => ?_
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun i _ => by rw [Finset.mul_sum]
-  rw [hswap]
-  refine Finset.sum_nonneg fun k _ => ?_
-  have hc : 0 ≤ (2 * t) ^ k / (Nat.factorial k : ℝ) := by positivity
-  exact mul_nonneg hc (quad_gram_pow_nonneg x k v)
-
-lemma gaussian_imp {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ} (hG : OMA.S_mo_462055.Gaussian C) :
-    C.IsSymm ∧ (∀ i, C i i = 1) ∧ (∀ i j, 0 < C i j) ∧
-      ∀ t : ℝ, 0 < t → (OMA.S_mo_462055.pw C t).PosSemidef := by
-  rcases hG with ⟨x, hx⟩
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · ext i j
-    simp only [Matrix.transpose_apply, hx]
-    congr 1
-    congr 1
-    refine Finset.sum_congr rfl fun l _ => by ring
-  · intro i
-    simp [hx]
-  · intro i j
-    rw [hx]
-    exact Real.exp_pos _
-  · intro t ht
-    rw [Matrix.posSemidef_iff_dotProduct_mulVec]
-    have hsymm : (OMA.S_mo_462055.pw C t).IsHermitian := by
-      ext i j
-      simp only [Matrix.conjTranspose_apply, star_trivial, OMA.S_mo_462055.pw, Matrix.of_apply, hx]
-      congr 2
-      congr 1
-      refine Finset.sum_congr rfl fun l _ => by ring
-    refine ⟨hsymm, fun v => ?_⟩
-    let w : Fin n → ℝ := fun i => v i * Real.exp (-t * ∑ l : Fin n, x i l ^ 2)
-    have hq : star v ⬝ᵥ (OMA.S_mo_462055.pw C t).mulVec v =
-        ∑ i : Fin n, ∑ j : Fin n,
-          w i * w j * Real.exp (2 * t * ∑ l : Fin n, x i l * x j l) := by
-      simp only [dotProduct, Matrix.mulVec, Pi.star_apply, star_trivial]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      simp only [OMA.S_mo_462055.pw, Matrix.of_apply, hx, w]
-      rw [← Real.exp_mul]
-      have hexp : Real.exp (-(∑ l : Fin n, (x i l - x j l) ^ 2) * t) =
-          Real.exp (-t * ∑ l : Fin n, x i l ^ 2) *
-          Real.exp (-t * ∑ l : Fin n, x j l ^ 2) *
-          Real.exp (2 * t * ∑ l : Fin n, x i l * x j l) := by
-        rw [← Real.exp_add, ← Real.exp_add]
-        congr 1
-        have hsq : ∑ l : Fin n, (x i l - x j l) ^ 2 =
-            (∑ l : Fin n, x i l ^ 2) + (∑ l : Fin n, x j l ^ 2) -
-            2 * ∑ l : Fin n, x i l * x j l := by
-          have : ∀ l : Fin n, (x i l - x j l) ^ 2 =
-              x i l ^ 2 + x j l ^ 2 - 2 * (x i l * x j l) := fun l => by ring
-          simp only [this, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
-        rw [hsq]
-        ring
-      rw [hexp]
+    have : ∑ i, ∑ j, v i * v j * (∑ l, x i l * x j l) ^ (k + 1) =
+        ∑ l, ∑ i, ∑ j, (v i * x i l) * (v j * x j l) * (∑ r, x i r * x j r) ^ k := by
+      simp only [pow_succ, Finset.mul_sum]
+      rw [Finset.sum_congr rfl fun i _ => Finset.sum_comm, Finset.sum_comm]
+      congr! 3 with l _ i _ j _
       ring
-    rw [hq]
-    exact quad_exp_gram_nonneg x ht.le w
+    rw [this]
+    exact Finset.sum_nonneg fun l _ => ih _
 
-lemma neg_log_cnd {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
-    (hpos : ∀ i j, 0 < C i j)
-    (hpsd : ∀ t : ℝ, 0 < t → (OMA.S_mo_462055.pw C t).PosSemidef)
-    (v : Fin n → ℝ) (hv : ∑ i : Fin n, v i = 0) :
-    0 ≤ ∑ i : Fin n, ∑ j : Fin n, v i * v j * Real.log (C i j) := by
-  have hzero : ∑ i : Fin n, ∑ j : Fin n, v i * v j = 0 := by
-    have : (∑ i : Fin n, ∑ j : Fin n, v i * v j) = (∑ i : Fin n, v i) * (∑ j : Fin n, v j) := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ => by rw [Finset.mul_sum]
-    rw [this, hv, zero_mul]
-  have hderiv : ∀ i j : Fin n,
-      Tendsto (fun t : ℝ => ((C i j) ^ t - 1) / t) (nhdsWithin 0 (Set.Ioi 0))
-        (nhds (Real.log (C i j))) := by
-    intro i j
-    have hfun : (fun t : ℝ => (C i j) ^ t) = fun t => Real.exp (Real.log (C i j) * t) := by
-      funext t
-      exact Real.rpow_def_of_pos (hpos i j) t
-    have hd : HasDerivAt (fun t : ℝ => Real.exp (Real.log (C i j) * t)) (Real.log (C i j)) 0 := by
-      have h1 : HasDerivAt (fun t : ℝ => Real.log (C i j) * t) (Real.log (C i j) * 1) 0 :=
-        (hasDerivAt_id (0 : ℝ)).const_mul (Real.log (C i j))
-      have h2 := h1.exp
-      simpa using h2
-    rw [← hfun] at hd
-    have hs := hd.tendsto_slope_zero_right
-    have heq : (fun t : ℝ => ((C i j) ^ t - 1) / t) =
-        fun t : ℝ => t⁻¹ * ((C i j) ^ t - (C i j) ^ (0 : ℝ)) := by
-      funext t
-      rw [Real.rpow_zero, div_eq_inv_mul]
-    rw [heq]
-    simpa [slope_def_field] using hs
-  have hsum_lim :
-      Tendsto (fun t : ℝ => ∑ i : Fin n, ∑ j : Fin n, v i * v j * (((C i j) ^ t - 1) / t))
-        (nhdsWithin 0 (Set.Ioi 0))
-        (nhds (∑ i : Fin n, ∑ j : Fin n, v i * v j * Real.log (C i j))) :=
-    tendsto_finset_sum _ fun i _ => tendsto_finset_sum _ fun j _ =>
-      (hderiv i j).const_mul (v i * v j)
-  refine ge_of_tendsto hsum_lim ?_
-  filter_upwards [self_mem_nhdsWithin] with t ht
-  have htpos : 0 < t := ht
-  have hnonneg : 0 ≤ star v ⬝ᵥ (OMA.S_mo_462055.pw C t).mulVec v :=
-    ((Matrix.posSemidef_iff_dotProduct_mulVec).mp (hpsd t htpos)).2 v
-  have heq : (∑ i : Fin n, ∑ j : Fin n, v i * v j * (((C i j) ^ t - 1) / t)) =
-      (star v ⬝ᵥ (OMA.S_mo_462055.pw C t).mulVec v) / t := by
-    have h1 : star v ⬝ᵥ (OMA.S_mo_462055.pw C t).mulVec v =
-        ∑ i : Fin n, ∑ j : Fin n, v i * v j * (C i j) ^ t := by
-      simp only [dotProduct, Matrix.mulVec, Pi.star_apply, star_trivial,
-        OMA.S_mo_462055.pw, Matrix.of_apply, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-    rw [h1]
-    have h2 : ∑ i : Fin n, ∑ j : Fin n, v i * v j * ((C i j) ^ t - 1) =
-        ∑ i : Fin n, ∑ j : Fin n, v i * v j * (C i j) ^ t := by
-      have : ∀ i j : Fin n, v i * v j * ((C i j) ^ t - 1) =
-          v i * v j * (C i j) ^ t - v i * v j := fun i j => by ring
-      simp only [this, Finset.sum_sub_distrib, hzero, sub_zero]
-    rw [← h2, Finset.sum_div]
-    refine Finset.sum_congr rfl fun i _ => by
-      rw [Finset.sum_div]
-      refine Finset.sum_congr rfl fun j _ => by ring
-  rw [heq]
-  exact div_nonneg hnonneg htpos.le
+lemma q2 {n : ℕ} (x : Fin n → Fin n → ℝ) {t : ℝ} (ht : 0 ≤ t) (v : Fin n → ℝ) :
+    0 ≤ ∑ i, ∑ j, v i * v j * Real.exp (2 * t * ∑ l, x i l * x j l) := by
+  refine HasSum.nonneg (fun k => ?_) (hasSum_sum fun i _ => hasSum_sum fun j _ =>
+    (by rw [Real.exp_eq_exp_ℝ]; exact NormedSpace.expSeries_div_hasSum_exp (2 * t * ∑ l, x i l * x j l) :
+      HasSum _ (Real.exp (2 * t * ∑ l, x i l * x j l))).mul_left (v i * v j))
+  have : ∑ i, ∑ j, v i * v j * ((2 * t * ∑ l, x i l * x j l) ^ k / (k.factorial : ℝ)) =
+      (2 * t) ^ k / k.factorial * ∑ i, ∑ j, v i * v j * (∑ l, x i l * x j l) ^ k := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  simp only [this]
+  exact mul_nonneg (by positivity) (q1 x k v)
 
-lemma anch_posSemidef {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
-    (hsymm : C.IsSymm) (hdiag : ∀ i, C i i = 1) (hpos : ∀ i j, 0 < C i j)
-    (hpsd : ∀ t : ℝ, 0 < t → (OMA.S_mo_462055.pw C t).PosSemidef) (a : Fin n) :
-    (OMA.S_mo_462055.anch C a).PosSemidef := by
-  have hL_symm : ∀ i j, Real.log (C i j) = Real.log (C j i) := by
-    intro i j
-    have h := congrFun (congrFun hsymm i) j
-    simp only [Matrix.transpose_apply] at h
-    rw [h]
-  have hL_diag : ∀ i, Real.log (C i i) = 0 := fun i => by rw [hdiag i, Real.log_one]
-  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
-  have hB_herm : (OMA.S_mo_462055.anch C a).IsHermitian := by
+lemma g1 {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ} (hG : Gaussian C) :
+    C.IsSymm ∧ (∀ i, C i i = 1) ∧ (∀ i j, 0 < C i j) ∧ ∀ t : ℝ, 0 < t → (pw C t).PosSemidef := by
+  obtain ⟨x, hx⟩ := hG
+  have hs : C.IsSymm := by
     ext i j
-    simp only [Matrix.conjTranspose_apply, star_trivial, OMA.S_mo_462055.anch, Matrix.of_apply]
-    rw [hL_symm j i, hL_symm j a, hL_symm a i]
+    simp only [transpose_apply, hx]
+    congr! 3 with l _
     ring
-  refine ⟨hB_herm, fun w => ?_⟩
-  let S : ℝ := ∑ k : Fin n, w k
-  let v : Fin n → ℝ := fun i => w i - if i = a then S else 0
-  have hv_sum : ∑ i : Fin n, v i = 0 := by
-    simp [v, S, Finset.sum_sub_distrib]
-  have hnonneg := neg_log_cnd hpos hpsd v hv_sum
-  have hrel : 2 * (star w ⬝ᵥ (OMA.S_mo_462055.anch C a).mulVec w) =
-      ∑ i : Fin n, ∑ j : Fin n, v i * v j * Real.log (C i j) := by
-    have hL : ∀ i j, v i * v j * Real.log (C i j) =
-        w i * w j * Real.log (C i j)
-        - (if i = a then S * w j * Real.log (C a j) else 0)
-        - (if j = a then w i * S * Real.log (C i a) else 0)
-        + (if i = a then if j = a then S * S * Real.log (C a a) else 0 else 0) := by
-      intro i j
-      by_cases hi : i = a <;> by_cases hj : j = a <;> simp [v, hi, hj] <;> ring
-    have hsum_v : ∑ i : Fin n, ∑ j : Fin n, v i * v j * Real.log (C i j) =
-        (∑ i : Fin n, ∑ j : Fin n, w i * w j * Real.log (C i j))
-        - S * (∑ j : Fin n, w j * Real.log (C a j))
-        - S * (∑ i : Fin n, w i * Real.log (C i a)) := by
-      simp only [hL, hL_diag, mul_zero, ite_self, add_zero, Finset.sum_sub_distrib]
-      have h1 : (∑ i : Fin n, ∑ j : Fin n, if i = a then S * w j * Real.log (C a j) else 0) =
-          S * ∑ j : Fin n, w j * Real.log (C a j) := by
-        rw [Finset.sum_comm]
-        simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j _ => by ring
-      have h2 : (∑ i : Fin n, ∑ j : Fin n, if j = a then w i * S * Real.log (C i a) else 0) =
-          S * ∑ i : Fin n, w i * Real.log (C i a) := by
-        simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => by ring
-      rw [h1, h2]
-    rw [hsum_v]
-    have hS1 : S * ∑ j : Fin n, w j * Real.log (C a j) =
-        ∑ i : Fin n, ∑ j : Fin n, w i * w j * Real.log (C a j) := by
-      dsimp only [S]
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ => by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j _ => by ring
-    have hS2 : S * ∑ i : Fin n, w i * Real.log (C i a) =
-        ∑ i : Fin n, ∑ j : Fin n, w i * w j * Real.log (C i a) := by
-      dsimp only [S]
-      rw [mul_comm, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ => by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j _ => by ring
-    rw [hS1, hS2]
-    simp only [dotProduct, Matrix.mulVec, Pi.star_apply, star_trivial,
-      OMA.S_mo_462055.anch, Matrix.of_apply, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  refine ⟨hs, fun i => by simp [hx], fun i j => (hx i j) ▸ Real.exp_pos _, fun t ht => ?_⟩
+  rw [posSemidef_iff_dotProduct_mulVec]
+  refine ⟨by ext i j; simp [pw, hs.apply], fun v => ?_⟩
+  have hsq i j := lsq (x i) (x j)
+  rw [show star v ⬝ᵥ pw C t *ᵥ v = ∑ i, ∑ j, v i * Real.exp (-t * ∑ l, x i l ^ 2) *
+      (v j * Real.exp (-t * ∑ l, x j l ^ 2)) * Real.exp (2 * t * ∑ l, x i l * x j l) from ?_]
+  · exact q2 x ht.le (fun i => v i * Real.exp (-t * ∑ l, x i l ^ 2))
+  simp only [dotProduct, mulVec, Pi.star_apply, star_trivial]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simp only [pw, of_apply, hx]
+  rw [hsq, ← Real.exp_mul]
+  generalize ∑ l, x i l ^ 2 = A
+  generalize ∑ l, x j l ^ 2 = B
+  generalize ∑ l, x i l * x j l = G
+  rw [show -(A + B - 2 * G) * t = -t * A + -t * B + 2 * t * G by ring, Real.exp_add, Real.exp_add]
+  ring
+
+lemma nl {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ} (hpos : ∀ i j, 0 < C i j)
+    (hpsd : ∀ t : ℝ, 0 < t → (pw C t).PosSemidef) (v : Fin n → ℝ) (hv : ∑ i, v i = 0) :
+    0 ≤ ∑ i, ∑ j, v i * v j * Real.log (C i j) := by
+  have hd : HasDerivAt (fun t : ℝ => ∑ i, ∑ j, v i * v j * Real.exp (Real.log (C i j) * t))
+      (∑ i, ∑ j, v i * v j * Real.log (C i j)) 0 := by
+    simpa using HasDerivAt.fun_sum fun i _ => HasDerivAt.fun_sum fun j _ =>
+      (((hasDerivAt_id (0 : ℝ)).const_mul (Real.log (C i j))).exp.const_mul (v i * v j))
+  refine ge_of_tendsto hd.tendsto_slope_zero_right ?_
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  have := ((posSemidef_iff_dotProduct_mulVec).1 (hpsd t ht)).2 v
+  simp only [zero_add, smul_eq_mul, mul_zero, Real.exp_zero, mul_one, ← Finset.sum_mul_sum, hv, zero_mul,
+    Finset.sum_const_zero, sub_zero]
+  refine mul_nonneg (inv_nonneg.2 ht.le) (le_of_le_of_eq this ?_)
+  simp only [dotProduct, mulVec, pw, of_apply, Real.rpow_def_of_pos (hpos _ _), Pi.star_apply, star_trivial, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+
+lemma ap {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ} (hs : C.IsSymm) (hd : ∀ i, C i i = 1)
+    (hpos : ∀ i j, 0 < C i j) (hpsd : ∀ t : ℝ, 0 < t → (pw C t).PosSemidef) (a : Fin n) :
+    (anch C a).PosSemidef := by
+  have hL i j : Real.log (C j i) = Real.log (C i j) := by rw [hs.apply]
+  rw [posSemidef_iff_dotProduct_mulVec]
+  refine ⟨by ext i j; simp [anch, hL j i, hL a i, hL j a]; ring, fun w => ?_⟩
+  have := nl hpos hpsd (fun i => w i - if i = a then ∑ k, w k else 0) (by simp [Finset.sum_sub_distrib])
+  simp only [dotProduct, mulVec, anch, of_apply, Pi.star_apply, star_trivial] 
+  simp [sub_mul, mul_sub, Finset.sum_sub_distrib, mul_ite, ite_mul, hd, Finset.mul_sum, Finset.sum_mul] at this ⊢
+  rw [Finset.sum_comm (f := fun x i => w i * w x * Real.log (C a x))] at this
+  have e : ∀ x i, w x * ((Real.log (C x i) - Real.log (C x a) - Real.log (C a i)) / 2 * w i) =
+      (w x * w i * Real.log (C x i) - w x * w i * Real.log (C x a) - w x * w i * Real.log (C a i)) / 2 :=
+    fun _ _ => by ring
+  simp only [e, Finset.sum_sub_distrib, ← Finset.sum_div]
   linarith
 
-lemma imp_gaussian {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ}
-    (hsymm : C.IsSymm) (hdiag : ∀ i, C i i = 1) (hpos : ∀ i j, 0 < C i j)
-    (hpsd : ∀ t : ℝ, 0 < t → (OMA.S_mo_462055.pw C t).PosSemidef) :
-    OMA.S_mo_462055.Gaussian C := by
-  by_cases hn : n = 0
-  · subst hn
-    exact ⟨fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
-  · let a : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
-    have hB : (OMA.S_mo_462055.anch C a).PosSemidef :=
-      anch_posSemidef hsymm hdiag hpos hpsd a
-    obtain ⟨X, hX_sa, -, hX_sq⟩ :=
-      CFC.exists_sqrt_of_isSelfAdjoint_of_quasispectrumRestricts hB.isHermitian
-        (QuasispectrumRestricts.nnreal_of_nonneg hB.nonneg)
-    have hX : Xᴴ * X = OMA.S_mo_462055.anch C a := by
-      rw [show Xᴴ = X from hX_sa.star_eq]
-      exact hX_sq
-    refine ⟨fun i l => X l i, fun i j => ?_⟩
-    have hgram : ∀ p q : Fin n, ∑ l : Fin n, X l p * X l q = OMA.S_mo_462055.anch C a p q := by
-      intro p q
-      have h := congrFun (congrFun hX p) q
-      simpa [Matrix.mul_apply, Matrix.conjTranspose_apply] using h
-    have hL_symm : ∀ p q, Real.log (C p q) = Real.log (C q p) := by
-      intro p q
-      have h := congrFun (congrFun hsymm p) q
-      simp only [Matrix.transpose_apply] at h
-      rw [h]
-    have hdist : ∑ l : Fin n, (X l i - X l j) ^ 2 = -Real.log (C i j) := by
-      have hexp : ∑ l : Fin n, (X l i - X l j) ^ 2 =
-          (∑ l : Fin n, X l i * X l i) + (∑ l : Fin n, X l j * X l j) -
-          2 * ∑ l : Fin n, X l i * X l j := by
-        have : ∀ l : Fin n, (X l i - X l j) ^ 2 =
-            X l i * X l i + X l j * X l j - 2 * (X l i * X l j) := fun l => by ring
-        simp only [this, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
-      rw [hexp, hgram i i, hgram j j, hgram i j]
-      simp only [OMA.S_mo_462055.anch, Matrix.of_apply, hdiag i, hdiag j, Real.log_one]
-      rw [hL_symm a i, hL_symm a j]
-      ring
-    rw [hdist, neg_neg, Real.exp_log (hpos i j)]
+lemma ig {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ} (hs : C.IsSymm) (hd : ∀ i, C i i = 1)
+    (hpos : ∀ i j, 0 < C i j) (hpsd : ∀ t : ℝ, 0 < t → (pw C t).PosSemidef) : Gaussian C := by
+  rcases n.eq_zero_or_pos with rfl | hn
+  · exact ⟨fun i => i.elim0, fun i => i.elim0⟩
+  have hB := ap hs hd hpos hpsd ⟨0, hn⟩
+  obtain ⟨X, hX, -, hXX⟩ := CFC.exists_sqrt_of_isSelfAdjoint_of_quasispectrumRestricts hB.isHermitian
+    (QuasispectrumRestricts.nnreal_of_nonneg hB.nonneg)
+  have h : Xᴴ * X = anch C ⟨0, hn⟩ := by rw [show Xᴴ = X from hX.star_eq]; exact hXX
+  have hg p q : ∑ l, X l p * X l q = anch C ⟨0, hn⟩ p q := by
+    simpa [mul_apply, conjTranspose_apply] using congr_fun (congr_fun h p) q
+  refine ⟨fun i l => X l i, fun i j => ?_⟩
+  show C i j = Real.exp (-∑ l, (X l i - X l j) ^ 2)
+  rw [lsq (X · i) (X · j)]
+  simp only [sq, hg]
+  simp [anch, hd, hs.apply]
+  conv_lhs => rw [← Real.exp_log (hpos i j)]
+  congr 1
+  ring
 
-end OMA.Mo462055
-
-theorem OMA.solution : type_of% @OMA.S_mo_462055.main := by
-  intro n C
-  exact ⟨OMA.Mo462055.gaussian_imp,
-    fun ⟨hsymm, hdiag, hpos, hpsd⟩ => OMA.Mo462055.imp_gaussian hsymm hdiag hpos hpsd⟩
+theorem OMA.solution : type_of% @OMA.S_mo_462055.main := fun C =>
+  ⟨g1, fun ⟨hs, hd, hp, h⟩ => ig hs hd hp h⟩

@@ -1,36 +1,11 @@
 import OMAStatements.S_mo_365781
-import Mathlib
 
-open OMA.S_mo_365781 PrimeSpectrum
+-- Forward: a discrete t has nhdsWithin t p = pure p, and a basic open basis set inside it gives the exception witness,
+-- so t is contained in exceptions t. Converse: a witness f makes basicOpen f isolate p in exceptions s.
+open PrimeSpectrum Filter
 
-theorem OMA.solution : type_of% @OMA.S_mo_365781.main := by
-  intro R _
-  classical
-  constructor
-  · intro h t ht
-    by_contra hinf
-    have hfin := h t hinf
-    apply hinf
-    apply hfin.subset
-    intro p hp
-    obtain ⟨U, hU, hu⟩ := isDiscrete_iff_forall_mem_exists_isOpen.mp ht p hp
-    have hpU : p ∈ U := (show p ∈ U ∩ t by rw [hu]; rfl).1
-    obtain ⟨_, ⟨f, rfl⟩, hpf, hfU⟩ :=
-      isTopologicalBasis_basic_opens.isOpen_iff.mp hU p hpU
-    refine ⟨hp, f, (mem_basicOpen f p).mp hpf, ?_⟩
-    intro q hqt hqp
-    by_contra hqf
-    have hq : q ∈ U ∩ t := ⟨hfU ((mem_basicOpen f q).mpr hqf), hqt⟩
-    rw [hu] at hq
-    exact hqp hq
-  · intro h s _
-    apply h
-    apply isDiscrete_iff_forall_mem_exists_isOpen.mpr
-    rintro p ⟨hp, f, hfp, hf⟩
-    refine ⟨basicOpen f, isOpen_basicOpen, Set.ext fun q => ?_⟩
-    constructor
-    · rintro ⟨hqf, hq⟩
-      by_contra hqp
-      exact (mem_basicOpen f q).mp hqf (hf q hq.1 hqp)
-    · rintro rfl
-      exact ⟨(mem_basicOpen f _).mpr hfp, hp, f, hfp, hf⟩
+theorem OMA.solution : type_of% @OMA.S_mo_365781.main := fun _ _ =>
+  ⟨fun h t ht => not_not.1 fun hi => hi ((h t hi).subset fun p hp =>
+    let ⟨_, ⟨⟨f, rfl⟩, hf⟩, hs⟩ := ((isTopologicalBasis_basic_opens.nhds_hasBasis.inf_principal t).1 _).1 (le_pure_iff.1 (ht.nhdsWithin p hp).le)
+    ⟨hp, f, hf, fun _ hq e => not_not.1 (e ∘ (hs ⟨·, hq⟩))⟩),
+   fun h _ _ => h _ (.of_nhdsWithin fun _ ⟨_, _, hf, g⟩ => le_pure_iff.2 (mem_nhdsWithin.2 ⟨_, isOpen_basicOpen, hf, fun q ⟨hq, e⟩ => not_not.1 (hq ∘ g q e.1)⟩))⟩

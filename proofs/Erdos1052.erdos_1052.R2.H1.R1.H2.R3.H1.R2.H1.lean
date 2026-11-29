@@ -1,31 +1,15 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H1_R2
 
 -- Step Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H1.R2.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H1.R2
--- Credit: @kanjali17
--- H1 := ∀ p e : ℕ,     (p % 3 = 2 ∧ Odd e → 3 ∣ 1 + p ^ e) ∧     ((p % 3 = 1 ∨ (p % 3 = 2 ∧ Even e)) → ¬ 3 ∣ 1 + p ^ e)
-
-/-- `p ^ e mod 3` is determined by `p mod 3` and the parity of `e`. -/
-theorem OMA.pow_mod_three (p e : ℕ) :
-    (p % 3 = 1 → p ^ e % 3 = 1) ∧
-    (p % 3 = 2 → Even e → p ^ e % 3 = 1) ∧
-    (p % 3 = 2 → Odd e → p ^ e % 3 = 2) := by
-  refine ⟨fun h => ?_, fun h ⟨k, hk⟩ => ?_, fun h ⟨k, hk⟩ => ?_⟩
-  · rw [Nat.pow_mod, h]; simp
-  · subst hk
-    rw [← two_mul, pow_mul, Nat.pow_mod, Nat.pow_mod p, h]
-    norm_num
-  · subst hk
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod, Nat.pow_mod p, h]
-    norm_num
+-- Shorter proof (the first solve keeps its credit). Credit: @harrisonsmoove
+-- If p = 2 mod 3 and e is odd, 3 divides p + 1, which divides p^e + 1. Otherwise p^e = 1 mod 3: either p = 1 mod 3, or e = 2 r and p^2 = 1 mod 3; then 1 + p^e = 2 mod 3.
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R3_H1_R2.H1 := by
   intro p e
-  obtain ⟨h1, h2e, h2o⟩ := OMA.pow_mod_three p e
-  refine ⟨fun ⟨hp, he⟩ => ?_, fun h => ?_⟩
-  · have := h2o hp he
-    omega
+  refine ⟨fun ⟨h1, h2⟩ => ?_, fun h => ?_⟩
+  · simpa [add_comm] using (by omega : 3 ∣ p + 1).trans (h2.nat_add_dvd_pow_add_pow p 1)
   · have : p ^ e % 3 = 1 := by
-      rcases h with hp | ⟨hp, he⟩
-      · exact h1 hp
-      · exact h2e hp he
+      rcases h with h1 | ⟨h1, r, rfl⟩
+      · rw [Nat.pow_mod, h1]; simp
+      · rw [← two_mul, pow_mul, Nat.pow_mod, Nat.pow_mod p, h1]; simp
     omega

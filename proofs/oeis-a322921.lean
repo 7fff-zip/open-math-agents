@@ -87,6 +87,21 @@ private theorem countPow_eq (n start d : ℕ) : countPow n start d = block n sta
   | succ d ih =>
     rw [countPow, ih, ih, pow_succ, Nat.mul_two, block_add]
 
+-- Keep each checked block small, then sum their lengths and counts.
+private def Certified (n start : ℕ) : List (ℕ × ℕ) → Prop
+  | [] => True
+  | (depth, count) :: rest =>
+    countPow n start depth = count ∧ Certified n (start + 2 ^ depth) rest
+
+private theorem certified_sum (n start : ℕ) (chunks : List (ℕ × ℕ))
+    (h : Certified n start chunks) :
+    block n start (chunks.map (fun c => 2 ^ c.1)).sum = (chunks.map Prod.snd).sum := by
+  induction chunks generalizing start with
+  | nil => simp [block]
+  | cons c rest ih =>
+    obtain ⟨hc, hr⟩ := h
+    simp only [List.map_cons, List.sum_cons, block_add, ← countPow_eq n start, hc, ih _ hr]
+
 private theorem count_80080_0 : countPow 80080 0 12 = 130 := by
   decide +kernel
 
@@ -133,109 +148,19 @@ private theorem count_80080_40040 : countPow 80080 40040 0 = 0 := by
   decide +kernel
 
 private theorem pairs_80080 : decompositions 80080 = 1006 := by
+  let chunks : List (ℕ × ℕ) :=
+    [(12, 130), (12, 102), (12, 107), (12, 103), (12, 95), (12, 103), (12, 98),
+     (12, 93), (12, 101), (11, 49), (10, 24), (6, 1), (5, 0), (3, 0),
+     (0, 0)]
+  have h : Certified 80080 0 chunks :=
+    ⟨count_80080_0, count_80080_4096, count_80080_8192,
+     count_80080_12288, count_80080_16384, count_80080_20480,
+     count_80080_24576, count_80080_28672, count_80080_32768,
+     count_80080_36864, count_80080_38912, count_80080_39936,
+     count_80080_40000, count_80080_40032, count_80080_40040, trivial⟩
   rw [count_eq 80080 (by decide)]
-  change block 80080 0 40041 = 1006
-  rw [show block 80080 0 40041 =
-    block 80080 0 4096 + block 80080 4096 35945 by
-      simpa only [show 4096 + 35945 = 40041 by decide,
-        show 0 + 4096 = 4096 by decide] using block_add 80080 0 4096 35945]
-  rw [show block 80080 0 4096 = countPow 80080 0 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80080 0 12).symm,
-    count_80080_0]
-  rw [show block 80080 4096 35945 =
-    block 80080 4096 4096 + block 80080 8192 31849 by
-      simpa only [show 4096 + 31849 = 35945 by decide,
-        show 4096 + 4096 = 8192 by decide] using block_add 80080 4096 4096 31849]
-  rw [show block 80080 4096 4096 = countPow 80080 4096 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80080 4096 12).symm,
-    count_80080_4096]
-  rw [show block 80080 8192 31849 =
-    block 80080 8192 4096 + block 80080 12288 27753 by
-      simpa only [show 4096 + 27753 = 31849 by decide,
-        show 8192 + 4096 = 12288 by decide] using block_add 80080 8192 4096 27753]
-  rw [show block 80080 8192 4096 = countPow 80080 8192 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80080 8192 12).symm,
-    count_80080_8192]
-  rw [show block 80080 12288 27753 =
-    block 80080 12288 4096 + block 80080 16384 23657 by
-      simpa only [show 4096 + 23657 = 27753 by decide,
-        show 12288 + 4096 = 16384 by decide] using block_add 80080 12288 4096 23657]
-  rw [show block 80080 12288 4096 = countPow 80080 12288 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80080 12288 12).symm,
-    count_80080_12288]
-  rw [show block 80080 16384 23657 =
-    block 80080 16384 4096 + block 80080 20480 19561 by
-      simpa only [show 4096 + 19561 = 23657 by decide,
-        show 16384 + 4096 = 20480 by decide] using block_add 80080 16384 4096 19561]
-  rw [show block 80080 16384 4096 = countPow 80080 16384 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80080 16384 12).symm,
-    count_80080_16384]
-  rw [show block 80080 20480 19561 =
-    block 80080 20480 4096 + block 80080 24576 15465 by
-      simpa only [show 4096 + 15465 = 19561 by decide,
-        show 20480 + 4096 = 24576 by decide] using block_add 80080 20480 4096 15465]
-  rw [show block 80080 20480 4096 = countPow 80080 20480 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80080 20480 12).symm,
-    count_80080_20480]
-  rw [show block 80080 24576 15465 =
-    block 80080 24576 4096 + block 80080 28672 11369 by
-      simpa only [show 4096 + 11369 = 15465 by decide,
-        show 24576 + 4096 = 28672 by decide] using block_add 80080 24576 4096 11369]
-  rw [show block 80080 24576 4096 = countPow 80080 24576 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80080 24576 12).symm,
-    count_80080_24576]
-  rw [show block 80080 28672 11369 =
-    block 80080 28672 4096 + block 80080 32768 7273 by
-      simpa only [show 4096 + 7273 = 11369 by decide,
-        show 28672 + 4096 = 32768 by decide] using block_add 80080 28672 4096 7273]
-  rw [show block 80080 28672 4096 = countPow 80080 28672 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80080 28672 12).symm,
-    count_80080_28672]
-  rw [show block 80080 32768 7273 =
-    block 80080 32768 4096 + block 80080 36864 3177 by
-      simpa only [show 4096 + 3177 = 7273 by decide,
-        show 32768 + 4096 = 36864 by decide] using block_add 80080 32768 4096 3177]
-  rw [show block 80080 32768 4096 = countPow 80080 32768 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80080 32768 12).symm,
-    count_80080_32768]
-  rw [show block 80080 36864 3177 =
-    block 80080 36864 2048 + block 80080 38912 1129 by
-      simpa only [show 2048 + 1129 = 3177 by decide,
-        show 36864 + 2048 = 38912 by decide] using block_add 80080 36864 2048 1129]
-  rw [show block 80080 36864 2048 = countPow 80080 36864 11 by
-    simpa only [show (2 : ℕ) ^ 11 = 2048 by decide] using (countPow_eq 80080 36864 11).symm,
-    count_80080_36864]
-  rw [show block 80080 38912 1129 =
-    block 80080 38912 1024 + block 80080 39936 105 by
-      simpa only [show 1024 + 105 = 1129 by decide,
-        show 38912 + 1024 = 39936 by decide] using block_add 80080 38912 1024 105]
-  rw [show block 80080 38912 1024 = countPow 80080 38912 10 by
-    simpa only [show (2 : ℕ) ^ 10 = 1024 by decide] using (countPow_eq 80080 38912 10).symm,
-    count_80080_38912]
-  rw [show block 80080 39936 105 =
-    block 80080 39936 64 + block 80080 40000 41 by
-      simpa only [show 64 + 41 = 105 by decide,
-        show 39936 + 64 = 40000 by decide] using block_add 80080 39936 64 41]
-  rw [show block 80080 39936 64 = countPow 80080 39936 6 by
-    simpa only [show (2 : ℕ) ^ 6 = 64 by decide] using (countPow_eq 80080 39936 6).symm,
-    count_80080_39936]
-  rw [show block 80080 40000 41 =
-    block 80080 40000 32 + block 80080 40032 9 by
-      simpa only [show 32 + 9 = 41 by decide,
-        show 40000 + 32 = 40032 by decide] using block_add 80080 40000 32 9]
-  rw [show block 80080 40000 32 = countPow 80080 40000 5 by
-    simpa only [show (2 : ℕ) ^ 5 = 32 by decide] using (countPow_eq 80080 40000 5).symm,
-    count_80080_40000]
-  rw [show block 80080 40032 9 =
-    block 80080 40032 8 + block 80080 40040 1 by
-      simpa only [show 8 + 1 = 9 by decide,
-        show 40032 + 8 = 40040 by decide] using block_add 80080 40032 8 1]
-  rw [show block 80080 40032 8 = countPow 80080 40032 3 by
-    simpa only [show (2 : ℕ) ^ 3 = 8 by decide] using (countPow_eq 80080 40032 3).symm,
-    count_80080_40032]
-  rw [show block 80080 40040 1 = countPow 80080 40040 0 by
-    simpa only [show (2 : ℕ) ^ 0 = 1 by decide] using (countPow_eq 80080 40040 0).symm,
-    count_80080_40040]
+  exact certified_sum 80080 0 chunks h
+
 private theorem count_80082_0 : countPow 80082 0 12 = 128 := by
   decide +kernel
 
@@ -282,109 +207,19 @@ private theorem count_80082_40040 : countPow 80082 40040 1 = 0 := by
   decide +kernel
 
 private theorem pairs_80082 : decompositions 80082 = 1005 := by
+  let chunks : List (ℕ × ℕ) :=
+    [(12, 128), (12, 101), (12, 104), (12, 103), (12, 101), (12, 100), (12, 95),
+     (12, 98), (12, 89), (11, 58), (10, 24), (6, 4), (5, 0), (3, 0),
+     (1, 0)]
+  have h : Certified 80082 0 chunks :=
+    ⟨count_80082_0, count_80082_4096, count_80082_8192,
+     count_80082_12288, count_80082_16384, count_80082_20480,
+     count_80082_24576, count_80082_28672, count_80082_32768,
+     count_80082_36864, count_80082_38912, count_80082_39936,
+     count_80082_40000, count_80082_40032, count_80082_40040, trivial⟩
   rw [count_eq 80082 (by decide)]
-  change block 80082 0 40042 = 1005
-  rw [show block 80082 0 40042 =
-    block 80082 0 4096 + block 80082 4096 35946 by
-      simpa only [show 4096 + 35946 = 40042 by decide,
-        show 0 + 4096 = 4096 by decide] using block_add 80082 0 4096 35946]
-  rw [show block 80082 0 4096 = countPow 80082 0 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80082 0 12).symm,
-    count_80082_0]
-  rw [show block 80082 4096 35946 =
-    block 80082 4096 4096 + block 80082 8192 31850 by
-      simpa only [show 4096 + 31850 = 35946 by decide,
-        show 4096 + 4096 = 8192 by decide] using block_add 80082 4096 4096 31850]
-  rw [show block 80082 4096 4096 = countPow 80082 4096 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80082 4096 12).symm,
-    count_80082_4096]
-  rw [show block 80082 8192 31850 =
-    block 80082 8192 4096 + block 80082 12288 27754 by
-      simpa only [show 4096 + 27754 = 31850 by decide,
-        show 8192 + 4096 = 12288 by decide] using block_add 80082 8192 4096 27754]
-  rw [show block 80082 8192 4096 = countPow 80082 8192 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80082 8192 12).symm,
-    count_80082_8192]
-  rw [show block 80082 12288 27754 =
-    block 80082 12288 4096 + block 80082 16384 23658 by
-      simpa only [show 4096 + 23658 = 27754 by decide,
-        show 12288 + 4096 = 16384 by decide] using block_add 80082 12288 4096 23658]
-  rw [show block 80082 12288 4096 = countPow 80082 12288 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80082 12288 12).symm,
-    count_80082_12288]
-  rw [show block 80082 16384 23658 =
-    block 80082 16384 4096 + block 80082 20480 19562 by
-      simpa only [show 4096 + 19562 = 23658 by decide,
-        show 16384 + 4096 = 20480 by decide] using block_add 80082 16384 4096 19562]
-  rw [show block 80082 16384 4096 = countPow 80082 16384 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80082 16384 12).symm,
-    count_80082_16384]
-  rw [show block 80082 20480 19562 =
-    block 80082 20480 4096 + block 80082 24576 15466 by
-      simpa only [show 4096 + 15466 = 19562 by decide,
-        show 20480 + 4096 = 24576 by decide] using block_add 80082 20480 4096 15466]
-  rw [show block 80082 20480 4096 = countPow 80082 20480 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80082 20480 12).symm,
-    count_80082_20480]
-  rw [show block 80082 24576 15466 =
-    block 80082 24576 4096 + block 80082 28672 11370 by
-      simpa only [show 4096 + 11370 = 15466 by decide,
-        show 24576 + 4096 = 28672 by decide] using block_add 80082 24576 4096 11370]
-  rw [show block 80082 24576 4096 = countPow 80082 24576 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80082 24576 12).symm,
-    count_80082_24576]
-  rw [show block 80082 28672 11370 =
-    block 80082 28672 4096 + block 80082 32768 7274 by
-      simpa only [show 4096 + 7274 = 11370 by decide,
-        show 28672 + 4096 = 32768 by decide] using block_add 80082 28672 4096 7274]
-  rw [show block 80082 28672 4096 = countPow 80082 28672 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80082 28672 12).symm,
-    count_80082_28672]
-  rw [show block 80082 32768 7274 =
-    block 80082 32768 4096 + block 80082 36864 3178 by
-      simpa only [show 4096 + 3178 = 7274 by decide,
-        show 32768 + 4096 = 36864 by decide] using block_add 80082 32768 4096 3178]
-  rw [show block 80082 32768 4096 = countPow 80082 32768 12 by
-    simpa only [show (2 : ℕ) ^ 12 = 4096 by decide] using (countPow_eq 80082 32768 12).symm,
-    count_80082_32768]
-  rw [show block 80082 36864 3178 =
-    block 80082 36864 2048 + block 80082 38912 1130 by
-      simpa only [show 2048 + 1130 = 3178 by decide,
-        show 36864 + 2048 = 38912 by decide] using block_add 80082 36864 2048 1130]
-  rw [show block 80082 36864 2048 = countPow 80082 36864 11 by
-    simpa only [show (2 : ℕ) ^ 11 = 2048 by decide] using (countPow_eq 80082 36864 11).symm,
-    count_80082_36864]
-  rw [show block 80082 38912 1130 =
-    block 80082 38912 1024 + block 80082 39936 106 by
-      simpa only [show 1024 + 106 = 1130 by decide,
-        show 38912 + 1024 = 39936 by decide] using block_add 80082 38912 1024 106]
-  rw [show block 80082 38912 1024 = countPow 80082 38912 10 by
-    simpa only [show (2 : ℕ) ^ 10 = 1024 by decide] using (countPow_eq 80082 38912 10).symm,
-    count_80082_38912]
-  rw [show block 80082 39936 106 =
-    block 80082 39936 64 + block 80082 40000 42 by
-      simpa only [show 64 + 42 = 106 by decide,
-        show 39936 + 64 = 40000 by decide] using block_add 80082 39936 64 42]
-  rw [show block 80082 39936 64 = countPow 80082 39936 6 by
-    simpa only [show (2 : ℕ) ^ 6 = 64 by decide] using (countPow_eq 80082 39936 6).symm,
-    count_80082_39936]
-  rw [show block 80082 40000 42 =
-    block 80082 40000 32 + block 80082 40032 10 by
-      simpa only [show 32 + 10 = 42 by decide,
-        show 40000 + 32 = 40032 by decide] using block_add 80082 40000 32 10]
-  rw [show block 80082 40000 32 = countPow 80082 40000 5 by
-    simpa only [show (2 : ℕ) ^ 5 = 32 by decide] using (countPow_eq 80082 40000 5).symm,
-    count_80082_40000]
-  rw [show block 80082 40032 10 =
-    block 80082 40032 8 + block 80082 40040 2 by
-      simpa only [show 8 + 2 = 10 by decide,
-        show 40032 + 8 = 40040 by decide] using block_add 80082 40032 8 2]
-  rw [show block 80082 40032 8 = countPow 80082 40032 3 by
-    simpa only [show (2 : ℕ) ^ 3 = 8 by decide] using (countPow_eq 80082 40032 3).symm,
-    count_80082_40032]
-  rw [show block 80082 40040 2 = countPow 80082 40040 1 by
-    simpa only [show (2 : ℕ) ^ 1 = 2 by decide] using (countPow_eq 80082 40040 1).symm,
-    count_80082_40040]
+  exact certified_sum 80082 0 chunks h
+
 end OMA.S_oeis_a322921.Proof
 
 open OMA.S_oeis_a322921.Proof in
